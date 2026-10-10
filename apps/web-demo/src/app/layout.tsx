@@ -1,11 +1,58 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import './globals.css';
-import { cmsClient } from '@/lib/cms-client';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { cmsClient, DEEVARS_FIRM_INFO } from '@/lib/cms-client';
 
 export const metadata: Metadata = {
-  title: 'Markup Digital Experience — Reference Frontend',
-  description: 'Pure decoupled Next.js frontend consuming the Markup Headless CMS API.',
+  metadataBase: new URL('https://deevars.com'),
+  title: {
+    default: 'Deevars | Chartered Accountants — Premium Tax, Audit & Advisory Services in Delhi',
+    template: '%s | Deevars Chartered Accountants',
+  },
+  description:
+    'Deevars is an established Chartered Accountancy firm in New Delhi providing income tax advisory, GST compliance, statutory audit under Companies Act 2013, company incorporation, and corporate governance.',
+  keywords: [
+    'Deevars',
+    'Chartered Accountants Delhi',
+    'CA Firm Badarpur',
+    'income tax filing',
+    'GST compliance',
+    'statutory audit',
+    'company incorporation',
+    'Deepesh Varshney CA',
+    'tax consultant Delhi',
+    'TDS return filing',
+    'virtual CFO',
+  ],
+  authors: [{ name: 'Deepesh Varshney, FCA', url: 'https://deevars.com' }],
+  creator: 'Deevars & Co., Chartered Accountants',
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: 'https://deevars.com',
+    siteName: 'Deevars Chartered Accountants',
+    title: 'Deevars | Chartered Accountants — Premium Tax, Audit & Advisory in Delhi',
+    description:
+      'Trusted financial clarity, strategic direct tax planning, GST reconciliation, statutory audit, and corporate governance for modern businesses and individuals.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Deevars | Chartered Accountants',
+    description:
+      'Professional Chartered Accountancy firm in New Delhi offering direct tax, GST, audit, and corporate advisory services.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default async function RootLayout({
@@ -15,123 +62,73 @@ export default async function RootLayout({
 }) {
   let navItems = [
     { title: 'Home', url: '/' },
-    { title: 'Articles', url: '/articles' },
+    { title: 'Services', url: '/services' },
+    { title: 'About Firm', url: '/about' },
+    { title: 'Insights', url: '/articles' },
+    { title: 'Contact', url: '/contact' },
   ];
-  let footerItems = [
-    { title: 'Privacy Policy', url: '/privacy' },
-    { title: 'Terms of Service', url: '/terms' },
-    { title: 'Security', url: '/security' },
-  ];
-  let branding: { logoUrl?: string; faviconUrl?: string; primaryColor?: string } = {};
-  let siteTitle = 'MARKUP DIGITAL';
 
   try {
-    const [nav, footerRes, settingsRes] = await Promise.allSettled([
-      cmsClient.getNavigation('main-navigation'),
-      cmsClient.getNavigation('footer-navigation'),
-      cmsClient.getSettings(),
-    ]);
-
-    if (nav.status === 'fulfilled' && nav.value?.data?.items) {
-      navItems = nav.value.data.items;
-    }
-
-    if (footerRes.status === 'fulfilled' && footerRes.value?.data?.items) {
-      footerItems = footerRes.value.data.items;
-    }
-
-    if (settingsRes.status === 'fulfilled') {
-      const data = settingsRes.value as any;
-      if (data?.site?.branding) {
-        branding = data.site.branding;
-      } else if (data?.branding && (data.branding.logoUrl || data.branding.faviconUrl)) {
-        branding = data.branding;
-      } else if (data?.settings?.site_logo) {
-        branding = {
-          logoUrl: data.settings.site_logo,
-          faviconUrl: data.settings.site_favicon,
-        };
-      }
-
-      if (data?.site?.name) {
-        siteTitle = data.site.name;
-      } else if (data?.settings?.site_title) {
-        siteTitle = data.settings.site_title;
-      }
+    const navRes = await cmsClient.getNavigation('main-navigation');
+    if (navRes?.data?.items && navRes.data.items.length > 0) {
+      navItems = navRes.data.items.map((item: any) => ({
+        title: item.label || item.title,
+        url: item.url,
+      }));
     }
   } catch {
-    // Fallback if CMS API is not active yet
+    // Graceful fallback to default navItems
   }
+
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': ['AccountingService', 'ProfessionalService', 'Organization'],
+    name: 'Deevars & Co., Chartered Accountants',
+    alternateName: 'Deevars',
+    url: 'https://deevars.com',
+    telephone: DEEVARS_FIRM_INFO.phonePrimary,
+    email: DEEVARS_FIRM_INFO.emailPrimary,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '74, Street No.54, H-2, Block E-3, Badarpur',
+      addressLocality: 'New Delhi',
+      postalCode: '110044',
+      addressCountry: 'IN',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: '28.5020',
+      longitude: '77.3015',
+    },
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '09:30',
+        closes: '18:30',
+      },
+    ],
+    founder: {
+      '@type': 'Person',
+      name: DEEVARS_FIRM_INFO.founder,
+      jobTitle: 'Chartered Accountant & Principal Partner',
+    },
+    priceRange: '₹₹',
+    areaServed: 'IN',
+  };
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans antialiased selection:bg-blue-600 selection:text-white">
-        {/* Navigation Bar */}
-        <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
-          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2.5">
-              {branding.logoUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={branding.logoUrl}
-                  alt={siteTitle}
-                  className="h-8 max-w-[140px] object-contain rounded"
-                />
-              ) : (
-                <div className="h-7 w-7 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white text-xs">
-                  M
-                </div>
-              )}
-              <span className="font-bold text-sm tracking-tight text-white uppercase">{siteTitle}</span>
-              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                Headless Client
-              </span>
-            </Link>
-
-            <nav className="flex items-center gap-6 text-sm font-medium">
-              {navItems.map((item: any, idx) => (
-                <Link
-                  key={idx}
-                  href={item.url}
-                  className="text-slate-400 hover:text-white transition-colors"
-                >
-                  {item.title || item.label}
-                </Link>
-              ))}
-              <a
-                href="http://localhost:3000/admin"
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs px-3 py-1.5 rounded-md border border-slate-700 hover:border-slate-500 text-slate-300 transition-colors"
-              >
-                CMS Admin ↗
-              </a>
-            </nav>
-          </div>
-        </header>
-
-        {/* Page Content */}
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
+      </head>
+      <body className="min-h-screen bg-[#060a17] text-slate-100 flex flex-col font-sans antialiased selection:bg-amber-400/20 selection:text-white">
+        <Header navItems={navItems} />
         <main className="flex-1">{children}</main>
-
-        {/* Footer */}
-        <footer className="border-t border-slate-800/80 py-8 px-6 text-center text-xs text-slate-400">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p>© 2026 Markup Enterprise. Content managed with Markup CMS.</p>
-            <div className="flex items-center gap-6 text-xs text-slate-400">
-              {footerItems.map((item: any, idx) => (
-                <Link key={idx} href={item.url} className="hover:text-slate-200 transition-colors">
-                  {item.title || item.label}
-                </Link>
-              ))}
-            </div>
-            <div className="flex items-center gap-4 text-[11px] font-mono">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                REST Delivery API Active
-              </span>
-            </div>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );

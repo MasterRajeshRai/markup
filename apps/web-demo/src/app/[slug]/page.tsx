@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     if (!entry) return { title: 'Page Not Found' };
 
     return {
-      title: `${entry.title} | Markup Digital`,
-      description: entry.seo?.description || entry.data?.summary || 'Markup Enterprise CMS Page',
+      title: `${entry.title} | Deevars Chartered Accountants`,
+      description: entry.seo?.description || entry.data?.summary || 'Deevars Chartered Accountants Page',
       openGraph: {
         title: entry.title,
         description: entry.seo?.description || entry.data?.summary || '',

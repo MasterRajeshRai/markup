@@ -1,6 +1,6 @@
-# Markup — Enterprise Headless CMS Platform
+# Deevars — Professional Chartered Accountancy Platform & Headless CMS
 
-> A production-ready, extensible, API-first **Markup Headless CMS** built on Next.js 16, TypeScript, PostgreSQL, and Prisma. Capable of powering modern websites, mobile applications, PWAs, digital kiosks, or omnichannel digital experiences.
+> A modern, premium, high-converting digital platform for **Deevars & Co., Chartered Accountants** (New Delhi), powered by an enterprise-grade Headless CMS built on Next.js 16, TypeScript, PostgreSQL, and Prisma.
 
 ---
 
@@ -8,10 +8,10 @@
 
 ```mermaid
 flowchart TD
-    subgraph Clients["Consumers & Frontends"]
-        NextClient["Reference Web Frontend (apps/web-demo)"]
-        MobileApp["Mobile / PWA Applications"]
-        ThirdParty["Third-Party Microservices"]
+    subgraph Clients["Frontend Clients & Consumers"]
+        DeevarsWeb["Deevars Public Frontend (apps/web-demo : Port 3001)"]
+        MobileApp["Mobile / Client Portal"]
+        ThirdParty["Third-Party Webhooks & Integrations"]
     end
 
     subgraph API_Gateway["REST Delivery & Management APIs (Port 3000)"]
@@ -74,16 +74,15 @@ flowchart TD
 ```
 .
 ├── apps/
-│   ├── admin/                # Next.js 15 Admin App & REST API Engine (Port 3000)
-│   │   ├── src/app/          # App Router: Admin views & API route handlers
+│   ├── admin/                # Next.js 16 Admin CMS & REST Delivery API Engine (Port 3000)
+│   │   ├── src/app/          # Admin views, Content Type builder, & API v1 routes
 │   │   ├── src/components/   # shadcn/ui components, Sidebar, Header, Block Composer
-│   │   ├── src/lib/          # Auth, RBAC guards, Webhooks, Scheduler, Audit logs
-│   │   └── src/app.test.ts   # Integration verification test suite
+│   │   └── src/lib/          # Auth, RBAC guards, Webhooks, Scheduler, Audit logs
 │   │
-│   └── web-demo/             # Decoupled Reference Frontend (Port 3001)
-│       ├── src/app/          # Homepage, Articles, Article Detail, Draft Preview
-│       ├── src/components/   # Frontend block renderer
-│       └── src/lib/          # Pure decoupled CMS API client
+│   └── web-demo/             # Deevars CA Firm Public Website (Port 3001)
+│       ├── src/app/          # Homepage, /services, /about, /articles, /contact, /privacy, /terms, /disclaimer
+│       ├── src/components/   # Header, Footer, ContactForm, ServiceCard, BlockRenderer
+│       └── src/lib/          # Decoupled CMS client with comprehensive Deevars fallback data
 │
 ├── packages/
 │   ├── database/             # Prisma ORM, 32 normalized schemas, seed scripts

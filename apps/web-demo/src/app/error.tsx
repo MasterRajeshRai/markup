@@ -2,8 +2,9 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { AlertCircle, RotateCcw, Home, Phone } from 'lucide-react';
 
-export default function WebDemoError({
+export default function DeevarsError({
   error,
   reset,
 }: {
@@ -11,37 +12,47 @@ export default function WebDemoError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[Web Demo Error]:', error);
+    console.error('[Deevars Error Boundary]:', error);
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-6">
-      <div className="max-w-md w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 text-center shadow-lg space-y-6">
-        <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto text-2xl font-bold">
-          !
+    <div className="min-h-[70vh] flex items-center justify-center p-6">
+      <div className="max-w-md w-full deevars-card border border-slate-800 rounded-3xl p-8 text-center space-y-6">
+        <div className="w-14 h-14 rounded-2xl bg-amber-400/10 border border-amber-400/30 text-amber-400 flex items-center justify-center mx-auto">
+          <AlertCircle className="h-7 w-7" />
         </div>
 
-        <div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-            Something went wrong
+        <div className="space-y-2">
+          <h2 className="text-xl font-bold text-white">
+            Temporary System Error
           </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-            We encountered an unexpected issue while loading this page.
+          <p className="text-xs text-slate-400 leading-relaxed">
+            We encountered an unexpected issue while loading this resource. Please attempt to refresh the page or contact our office directly.
           </p>
         </div>
 
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <button
+            type="button"
             onClick={() => reset()}
-            className="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors cursor-pointer"
+            className="px-5 py-2.5 text-xs font-bold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 rounded-xl transition-all shadow-md shadow-amber-500/20 flex items-center gap-1.5"
           >
-            Try Again
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Try Again</span>
           </button>
           <Link
             href="/"
-            className="px-4 py-2 text-sm font-medium border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg transition-colors"
+            className="px-4 py-2.5 text-xs font-semibold border border-slate-700 hover:border-slate-500 text-slate-200 rounded-xl transition-colors flex items-center gap-1.5"
           >
-            Go to Home
+            <Home className="h-3.5 w-3.5 text-amber-400" />
+            <span>Home</span>
+          </Link>
+          <Link
+            href="/contact"
+            className="px-4 py-2.5 text-xs font-semibold border border-slate-700 hover:border-slate-500 text-slate-200 rounded-xl transition-colors flex items-center gap-1.5"
+          >
+            <Phone className="h-3.5 w-3.5 text-amber-400" />
+            <span>Contact</span>
           </Link>
         </div>
       </div>
