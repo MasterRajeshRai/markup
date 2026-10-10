@@ -208,3 +208,40 @@
 .gold-gradient-bg {
   background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
 }
+
+/* -- Hero slider animations --------------------------------- */
+.hs-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.35) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%);
+}
+.hs-item {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 0ms;
+}
+.hs-active .hs-item {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: var(--d, 0ms);
+}
+@keyframes hs-progress { from { width: 0%; } to { width: 100%; } }
+.hs-progress { animation: hs-progress 7s linear forwards; }
+@keyframes hs-float { 0%,100% { margin-top: 0; } 50% { margin-top: -10px; } }
+.hs-float { animation: hs-float 4.5s ease-in-out infinite; }
+@keyframes hs-spin { to { transform: rotate(360deg); } }
+.hs-orbit { animation: hs-spin 40s linear infinite; }
+.hs-orbit-rev { animation-direction: reverse; animation-duration: 55s; }
+@keyframes hs-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.hs-pulse { animation: hs-pulse 5s ease-in-out infinite; }
+@keyframes hs-drift { 0%,100% { transform: translate(0,0); } 50% { transform: translate(30px,20px); } }
+.hs-blob { animation: hs-drift 14s ease-in-out infinite; }
+.hs-blob-b { animation-duration: 18s; animation-direction: reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-item, .hs-active .hs-item { transition: none; transform: none; }
+  .hs-progress, .hs-float, .hs-orbit, .hs-pulse, .hs-blob { animation: none; }
+}

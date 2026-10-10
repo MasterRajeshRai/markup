@@ -8,6 +8,7 @@ import {
   FileText, UserCheck, Landmark,
 } from 'lucide-react';
 import { cmsClient, DEEVARS_FIRM_INFO, FALLBACK_SERVICES } from '@/lib/cms-client';
+import { HeroSlider } from '@/components/hero-slider';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,70 +57,15 @@ export default async function HomePage() {
   return (
     <div className="overflow-x-hidden bg-[#FAFAF6] text-[#0F1B2D]">
 
-      {/* 1 — HERO */}
-      <section className="bg-[#F5F3EC] relative overflow-hidden">
-        <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center relative">
-          <div className="space-y-8">
-            <div className="space-y-3">
-              <span className="section-label">Chartered Accountants · Badarpur, New Delhi</span>
-              <h1 className="heading-xl">
-                Chartered Accountancy<br />
-                <span className="text-[#3D7A5C]">&amp; Tax Advisory</span>
-              </h1>
-              <p className="text-base sm:text-lg text-gray-600 max-w-lg leading-relaxed pt-2">
-                Deevars helps individuals, startups and businesses manage income tax, GST, audit,
-                accounting and corporate compliance with clarity and care.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-4">
-              <Link href="/contact" className="btn-green">Book a Consultation <ArrowRight className="h-4 w-4" /></Link>
-              <Link href="/services" className="btn-outline">Explore Our Services</Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="stat-box">
-                <div className="text-2xl font-black">{FALLBACK_SERVICES.length}</div>
-                <div className="text-xs text-green-300 font-semibold mt-0.5">Practice Areas</div>
-              </div>
-              <div className="stat-box-green">
-                <div className="text-sm font-black leading-tight">Mon – Sat</div>
-                <div className="text-xs text-green-100 font-semibold mt-0.5">9:30 AM – 6:30 PM IST</div>
-              </div>
-              <div className="p-5 rounded-2xl border-2 border-dashed border-[#3D7A5C]/30">
-                <div className="text-sm font-black text-[#0F1B2D] leading-tight">New Delhi</div>
-                <div className="text-xs text-gray-500 font-semibold mt-0.5">Badarpur Office</div>
-              </div>
-            </div>
-          </div>
+      {/* 1 - HERO SLIDER */}
+      <HeroSlider />
 
-          {/* Right: practice overview panel */}
-          <div className="hidden lg:block">
-            <div className="rounded-3xl bg-gradient-to-br from-[#E8F4EE] to-[#C5E0D2] p-8 space-y-6 shadow-sm">
-              <div className="flex justify-center gap-4">
-                {[
-                  { icon: Calculator, label: 'Tax', bg: '#3D7A5C' },
-                  { icon: Shield, label: 'Audit', bg: '#1A2B3C' },
-                  { icon: Briefcase, label: 'Advisory', bg: '#B8943A' },
-                ].map(({ icon: Icon, label, bg }) => (
-                  <div key={label} className="flex flex-col items-center gap-2">
-                    <div className="h-16 w-16 rounded-2xl flex items-center justify-center shadow-lg" style={{ background: bg }}>
-                      <Icon className="h-8 w-8 text-white" />
-                    </div>
-                    <span className="text-xs font-bold text-[#1A2B3C]">{label}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="bg-white rounded-2xl p-5 space-y-3 shadow-sm">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#3D7A5C]">Principal</p>
-                <p className="font-bold text-[#0F1B2D]">{DEEVARS_FIRM_INFO.founder}</p>
-                <p className="text-xs text-gray-500">Founder &amp; Principal Partner, {DEEVARS_FIRM_INFO.fullName}</p>
-                <div className="flex items-start gap-2 text-xs text-gray-500 pt-2 border-t border-gray-100">
-                  <MapPin className="h-4 w-4 text-[#3D7A5C] shrink-0 mt-0.5" />
-                  <span>{DEEVARS_FIRM_INFO.registeredOffice}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* Firm facts strip (all values from firm details) */}
+      <section aria-label="Firm details" className="bg-white border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div className="flex items-center gap-3"><Landmark className="h-5 w-5 text-[#3D7A5C]" /><span><strong className="text-[#0F1B2D]">{FALLBACK_SERVICES.length} practice areas</strong> <span className="text-gray-600">across tax, audit and advisory</span></span></div>
+          <div className="flex items-center gap-3"><Clock className="h-5 w-5 text-[#3D7A5C]" /><span className="text-gray-600">{DEEVARS_FIRM_INFO.workingHours}</span></div>
+          <div className="flex items-center gap-3"><MapPin className="h-5 w-5 text-[#3D7A5C]" /><span className="text-gray-600">Office in Badarpur, New Delhi</span></div>
         </div>
       </section>
 
