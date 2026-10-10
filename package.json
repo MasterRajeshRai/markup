@@ -7,8 +7,8 @@
   "scripts": {
     "dev:admin": "pnpm --filter @headless/admin dev",
     "dev:web": "pnpm --filter @headless/web-demo dev",
-    "dev": "pnpm --filter @headless/admin dev",
-    "build": "pnpm --filter @headless/database generate && pnpm --filter @headless/admin build",
+    "dev": "pnpm --parallel dev",
+    "build": "pnpm --filter @headless/database generate && pnpm --parallel \"/^build:(admin|web)$/\"",
     "build:admin": "pnpm --filter @headless/database generate && pnpm --filter @headless/admin build",
     "build:web": "pnpm --filter @headless/web-demo build",
     "db:generate": "pnpm --filter @headless/database generate",
