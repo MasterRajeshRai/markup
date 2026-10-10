@@ -1086,7 +1086,18 @@ export const cmsClient = {
   async getArticles(): Promise<ArticleItem[]> {
     try {
       const res = await this.getEntries('articles');
-      if (res.data && res.data.length > 0) return res.data as ArticleItem[];
+      // Only use CMS articles if they appear to be Deevars CA content
+      // (check for Indian taxation keywords to distinguish from generic demo content)
+      if (res.data && res.data.length > 0) {
+        const looksLikeCaContent = res.data.some((a: any) => {
+          const title = (a.title || '').toLowerCase();
+          const summary = (a.data?.summary || a.summary || '').toLowerCase();
+          return title.includes('tax') || title.includes('gst') || title.includes('income') ||
+                 title.includes('audit') || title.includes('tds') || title.includes('compliance') ||
+                 summary.includes('tax') || summary.includes('gst') || summary.includes('deevars');
+        });
+        if (looksLikeCaContent) return res.data as ArticleItem[];
+      }
       return FALLBACK_ARTICLES;
     } catch {
       return FALLBACK_ARTICLES;
