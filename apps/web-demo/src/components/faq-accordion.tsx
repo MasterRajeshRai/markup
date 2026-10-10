@@ -11,11 +11,14 @@ export interface FaqItem {
 export function FaqAccordion({
   items,
   includeSchema = false,
+  tone = 'dark',
 }: {
   items: FaqItem[];
   includeSchema?: boolean;
+  tone?: 'dark' | 'light';
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const light = tone === 'light';
 
   const toggle = (idx: number) => {
     setOpenIndex(openIndex === idx ? null : idx);
@@ -45,28 +48,41 @@ export function FaqAccordion({
 
       {items.map((item, idx) => {
         const isOpen = openIndex === idx;
+        const panelId = `faq-panel-${idx}`;
         return (
           <div
             key={idx}
-            className="rounded-2xl border border-slate-800 bg-[#0b132b]/60 overflow-hidden transition-colors hover:border-slate-700"
+            className={
+              light
+                ? `rounded-2xl border bg-white overflow-hidden transition-all ${isOpen ? 'border-[#3D7A5C]/40 shadow-md' : 'border-gray-200 hover:border-gray-300'}`
+                : 'rounded-2xl border border-slate-800 bg-[#0b132b]/60 overflow-hidden transition-colors hover:border-slate-700'
+            }
           >
             <button
               type="button"
               onClick={() => toggle(idx)}
-              className="w-full p-5 text-left flex items-center justify-between gap-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className={`w-full p-5 text-left flex items-center justify-between gap-4 focus:outline-none focus-visible:ring-2 ${
+                light ? 'focus-visible:ring-[#3D7A5C]' : 'focus-visible:ring-amber-400'
+              }`}
               aria-expanded={isOpen}
+              aria-controls={panelId}
             >
-              <span className="font-bold text-sm sm:text-base text-white">
+              <span className={`font-bold text-sm sm:text-base ${light ? 'text-[#0F1B2D]' : 'text-white'}`}>
                 {item.question}
               </span>
               <ChevronDown
-                className={`h-5 w-5 text-amber-400 shrink-0 transition-transform duration-200 ${
-                  isOpen ? 'rotate-180' : ''
-                }`}
+                className={`h-5 w-5 shrink-0 transition-transform duration-200 ${
+                  light ? 'text-[#3D7A5C]' : 'text-amber-400'
+                } ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>
             {isOpen && (
-              <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 animate-in fade-in duration-200">
+              <div
+                id={panelId}
+                className={`px-5 pb-5 pt-3 text-sm leading-relaxed border-t ${
+                  light ? 'text-gray-700 border-gray-100' : 'text-slate-300 border-slate-800/60'
+                }`}
+              >
                 <p>{item.answer}</p>
               </div>
             )}

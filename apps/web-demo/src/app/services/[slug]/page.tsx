@@ -2,21 +2,16 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
-  ShieldCheck,
-  CheckCircle2,
-  Calendar,
-  ArrowRight,
-  Phone,
-  Mail,
-  Users2,
-  Clock,
-  HelpCircle,
-  FileText,
+  CheckCircle2, Calendar, ArrowRight, Phone, Mail, Users2,
+  Clock, HelpCircle, FileText, ShieldCheck, MapPin, Info,
 } from 'lucide-react';
 import { cmsClient, DEEVARS_FIRM_INFO } from '@/lib/cms-client';
+import { getServiceImage } from '@/lib/service-images';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { FaqAccordion } from '@/components/faq-accordion';
+import { ServiceCard } from '@/components/service-card';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,32 +23,49 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
   const { slug } = await params;
   const service = await cmsClient.getService(slug);
   if (!service) {
-    return { title: 'Practice Area Not Found' };
+    return { title: 'Service Not Found' };
   }
+  const image = getServiceImage(service.slug);
+  const url = `https://deevars.com/services/${service.slug}`;
 
   return {
-    title: `${service.title} | Deevars Chartered Accountants`,
-    description: service.shortDescription,
+    title: service.seo?.title || `${service.title} | Deevars Chartered Accountants`,
+    description: service.seo?.description || service.shortDescription,
     keywords: service.seo?.keywords || [service.title, 'CA firm Delhi', 'Deevars'],
+    alternates: { canonical: url },
     openGraph: {
       title: `${service.title} | Deevars Chartered Accountants`,
       description: service.shortDescription,
-      url: `https://deevars.com/services/${service.slug}`,
-      type: 'article',
+      url,
+      type: 'website',
+      images: image ? [{ url: `https://deevars.com${image}`, width: 1200, height: 896 }] : undefined,
     },
   };
 }
 
+const NAV = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'deliverables', label: 'What we do' },
+  { id: 'process', label: 'How we work' },
+  { id: 'deadlines', label: 'Key dates' },
+  { id: 'faq', label: 'FAQ' },
+];
+
 export default async function ServiceDetailPage({ params }: ServicePageProps) {
   const { slug } = await params;
   const service = await cmsClient.getService(slug);
-
-  if (!service) {
-    notFound();
-  }
+  if (!service) notFound();
 
   const allServices = await cmsClient.getServices();
-  const relatedServices = allServices.filter((s) => s.slug !== service.slug).slice(0, 3);
+  const related = allServices.filter((s) => s.slug !== service.slug).slice(0, 3);
+  const image = getServiceImage(service.slug);
+
+  const enquiryHref = `/contact?service=${encodeURIComponent(service.title)}`;
+  const tel = `tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`;
+
+  const hasNotes = !!service.complianceNotes?.length;
+  const hasFaqs = !!service.faqs?.length;
+  const nav = NAV.filter((n) => (n.id === 'deadlines' ? hasNotes : n.id === 'faq' ? hasFaqs : true));
 
   const serviceSchema = {
     '@context': 'https://schema.org',
@@ -62,7 +74,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
     serviceType: service.category,
     provider: {
       '@type': 'AccountingService',
-      name: 'Deevars & Co., Chartered Accountants',
+      name: DEEVARS_FIRM_INFO.fullName,
       url: 'https://deevars.com',
       telephone: DEEVARS_FIRM_INFO.phonePrimary,
       address: {
@@ -78,218 +90,280 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
   };
 
   return (
-    <div className="py-10 px-4 sm:px-6 max-w-7xl mx-auto space-y-12">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
+    <div className="bg-[#FAFAF6] text-[#0F1B2D] pb-20 md:pb-0">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
 
-      <Breadcrumbs
-        items={[
-          { label: 'Practice Areas', url: '/services' },
-          { label: service.title },
-        ]}
-      />
+      {/* ───────── HERO ───────── */}
+      <section className="bg-[#F5F3EC] relative overflow-hidden">
+        <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
+          <Breadcrumbs tone="light" items={[{ label: 'Services', url: '/services' }, { label: service.title }]} />
 
-      {/* Hero Header */}
-      <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-[#1c2541] via-[#0b132b] to-[#060a17] border border-amber-500/30 space-y-6 shadow-2xl relative overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold tracking-wide uppercase px-3 py-1 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/30">
-            {service.category}
-          </span>
-          <span className="text-xs font-mono text-slate-400">
-            ICAI Compliant Advisory Scope
-          </span>
-        </div>
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 items-center pt-4 pb-14 lg:pb-20">
+            <div className="space-y-6">
+              <span className="green-badge">{service.category}</span>
+              <h1 className="heading-xl !text-[clamp(2rem,4.4vw,3.4rem)]">{service.title}</h1>
+              <p className="text-base sm:text-lg text-gray-700 leading-relaxed max-w-xl">{service.shortDescription}</p>
 
-        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight max-w-4xl">
-          {service.title}
-        </h1>
-
-        <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
-          {service.fullDescription}
-        </p>
-
-        <div className="pt-2 flex flex-wrap items-center gap-4">
-          <Link
-            href={`/contact?service=${encodeURIComponent(service.title)}`}
-            className="px-6 py-3.5 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 transition-all shadow-xl shadow-amber-500/20 flex items-center gap-2"
-          >
-            <span>Book Practice Consultation</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-          <a
-            href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
-            className="px-5 py-3.5 rounded-xl text-sm font-semibold border border-slate-700 hover:border-slate-500 text-slate-200 transition-colors flex items-center gap-2"
-          >
-            <Phone className="h-4 w-4 text-amber-400" />
-            <span>Call {DEEVARS_FIRM_INFO.phonePrimary}</span>
-          </a>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Main Content Body (Left 2 cols) */}
-        <div className="lg:col-span-2 space-y-12">
-          {/* Section 1: Who Needs This Service */}
-          <section className="deevars-card p-8 rounded-2xl space-y-5">
-            <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-              <div className="h-9 w-9 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400">
-                <Users2 className="h-5 w-5" />
+              <div className="flex flex-wrap gap-4 pt-1">
+                <Link href={enquiryHref} className="btn-green !px-7 !py-3.5 shadow-lg shadow-green-900/10">
+                  Book a Consultation <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href={tel} className="btn-outline !px-7 !py-3.5">
+                  <Phone className="h-4 w-4" /> Call {DEEVARS_FIRM_INFO.phonePrimary}
+                </a>
               </div>
-              <h2 className="text-xl font-bold text-white">Who Requires This Service</h2>
-            </div>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-300">
-              {service.targetAudience.map((aud, idx) => (
-                <li
-                  key={idx}
-                  className="p-3.5 rounded-xl border border-slate-800/80 bg-slate-900/60 flex items-start gap-2.5"
-                >
-                  <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span className="leading-snug">{aud}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
 
-          {/* Section 2: Scope of Assistance & Key Deliverables */}
-          <section className="deevars-card p-8 rounded-2xl space-y-5">
-            <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-              <div className="h-9 w-9 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400">
-                <FileText className="h-5 w-5" />
-              </div>
-              <h2 className="text-xl font-bold text-white">Scope of Assistance & Deliverables</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-3 text-sm text-slate-300">
-              {service.keyDeliverables.map((del, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-xl border border-slate-800 bg-[#0b132b]/60 flex items-start gap-3"
-                >
-                  <span className="text-amber-400 font-mono font-bold text-xs pt-0.5">
-                    0{idx + 1}.
-                  </span>
-                  <span className="leading-relaxed">{del}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Section 3: Statutory Process & Client Workflow */}
-          <section className="deevars-card p-8 rounded-2xl space-y-5">
-            <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-              <div className="h-9 w-9 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400">
-                <Clock className="h-5 w-5" />
-              </div>
-              <h2 className="text-xl font-bold text-white">Step-by-Step Engagement Workflow</h2>
-            </div>
-            <div className="space-y-4">
-              {service.processSteps.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="p-5 rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col sm:flex-row sm:items-start gap-4"
-                >
-                  <div className="h-8 w-8 rounded-lg bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-amber-400 font-mono font-bold text-xs shrink-0">
-                    {idx + 1}
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="font-bold text-sm text-white">{step.title}</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Section 4: Relevant Compliance Considerations */}
-          {service.complianceNotes && service.complianceNotes.length > 0 && (
-            <section className="p-8 rounded-2xl border border-amber-500/30 bg-amber-950/10 space-y-4">
-              <div className="flex items-center gap-3 text-amber-400">
-                <Calendar className="h-5 w-5" />
-                <h2 className="text-lg font-bold text-white">
-                  Statutory Deadlines & Compliance Considerations
-                </h2>
-              </div>
-              <ul className="space-y-2 text-xs sm:text-sm text-slate-300">
-                {service.complianceNotes.map((note, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <span className="text-amber-400 font-bold">•</span>
-                    <span className="leading-relaxed">{note}</span>
-                  </li>
-                ))}
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs text-gray-600">
+                <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#3D7A5C]" /> Guided by the ICAI Code of Ethics</li>
+                <li className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#3D7A5C]" /> {DEEVARS_FIRM_INFO.workingHours}</li>
               </ul>
-            </section>
-          )}
-
-          {/* Section 5: Practice FAQs */}
-          {service.faqs && service.faqs.length > 0 && (
-            <section className="space-y-5">
-              <div className="flex items-center gap-3">
-                <HelpCircle className="h-5 w-5 text-amber-400" />
-                <h2 className="text-2xl font-bold text-white">Frequently Asked Questions</h2>
-              </div>
-              <FaqAccordion items={service.faqs} includeSchema={true} />
-            </section>
-          )}
-        </div>
-
-        {/* Sidebar (Right 1 col) */}
-        <aside className="space-y-8">
-          {/* Quick Consultation Booking Card */}
-          <div className="deevars-card p-6 rounded-2xl border border-amber-500/30 bg-[#0b132b] space-y-5">
-            <h3 className="text-lg font-bold text-white">Enquire About This Practice</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Connect directly with our partner to assess your specific documentation, pending filings, or structuring questions.
-            </p>
-
-            <div className="space-y-3 pt-2 text-xs text-slate-300">
-              <div className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-amber-400" />
-                <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`} className="hover:text-amber-400 font-mono">
-                  {DEEVARS_FIRM_INFO.phonePrimary}
-                </a>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-amber-400" />
-                <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="hover:text-amber-400">
-                  {DEEVARS_FIRM_INFO.emailPrimary}
-                </a>
-              </div>
             </div>
 
-            <Link
-              href={`/contact?service=${encodeURIComponent(service.title)}`}
-              className="w-full text-center py-3 rounded-xl font-bold text-xs text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 transition-all shadow-lg shadow-amber-500/20 block"
-            >
-              Book Consultation Now
+            {/* Illustration + floating summary */}
+            <div className="relative">
+              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white">
+                {image ? (
+                  <Image src={image} alt="" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#E8F4EE] to-[#C5E0D2]" />
+                )}
+              </div>
+              {service.keyDeliverables?.length > 0 && (
+                <div className="hidden sm:block absolute -bottom-6 -left-4 lg:-left-8 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#3D7A5C] mb-3">What we handle</p>
+                  <ul className="space-y-2">
+                    {service.keyDeliverables.slice(0, 3).map((d, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs text-gray-700">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#3D7A5C] shrink-0 mt-0.5" />
+                        <span className="line-clamp-2">{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── ANCHOR NAV ───────── */}
+      <nav aria-label="On this page" className="sticky top-[4.5rem] z-40 bg-white/95 backdrop-blur border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+          <ul className="flex items-center gap-1 overflow-x-auto py-2 -mx-1">
+            {nav.map((n) => (
+              <li key={n.id}>
+                <a href={`#${n.id}`} className="px-3 py-2 rounded-lg text-xs font-bold text-gray-600 hover:text-[#3D7A5C] hover:bg-green-50 whitespace-nowrap transition-colors">
+                  {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <Link href={enquiryHref} className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#3D7A5C] hover:bg-[#4A9470] px-4 py-2 rounded-lg whitespace-nowrap transition-colors">
+            Enquire <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </nav>
+
+      {/* ───────── OVERVIEW ───────── */}
+      <section id="overview" className="bg-white py-16 lg:py-20 px-4 sm:px-6 scroll-mt-32">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-start">
+          <div className="space-y-5">
+            <span className="section-label">Overview</span>
+            <h2 className="heading-lg">About this service</h2>
+            <p className="text-gray-700 leading-relaxed text-base">{service.fullDescription}</p>
+            <Link href={enquiryHref} className="inline-flex items-center gap-2 text-sm font-bold text-[#3D7A5C] hover:gap-3 transition-all">
+              Discuss your requirement <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          {/* Related Practice Areas */}
-          <div className="deevars-card p-6 rounded-2xl space-y-4">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2">
-              Related Practice Areas
-            </h3>
-            <div className="space-y-3">
-              {relatedServices.map((rel) => (
-                <Link
-                  key={rel.id}
-                  href={`/services/${rel.slug}`}
-                  className="p-3 rounded-xl border border-slate-800/80 bg-slate-900/50 hover:bg-[#1c2541] hover:border-amber-500/30 transition-all flex flex-col gap-1 group block"
-                >
-                  <span className="text-xs font-semibold text-slate-200 group-hover:text-amber-300 transition-colors">
-                    {rel.title}
-                  </span>
-                  <span className="text-[11px] text-slate-400 line-clamp-1">
-                    {rel.shortDescription}
-                  </span>
-                </Link>
+          <div className="dv-card p-7 space-y-5 !transform-none">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#3D7A5C]">
+                <Users2 className="h-5 w-5" />
+              </div>
+              <h3 className="font-bold text-lg">Who this is for</h3>
+            </div>
+            <ul className="space-y-3">
+              {service.targetAudience.map((a, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm text-gray-700">
+                  <CheckCircle2 className="h-4 w-4 text-[#3D7A5C] shrink-0 mt-0.5" />
+                  <span className="leading-snug">{a}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── DELIVERABLES ───────── */}
+      <section id="deliverables" className="bg-[#F5F3EC] py-16 lg:py-20 px-4 sm:px-6 scroll-mt-32">
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="max-w-2xl">
+            <span className="section-label">Scope of assistance</span>
+            <h2 className="heading-lg mt-2">What we do for you</h2>
+          </div>
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {service.keyDeliverables.map((d, i) => (
+              <li key={i} className="dv-card p-6 flex gap-4 !transform-none">
+                <span className="h-9 w-9 rounded-xl bg-[#0F1B2D] text-white text-xs font-black flex items-center justify-center shrink-0">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="text-sm text-gray-700 leading-relaxed">{d}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ───────── MID CTA ───────── */}
+      <section className="px-4 sm:px-6 py-12 bg-white">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#3D7A5C] to-[#2F6249] text-white p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-green-900/10">
+          <div className="space-y-1.5 text-center md:text-left">
+            <h2 className="text-xl sm:text-2xl font-extrabold">Need help with {service.title.toLowerCase()}?</h2>
+            <p className="text-sm text-green-50/90 max-w-xl">Tell us about your situation and we will explain what is required and how we can help.</p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href={enquiryHref} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#0F1B2D] font-bold text-sm hover:bg-green-50 transition-colors">
+              Book a Consultation <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a href={tel} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border-2 border-white/60 text-white font-bold text-sm hover:bg-white/10 transition-colors">
+              <Phone className="h-4 w-4" /> Call Now
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── PROCESS ───────── */}
+      <section id="process" className="bg-white py-16 lg:py-20 px-4 sm:px-6 scroll-mt-32">
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="max-w-2xl">
+            <span className="section-label">Our process</span>
+            <h2 className="heading-lg mt-2">How we work with you</h2>
+          </div>
+          <ol className={`grid gap-5 sm:grid-cols-2 ${service.processSteps.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+            {service.processSteps.map((s, i) => (
+              <li key={i} className="relative dv-card p-6 !transform-none">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="h-10 w-10 rounded-full bg-[#3D7A5C] text-white font-black text-sm flex items-center justify-center shadow-md">{i + 1}</span>
+                  {i < service.processSteps.length - 1 && <span className="hidden lg:block flex-1 h-px bg-gradient-to-r from-[#3D7A5C]/50 to-transparent" aria-hidden="true" />}
+                </div>
+                <h3 className="font-bold text-base mb-1.5">{s.title}</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">{s.description}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ───────── DEADLINES ───────── */}
+      {hasNotes && (
+        <section id="deadlines" className="bg-[#FDF6E3] py-16 px-4 sm:px-6 scroll-mt-32 border-y border-[#C8A84B]/20">
+          <div className="max-w-5xl mx-auto grid md:grid-cols-[auto_1fr] gap-8 items-start">
+            <div className="h-14 w-14 rounded-2xl bg-[#B8943A] text-white flex items-center justify-center shadow-md">
+              <Calendar className="h-7 w-7" />
+            </div>
+            <div className="space-y-5">
+              <div>
+                <span className="section-label !text-[#8a6d22] before:!bg-[#B8943A]">Compliance considerations</span>
+                <h2 className="heading-lg mt-2">Key dates and rules to keep in mind</h2>
+              </div>
+              <ul className="space-y-3">
+                {service.complianceNotes.map((n, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm text-gray-800 leading-relaxed">
+                    <CheckCircle2 className="h-4 w-4 text-[#B8943A] shrink-0 mt-0.5" />
+                    <span>{n}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="flex items-start gap-2 text-xs text-gray-600 pt-1">
+                <Info className="h-4 w-4 shrink-0 mt-0.5" />
+                Dates and thresholds change with Finance Acts and government notifications. Please confirm the current position with us before relying on them.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ───────── FAQ ───────── */}
+      {hasFaqs && (
+        <section id="faq" className="bg-[#F5F3EC] py-16 lg:py-20 px-4 sm:px-6 scroll-mt-32">
+          <div className="max-w-7xl mx-auto grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
+            <div className="space-y-6 lg:sticky lg:top-40">
+              <div>
+                <span className="section-label">FAQ</span>
+                <h2 className="heading-lg mt-2">Common questions</h2>
+                <p className="text-sm text-gray-600 mt-3 leading-relaxed">
+                  General information only. For advice specific to your circumstances, please speak to us.
+                </p>
+              </div>
+              <div className="dv-card p-6 space-y-4 !transform-none">
+                <div className="flex items-center gap-2 font-bold text-sm"><HelpCircle className="h-5 w-5 text-[#3D7A5C]" /> Still have a question?</div>
+                <a href={tel} className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#3D7A5C]"><Phone className="h-4 w-4 text-[#3D7A5C]" /> {DEEVARS_FIRM_INFO.phonePrimary}</a>
+                <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#3D7A5C] break-all"><Mail className="h-4 w-4 text-[#3D7A5C] shrink-0" /> {DEEVARS_FIRM_INFO.emailPrimary}</a>
+                <Link href={enquiryHref} className="btn-green w-full justify-center">Send an Enquiry <ArrowRight className="h-4 w-4" /></Link>
+              </div>
+            </div>
+            <FaqAccordion items={service.faqs} includeSchema tone="light" />
+          </div>
+        </section>
+      )}
+
+      {/* ───────── RELATED ───────── */}
+      {related.length > 0 && (
+        <section className="bg-white py-16 lg:py-20 px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="section-label">Related services</span>
+                <h2 className="heading-lg mt-2">You may also need</h2>
+              </div>
+              <Link href="/services" className="text-sm font-bold text-[#3D7A5C] flex items-center gap-1.5 hover:gap-3 transition-all">
+                All services <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {related.map((r) => (
+                <ServiceCard key={r.id} service={r} variant="compact" />
               ))}
             </div>
           </div>
-        </aside>
+        </section>
+      )}
+
+      {/* ───────── FINAL CTA ───────── */}
+      <section className="px-4 sm:px-6 pb-16 bg-white">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-[#0F1B2D] overflow-hidden grid lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="p-8 sm:p-12 space-y-6 relative">
+            <div className="absolute -top-20 -left-20 h-64 w-64 rounded-full bg-[#3D7A5C]/25 blur-3xl" aria-hidden="true" />
+            <div className="relative space-y-5">
+              <span className="section-label !text-green-400 before:!bg-green-400">Let&apos;s talk</span>
+              <h2 className="heading-lg !text-white">Ready to get started with {service.title}?</h2>
+              <p className="text-sm text-slate-300 leading-relaxed max-w-md">
+                Call or write to us. We will understand your requirement and explain the next step.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Link href={enquiryHref} className="btn-green !px-7 !py-3.5">Book a Consultation <ArrowRight className="h-4 w-4" /></Link>
+                <a href={tel} className="btn-outline !border-white/30 !text-white hover:!bg-white/10 !px-7 !py-3.5"><Phone className="h-4 w-4" /> {DEEVARS_FIRM_INFO.phonePrimary}</a>
+              </div>
+              <p className="flex items-start gap-2 text-xs text-slate-400 pt-2"><MapPin className="h-4 w-4 shrink-0 mt-0.5 text-green-400" /> {DEEVARS_FIRM_INFO.registeredOffice}</p>
+            </div>
+          </div>
+          <div className="relative hidden lg:block min-h-[20rem]">
+            {image && <Image src={image} alt="" fill sizes="40vw" className="object-cover opacity-95" />}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1B2D] via-[#0F1B2D]/20 to-transparent" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── MOBILE STICKY CTA ───────── */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 p-3 flex gap-3">
+        <a href={tel} className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-[#0F1B2D] text-[#0F1B2D] font-bold text-sm">
+          <Phone className="h-4 w-4" /> Call
+        </a>
+        <Link href={enquiryHref} className="flex-[1.4] inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#3D7A5C] text-white font-bold text-sm">
+          Book Consultation <ArrowRight className="h-4 w-4" />
+        </Link>
       </div>
     </div>
   );

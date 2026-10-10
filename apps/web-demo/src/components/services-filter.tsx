@@ -7,7 +7,6 @@ import { ServiceCard } from '@/components/service-card';
 export function ServicesFilter({ services }: { services: ServiceItem[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
 
-  // Extract unique categories
   const categories = ['ALL', ...Array.from(new Set(services.map((s) => s.category)))];
 
   const filtered =
@@ -17,28 +16,27 @@ export function ServicesFilter({ services }: { services: ServiceItem[] }) {
 
   return (
     <div className="space-y-8">
-      {/* Category Pills Filter */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {categories.map((cat, idx) => {
+      <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filter services by category">
+        {categories.map((cat) => {
           const isSelected = selectedCategory === cat;
           return (
             <button
-              key={idx}
+              key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+              aria-pressed={isSelected}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
                 isSelected
-                  ? 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/20'
-                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                  ? 'bg-[#0F1B2D] text-white shadow-md'
+                  : 'bg-white border border-gray-200 text-gray-600 hover:border-[#3D7A5C] hover:text-[#3D7A5C]'
               }`}
             >
-              {cat === 'ALL' ? 'All Practice Areas' : cat}
+              {cat === 'ALL' ? `All Services (${services.length})` : cat}
             </button>
           );
         })}
       </div>
 
-      {/* Grid of Filtered Services */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((service) => (
           <ServiceCard key={service.id} service={service} />

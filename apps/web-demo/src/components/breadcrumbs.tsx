@@ -7,7 +7,13 @@ export interface BreadcrumbItem {
   url?: string;
 }
 
-export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+export function Breadcrumbs({
+  items,
+  tone = 'dark',
+}: {
+  items: BreadcrumbItem[];
+  tone?: 'dark' | 'light';
+}) {
   const schemaItems = [
     {
       '@type': 'ListItem',
@@ -23,6 +29,8 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
     })),
   ];
 
+  const light = tone === 'light';
+
   return (
     <>
       {/* Schema.org BreadcrumbList */}
@@ -37,12 +45,12 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         }}
       />
 
-      <nav aria-label="Breadcrumb" className="py-3 text-xs text-slate-400">
+      <nav aria-label="Breadcrumb" className={`py-3 text-xs ${light ? 'text-gray-500' : 'text-slate-400'}`}>
         <ol className="flex items-center flex-wrap gap-1.5">
           <li className="flex items-center">
             <Link
               href="/"
-              className="flex items-center gap-1 hover:text-amber-400 transition-colors"
+              className={`flex items-center gap-1 transition-colors ${light ? 'hover:text-[#3D7A5C]' : 'hover:text-amber-400'}`}
             >
               <Home className="h-3.5 w-3.5" />
               <span className="sr-only">Home</span>
@@ -53,16 +61,19 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
             const isLast = idx === items.length - 1;
             return (
               <li key={idx} className="flex items-center gap-1.5">
-                <ChevronRight className="h-3 w-3 text-slate-600 shrink-0" />
+                <ChevronRight className={`h-3 w-3 shrink-0 ${light ? 'text-gray-300' : 'text-slate-600'}`} />
                 {item.url && !isLast ? (
                   <Link
                     href={item.url}
-                    className="hover:text-amber-400 transition-colors"
+                    className={`transition-colors ${light ? 'hover:text-[#3D7A5C]' : 'hover:text-amber-400'}`}
                   >
                     {item.label}
                   </Link>
                 ) : (
-                  <span className="text-slate-200 font-medium line-clamp-1" aria-current="page">
+                  <span
+                    className={`font-medium line-clamp-1 ${light ? 'text-[#0F1B2D]' : 'text-slate-200'}`}
+                    aria-current="page"
+                  >
                     {item.label}
                   </span>
                 )}
