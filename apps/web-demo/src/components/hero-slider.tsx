@@ -126,7 +126,7 @@ export function HeroSlider() {
     touchX.current = null;
   };
 
-  const current = SLIDES[index];
+  const s = SLIDES[index] || SLIDES[0];
 
   return (
     <section
@@ -140,29 +140,34 @@ export function HeroSlider() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* ── Background Subtle Light Gradient Atmosphere ── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {/* ── Background Animated Flowing Gradient Mesh & Orbs ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        {/* Animated Gradient Orb 1: Vibrant Brand Green #66AC4C (Top-Right) */}
         <div
-          className={`absolute -top-32 -right-32 w-[34rem] h-[34rem] rounded-full blur-3xl transition-all duration-1000 bg-gradient-to-br ${current.grad} opacity-70`}
+          className="absolute -top-24 -right-16 w-[38rem] h-[38rem] rounded-full blur-3xl bg-gradient-to-br from-[#66AC4C]/35 via-emerald-400/25 to-transparent anim-orb-1 opacity-90 pointer-events-none"
         />
+        {/* Animated Gradient Orb 2: Deep Navy #023C6C (Bottom-Left) */}
         <div
-          className="absolute -bottom-24 -left-24 w-[28rem] h-[28rem] rounded-full blur-3xl bg-gradient-to-tr from-[#023C6C]/5 via-[#66AC4C]/5 to-transparent opacity-60"
+          className="absolute -bottom-28 -left-20 w-[34rem] h-[34rem] rounded-full blur-3xl bg-gradient-to-tr from-[#023C6C]/25 via-sky-500/15 to-transparent anim-orb-2 opacity-85 pointer-events-none"
         />
-        <div className="absolute inset-0 dot-grid opacity-30" />
+        {/* Animated Gradient Orb 3: Center-Right Dynamic Glow */}
+        <div
+          className="absolute top-1/4 right-1/4 w-[28rem] h-[28rem] rounded-full blur-3xl bg-gradient-to-r from-[#EDF7EA] via-[#66AC4C]/20 to-transparent anim-orb-3 opacity-95 pointer-events-none"
+        />
+        {/* Subtle radial white diffusion */}
+        <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/40 to-white/70 pointer-events-none" />
+        <div className="absolute inset-0 dot-grid opacity-35 pointer-events-none" />
       </div>
 
       {/* ── Main Slider Viewport ── */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[26rem] lg:min-h-[28rem] flex items-center py-10 lg:py-14">
-        {(() => {
-          const s = SLIDES[index] || SLIDES[0];
-          return (
-            <div
-              key={s.key}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
-              className="w-full grid lg:grid-cols-[1.2fr_0.8fr] gap-8 xl:gap-12 items-center hs-active"
-            >
+        <div
+          key={s.key}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
+          className="w-full grid lg:grid-cols-[1.2fr_0.8fr] gap-8 xl:gap-12 items-center hs-active"
+        >
               {/* Left Column: Clean, High-Converting Content */}
               <div className="space-y-4 max-w-2xl relative z-10">
                 <div className="hs-item inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/35 shadow-sm">
@@ -502,8 +507,6 @@ export function HeroSlider() {
                 </div>
               </div>
             </div>
-          );
-        })()}
       </div>
 
       {/* ── Slide Navigation Controls - Compact, Accessible Bar ── */}
