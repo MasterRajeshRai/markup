@@ -34,22 +34,22 @@ export default async function ArticlesPage() {
   const articles = await cmsClient.getArticles();
 
   return (
-    <div className="bg-[#FAFAF6] text-[#023C6C] min-h-screen">
+    <div className="bg-[#F8F9FE] text-[#1e1045] min-h-screen">
       {/* Hero Header */}
-      <section className="bg-[#F5F3EC] relative overflow-hidden border-b border-gray-200">
-        <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" />
+      <section className="bg-white relative overflow-hidden border-b border-purple-100">
+        <div className="absolute inset-0 dot-grid opacity-30 pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative pt-4 pb-14 sm:pb-16 space-y-6">
           <Breadcrumbs tone="light" items={[{ label: 'Insights & Updates' }]} />
 
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/40">
-              <BookOpen className="h-3.5 w-3.5 text-[#66AC4C]" />
-              <span>Statutory & Practice Analysis</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/30">
+              <BookOpen className="h-3.5 w-3.5 text-[#3f37c9]" />
+              <span>Statutory &amp; Practice Analysis</span>
             </div>
 
-            <h1 className="heading-xl">
-              Insights, Circulars &{' '}
-              <span className="text-[#66AC4C]">Compliance Guides</span>
+            <h1 className="heading-xl font-display">
+              Insights, Circulars &amp;{' '}
+              <span className="text-[#3f37c9] block mt-1">Compliance Guides</span>
             </h1>
 
             <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
@@ -68,25 +68,25 @@ export default async function ArticlesPage() {
             return (
               <article
                 key={art.id}
-                className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-7 flex flex-col justify-between group hover:border-[#66AC4C] hover:shadow-xl transition-all duration-300 relative overflow-hidden"
+                className="bg-white border border-purple-100 rounded-3xl p-6 sm:p-7 flex flex-col justify-between group hover:border-[#3f37c9]/50 hover:shadow-xl transition-all duration-300 relative overflow-hidden"
               >
                 {/* Decorative top accent line on hover */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#023C6C] to-[#66AC4C] opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] opacity-0 group-hover:opacity-100 transition-opacity" />
 
                 <div className="space-y-4">
                   {/* Category & Read Time */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase px-3 py-1 rounded-full bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/30">
+                    <span className="text-[11px] font-bold uppercase px-3 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/25">
                       {art.category || 'Tax Advisory'}
                     </span>
                     <span className="text-xs text-gray-500 font-mono flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-[#66AC4C]" />
+                      <Clock className="h-3.5 w-3.5 text-[#3f37c9]" />
                       <span>{art.readTime || 5} min read</span>
                     </span>
                   </div>
 
                   {/* Article Title */}
-                  <h2 className="text-lg sm:text-xl font-bold text-[#023C6C] group-hover:text-[#66AC4C] transition-colors leading-snug line-clamp-2">
+                  <h2 className="text-lg sm:text-xl font-bold text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors leading-snug line-clamp-2 font-display">
                     <Link href={`/articles/${art.slug}`} className="focus:outline-none">
                       {art.title}
                     </Link>
@@ -100,10 +100,10 @@ export default async function ArticlesPage() {
                   {/* Taxonomy Tags */}
                   {art.taxonomies && art.taxonomies.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {art.taxonomies.map((t) => (
+                      {art.taxonomies.map((t: any) => (
                         <span
                           key={t.id}
-                          className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 border border-gray-200"
+                          className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100"
                         >
                           #{t.name}
                         </span>
@@ -113,10 +113,10 @@ export default async function ArticlesPage() {
                 </div>
 
                 {/* Footer Meta & Author Info */}
-                <div className="pt-6 mt-6 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                <div className="pt-6 mt-6 border-t border-purple-50 flex items-center justify-between text-xs text-gray-500">
                   <div className="flex items-center gap-2.5">
                     {avatar ? (
-                      <div className="relative h-9 w-9 rounded-full overflow-hidden border-2 border-[#66AC4C]/40 shrink-0">
+                      <div className="relative h-9 w-9 rounded-full overflow-hidden border-2 border-[#3f37c9]/40 shrink-0">
                         <Image
                           src={avatar}
                           alt={art.byline}
@@ -126,12 +126,12 @@ export default async function ArticlesPage() {
                         />
                       </div>
                     ) : (
-                      <div className="h-9 w-9 rounded-full bg-[#EDF7EA] border border-[#66AC4C]/40 flex items-center justify-center font-bold text-xs text-[#023C6C] shrink-0">
+                      <div className="h-9 w-9 rounded-full bg-[#EDE9FE] border border-[#3f37c9]/30 flex items-center justify-center font-bold text-xs text-[#3a0ca3] shrink-0">
                         {art.byline.slice(0, 2).toUpperCase()}
                       </div>
                     )}
                     <div className="leading-tight">
-                      <span className="text-[#023C6C] font-semibold block">{art.byline}</span>
+                      <span className="text-[#1e1045] font-bold block">{art.byline}</span>
                       <span className="text-[10px] text-gray-500">{art.authorRole || 'Deevars Practice'}</span>
                     </div>
                   </div>
@@ -150,17 +150,17 @@ export default async function ArticlesPage() {
         </div>
 
         {/* Notice & Disclaimer Box */}
-        <div className="p-6 rounded-2xl bg-[#F5F3EC] border border-[#66AC4C]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-6 rounded-2xl bg-white border border-purple-100 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="h-5 w-5 text-[#66AC4C] shrink-0 mt-0.5" />
+            <ShieldCheck className="h-5 w-5 text-[#3a0ca3] shrink-0 mt-0.5" />
             <p className="text-xs text-gray-600 leading-relaxed max-w-2xl">
-              <strong className="text-[#023C6C]">ICAI Professional Compliance Note: </strong>
+              <strong className="text-[#1e1045]">ICAI Professional Compliance Note: </strong>
               The articles published on this platform are compiled strictly for academic, informational, and statutory awareness purposes. They do not constitute formal legal or tax opinions.
             </p>
           </div>
           <Link
             href="/contact"
-            className="btn-green !text-xs !px-5 !py-2.5 whitespace-nowrap shrink-0"
+            className="btn-primary !text-xs !px-5 !py-2.5 whitespace-nowrap shrink-0"
           >
             Submit an Enquiry <ArrowRight className="h-3.5 w-3.5" />
           </Link>

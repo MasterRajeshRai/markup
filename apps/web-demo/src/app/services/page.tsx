@@ -37,18 +37,18 @@ export default async function ServicesPage() {
     .slice(0, 3);
 
   return (
-    <div className="bg-[#FAFAF6] text-[#023C6C]">
+    <div className="bg-[#F8F9FE] text-[#1e1045]">
       {/* HERO */}
-      <section className="bg-[#F5F3EC] relative overflow-hidden">
-        <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" />
+      <section className="bg-white border-b border-purple-100 relative overflow-hidden">
+        <div className="absolute inset-0 dot-grid opacity-30 pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <Breadcrumbs tone="light" items={[{ label: 'Services' }]} />
           <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center pt-6 pb-16 lg:pb-20">
             <div className="space-y-6">
               <span className="section-label">Our Services</span>
-              <h1 className="heading-xl">
+              <h1 className="heading-xl font-display">
                 Tax, audit and compliance,{' '}
-                <span className="text-[#66AC4C]">under one roof</span>
+                <span className="text-[#3f37c9] block mt-1">under one roof</span>
               </h1>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
                 From return filing to statutory audit, Deevars supports individuals, startups and
@@ -56,7 +56,7 @@ export default async function ServicesPage() {
                 who it is for and how we work.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/contact" className="btn-green !px-7 !py-3.5">
+                <Link href="/contact" className="btn-primary !px-7 !py-3.5">
                   Book a Consultation <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`} className="btn-outline !px-7 !py-3.5">
@@ -70,7 +70,7 @@ export default async function ServicesPage() {
               {heroImages.map((img, i) => (
                 <div
                   key={img.slug}
-                  className="absolute rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-white"
+                  className="absolute rounded-2xl overflow-hidden shadow-2xl border-4 border-white bg-purple-50"
                   style={{
                     width: i === 0 ? '62%' : '52%',
                     aspectRatio: '4 / 3',
@@ -93,29 +93,29 @@ export default async function ServicesPage() {
         <div className="max-w-7xl mx-auto space-y-10">
           <div className="text-center max-w-2xl mx-auto">
             <span className="section-label">Practice Areas</span>
-            <h2 className="heading-lg mt-2">Find the service you need</h2>
+            <h2 className="heading-lg mt-2 font-display">Find the service you need</h2>
           </div>
           <ServicesFilter services={services} />
         </div>
       </section>
 
       {/* PROCESS */}
-      <section className="bg-white py-16 px-4 sm:px-6 border-y border-gray-100">
+      <section className="bg-white py-16 px-4 sm:px-6 border-y border-purple-100">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="section-label">How it works</span>
-            <h2 className="heading-lg mt-2">Getting started is simple</h2>
+            <h2 className="heading-lg mt-2 font-display">Getting started is simple</h2>
           </div>
           <ol className="grid md:grid-cols-3 gap-6">
             {STEPS.map((s, i) => {
               const Icon = s.icon;
               return (
                 <li key={s.title} className="dv-card p-7 relative">
-                  <span className="absolute top-5 right-6 text-5xl font-black text-gray-100 select-none leading-none">0{i + 1}</span>
-                  <div className="h-12 w-12 rounded-2xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#66AC4C] mb-4">
+                  <span className="absolute top-5 right-6 text-5xl font-black text-purple-100 select-none leading-none font-display">0{i + 1}</span>
+                  <div className="h-12 w-12 rounded-2xl bg-[#EDE9FE] border border-purple-100 flex items-center justify-center text-[#3a0ca3] mb-4">
                     <Icon className="h-6 w-6" />
                   </div>
-                  <h3 className="font-bold text-lg mb-1.5">{s.title}</h3>
+                  <h3 className="font-bold text-lg mb-1.5 font-display">{s.title}</h3>
                   <p className="text-sm text-gray-600 leading-relaxed">{s.desc}</p>
                 </li>
               );
@@ -126,27 +126,27 @@ export default async function ServicesPage() {
 
       {/* CTA */}
       <section className="py-16 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-[#023C6C] p-8 sm:p-12 relative overflow-hidden">
-          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#66AC4C]/30 blur-3xl" aria-hidden="true" />
+        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#1e1045] p-8 sm:p-12 relative overflow-hidden shadow-2xl">
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#3f37c9]/30 blur-3xl" aria-hidden="true" />
           <div className="relative grid lg:grid-cols-2 gap-10 items-center">
             <div className="space-y-5">
-              <span className="section-label !text-green-400 before:!bg-green-400">Not sure where to start?</span>
-              <h2 className="heading-lg !text-white">Tell us your requirement and we will point you to the right service.</h2>
-              <p className="text-sm text-slate-300 leading-relaxed max-w-md">
+              <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#3f37c9]">Not sure where to start?</span>
+              <h2 className="heading-lg !text-white font-display">Tell us your requirement and we will point you to the right service.</h2>
+              <p className="text-sm text-purple-200/80 leading-relaxed max-w-md">
                 If your needs span several areas, we can scope a combined engagement for you.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/contact" className="btn-green">Request a Consultation <ArrowRight className="h-4 w-4" /></Link>
-                <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="btn-outline !border-white/30 !text-white hover:!bg-white/10">
+                <Link href="/contact" className="btn-primary">Request a Consultation <ArrowRight className="h-4 w-4" /></Link>
+                <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="btn-outline !border-white/30 !text-white !bg-transparent hover:!bg-white/10">
                   <Mail className="h-4 w-4" /> Email Us
                 </a>
               </div>
             </div>
-            <ul className="space-y-4 text-sm text-slate-300">
-              <li className="flex gap-3"><Phone className="h-4 w-4 text-green-400 mt-0.5" /> {DEEVARS_FIRM_INFO.phonePrimary} · {DEEVARS_FIRM_INFO.phoneLandline}</li>
-              <li className="flex gap-3"><Mail className="h-4 w-4 text-green-400 mt-0.5" /> {DEEVARS_FIRM_INFO.emailPrimary}</li>
-              <li className="flex gap-3"><MapPin className="h-4 w-4 text-green-400 mt-0.5" /> {DEEVARS_FIRM_INFO.registeredOffice}</li>
-              <li className="flex gap-3"><Clock className="h-4 w-4 text-green-400 mt-0.5" /> {DEEVARS_FIRM_INFO.workingHours}</li>
+            <ul className="space-y-4 text-sm text-purple-200/90">
+              <li className="flex gap-3"><Phone className="h-4 w-4 text-[#4cc9f0] mt-0.5" /> {DEEVARS_FIRM_INFO.phonePrimary} · {DEEVARS_FIRM_INFO.phoneLandline}</li>
+              <li className="flex gap-3"><Mail className="h-4 w-4 text-[#4cc9f0] mt-0.5" /> {DEEVARS_FIRM_INFO.emailPrimary}</li>
+              <li className="flex gap-3"><MapPin className="h-4 w-4 text-[#4cc9f0] mt-0.5" /> {DEEVARS_FIRM_INFO.registeredOffice}</li>
+              <li className="flex gap-3"><Clock className="h-4 w-4 text-[#4cc9f0] mt-0.5" /> {DEEVARS_FIRM_INFO.workingHours}</li>
             </ul>
           </div>
         </div>

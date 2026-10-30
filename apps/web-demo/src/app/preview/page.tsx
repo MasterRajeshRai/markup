@@ -14,8 +14,8 @@ export default async function PreviewPage({
 
   if (!token || !entryId) {
     return (
-      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-3 bg-[#FAFAF6] min-h-screen">
-        <h1 className="text-xl font-bold text-[#023C6C]">Missing Preview Credentials</h1>
+      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-3 bg-[#F8F9FE] min-h-screen">
+        <h1 className="text-xl font-bold text-[#1e1045] font-display">Missing Preview Credentials</h1>
         <p className="text-xs text-gray-500">A signed preview token and entryId parameter are required.</p>
       </div>
     );
@@ -33,8 +33,8 @@ export default async function PreviewPage({
 
   if (!entry) {
     return (
-      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-3 bg-[#FAFAF6] min-h-screen">
-        <h1 className="text-xl font-bold text-red-600">Invalid or Expired Preview Token</h1>
+      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-3 bg-[#F8F9FE] min-h-screen">
+        <h1 className="text-xl font-bold text-red-600 font-display">Invalid or Expired Preview Token</h1>
         <p className="text-xs text-gray-500">{errorMsg || 'The preview token has expired or is invalid.'}</p>
       </div>
     );
@@ -43,9 +43,9 @@ export default async function PreviewPage({
   const blocks = Array.isArray(entry.blocks) ? entry.blocks : [];
 
   return (
-    <div className="bg-[#FAFAF6] text-[#023C6C] min-h-screen pb-20">
+    <div className="bg-[#F8F9FE] text-[#1e1045] min-h-screen pb-20">
       {/* Top Preview Banner */}
-      <div className="sticky top-16 z-30 bg-[#66AC4C] text-white px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-md">
+      <div className="sticky top-16 z-30 bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] text-white px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-md">
         <span>PREVIEW MODE — Viewing unpublished draft (Version {entry.currentVersion || 1})</span>
         <span className="font-mono text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">
           Status: {entry.status}

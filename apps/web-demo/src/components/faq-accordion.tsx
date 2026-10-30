@@ -54,7 +54,7 @@ export function FaqAccordion({
             key={idx}
             className={
               light
-                ? `rounded-2xl border bg-white overflow-hidden transition-all ${isOpen ? 'border-[#66AC4C]/40 shadow-md' : 'border-gray-200 hover:border-gray-300'}`
+                ? `rounded-2xl border bg-white overflow-hidden transition-all ${isOpen ? 'border-[#3f37c9]/40 shadow-md' : 'border-purple-100 hover:border-purple-200'}`
                 : 'rounded-2xl border border-slate-800 bg-[#0b132b]/60 overflow-hidden transition-colors hover:border-slate-700'
             }
           >
@@ -62,17 +62,17 @@ export function FaqAccordion({
               type="button"
               onClick={() => toggle(idx)}
               className={`w-full p-5 text-left flex items-center justify-between gap-4 focus:outline-none focus-visible:ring-2 ${
-                light ? 'focus-visible:ring-[#66AC4C]' : 'focus-visible:ring-amber-400'
+                light ? 'focus-visible:ring-[#3f37c9]' : 'focus-visible:ring-amber-400'
               }`}
               aria-expanded={isOpen}
               aria-controls={panelId}
             >
-              <span className={`font-bold text-sm sm:text-base ${light ? 'text-[#023C6C]' : 'text-white'}`}>
+              <span className={`font-bold text-sm sm:text-base font-display ${light ? 'text-[#1e1045]' : 'text-white'}`}>
                 {item.question}
               </span>
               <ChevronDown
                 className={`h-5 w-5 shrink-0 transition-transform duration-200 ${
-                  light ? 'text-[#66AC4C]' : 'text-amber-400'
+                  light ? 'text-[#3f37c9]' : 'text-amber-400'
                 } ${isOpen ? 'rotate-180' : ''}`}
               />
             </button>

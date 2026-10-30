@@ -50,7 +50,7 @@ export function Breadcrumbs({
           <li className="flex items-center">
             <Link
               href="/"
-              className={`flex items-center gap-1 transition-colors ${light ? 'hover:text-[#66AC4C]' : 'hover:text-amber-400'}`}
+              className={`flex items-center gap-1 transition-colors ${light ? 'hover:text-[#3a0ca3]' : 'hover:text-amber-400'}`}
             >
               <Home className="h-3.5 w-3.5" />
               <span className="sr-only">Home</span>
@@ -65,13 +65,13 @@ export function Breadcrumbs({
                 {item.url && !isLast ? (
                   <Link
                     href={item.url}
-                    className={`transition-colors ${light ? 'hover:text-[#66AC4C]' : 'hover:text-amber-400'}`}
+                    className={`transition-colors ${light ? 'hover:text-[#3a0ca3]' : 'hover:text-amber-400'}`}
                   >
                     {item.label}
                   </Link>
                 ) : (
                   <span
-                    className={`font-medium line-clamp-1 ${light ? 'text-[#023C6C]' : 'text-slate-200'}`}
+                    className={`font-medium line-clamp-1 ${light ? 'text-[#1e1045]' : 'text-slate-200'}`}
                     aria-current="page"
                   >
                     {item.label}

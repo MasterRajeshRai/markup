@@ -27,7 +27,7 @@ export function ServiceCard({
   return (
     <article className="dv-card overflow-hidden flex flex-col h-full group">
       {/* Illustration */}
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] bg-[#F5F3EC] overflow-hidden">
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] bg-purple-50 overflow-hidden">
         {image ? (
           <Image
             src={image}
@@ -37,21 +37,21 @@ export function ServiceCard({
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#E8F4EE] to-[#C5E0D2]">
-            <Icon className="h-16 w-16 text-[#66AC4C]" strokeWidth={1.25} />
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#EDE9FE] to-purple-100">
+            <Icon className="h-16 w-16 text-[#3a0ca3]" strokeWidth={1.25} />
           </div>
         )}
-        <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/90 text-[#66AC4C] shadow-sm">
+        <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-[#3a0ca3] border border-purple-100 shadow-sm">
           {service.category}
         </span>
       </Link>
 
       <div className="p-6 flex flex-col flex-1">
         <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#66AC4C] shrink-0 group-hover:bg-[#66AC4C] group-hover:text-white transition-colors">
+          <div className="h-10 w-10 rounded-xl bg-[#EDE9FE] border border-purple-100 flex items-center justify-center text-[#3a0ca3] shrink-0 group-hover:bg-[#3a0ca3] group-hover:text-white transition-all">
             <Icon className="h-5 w-5" />
           </div>
-          <h3 className="text-lg font-bold text-[#023C6C] group-hover:text-[#66AC4C] transition-colors leading-snug">
+          <h3 className="text-lg font-bold text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors leading-snug font-display">
             <Link href={href} className="after:absolute after:inset-0 after:content-[''] focus:outline-none">
               {service.title}
             </Link>
@@ -63,10 +63,10 @@ export function ServiceCard({
         </p>
 
         {variant === 'full' && service.keyDeliverables?.length > 0 && (
-          <ul className="mt-4 pt-4 border-t border-gray-100 space-y-2 text-xs text-gray-700">
+          <ul className="mt-4 pt-4 border-t border-purple-50 space-y-2 text-xs text-gray-700">
             {service.keyDeliverables.slice(0, 3).map((item, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C] shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] shrink-0 mt-0.5" />
                 <span className="line-clamp-1">{item}</span>
               </li>
             ))}
@@ -74,13 +74,13 @@ export function ServiceCard({
         )}
 
         <div className="mt-auto pt-5 flex items-center justify-between relative z-10">
-          <span className="text-xs font-bold text-[#66AC4C] flex items-center gap-1.5">
+          <span className="text-xs font-bold text-[#3a0ca3] flex items-center gap-1.5 group-hover:text-[#3f37c9]">
             Explore service
             <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
           </span>
           <Link
             href={`/contact?service=${encodeURIComponent(service.title)}`}
-            className="text-[11px] font-bold text-white bg-[#023C6C] hover:bg-[#66AC4C] px-3 py-1.5 rounded-lg transition-colors relative z-20"
+            className="text-[11px] font-bold text-white bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] hover:from-[#31098e] hover:to-[#352ea8] px-3.5 py-1.5 rounded-lg transition-all shadow-sm relative z-20"
           >
             Enquire
           </Link>

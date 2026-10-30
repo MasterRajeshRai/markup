@@ -85,14 +85,14 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const blocks = Array.isArray(article.blocks) ? article.blocks : [];
 
   return (
-    <div className="bg-[#FAFAF6] text-[#023C6C] min-h-screen">
+    <div className="bg-[#F8F9FE] text-[#1e1045] min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
 
       {/* Hero Header */}
-      <section className="bg-[#F5F3EC] border-b border-gray-200">
+      <section className="bg-white border-b border-purple-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-10 space-y-6">
           <Breadcrumbs
             tone="light"
@@ -104,27 +104,27 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-semibold uppercase px-3 py-1 rounded-full bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/40">
+              <span className="text-xs font-bold uppercase px-3 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/30">
                 {article.category || 'Tax Advisory'}
               </span>
               <span className="text-xs text-gray-500 font-mono flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#66AC4C]" />
+                <Clock className="h-3.5 w-3.5 text-[#3f37c9]" />
                 <span>{article.readTime || 5} min read</span>
               </span>
             </div>
 
-            <h1 className="heading-xl leading-[1.25]">
+            <h1 className="heading-xl leading-[1.25] font-display">
               {article.title}
             </h1>
 
-            <p className="text-base sm:text-lg text-gray-700 leading-relaxed font-serif italic border-l-4 border-[#66AC4C] pl-4 py-1 bg-white/50 rounded-r-xl">
+            <p className="text-base sm:text-lg text-gray-700 leading-relaxed font-serif italic border-l-4 border-[#3a0ca3] pl-4 py-1 bg-purple-50/50 rounded-r-xl">
               {article.summary}
             </p>
 
-            <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200/80">
+            <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-purple-100">
               <div className="flex items-center gap-3">
                 {authorAvatar ? (
-                  <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-[#66AC4C] shrink-0 shadow-sm">
+                  <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-[#3a0ca3] shrink-0 shadow-sm">
                     <Image
                       src={authorAvatar}
                       alt={article.byline}
@@ -134,17 +134,17 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     />
                   </div>
                 ) : (
-                  <div className="h-12 w-12 rounded-full bg-[#EDF7EA] border-2 border-[#66AC4C]/40 flex items-center justify-center font-bold text-sm text-[#023C6C] shrink-0">
+                  <div className="h-12 w-12 rounded-full bg-[#EDE9FE] border-2 border-[#3f37c9]/40 flex items-center justify-center font-bold text-sm text-[#3a0ca3] shrink-0">
                     {article.byline.slice(0, 2).toUpperCase()}
                   </div>
                 )}
                 <div>
-                  <span className="font-bold text-[#023C6C] block text-sm">{article.byline}</span>
+                  <span className="font-bold text-[#1e1045] block text-sm font-display">{article.byline}</span>
                   <span className="text-gray-500 text-xs">{article.authorRole}</span>
                 </div>
               </div>
 
-              <div className="font-mono text-xs text-gray-500 bg-white px-3 py-1 rounded-full border border-gray-200">
+              <div className="font-mono text-xs text-gray-500 bg-[#F8F9FE] px-3.5 py-1 rounded-full border border-purple-100">
                 Published:{' '}
                 {new Date(article.publishedAt).toLocaleDateString('en-IN', {
                   month: 'long',
@@ -167,10 +167,10 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         </article>
 
         {/* Professional Advisory Disclaimer */}
-        <div className="p-6 rounded-2xl bg-[#F5F3EC] border border-[#66AC4C]/30 text-xs text-gray-600 leading-relaxed space-y-2">
-          <div className="flex items-center gap-2 text-[#023C6C] font-bold text-sm">
-            <ShieldCheck className="h-4 w-4 text-[#66AC4C]" />
-            <span>Statutory Notice & Professional Disclaimer</span>
+        <div className="p-6 rounded-2xl bg-white border border-purple-100 shadow-sm text-xs text-gray-600 leading-relaxed space-y-2">
+          <div className="flex items-center gap-2 text-[#1e1045] font-bold text-sm">
+            <ShieldCheck className="h-4 w-4 text-[#3a0ca3]" />
+            <span>Statutory Notice &amp; Professional Disclaimer</span>
           </div>
           <p>
             The views and interpretations expressed in this article are intended strictly for educational and informational purposes under the Chartered Accountants Act 1949 and do not constitute formal legal or tax counsel. Readers must evaluate their specific circumstances with a qualified Chartered Accountant before acting on these principles.
@@ -178,17 +178,17 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         </div>
 
         {/* Author Card & CTA */}
-        <div className="p-8 sm:p-10 rounded-3xl bg-[#023C6C] text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-72 h-72 bg-[#66AC4C]/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#1e1045] text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-72 h-72 bg-[#3f37c9]/25 rounded-full blur-2xl pointer-events-none" />
           <div className="space-y-2 text-center sm:text-left relative z-10">
-            <h3 className="font-bold text-lg sm:text-xl text-white">Have Questions on This Topic?</h3>
-            <p className="text-xs sm:text-sm text-gray-200 max-w-md leading-relaxed">
+            <h3 className="font-black text-lg sm:text-xl text-white font-display">Have Questions on This Topic?</h3>
+            <p className="text-xs sm:text-sm text-purple-200/80 max-w-md leading-relaxed">
               Connect with CA Deepesh Varshney and our practice team to discuss how these regulatory provisions apply to your personal tax profile or corporate entity.
             </p>
           </div>
           <Link
             href="/contact"
-            className="btn-green !px-7 !py-3.5 !text-sm whitespace-nowrap shrink-0 shadow-lg shadow-[#66AC4C]/30 relative z-10"
+            className="btn-primary !px-7 !py-3.5 !text-sm whitespace-nowrap shrink-0 relative z-10"
           >
             Book a Practice Discussion
           </Link>
@@ -196,10 +196,10 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
         {/* Related Articles */}
         {relatedArticles.length > 0 && (
-          <section className="space-y-6 pt-8 border-t border-gray-200">
+          <section className="space-y-6 pt-8 border-t border-purple-100">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-xl text-[#023C6C]">Related Practice Insights</h3>
-              <Link href="/articles" className="text-xs font-semibold text-[#66AC4C] hover:text-[#023C6C] flex items-center gap-1">
+              <h3 className="font-bold text-xl text-[#1e1045] font-display">Related Practice Insights</h3>
+              <Link href="/articles" className="text-xs font-bold text-[#3a0ca3] hover:text-[#3f37c9] flex items-center gap-1">
                 View All Insights <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -208,17 +208,17 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 <Link
                   key={rel.id}
                   href={`/articles/${rel.slug}`}
-                  className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col justify-between group hover:border-[#66AC4C] hover:shadow-md transition-all"
+                  className="bg-white border border-purple-100 rounded-2xl p-6 flex flex-col justify-between group hover:border-[#3f37c9]/50 hover:shadow-md transition-all"
                 >
                   <div className="space-y-2">
-                    <span className="text-[10px] font-semibold uppercase text-[#66AC4C] font-mono px-2 py-0.5 rounded bg-[#EDF7EA]">
+                    <span className="text-[10px] font-bold uppercase text-[#3a0ca3] font-mono px-2 py-0.5 rounded bg-[#EDE9FE]">
                       {rel.category}
                     </span>
-                    <h4 className="font-bold text-base text-[#023C6C] group-hover:text-[#66AC4C] transition-colors line-clamp-2 leading-snug">
+                    <h4 className="font-bold text-base text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors line-clamp-2 leading-snug font-display">
                       {rel.title}
                     </h4>
                   </div>
-                  <div className="pt-4 mt-3 border-t border-gray-100 text-xs text-[#66AC4C] flex items-center gap-1 font-semibold">
+                  <div className="pt-4 mt-3 border-t border-purple-50 text-xs text-[#3a0ca3] flex items-center gap-1 font-bold group-hover:text-[#3f37c9]">
                     <span>Read Full Article</span>
                     <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>

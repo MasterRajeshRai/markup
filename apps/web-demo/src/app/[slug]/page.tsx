@@ -49,7 +49,7 @@ export default async function DynamicCMSPage({ params }: PageProps) {
   const blocks = Array.isArray(page.blocks) ? page.blocks : [];
 
   return (
-    <main className="bg-[#FAFAF6] text-[#023C6C] min-h-screen">
+    <main className="bg-[#F8F9FE] text-[#1e1045] min-h-screen">
       {/* Schema.org WebPage structured data */}
       <script
         type="application/ld+json"

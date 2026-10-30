@@ -13,22 +13,22 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-[#FAFAF6] text-[#023C6C] min-h-screen">
+    <div className="bg-[#F8F9FE] text-[#1e1045] min-h-screen">
       {/* Header */}
-      <section className="bg-[#F5F3EC] border-b border-gray-200">
+      <section className="bg-white border-b border-purple-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-12 space-y-6">
           <Breadcrumbs tone="light" items={[{ label: 'Terms of Use' }]} />
 
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/40">
-              <FileText className="h-3.5 w-3.5 text-[#66AC4C]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/30">
+              <FileText className="h-3.5 w-3.5 text-[#3f37c9]" />
               <span>Practice Guidelines</span>
             </div>
-            <h1 className="heading-xl">
-              Terms of Website Use & Professional Guidelines
+            <h1 className="heading-xl font-display">
+              Terms of Website Use &amp; Professional Guidelines
             </h1>
             <p className="text-xs font-mono text-gray-500">
-              Deepesh Varshney & Co., Chartered Accountants • FRN: {DEEVARS_FIRM_INFO.frn}
+              Deepesh Varshney &amp; Co., Chartered Accountants • FRN: {DEEVARS_FIRM_INFO.frn}
             </p>
           </div>
         </div>
@@ -36,22 +36,22 @@ export default function TermsPage() {
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-        <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-10 space-y-8 text-gray-700 leading-relaxed text-sm">
+        <div className="bg-white border border-purple-100 rounded-3xl p-6 sm:p-10 space-y-8 text-gray-700 leading-relaxed text-sm shadow-sm">
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
               1. Acceptance of Terms
             </h2>
             <p>
-              By accessing or browsing this website (<a href="https://deevars.com" className="text-[#023C6C] font-semibold underline">https://deevars.com</a>), you acknowledge that you have read, understood, and agreed to be bound by these Terms of Use and the statutory regulatory guidelines issued by the Institute of Chartered Accountants of India (ICAI). If you do not agree with these terms, you should discontinue use of the website immediately.
+              By accessing or browsing this website (<a href="https://deevars.com" className="text-[#3a0ca3] font-bold underline">https://deevars.com</a>), you acknowledge that you have read, understood, and agreed to be bound by these Terms of Use and the statutory regulatory guidelines issued by the Institute of Chartered Accountants of India (ICAI). If you do not agree with these terms, you should discontinue use of the website immediately.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
               2. Informational Character — No Client Relationship Formed
             </h2>
             <p>
-              All content, articles, statutory tax summaries, calculators, and explainers published on this website are provided strictly for general informational and educational purposes. Transmission, receipt, or browsing of information on this website does not create a Chartered Accountant-client relationship between you and Deepesh Varshney & Co.
+              All content, articles, statutory tax summaries, calculators, and explainers published on this website are provided strictly for general informational and educational purposes. Transmission, receipt, or browsing of information on this website does not create a Chartered Accountant-client relationship between you and Deepesh Varshney &amp; Co.
             </p>
             <p>
               A formal professional relationship is established solely upon mutual execution of a formal Letter of Engagement outlining the specific scope of services, statutory responsibilities, and agreed professional consideration.
@@ -59,26 +59,26 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
               3. Not a Substitute for Professional Counsel
             </h2>
             <p>
-              Tax laws, GST notifications, and corporate regulations in India change frequently through circulars and judicial precedents. Generic information on this website should never be acted upon without obtaining personalized professional counsel tailored to your specific financial and legal facts. Deepesh Varshney & Co. expressly disclaims any liability for actions taken or omitted based on any content on this website.
+              Tax laws, GST notifications, and corporate regulations in India change frequently through circulars and judicial precedents. Generic information on this website should never be acted upon without obtaining personalized professional counsel tailored to your specific financial and legal facts. Deepesh Varshney &amp; Co. expressly disclaims any liability for actions taken or omitted based on any content on this website.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
               4. Intellectual Property Rights
             </h2>
             <p>
-              All original editorial articles, infographics, branding marks, and proprietary compilations hosted on this website are the intellectual property of Deepesh Varshney & Co., Chartered Accountants. Unauthorized reproduction, distribution, or commercial exploitation is prohibited without prior written consent.
+              All original editorial articles, infographics, branding marks, and proprietary compilations hosted on this website are the intellectual property of Deepesh Varshney &amp; Co., Chartered Accountants. Unauthorized reproduction, distribution, or commercial exploitation is prohibited without prior written consent.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
-              5. Governing Law & Jurisdiction
+            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+              5. Governing Law &amp; Jurisdiction
             </h2>
             <p>
               These Terms of Use shall be governed by and construed in accordance with the laws of the Republic of India. Any disputes arising out of the use of this website shall be subject to the exclusive jurisdiction of the competent courts in New Delhi, India.
