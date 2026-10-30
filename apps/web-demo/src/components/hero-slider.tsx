@@ -19,11 +19,14 @@ const SLIDES = [
     label: 'Our Firm',
     icon: Landmark,
     eyebrow: 'Chartered Accountants · FRN 032436N · New Delhi & Haryana',
-    title: 'Institutional Financial Rigor & Strategic Advisory',
-    accent: 'for Enterprises, Founders & High Net-Worth Individuals',
-    body: 'Deepesh Varshney & Co. delivers institutional-grade statutory audit, multi-state GST compliance, direct tax litigation, and corporate secretarial governance under one roof.',
+    title: 'Strategic Financial Counsel & Institutional Rigor',
+    accent: 'Tailored for High-Growth Enterprises, Founders & Family Offices',
+    body: 'Deepesh Varshney & Co. brings together Big-Four audit pedigree and seasoned corporate secretarial governance under one roof.',
     image: '/images/consultation.jpg',
     imageAlt: 'Senior Partners consulting on corporate tax and audit governance',
+    tag: 'EXECUTIVE PARTNERS',
+    imageTitle: 'Senior Practice Leadership',
+    imageSubtitle: 'Ex-Price Waterhouse & PSU Corporate Governance Pedigree',
     cta: { label: 'Book Partner Consultation', href: '/contact' },
     secondary: { label: 'Explore Practice Areas', href: '/services' },
   },
@@ -32,11 +35,14 @@ const SLIDES = [
     label: 'Income Tax',
     icon: Calculator,
     eyebrow: 'Direct Taxation & Scrutiny Representation',
-    title: 'Income Tax Planned & Filed with Algorithmic Precision',
-    accent: 'Old vs New Regime Optimization & Faceless Defense',
-    body: 'Automated 26AS/AIS reconciliation, high-value capital gains structuring, Section 148 scrutiny defense, and custom break-even computations for FY 2025-26.',
+    title: 'Precision Direct Tax Strategy & Scrutiny Shield',
+    accent: 'Proactive Regime Optimization & Faceless Defense',
+    body: 'Automated 26AS/AIS reconciliation, high-value capital gains structuring, and seasoned Section 148 representation before appellate authorities.',
     image: '/images/taxpayer.jpg',
     imageAlt: 'Direct tax planning, capital gains review, and ITR filing consultation',
+    tag: 'DIRECT TAXATION',
+    imageTitle: 'Direct Tax & Scrutiny Defense',
+    imageSubtitle: 'Automated Multi-Point AIS/26AS Reconciliation Engine',
     cta: { label: 'Direct Tax Services', href: '/services/income-tax-advisory' },
     secondary: { label: 'Schedule Tax Review', href: '/contact' },
   },
@@ -44,12 +50,15 @@ const SLIDES = [
     key: 'gst',
     label: 'GST Portal',
     icon: Receipt,
-    eyebrow: 'Indirect Tax & Multi-State GST Compliance',
-    title: 'GST Returns & GSTR-2B Automated ITC Safeguard',
-    accent: 'Eliminate Input Tax Credit Leakage Under Rule 37A',
-    body: 'Flawless GSTR-1 & 3B filings, monthly automated vendor purchase matching, e-Way bills, and comprehensive GSTR-9 / 9C annual reconciliation audits.',
+    eyebrow: 'Indirect Tax & Multi-State Compliance',
+    title: 'Seamless Multi-State GST Compliance & Audits',
+    accent: '100% ITC Safeguard & Complete Rule 37A Protection',
+    body: 'Automated vendor purchase matching, monthly GSTR-1 and 3B filings, e-Way bills, and thorough GSTR-9 / 9C annual reconciliations.',
     image: '/services/gst-compliance.jpg',
     imageAlt: 'GST return reconciliation, invoice matching, and portal compliance',
+    tag: 'INDIRECT TAX PRACTICE',
+    imageTitle: 'Multi-State GSTN Automated Hub',
+    imageSubtitle: 'Continuous Vendor Purchase Reconciliation & Notice Shield',
     cta: { label: 'GST Practice Scope', href: '/services/gst-compliance' },
     secondary: { label: 'Resolve GST Notice', href: '/contact' },
   },
@@ -58,11 +67,14 @@ const SLIDES = [
     label: 'Audit & Assurance',
     icon: Shield,
     eyebrow: 'Statutory, Tax Audit & CARO 2020 Reporting',
-    title: 'Statutory Audits to Big-Four Professional Standards',
-    accent: 'Independent Opinion Rooted in Ex-PwC Rigor',
-    body: 'Mandatory Companies Act 2013 statutory audits, Section 44AB tax audits, Internal Financial Controls (IFC) testing, and Ind AS restatements led by CA Deepesh Varshney.',
+    title: 'Statutory Assurance Grounded in Big-Four Standards',
+    accent: 'Independent True & Fair Opinions with Partner Agility',
+    body: 'Mandatory Companies Act statutory audits, Section 44AB tax audits, and Internal Financial Controls (IFC) testing led by CA Deepesh Varshney.',
     image: '/services/audit-assurance.jpg',
     imageAlt: 'Statutory audit, balance sheet assurance, and CARO 2020 review',
+    tag: 'STATUTORY ASSURANCE',
+    imageTitle: 'Institutional Audit Standards',
+    imageSubtitle: 'Independent Opinions under CARO 2020 & Companies Act 2013',
     cta: { label: 'Audit & Assurance Scope', href: '/services/audit-assurance' },
     secondary: { label: 'Consult Statutory Auditor', href: '/contact' },
   },
@@ -71,11 +83,14 @@ const SLIDES = [
     label: 'Startups & CFO',
     icon: Rocket,
     eyebrow: 'Corporate Law, Incorporation & Fractional CFO',
-    title: 'Incorporate, Scale & Secure 80-IAC Tax Exemption',
-    accent: 'DPIIT Recognition, Board Governance & Virtual CFO',
-    body: 'End-to-end SPICe+ MCA incorporation, 3-year Section 80-IAC tax holiday filing, secretarial compliance led by CS Kavita Parmar, and investor-ready MIS reporting.',
+    title: 'Empowering High-Growth Startups & Scaleups',
+    accent: 'Fast-Track SPICe+ Setup to 3-Year Tax Exemption',
+    body: 'End-to-end MCA incorporation, Section 80-IAC tax holiday filing, secretarial governance led by CS Kavita Parmar, and virtual CFO reporting.',
     image: '/services/startup-sme-support.jpg',
     imageAlt: 'Startup incorporation, DPIIT recognition, and fractional CFO advisory',
+    tag: 'CORPORATE SECRETARIAL',
+    imageTitle: 'Startup Scaling & Virtual CFO',
+    imageSubtitle: 'SPICe+ Setup, Sec 80-IAC Exemption & Board Governance',
     cta: { label: 'Startup Advisory Scope', href: '/services/startup-sme-support' },
     secondary: { label: 'Incorporate Company', href: '/services/company-incorporation' },
   },
@@ -405,24 +420,24 @@ export function HeroSlider() {
           className="w-full grid lg:grid-cols-[1.1fr_1fr] xl:grid-cols-[1.05fr_0.95fr] gap-10 xl:gap-14 items-center hs-active"
         >
           {/* Left Column: Clean, High-Converting Editorial Content */}
-          <div className="space-y-5 max-w-2xl relative z-10">
-            <div className="hs-item inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20 shadow-sm">
+          <div className="space-y-6 max-w-2xl relative z-10">
+            <div className="hs-item inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20 shadow-xs">
               <span className="h-2 w-2 rounded-full bg-[#3f37c9] animate-pulse" />
               <span>{s.eyebrow}</span>
             </div>
 
-            <h1 className="hs-item text-3xl sm:text-4xl lg:text-[2.6rem] xl:text-[2.9rem] font-bold tracking-tight text-[#1e1045] leading-[1.2] font-display">
+            <h1 className="hs-item text-3xl sm:text-4xl lg:text-[2.5rem] xl:text-[2.85rem] font-semibold tracking-[-0.015em] text-[#1e1045] leading-[1.32] sm:leading-[1.3] lg:leading-[1.34] xl:leading-[1.36] font-display">
               {s.title}{' '}
-              <span className="text-[#3f37c9] font-semibold block mt-1.5">
+              <span className="text-[#3f37c9] font-normal block mt-2 text-[0.88em] tracking-normal">
                 {s.accent}
               </span>
             </h1>
 
-            <p className="hs-item text-sm sm:text-base lg:text-lg text-gray-600 leading-relaxed max-w-xl font-normal">
+            <p className="hs-item text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl font-normal">
               {s.body}
             </p>
 
-            <div className="hs-item flex flex-wrap gap-4 pt-3">
+            <div className="hs-item flex flex-wrap gap-4 pt-2">
               <Link
                 href={s.cta.href}
                 className="btn-primary !px-7 !py-3.5 !text-sm flex items-center gap-2 shadow-lg shadow-[#3a0ca3]/20"
@@ -443,336 +458,124 @@ export function HeroSlider() {
             className="hs-item hidden lg:flex justify-center items-center relative z-10"
             aria-hidden="true"
           >
-            {/* The Revolving Lined Globe in Light Color Floating in the Background */}
+            {/* The Revolving Lined Globe in Light Color Floating in the Background (Preserved as requested) */}
             <ParticleLinedGlobe />
 
             {/* Refined Proportional Image Stage Container */}
             <div className="relative w-full max-w-[28rem] sm:max-w-[31rem] lg:max-w-[33rem] xl:max-w-[35rem] h-[22rem] sm:h-[24rem] lg:h-[26rem] xl:h-[27.5rem] flex items-center justify-center z-10">
 
-              {/* ──────────────────────────────────────────────────────────
-                  SLIDE 1: INSTITUTIONAL GOVERNANCE (CONSULTATION PHOTO)
-                 ────────────────────────────────────────────────────────── */}
-              {s.key === 'overview' && (
-                <div className="relative w-full h-full flex items-center justify-center">
-                  {/* Photographic Card */}
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-2xl border-2 border-purple-100 flex flex-col justify-between group">
-                    {/* Background Photographic Layer */}
-                    <div className="absolute inset-0 w-full h-full">
-                      <Image
-                        src="/images/consultation.jpg"
-                        alt="Deevars executive partners consultation"
-                        fill
-                        priority
-                        sizes="(min-width: 1280px) 560px, 480px"
-                        className="object-cover object-top filter brightness-[0.92]"
-                      />
-                      {/* Gradient overlay for text legibility */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/45 to-transparent" />
-                    </div>
-
-                    {/* Top Floating Badge */}
-                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
-                        <span className="h-2 w-2 rounded-full bg-[#10B981] animate-ping" />
-                        <span>FRN: 032436N · ICAI Registered</span>
-                      </div>
-                      <span className="bg-[#1e1045]/85 backdrop-blur-md text-white text-xs font-medium px-3 py-1 rounded-full border border-white/20">
-                        New Delhi &amp; Haryana
-                      </span>
-                    </div>
-
-                    {/* Bottom Partner Glassmorphic Banner */}
-                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5 sm:gap-3">
-                          <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-full overflow-hidden border-2 border-[#3a0ca3] shadow-md">
-                            <Image src="/team/ca-deepesh-varshney.jpg" alt="CA Deepesh Varshney" fill className="object-cover" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-semibold text-[#1e1045] leading-tight font-display">CA Deepesh Varshney</p>
-                            <p className="text-xs text-[#3f37c9] font-medium">Managing Partner · Ex-Price Waterhouse</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2.5 sm:gap-3 text-right">
-                          <div>
-                            <p className="text-sm font-semibold text-[#1e1045] leading-tight font-display">CS Kavita Parmar</p>
-                            <p className="text-xs text-[#3f37c9] font-medium">Partner – Corporate Laws · Ex-PSU Head CS</p>
-                          </div>
-                          <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-full overflow-hidden border-2 border-[#3f37c9] shadow-md">
-                            <Image src="/team/cs-kavita-parmar.jpg" alt="CS Kavita Parmar" fill className="object-cover" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Satellite Floating Pills */}
-                  <div className="absolute -top-3.5 -left-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
-                    <ShieldCheck className="h-4 w-4 text-[#4cc9f0]" />
-                    <span>Ex-PwC Senior Audit Rigor</span>
-                  </div>
-
-                  <div className="absolute -bottom-3.5 -right-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-xl flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.4s' }}>
-                    <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
-                    <span>100% Regulatory Standards</span>
-                  </div>
+              {/* Photographic Card with Sleek Editorial Image Title Card */}
+              <div className="relative w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden bg-white shadow-xl shadow-[#3a0ca3]/10 border border-purple-100 flex flex-col justify-between group">
+                {/* Background Photographic Layer */}
+                <div className="absolute inset-0 w-full h-full">
+                  <Image
+                    src={s.image}
+                    alt={s.imageAlt}
+                    fill
+                    priority={index === 0}
+                    sizes="(min-width: 1280px) 560px, 480px"
+                    className="object-cover object-top filter brightness-[0.92]"
+                  />
+                  {/* Subtle Gradient Veil for Perfect Contrast */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#10072b]/85 via-[#10072b]/35 to-transparent" />
                 </div>
-              )}
 
-              {/* ──────────────────────────────────────────────────────────
-                  SLIDE 2: ALGORITHMIC DIRECT TAX (TAX CONSULTATION PHOTO)
-                 ────────────────────────────────────────────────────────── */}
-              {s.key === 'tax' && (
-                <div className="relative w-full h-full flex items-center justify-center">
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-2xl border-2 border-purple-100 flex flex-col justify-between">
-                    {/* Background Photographic Layer */}
-                    <div className="absolute inset-0 w-full h-full">
-                      <Image
-                        src="/images/taxpayer.jpg"
-                        alt="Taxpayer advisory and financial computing"
-                        fill
-                        sizes="(min-width: 1280px) 560px, 480px"
-                        className="object-cover filter brightness-[0.94]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
-                    </div>
-
-                    {/* Scanning Laser Beam */}
-                    <div className="absolute left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-[#4cc9f0] to-transparent anim-laser-sweep pointer-events-none shadow-[0_0_16px_#4cc9f0]" />
-
-                    {/* Top Telemetry Header */}
-                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
-                        <Calculator className="h-4 w-4 text-[#3f37c9]" />
-                        <span>Direct Tax Engine</span>
-                      </div>
-                      <span className="bg-[#3f37c9] text-white text-xs font-medium px-3 py-1 rounded-full shadow-sm">
-                        AY 2026-27 Optimization
-                      </span>
-                    </div>
-
-                    {/* Bottom Comparison Glass Card */}
-                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
-                      <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                          <span className="text-gray-500 text-xs block font-normal">Old Tax Regime</span>
-                          <span className="font-mono font-semibold text-sm sm:text-base text-gray-800">₹1,48,200</span>
-                        </div>
-                        <div className="bg-[#EDE9FE] p-3 rounded-xl border border-[#3f37c9]/30">
-                          <span className="text-[#3a0ca3] text-xs font-semibold block">New Regime (115BAC)</span>
-                          <span className="font-mono font-bold text-sm sm:text-base text-[#3a0ca3]">₹92,400</span>
-                        </div>
-                      </div>
-                      <div className="pt-1.5 flex items-center justify-between text-xs font-medium text-gray-600">
-                        <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
-                          <CheckCircle2 className="h-4 w-4" /> AIS &amp; 26AS 100% Reconciled
-                        </span>
-                        <span className="text-[#3a0ca3] font-semibold">Sec 148 Scrutiny Shield</span>
-                      </div>
-                    </div>
+                {/* Top Badge: Clean Minimalist Category Tag */}
+                <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
+                  <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/80 shadow-xs flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
+                    <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
+                    <span>{s.tag}</span>
                   </div>
-
-                  {/* Floating Tax Savings Badge */}
-                  <div className="absolute -bottom-3.5 -left-2 bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
-                    <TrendingUp className="h-4 w-4 text-[#4cc9f0]" />
-                    <span>₹55,800 Tax Optimized</span>
-                  </div>
-
-                  <div className="absolute -top-3.5 -right-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-md flex items-center gap-1.5 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.3s' }}>
-                    <Shield className="h-3.5 w-3.5 text-[#3f37c9]" />
-                    <span>Faceless Defense Ready</span>
-                  </div>
+                  <span className="bg-[#1e1045]/75 backdrop-blur-md text-white text-xs font-normal px-3 py-1 rounded-full border border-white/15">
+                    New Delhi &amp; Haryana
+                  </span>
                 </div>
-              )}
 
-              {/* ──────────────────────────────────────────────────────────
-                  SLIDE 3: GSTN RADAR (GST PRACTICE PHOTO)
-                 ────────────────────────────────────────────────────────── */}
-              {s.key === 'gst' && (
-                <div className="relative w-full h-full flex items-center justify-center">
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-2xl border-2 border-purple-100 flex flex-col justify-between">
-                    {/* Background Photographic Layer */}
-                    <div className="absolute inset-0 w-full h-full">
-                      <Image
-                        src="/services/gst-compliance.jpg"
-                        alt="GST compliance and reconciliation dashboard"
-                        fill
-                        sizes="(min-width: 1280px) 560px, 480px"
-                        className="object-cover filter brightness-[0.94]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
+                {/* Bottom: Modern Editorial Title & Details Card */}
+                <div className="relative z-10 mx-3.5 mb-3.5 sm:mx-4 sm:mb-4 p-4 sm:p-5 bg-white/95 backdrop-blur-xl border border-white/90 rounded-2xl shadow-lg space-y-2.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-base sm:text-lg font-semibold text-[#1e1045] leading-snug font-display">
+                        {s.imageTitle}
+                      </p>
+                      <p className="text-xs text-gray-500 font-normal mt-0.5 leading-relaxed">
+                        {s.imageSubtitle}
+                      </p>
                     </div>
-
-                    {/* Top Radar Sync Indicator */}
-                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
-                        <Receipt className="h-4 w-4 text-[#3f37c9]" />
-                        <span>GSTN Automated Hub</span>
-                      </div>
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-white bg-[#3f37c9] px-3 py-1 rounded-full shadow-sm">
-                        <span className="h-2 w-2 rounded-full bg-[#4cc9f0] animate-ping" />
-                        Live Multi-State
-                      </span>
+                    <div className="shrink-0 p-2.5 rounded-xl bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/15 shadow-2xs">
+                      <s.icon className="h-4 w-4" />
                     </div>
+                  </div>
 
-                    {/* Bottom Status Card */}
-                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
-                      <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                          <span className="font-semibold text-[#1e1045] block text-xs">GSTR-1 &amp; GSTR-3B</span>
-                          <span className="text-[11px] font-bold text-[#10B981] mt-0.5 block">ON-TIME FILED</span>
+                  {/* Verified Trust Metrics / Partner Showcase */}
+                  {s.key === 'overview' && (
+                    <div className="pt-2.5 border-t border-purple-100/90 flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className="relative h-8 w-8 rounded-full overflow-hidden border border-[#3a0ca3] shadow-xs">
+                          <Image src="/team/ca-deepesh-varshney.jpg" alt="CA Deepesh Varshney" fill className="object-cover" />
                         </div>
-                        <div className="p-3 rounded-xl bg-[#EDE9FE] border border-[#3f37c9]/30">
-                          <span className="font-semibold text-[#3a0ca3] block text-xs">Rule 37A ITC Safeguard</span>
-                          <span className="text-[11px] font-bold text-[#3a0ca3] mt-0.5 block">100% RECONCILED</span>
-                        </div>
-                      </div>
-                      <div className="pt-1.5 flex items-center justify-between text-xs font-medium text-gray-600">
-                        <span className="flex items-center gap-1.5 text-[#3a0ca3] font-semibold">
-                          <Check className="h-4 w-4 text-[#10B981]" /> GSTR-9 / 9C Audit Ready
-                        </span>
-                        <span className="text-gray-500">Zero ITC Mismatch Notice</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Satellite Badges */}
-                  <div className="absolute -top-3.5 -right-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
-                    <CheckCircle2 className="h-4 w-4 text-[#4cc9f0]" />
-                    <span>Zero ITC Mismatch</span>
-                  </div>
-
-                  <div className="absolute -bottom-3.5 -left-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-md flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.2s' }}>
-                    <Activity className="h-4 w-4 text-[#3f37c9]" />
-                    <span>Automated Vendor Sync</span>
-                  </div>
-                </div>
-              )}
-
-              {/* ──────────────────────────────────────────────────────────
-                  SLIDE 4: STATUTORY AUDIT & ASSURANCE (AUDIT PHOTO)
-                 ────────────────────────────────────────────────────────── */}
-              {s.key === 'audit' && (
-                <div className="relative w-full h-full flex items-center justify-center">
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-2xl border-2 border-purple-100 flex flex-col justify-between">
-                    {/* Background Photographic Layer */}
-                    <div className="absolute inset-0 w-full h-full">
-                      <Image
-                        src="/services/audit-assurance.jpg"
-                        alt="Statutory audit and financial statements assurance"
-                        fill
-                        sizes="(min-width: 1280px) 560px, 480px"
-                        className="object-cover filter brightness-[0.94]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
-                    </div>
-
-                    {/* Top Assurance Indicator */}
-                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
-                        <Shield className="h-4 w-4 text-[#3f37c9]" />
-                        <span>Statutory Assurance</span>
-                      </div>
-                      <span className="bg-[#3f37c9] text-white text-xs font-medium px-3 py-1 rounded-full shadow-sm">
-                        Companies Act 2013
-                      </span>
-                    </div>
-
-                    {/* Bottom Status Card */}
-                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
-                      <div className="bg-[#EDE9FE] p-3 rounded-xl border border-[#3f37c9]/30 flex items-center justify-between text-xs">
                         <div>
-                          <span className="font-bold text-[#3a0ca3] block text-xs">CARO 2020 &amp; Section 44AB</span>
-                          <span className="text-[11px] text-gray-600">Internal Financial Controls (IFC) Tested</span>
+                          <p className="text-xs font-semibold text-[#1e1045] leading-tight">CA Deepesh Varshney</p>
+                          <p className="text-[11px] text-[#3f37c9] font-normal">Ex-Price Waterhouse</p>
                         </div>
-                        <span className="text-xs font-bold text-white bg-[#3a0ca3] px-3 py-1 rounded-lg shadow-sm">
-                          VERIFIED
-                        </span>
                       </div>
-                      <div className="pt-1.5 flex items-center justify-between text-xs text-gray-700">
-                        <span className="font-semibold text-[#1e1045] flex items-center gap-1.5">
-                          <CheckCircle2 className="h-4 w-4 text-[#10B981]" /> Independent True &amp; Fair Opinion
-                        </span>
-                        <span className="text-gray-500 font-normal">Big-4 Standards</span>
+                      <div className="flex items-center gap-2.5 text-right">
+                        <div>
+                          <p className="text-xs font-semibold text-[#1e1045] leading-tight">CS Kavita Parmar</p>
+                          <p className="text-[11px] text-[#3f37c9] font-normal">Ex-PSU Head CS</p>
+                        </div>
+                        <div className="relative h-8 w-8 rounded-full overflow-hidden border border-[#3f37c9] shadow-xs">
+                          <Image src="/team/cs-kavita-parmar.jpg" alt="CS Kavita Parmar" fill className="object-cover" />
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Satellite Badges */}
-                  <div className="absolute -bottom-3.5 -left-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-xl flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20">
-                    <Lock className="h-4 w-4 text-[#3f37c9]" />
-                    <span>Ex-PwC Quality Standard</span>
-                  </div>
-
-                  <div className="absolute top-2 -right-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-md flex items-center gap-2 text-xs font-medium hs-float z-20" style={{ animationDelay: '1.6s' }}>
-                    <Check className="h-4 w-4 text-[#4cc9f0]" />
-                    <span>Ind AS Restatements</span>
-                  </div>
-                </div>
-              )}
-
-              {/* ──────────────────────────────────────────────────────────
-                  SLIDE 5: STARTUP SCALE & VIRTUAL CFO (STARTUP PHOTO)
-                 ────────────────────────────────────────────────────────── */}
-              {s.key === 'startup' && (
-                <div className="relative w-full h-full flex items-center justify-center">
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-2xl border-2 border-purple-100 flex flex-col justify-between">
-                    {/* Background Photographic Layer */}
-                    <div className="absolute inset-0 w-full h-full">
-                      <Image
-                        src="/services/startup-sme-support.jpg"
-                        alt="Startup incorporation, DPIIT recognition and growth"
-                        fill
-                        sizes="(min-width: 1280px) 560px, 480px"
-                        className="object-cover filter brightness-[0.94]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
-                    </div>
-
-                    {/* Top Startup Header */}
-                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
-                        <Rocket className="h-4 w-4 text-[#3f37c9]" />
-                        <span>Startup Scale Hub</span>
-                      </div>
-                      <span className="bg-[#3f37c9] text-white text-xs font-medium px-3 py-1 rounded-full shadow-sm">
-                        Incorporation to Scaling
+                  {s.key === 'tax' && (
+                    <div className="pt-2.5 border-t border-purple-100/90 flex items-center justify-between text-xs">
+                      <span className="text-[#10B981] font-medium flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> 100% AIS Reconciled
+                      </span>
+                      <span className="text-[#3a0ca3] font-medium bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
+                        Sec 148 Scrutiny Shield
                       </span>
                     </div>
+                  )}
 
-                    {/* Bottom Features Card */}
-                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
-                      <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                          <span className="font-semibold text-[#1e1045] block text-xs">SPICe+ MCA</span>
-                          <span className="text-[11px] font-bold text-[#10B981] mt-0.5 block">INCORPORATED</span>
-                        </div>
-                        <div className="p-3 rounded-xl bg-[#EDE9FE] border border-[#3f37c9]/30">
-                          <span className="font-semibold text-[#3a0ca3] block text-xs">Sec 80-IAC</span>
-                          <span className="text-[11px] font-bold text-[#3a0ca3] mt-0.5 block">3-YR TAX HOLIDAY</span>
-                        </div>
-                      </div>
-                      <div className="pt-1.5 flex items-center justify-between text-xs font-medium text-gray-700">
-                        <span className="flex items-center gap-1.5 text-[#3a0ca3] font-semibold">
-                          <CheckCircle2 className="h-4 w-4 text-[#10B981]" /> Virtual CFO &amp; Board Governance
-                        </span>
-                        <span className="text-gray-500 font-normal">CS Led</span>
-                      </div>
+                  {s.key === 'gst' && (
+                    <div className="pt-2.5 border-t border-purple-100/90 flex items-center justify-between text-xs">
+                      <span className="text-[#10B981] font-medium flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Rule 37A ITC Safeguard
+                      </span>
+                      <span className="text-[#3a0ca3] font-medium bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
+                        GSTR-9 / 9C Audit Ready
+                      </span>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Satellite Badges */}
-                  <div className="absolute -top-3.5 -right-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
-                    <Zap className="h-4 w-4 text-[#4cc9f0]" />
-                    <span>DPIIT Recognition</span>
-                  </div>
+                  {s.key === 'audit' && (
+                    <div className="pt-2.5 border-t border-purple-100/90 flex items-center justify-between text-xs">
+                      <span className="text-[#10B981] font-medium flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> CARO 2020 &amp; Sec 44AB
+                      </span>
+                      <span className="text-[#3a0ca3] font-medium bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
+                        Ex-PwC Standards
+                      </span>
+                    </div>
+                  )}
 
-                  <div className="absolute -bottom-3.5 -left-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-md flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.5s' }}>
-                    <Scale className="h-4 w-4 text-[#3f37c9]" />
-                    <span>CS Kavita Parmar Advisory</span>
-                  </div>
+                  {s.key === 'startup' && (
+                    <div className="pt-2.5 border-t border-purple-100/90 flex items-center justify-between text-xs">
+                      <span className="text-[#10B981] font-medium flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> SPICe+ MCA Setup
+                      </span>
+                      <span className="text-[#3a0ca3] font-medium bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
+                        Sec 80-IAC 3-Yr Exemption
+                      </span>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
 
             </div>
           </div>
