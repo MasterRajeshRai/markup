@@ -1,84 +1,120 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { Scale, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Scale, ShieldCheck, AlertCircle, Building2, MapPin, Phone, Mail } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { DEEVARS_FIRM_INFO } from '@/lib/cms-client';
 
 export const metadata: Metadata = {
-  title: 'ICAI Regulatory Disclaimer | Deevars Chartered Accountants',
+  title: 'ICAI Regulatory Disclaimer | Deepesh Varshney & Co.',
   description:
     'Mandatory statutory disclaimer adhering to the guidelines issued by the Institute of Chartered Accountants of India (ICAI).',
+  alternates: { canonical: 'https://deevars.com/disclaimer' },
 };
 
 export default function DisclaimerPage() {
   return (
-    <div className="py-10 px-4 sm:px-6 max-w-4xl mx-auto space-y-10">
-      <Breadcrumbs items={[{ label: 'Regulatory Disclaimer' }]} />
+    <div className="bg-[#FAFAF6] text-[#023C6C] min-h-screen">
+      {/* Header */}
+      <section className="bg-[#F5F3EC] border-b border-gray-200">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-12 space-y-6">
+          <Breadcrumbs tone="light" items={[{ label: 'Regulatory Disclaimer' }]} />
 
-      <header className="space-y-3 border-b border-slate-800 pb-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/10 text-amber-300 border border-amber-400/30">
-          <Scale className="h-3.5 w-3.5 text-amber-400" />
-          <span>Statutory Compliance Notice</span>
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/40">
+              <Scale className="h-3.5 w-3.5 text-[#66AC4C]" />
+              <span>Statutory Compliance Notice</span>
+            </div>
+            <h1 className="heading-xl">
+              ICAI Regulatory Disclaimer
+            </h1>
+            <p className="text-xs font-mono text-gray-500">
+              In Accordance with Council Guidelines of the Institute of Chartered Accountants of India (ICAI) • FRN: {DEEVARS_FIRM_INFO.frn}
+            </p>
+          </div>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-          ICAI Regulatory Disclaimer
-        </h1>
-        <p className="text-xs font-mono text-slate-400">
-          In Accordance with Council Guidelines of the Institute of Chartered Accountants of India (ICAI)
-        </p>
-      </header>
+      </section>
 
-      <div className="p-6 rounded-2xl border border-amber-500/30 bg-[#0b132b] flex items-start gap-4">
-        <AlertCircle className="h-6 w-6 text-amber-400 shrink-0 mt-0.5" />
-        <div className="space-y-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
-          <strong className="text-white block font-semibold text-base mb-1">
-            Voluntary Access & Non-Solicitation Notice
-          </strong>
-          <p>
-            By accessing this website, the user acknowledges that they are voluntarily seeking information about Deevars & Co., Chartered Accountants, and that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever by Deevars or any of its partners or members.
-          </p>
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+        {/* Notice Card */}
+        <div className="p-6 sm:p-8 rounded-2xl border border-[#66AC4C]/40 bg-white shadow-sm flex items-start gap-4">
+          <AlertCircle className="h-6 w-6 text-[#66AC4C] shrink-0 mt-0.5" />
+          <div className="space-y-2 text-sm text-gray-700 leading-relaxed">
+            <strong className="text-[#023C6C] block font-bold text-base">
+              Voluntary Access & Non-Solicitation Notice
+            </strong>
+            <p>
+              By accessing this website (<a href="https://deevars.com" className="text-[#023C6C] font-semibold underline underline-offset-2">https://deevars.com</a>), the user acknowledges that they are voluntarily seeking information about Deepesh Varshney & Co., Chartered Accountants (Deevars), and that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever by the firm or any of its partners or team members.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div className="prose prose-invert max-w-none text-slate-300 text-sm leading-relaxed space-y-6">
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-white">1. Adherence to ICAI Regulations</h2>
-          <p>
-            Under the provisions of the Chartered Accountants Act 1949 and the guidelines issued by the Institute of Chartered Accountants of India (ICAI), Chartered Accountants and CA firms are prohibited from soliciting professional work, advertising, or creating artificial urgency or commercial inducement.
-          </p>
-          <p>
-            This website is maintained solely to provide basic, objective information regarding the firm's areas of practice, registered office location, and general educational material on Indian tax and regulatory developments.
-          </p>
-        </section>
+        {/* Clauses */}
+        <div className="bg-white border border-gray-200 rounded-3xl p-6 sm:p-10 space-y-8 text-gray-700 leading-relaxed text-sm">
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+              1. Adherence to ICAI Regulations
+            </h2>
+            <p>
+              Under the provisions of the Chartered Accountants Act 1949 and the guidelines issued by the Institute of Chartered Accountants of India (ICAI), Chartered Accountants and CA firms are prohibited from soliciting professional work, advertising, or creating artificial commercial inducement.
+            </p>
+            <p>
+              This website is maintained solely to provide objective information regarding the firm's areas of practice, registered office locations, leadership credentials, and general educational material on Indian tax and regulatory developments.
+            </p>
+          </section>
 
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-white">2. No Guarantee of Outcomes</h2>
-          <p>
-            Deevars makes no warranty, guarantee, or representation regarding the outcome of any assessment, scrutiny, audit, appeal, refund processing, or tax dispute. Past experience, case studies, or general statutory explanations do not constitute a guarantee of future outcomes before any tax authority, tribunal, or regulatory board.
-          </p>
-        </section>
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+              2. No Guarantee of Outcomes
+            </h2>
+            <p>
+              Deepesh Varshney & Co. makes no warranty, guarantee, or representation regarding the outcome of any assessment, scrutiny, audit, appeal, refund processing, or tax dispute. Past experience, case studies, or general statutory explanations do not constitute a guarantee of future outcomes before any tax authority, tribunal, or regulatory board.
+            </p>
+          </section>
 
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-white">3. Informational Content & Professional Consultation</h2>
-          <p>
-            The information provided on this website does not constitute formal legal, taxation, or accounting advice. Visitors should not act upon any information contained herein without obtaining independent, formal professional counsel tailored to their individual requirements and facts.
-          </p>
-        </section>
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+              3. Informational Content & Professional Consultation
+            </h2>
+            <p>
+              The information provided on this website does not constitute formal legal, taxation, or accounting advice. Visitors should not act upon any information contained herein without obtaining independent, formal professional counsel tailored to their individual requirements and facts.
+            </p>
+          </section>
 
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-white">4. Firm Representation</h2>
-          <p>
-            Deevars & Co., Chartered Accountants operates from its registered office:
-          </p>
-          <address className="not-italic p-4 rounded-xl border border-slate-800 bg-slate-900/60 font-mono text-xs text-slate-300">
-            {DEEVARS_FIRM_INFO.registeredOffice}
-            <br />
-            Telephone: {DEEVARS_FIRM_INFO.phonePrimary} | Landline: {DEEVARS_FIRM_INFO.phoneLandline}
-            <br />
-            Email: {DEEVARS_FIRM_INFO.emailPrimary}
-          </address>
-        </section>
-      </div>
+          <section className="space-y-4">
+            <h2 className="text-lg font-bold text-[#023C6C] border-b border-gray-100 pb-2">
+              4. Verified Firm Representation & Offices
+            </h2>
+            <p>
+              Deepesh Varshney & Co., Chartered Accountants operates under ICAI Firm Registration Number (FRN) <strong>{DEEVARS_FIRM_INFO.frn}</strong> across the following verified offices:
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="p-4 rounded-xl border border-gray-200 bg-[#F5F3EC] space-y-2">
+                <div className="flex items-center gap-2 text-[#023C6C] font-bold text-xs uppercase tracking-wider">
+                  <Building2 className="h-4 w-4 text-[#66AC4C]" />
+                  <span>Head Office (New Delhi)</span>
+                </div>
+                <p className="text-xs text-gray-700">{DEEVARS_FIRM_INFO.registeredOffice}</p>
+                <p className="text-xs font-mono text-gray-600">Mobile: {DEEVARS_FIRM_INFO.phonePrimary}</p>
+              </div>
+
+              <div className="p-4 rounded-xl border border-gray-200 bg-[#F5F3EC] space-y-2">
+                <div className="flex items-center gap-2 text-[#023C6C] font-bold text-xs uppercase tracking-wider">
+                  <MapPin className="h-4 w-4 text-[#66AC4C]" />
+                  <span>Branch Office (Haryana)</span>
+                </div>
+                <p className="text-xs text-gray-700">{DEEVARS_FIRM_INFO.branchOfficeHaryana}</p>
+                <p className="text-xs font-mono text-gray-600">Landline: {DEEVARS_FIRM_INFO.phoneLandline} / {DEEVARS_FIRM_INFO.phoneAlternate}</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-gray-500 pt-2">
+              Official Inquiries: <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="text-[#023C6C] font-semibold underline">{DEEVARS_FIRM_INFO.emailPrimary}</a>
+            </p>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }

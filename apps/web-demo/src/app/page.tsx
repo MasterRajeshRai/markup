@@ -442,7 +442,103 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8 — FAQ */}
+      {/* 8 — PRACTICE INSIGHTS & STATUTORY UPDATES */}
+      {articles.length > 0 && (
+        <section className="bg-white py-16 px-4 sm:px-6 border-b border-gray-100">
+          <div className="max-w-7xl mx-auto space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="section-label">Thought Leadership</span>
+                <h2 className="heading-lg mt-1">Tax Insights &amp; Regulatory Guides</h2>
+                <p className="text-gray-600 text-xs sm:text-sm mt-1">
+                  Practical compliance briefings authored by CA Deepesh Varshney, CS Kavita Parmar, and our team.
+                </p>
+              </div>
+              <Link
+                href="/articles"
+                className="btn-outline !text-xs !py-2.5 !px-5 inline-flex items-center gap-1.5 self-start sm:self-auto"
+              >
+                <span>Browse All Articles</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {articles.slice(0, 3).map((art: any) => {
+                const isDeepesh = art.byline.toLowerCase().includes('deepesh');
+                const isKavita = art.byline.toLowerCase().includes('kavita');
+                const authorImg = isDeepesh
+                  ? '/team/ca-deepesh-varshney.jpg'
+                  : isKavita
+                  ? '/team/cs-kavita-parmar.jpg'
+                  : null;
+
+                return (
+                  <article
+                    key={art.id}
+                    className="dv-card rounded-2xl p-6 flex flex-col justify-between group hover:border-[#66AC4C]/60 hover:shadow-lg transition-all"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/30">
+                          {art.category || 'Tax Advisory'}
+                        </span>
+                        <span className="text-gray-400 font-mono text-[11px] flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-[#66AC4C]" />
+                          {art.readTime || 5} min read
+                        </span>
+                      </div>
+
+                      <h3 className="font-bold text-base text-[#023C6C] group-hover:text-[#66AC4C] transition-colors leading-snug line-clamp-2">
+                        <Link href={`/articles/${art.slug}`}>
+                          {art.title}
+                        </Link>
+                      </h3>
+
+                      <p className="text-xs text-gray-600 leading-relaxed line-clamp-3">
+                        {art.summary}
+                      </p>
+                    </div>
+
+                    <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {authorImg ? (
+                          <div className="relative h-7 w-7 rounded-full overflow-hidden border border-[#66AC4C]/40 shrink-0">
+                            <Image
+                              src={authorImg}
+                              alt={art.byline}
+                              fill
+                              className="object-cover"
+                              sizes="28px"
+                            />
+                          </div>
+                        ) : (
+                          <div className="h-7 w-7 rounded-full bg-[#EDF7EA] text-[#023C6C] flex items-center justify-center font-bold text-[10px] shrink-0">
+                            {art.byline.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <span className="text-xs font-semibold text-[#023C6C] truncate max-w-[120px]">
+                          {art.byline}
+                        </span>
+                      </div>
+
+                      <Link
+                        href={`/articles/${art.slug}`}
+                        className="text-xs font-bold text-[#66AC4C] flex items-center gap-1 hover:underline"
+                      >
+                        <span>Read</span>
+                        <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 9 — FAQ */}
       <section className="bg-[#FAFAF6] py-16 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8">

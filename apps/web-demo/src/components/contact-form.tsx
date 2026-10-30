@@ -79,82 +79,77 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
         serviceCategory: formData.serviceCategory,
         entityType: formData.entityType,
         message: formData.message.trim(),
-        _honeypot: formData._honeypot || formData.website_url_hp,
+        _honeypot: formData._honeypot,
+        website_url_hp: formData.website_url_hp,
       });
 
-      setStatus('success');
-      const subId = res.submissionId || `DEV-${Date.now().toString().slice(-6)}`;
-      setReferenceId(subId);
-      setFeedbackMessage(
-        'Thank you for reaching out. Your consultation request has been received. Our partner will review your requirements and connect with you within 1 business day.'
-      );
-    } catch (err: any) {
-      // Even if network or CMS API is unreachable, back up to localStorage
-      try {
-        const backupKey = `deevars_enquiry_${Date.now()}`;
-        localStorage.setItem(backupKey, JSON.stringify(formData));
-        const subId = `OFFLINE-${Date.now().toString().slice(-6)}`;
-        setReferenceId(subId);
+      if (res.success) {
         setStatus('success');
+        setReferenceId(res.referenceId || '');
         setFeedbackMessage(
-          'Your inquiry details have been safely captured. Our team will contact you directly via phone or email within 1 business day.'
+          res.message || 'Your inquiry has been successfully transmitted to our practice partners.'
         );
-      } catch {
+      } else {
         setStatus('error');
         setFeedbackMessage(
-          'Unable to submit at this time. Please call us directly at +91 95825 37692 or email deepesh.varshney@deevars.com.'
+          res.message || 'An error occurred while transmitting your request. Please call our office directly.'
         );
       }
+    } catch {
+      setStatus('error');
+      setFeedbackMessage(
+        'Unable to submit inquiry at this time. Please contact us directly at deepesh.varshney@deevars.com or +91 95825 37692.'
+      );
     }
   };
 
   if (status === 'success') {
     return (
-      <div className="p-8 rounded-2xl border border-amber-500/30 bg-[#0b132b] text-center space-y-5 animate-in fade-in duration-300">
-        <div className="h-14 w-14 rounded-full bg-amber-400/10 border border-amber-400/30 flex items-center justify-center mx-auto text-amber-400">
-          <CheckCircle2 className="h-8 w-8" />
+      <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-4">
+        <div className="h-12 w-12 rounded-full bg-[#66AC4C] text-white flex items-center justify-center mx-auto shadow-md">
+          <CheckCircle2 className="h-6 w-6" />
         </div>
-        <div className="space-y-2">
-          <h3 className="text-xl font-bold text-white">Consultation Request Received</h3>
-          <p className="text-xs font-mono text-amber-400">Reference ID: #{referenceId}</p>
-          <p className="text-sm text-slate-300 leading-relaxed max-w-md mx-auto">
+        <div className="space-y-1.5">
+          <h3 className="text-xl font-bold text-[#023C6C]">Inquiry Transmitted Successfully</h3>
+          <p className="text-xs sm:text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
             {feedbackMessage}
           </p>
         </div>
-        <div className="pt-4 border-t border-slate-800 text-xs text-slate-400">
-          <span>Need immediate assistance? Call </span>
-          <a href="tel:+919582537692" className="text-amber-400 font-semibold hover:underline">
-            +91 95825 37692
-          </a>
+        {referenceId && (
+          <div className="inline-block px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-xs font-mono font-bold text-[#023C6C]">
+            Reference ID: {referenceId}
+          </div>
+        )}
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              setStatus('idle');
+              setFormData({
+                fullName: '',
+                email: '',
+                phone: '',
+                entityType: 'Private Limited / Public Limited Company',
+                serviceCategory: preselectedService || SERVICE_OPTIONS[0],
+                message: '',
+                _honeypot: '',
+                website_url_hp: '',
+              });
+            }}
+            className="text-xs font-bold text-[#66AC4C] hover:underline"
+          >
+            Submit Another Inquiry
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setStatus('idle');
-            setFormData({
-              fullName: '',
-              email: '',
-              phone: '',
-              entityType: ENTITY_TYPES[0],
-              serviceCategory: preselectedService || SERVICE_OPTIONS[0],
-              message: '',
-              _honeypot: '',
-              website_url_hp: '',
-            });
-          }}
-          className="text-xs font-semibold text-slate-400 hover:text-white underline pt-2"
-        >
-          Submit another inquiry
-        </button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {status === 'error' && (
-        <div className="p-4 rounded-xl border border-red-500/40 bg-red-950/30 flex items-start gap-3 text-xs text-red-300">
-          <AlertCircle className="h-5 w-5 shrink-0 text-red-400 mt-0.5" />
+        <div className="p-4 rounded-xl border border-red-200 bg-red-50 flex items-start gap-3 text-xs text-red-700">
+          <AlertCircle className="h-4 w-4 shrink-0 text-red-500 mt-0.5" />
           <p>{feedbackMessage}</p>
         </div>
       )}
@@ -182,9 +177,9 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Full Name */}
-        <div className="space-y-1.5">
-          <label htmlFor="fullName" className="block text-xs font-semibold text-slate-200">
-            Full Name <span className="text-amber-400">*</span>
+        <div className="space-y-1">
+          <label htmlFor="fullName" className="block text-xs font-bold text-[#023C6C]">
+            Full Name <span className="text-[#66AC4C]">*</span>
           </label>
           <input
             id="fullName"
@@ -193,17 +188,17 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
             placeholder="e.g. Rajesh Sharma"
             value={formData.fullName}
             onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-            className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border text-sm text-white placeholder-slate-500 focus:outline-none transition-colors ${
-              errors.fullName ? 'border-red-500 focus:border-red-400' : 'border-slate-800 focus:border-amber-400'
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#023C6C] placeholder-gray-400 focus:outline-none transition-colors ${
+              errors.fullName ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#66AC4C]'
             }`}
           />
-          {errors.fullName && <p className="text-[11px] text-red-400">{errors.fullName}</p>}
+          {errors.fullName && <p className="text-[11px] text-red-500">{errors.fullName}</p>}
         </div>
 
         {/* Email Address */}
-        <div className="space-y-1.5">
-          <label htmlFor="email" className="block text-xs font-semibold text-slate-200">
-            Email Address <span className="text-amber-400">*</span>
+        <div className="space-y-1">
+          <label htmlFor="email" className="block text-xs font-bold text-[#023C6C]">
+            Email Address <span className="text-[#66AC4C]">*</span>
           </label>
           <input
             id="email"
@@ -212,19 +207,19 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
             placeholder="name@company.com"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border text-sm text-white placeholder-slate-500 focus:outline-none transition-colors ${
-              errors.email ? 'border-red-500 focus:border-red-400' : 'border-slate-800 focus:border-amber-400'
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#023C6C] placeholder-gray-400 focus:outline-none transition-colors ${
+              errors.email ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#66AC4C]'
             }`}
           />
-          {errors.email && <p className="text-[11px] text-red-400">{errors.email}</p>}
+          {errors.email && <p className="text-[11px] text-red-500">{errors.email}</p>}
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Contact Phone */}
-        <div className="space-y-1.5">
-          <label htmlFor="phone" className="block text-xs font-semibold text-slate-200">
-            Phone / Mobile Number <span className="text-amber-400">*</span>
+        <div className="space-y-1">
+          <label htmlFor="phone" className="block text-xs font-bold text-[#023C6C]">
+            Phone / Mobile Number <span className="text-[#66AC4C]">*</span>
           </label>
           <input
             id="phone"
@@ -233,23 +228,23 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
             placeholder="+91 98765 43210"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border text-sm text-white placeholder-slate-500 focus:outline-none transition-colors ${
-              errors.phone ? 'border-red-500 focus:border-red-400' : 'border-slate-800 focus:border-amber-400'
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#023C6C] placeholder-gray-400 focus:outline-none transition-colors ${
+              errors.phone ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#66AC4C]'
             }`}
           />
-          {errors.phone && <p className="text-[11px] text-red-400">{errors.phone}</p>}
+          {errors.phone && <p className="text-[11px] text-red-500">{errors.phone}</p>}
         </div>
 
         {/* Entity / Client Type */}
-        <div className="space-y-1.5">
-          <label htmlFor="entityType" className="block text-xs font-semibold text-slate-200">
+        <div className="space-y-1">
+          <label htmlFor="entityType" className="block text-xs font-bold text-[#023C6C]">
             Entity / Client Profile
           </label>
           <select
             id="entityType"
             value={formData.entityType}
             onChange={(e) => setFormData({ ...formData, entityType: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400 transition-colors"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-[#023C6C] focus:outline-none focus:border-[#66AC4C] transition-colors"
           >
             {ENTITY_TYPES.map((type, idx) => (
               <option key={idx} value={type}>
@@ -261,15 +256,15 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
       </div>
 
       {/* Practice Area Selection */}
-      <div className="space-y-1.5">
-        <label htmlFor="serviceCategory" className="block text-xs font-semibold text-slate-200">
-          Practice Area / Required Service
+      <div className="space-y-1">
+        <label htmlFor="serviceCategory" className="block text-xs font-bold text-[#023C6C]">
+          Primary Practice Area of Inquiry
         </label>
         <select
           id="serviceCategory"
           value={formData.serviceCategory}
           onChange={(e) => setFormData({ ...formData, serviceCategory: e.target.value })}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400 transition-colors"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-[#023C6C] focus:outline-none focus:border-[#66AC4C] transition-colors"
         >
           {SERVICE_OPTIONS.map((srv, idx) => (
             <option key={idx} value={srv}>
@@ -279,48 +274,49 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
         </select>
       </div>
 
-      {/* Requirement Details */}
-      <div className="space-y-1.5">
-        <label htmlFor="message" className="block text-xs font-semibold text-slate-200">
-          Requirement & Brief Description <span className="text-amber-400">*</span>
+      {/* Message / Brief */}
+      <div className="space-y-1">
+        <label htmlFor="message" className="block text-xs font-bold text-[#023C6C]">
+          Requirement Details &amp; Background <span className="text-[#66AC4C]">*</span>
         </label>
         <textarea
           id="message"
           rows={4}
           required
-          placeholder="Please describe your tax situation, pending filings, business setup requirements, or audit timeline..."
+          placeholder="Brief details regarding your tax notice, statutory audit requirements, incorporation structuring, or pending filings..."
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-          className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border text-sm text-white placeholder-slate-500 focus:outline-none transition-colors ${
-            errors.message ? 'border-red-500 focus:border-red-400' : 'border-slate-800 focus:border-amber-400'
+          className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#023C6C] placeholder-gray-400 focus:outline-none transition-colors ${
+            errors.message ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#66AC4C]'
           }`}
         />
-        {errors.message && <p className="text-[11px] text-red-400">{errors.message}</p>}
-      </div>
-
-      <div className="p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
-        <span className="font-semibold text-slate-300">Confidentiality Guarantee: </span>
-        All communications and financial details shared with Deevars are protected by statutory client-practitioner privilege under the Chartered Accountants Act.
+        {errors.message && <p className="text-[11px] text-red-500">{errors.message}</p>}
       </div>
 
       {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={status === 'loading'}
-        className="w-full py-3.5 px-6 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-60 flex items-center justify-center gap-2"
-      >
-        {status === 'loading' ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin text-slate-950" />
-            <span>Submitting Inquiry...</span>
-          </>
-        ) : (
-          <>
-            <span>Submit Consultation Request</span>
-            <Send className="h-4 w-4" />
-          </>
-        )}
-      </button>
+      <div className="pt-2">
+        <button
+          type="submit"
+          disabled={status === 'loading'}
+          className="btn-green w-full justify-center !py-3.5 !text-sm cursor-pointer disabled:opacity-70 flex items-center gap-2 shadow-md shadow-[#66AC4C]/20"
+        >
+          {status === 'loading' ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Transmitting Consultation Request...</span>
+            </>
+          ) : (
+            <>
+              <span>Schedule Professional Consultation</span>
+              <Send className="h-4 w-4" />
+            </>
+          )}
+        </button>
+      </div>
+
+      <p className="text-[11px] text-gray-500 text-center pt-1">
+        Under strict ICAI Code of Ethics, all shared records and information remain confidential.
+      </p>
     </form>
   );
 }

@@ -2,7 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Clock, Calendar, User, ArrowLeft, ArrowRight, ShieldCheck, Share2 } from 'lucide-react';
+import Image from 'next/image';
+import { Clock, Calendar, User, ArrowLeft, ArrowRight, ShieldCheck, Share2, BookOpen } from 'lucide-react';
 import { cmsClient, DEEVARS_FIRM_INFO } from '@/lib/cms-client';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { BlockRenderer } from '@/components/block-renderer';
@@ -13,6 +14,15 @@ interface ArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
+function getAuthorAvatar(byline: string) {
+  const lower = byline.toLowerCase();
+  if (lower.includes('deepesh')) return '/team/ca-deepesh-varshney.jpg';
+  if (lower.includes('kavita')) return '/team/cs-kavita-parmar.jpg';
+  if (lower.includes('himanshu')) return '/team/ca-himanshu-gupta.jpg';
+  if (lower.includes('vikas')) return '/team/ca-vikas-mittal.jpg';
+  return null;
+}
+
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await cmsClient.getArticle(slug);
@@ -21,6 +31,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   return {
     title: `${article.title} | Deevars Insights`,
     description: article.summary,
+    alternates: { canonical: `https://deevars.com/articles/${article.slug}` },
     openGraph: {
       title: article.title,
       description: article.summary,
@@ -42,6 +53,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
   const allArticles = await cmsClient.getArticles();
   const relatedArticles = allArticles.filter((a) => a.slug !== article.slug).slice(0, 2);
+  const authorAvatar = getAuthorAvatar(article.byline);
 
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -57,7 +69,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Deevars & Co., Chartered Accountants',
+      name: 'Deepesh Varshney & Co., Chartered Accountants',
       url: 'https://deevars.com',
       logo: {
         '@type': 'ImageObject',
@@ -73,118 +85,149 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const blocks = Array.isArray(article.blocks) ? article.blocks : [];
 
   return (
-    <div className="py-10 px-4 sm:px-6 max-w-4xl mx-auto space-y-10">
+    <div className="bg-[#FAFAF6] text-[#023C6C] min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
 
-      <Breadcrumbs
-        items={[
-          { label: 'Insights', url: '/articles' },
-          { label: article.title },
-        ]}
-      />
+      {/* Hero Header */}
+      <section className="bg-[#F5F3EC] border-b border-gray-200">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-10 space-y-6">
+          <Breadcrumbs
+            tone="light"
+            items={[
+              { label: 'Insights', url: '/articles' },
+              { label: article.title },
+            ]}
+          />
 
-      {/* Article Header & Metadata */}
-      <header className="space-y-4 border-b border-slate-800 pb-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase px-3 py-1 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/30">
-            {article.category || 'Tax Advisory'}
-          </span>
-          <span className="text-xs text-slate-400 font-mono flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" />
-            <span>{article.readTime || 5} min read</span>
-          </span>
-        </div>
-
-        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-[1.2]">
-          {article.title}
-        </h1>
-
-        <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-serif italic border-l-2 border-amber-400/60 pl-4 py-1">
-          {article.summary}
-        </p>
-
-        <div className="pt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-amber-400/10 border border-amber-400/30 flex items-center justify-center font-bold text-xs text-amber-400">
-              {article.byline.slice(0, 2).toUpperCase()}
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-semibold uppercase px-3 py-1 rounded-full bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/40">
+                {article.category || 'Tax Advisory'}
+              </span>
+              <span className="text-xs text-gray-500 font-mono flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-[#66AC4C]" />
+                <span>{article.readTime || 5} min read</span>
+              </span>
             </div>
-            <div>
-              <span className="font-bold text-white block text-sm">{article.byline}</span>
-              <span className="text-slate-400 text-xs">{article.authorRole}</span>
+
+            <h1 className="heading-xl leading-[1.25]">
+              {article.title}
+            </h1>
+
+            <p className="text-base sm:text-lg text-gray-700 leading-relaxed font-serif italic border-l-4 border-[#66AC4C] pl-4 py-1 bg-white/50 rounded-r-xl">
+              {article.summary}
+            </p>
+
+            <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-gray-200/80">
+              <div className="flex items-center gap-3">
+                {authorAvatar ? (
+                  <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-[#66AC4C] shrink-0 shadow-sm">
+                    <Image
+                      src={authorAvatar}
+                      alt={article.byline}
+                      fill
+                      className="object-cover"
+                      sizes="48px"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-12 w-12 rounded-full bg-[#EDF7EA] border-2 border-[#66AC4C]/40 flex items-center justify-center font-bold text-sm text-[#023C6C] shrink-0">
+                    {article.byline.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <span className="font-bold text-[#023C6C] block text-sm">{article.byline}</span>
+                  <span className="text-gray-500 text-xs">{article.authorRole}</span>
+                </div>
+              </div>
+
+              <div className="font-mono text-xs text-gray-500 bg-white px-3 py-1 rounded-full border border-gray-200">
+                Published:{' '}
+                {new Date(article.publishedAt).toLocaleDateString('en-IN', {
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </div>
             </div>
           </div>
-
-          <div className="font-mono text-xs text-slate-400">
-            Published:{' '}
-            {new Date(article.publishedAt).toLocaleDateString('en-IN', {
-              month: 'long',
-              day: 'numeric',
-              year: 'numeric',
-            })}
-          </div>
         </div>
-      </header>
+      </section>
 
-      {/* Structured Content Blocks */}
-      <article className="prose prose-invert max-w-none text-slate-300 space-y-6">
-        {blocks.map((block: any, idx: number) => (
-          <BlockRenderer key={block.id || idx} block={block} />
-        ))}
-      </article>
+      {/* Main Reading Container */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+        {/* Structured Content Blocks */}
+        <article className="space-y-6 text-gray-700 leading-relaxed text-base">
+          {blocks.map((block: any, idx: number) => (
+            <BlockRenderer key={block.id || idx} block={block} />
+          ))}
+        </article>
 
-      {/* Professional Advisory Disclaimer */}
-      <div className="p-5 rounded-2xl bg-[#0b132b]/80 border border-slate-800 text-xs text-slate-400 leading-relaxed">
-        <span className="font-bold text-slate-300">Statutory Notice: </span>
-        The views and interpretations expressed in this article are intended strictly for educational and informational purposes under the Chartered Accountants Act 1949 and do not constitute formal legal or tax counsel. Readers must evaluate their specific circumstances with a qualified Chartered Accountant before acting on these principles.
-      </div>
-
-      {/* Author Card & CTA */}
-      <div className="p-8 rounded-3xl bg-gradient-to-br from-[#1c2541] to-[#0b132b] border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
-        <div className="space-y-1 text-center sm:text-left">
-          <h3 className="font-bold text-base text-white">Have Questions on This Topic?</h3>
-          <p className="text-xs text-slate-300 max-w-md">
-            Connect with Deevars to discuss how these regulatory provisions apply to your personal tax profile or corporate entity.
+        {/* Professional Advisory Disclaimer */}
+        <div className="p-6 rounded-2xl bg-[#F5F3EC] border border-[#66AC4C]/30 text-xs text-gray-600 leading-relaxed space-y-2">
+          <div className="flex items-center gap-2 text-[#023C6C] font-bold text-sm">
+            <ShieldCheck className="h-4 w-4 text-[#66AC4C]" />
+            <span>Statutory Notice & Professional Disclaimer</span>
+          </div>
+          <p>
+            The views and interpretations expressed in this article are intended strictly for educational and informational purposes under the Chartered Accountants Act 1949 and do not constitute formal legal or tax counsel. Readers must evaluate their specific circumstances with a qualified Chartered Accountant before acting on these principles.
           </p>
         </div>
-        <Link
-          href="/contact"
-          className="px-6 py-3 rounded-xl font-bold text-xs text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 transition-all shrink-0"
-        >
-          Book a Practice Discussion
-        </Link>
-      </div>
 
-      {/* Related Articles */}
-      {relatedArticles.length > 0 && (
-        <section className="space-y-4 pt-6 border-t border-slate-800">
-          <h3 className="font-bold text-lg text-white">Related Practice Insights</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {relatedArticles.map((rel) => (
-              <Link
-                key={rel.id}
-                href={`/articles/${rel.slug}`}
-                className="deevars-card p-5 rounded-2xl flex flex-col justify-between group block"
-              >
-                <div className="space-y-2">
-                  <span className="text-[10px] font-semibold uppercase text-amber-400 font-mono">
-                    {rel.category}
-                  </span>
-                  <h4 className="font-bold text-sm text-white group-hover:text-amber-300 transition-colors line-clamp-2">
-                    {rel.title}
-                  </h4>
-                </div>
-                <div className="pt-3 text-[11px] text-amber-400 flex items-center gap-1 font-semibold">
-                  <span>Read Full Article</span>
-                  <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            ))}
+        {/* Author Card & CTA */}
+        <div className="p-8 sm:p-10 rounded-3xl bg-[#023C6C] text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-72 h-72 bg-[#66AC4C]/20 rounded-full blur-2xl pointer-events-none" />
+          <div className="space-y-2 text-center sm:text-left relative z-10">
+            <h3 className="font-bold text-lg sm:text-xl text-white">Have Questions on This Topic?</h3>
+            <p className="text-xs sm:text-sm text-gray-200 max-w-md leading-relaxed">
+              Connect with CA Deepesh Varshney and our practice team to discuss how these regulatory provisions apply to your personal tax profile or corporate entity.
+            </p>
           </div>
-        </section>
-      )}
+          <Link
+            href="/contact"
+            className="btn-green !px-7 !py-3.5 !text-sm whitespace-nowrap shrink-0 shadow-lg shadow-[#66AC4C]/30 relative z-10"
+          >
+            Book a Practice Discussion
+          </Link>
+        </div>
+
+        {/* Related Articles */}
+        {relatedArticles.length > 0 && (
+          <section className="space-y-6 pt-8 border-t border-gray-200">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-xl text-[#023C6C]">Related Practice Insights</h3>
+              <Link href="/articles" className="text-xs font-semibold text-[#66AC4C] hover:text-[#023C6C] flex items-center gap-1">
+                View All Insights <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {relatedArticles.map((rel) => (
+                <Link
+                  key={rel.id}
+                  href={`/articles/${rel.slug}`}
+                  className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col justify-between group hover:border-[#66AC4C] hover:shadow-md transition-all"
+                >
+                  <div className="space-y-2">
+                    <span className="text-[10px] font-semibold uppercase text-[#66AC4C] font-mono px-2 py-0.5 rounded bg-[#EDF7EA]">
+                      {rel.category}
+                    </span>
+                    <h4 className="font-bold text-base text-[#023C6C] group-hover:text-[#66AC4C] transition-colors line-clamp-2 leading-snug">
+                      {rel.title}
+                    </h4>
+                  </div>
+                  <div className="pt-4 mt-3 border-t border-gray-100 text-xs text-[#66AC4C] flex items-center gap-1 font-semibold">
+                    <span>Read Full Article</span>
+                    <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
     </div>
   );
 }

@@ -1,13 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import {
-  MapPin,
-  Phone,
-  Mail,
-  Clock,
-  ShieldCheck,
-  CheckCircle2,
-  CalendarCheck,
+  MapPin, Phone, Mail, Clock, ShieldCheck, CheckCircle2,
+  CalendarCheck, Building, Landmark, Compass
 } from 'lucide-react';
 import { DEEVARS_FIRM_INFO } from '@/lib/cms-client';
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -16,13 +11,13 @@ import { ContactForm } from '@/components/contact-form';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Contact & Book a Consultation | Deevars Chartered Accountants',
+  title: 'Contact & Book a Consultation | Deepesh Varshney & Co.',
   description:
-    'Contact Deevars & Co., Chartered Accountants in Badarpur, New Delhi. Call +91 95825 37692 or submit an online inquiry for direct tax, GST, and audit advisory.',
+    'Contact Deepesh Varshney & Co., Chartered Accountants in Delhi & Haryana. Call +91 95825 37692 or submit an online inquiry for direct tax, GST, and statutory audit advisory.',
   openGraph: {
-    title: 'Contact & Book a Consultation | Deevars Chartered Accountants',
+    title: 'Contact & Book a Consultation | Deepesh Varshney & Co.',
     description:
-      'Schedule a professional consultation with Deevars Chartered Accountants in New Delhi. Direct lines, registered office address, and consultation form.',
+      'Schedule a professional consultation with Deepesh Varshney & Co. Chartered Accountants. Direct lines, registered office address in Badarpur (Delhi) & branch in Faridabad (Haryana).',
     url: 'https://deevars.com/contact',
   },
 };
@@ -36,136 +31,156 @@ export default async function ContactPage({
   const preselectedService = resolvedParams?.service || '';
 
   return (
-    <div className="py-10 px-4 sm:px-6 max-w-7xl mx-auto space-y-12">
-      <Breadcrumbs items={[{ label: 'Contact Us' }]} />
+    <div className="bg-[#FAFAF6] text-[#023C6C] pb-16">
+      {/* ── HEADER SECTION ── */}
+      <section className="bg-white border-b border-gray-100 py-10 px-4 sm:px-6 relative overflow-hidden">
+        <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
+        <div className="max-w-7xl mx-auto space-y-4 relative">
+          <Breadcrumbs tone="light" items={[{ label: 'Contact Us' }]} />
 
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-400/10 text-amber-300 border border-amber-400/30">
-          <CalendarCheck className="h-3.5 w-3.5 text-amber-400" />
-          <span>Professional Consultation & Engagement</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-          Connect with Deevars Chartered Accountants
-        </h1>
-        <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-          Whether you need urgent assistance with a tax filing deadline, scrutiny notice defense, monthly bookkeeping, or incorporation structuring, we are ready to assist.
-        </p>
-      </div>
-
-      {/* Dual Column Layout: Contact Info & Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Left Column (5 cols): Office Details, Direct Channels & Assurance */}
-        <div className="lg:col-span-5 space-y-8">
-          {/* Office Contact Card */}
-          <div className="deevars-card p-6 sm:p-8 rounded-3xl border border-amber-500/30 bg-[#0b132b] space-y-6">
-            <div className="space-y-1 border-b border-slate-800 pb-4">
-              <span className="text-xs font-mono font-bold uppercase text-amber-400">
-                Direct Practice Lines
+          <div className="max-w-3xl space-y-3 pt-2">
+            <span className="section-label">Direct Practice Lines</span>
+            <h1 className="heading-xl text-[#023C6C]">
+              Connect with Deepesh Varshney &amp; Co.{' '}
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#023C6C] via-[#66AC4C] to-[#66AC4C]">
+                Chartered Accountants
               </span>
-              <h2 className="text-xl font-bold text-white">Registered Office</h2>
-            </div>
+            </h1>
+            <p className="text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+              Whether you require immediate assistance with an income tax scrutiny notice, year-end statutory audit, monthly GST filings, or incorporation structuring—our partners are here to assist.
+            </p>
+          </div>
+        </div>
+      </section>
 
-            <div className="space-y-5 text-xs sm:text-sm text-slate-300">
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+      {/* ── MAIN CONTENT: DUAL COLUMN ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+          {/* Left Column (5 cols): Office Details & Standards */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Delhi Head Office */}
+            <div className="dv-card p-6 sm:p-7 rounded-2xl space-y-4">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100">
+                <div className="h-8 w-8 rounded-lg bg-emerald-50 text-[#66AC4C] flex items-center justify-center">
+                  <Landmark className="h-4 w-4" />
+                </div>
                 <div>
-                  <strong className="block text-white font-semibold mb-1">
-                    Headquarters
-                  </strong>
-                  <address className="not-italic text-slate-400 leading-relaxed">
+                  <h2 className="text-sm font-black text-[#023C6C] uppercase tracking-wider">Delhi Registered Office</h2>
+                  <p className="text-[11px] text-gray-500">Head Office</p>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-xs sm:text-sm text-gray-600">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="h-4 w-4 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <address className="not-italic leading-relaxed">
                     {DEEVARS_FIRM_INFO.registeredOffice}
                   </address>
                 </div>
-              </div>
 
-              <div className="flex items-start gap-3">
-                <Phone className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-                <div className="font-mono">
-                  <strong className="block text-white font-sans font-semibold mb-1">
-                    Telephone Numbers
-                  </strong>
-                  <a
-                    href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
-                    className="block text-slate-200 hover:text-amber-400 transition-colors"
-                  >
-                    Mobile: {DEEVARS_FIRM_INFO.phonePrimary}
-                  </a>
-                  <span className="block text-slate-400 text-xs mt-0.5">
-                    Landline: {DEEVARS_FIRM_INFO.phoneLandline}
-                  </span>
+                <div className="flex items-start gap-2.5">
+                  <Phone className="h-4 w-4 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <div>
+                    <a
+                      href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
+                      className="block font-bold text-[#023C6C] hover:text-[#66AC4C] transition-colors"
+                    >
+                      {DEEVARS_FIRM_INFO.phonePrimary} (Primary)
+                    </a>
+                    <span className="block text-gray-500 text-xs">
+                      Landline: {DEEVARS_FIRM_INFO.phoneLandline} / {DEEVARS_FIRM_INFO.phoneAlternate}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5">
+                  <Mail className="h-4 w-4 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <div>
+                    <a
+                      href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`}
+                      className="block font-semibold text-[#023C6C] hover:text-[#66AC4C]"
+                    >
+                      {DEEVARS_FIRM_INFO.emailPrimary}
+                    </a>
+                    <a
+                      href={`mailto:${DEEVARS_FIRM_INFO.emailSecondary}`}
+                      className="block text-xs text-gray-500 hover:text-[#66AC4C]"
+                    >
+                      {DEEVARS_FIRM_INFO.emailSecondary}
+                    </a>
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+            {/* Haryana Branch Office */}
+            <div className="dv-card p-6 sm:p-7 rounded-2xl space-y-4">
+              <div className="flex items-center gap-2.5 pb-3 border-b border-gray-100">
+                <div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <Building className="h-4 w-4" />
+                </div>
                 <div>
-                  <strong className="block text-white font-semibold mb-1">
-                    Electronic Mail
-                  </strong>
-                  <a
-                    href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`}
-                    className="block text-slate-200 hover:text-amber-400 transition-colors"
-                  >
-                    Direct: {DEEVARS_FIRM_INFO.emailPrimary}
-                  </a>
-                  <a
-                    href={`mailto:${DEEVARS_FIRM_INFO.emailAccounts}`}
-                    className="block text-slate-400 text-xs hover:text-amber-400 transition-colors mt-0.5"
-                  >
-                    Compliance: {DEEVARS_FIRM_INFO.emailAccounts}
-                  </a>
+                  <h2 className="text-sm font-black text-[#023C6C] uppercase tracking-wider">Haryana Branch Office</h2>
+                  <p className="text-[11px] text-gray-500">Faridabad Center</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Clock className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <strong className="block text-white font-semibold mb-1">
-                    Office Hours
-                  </strong>
-                  <p className="text-slate-400">{DEEVARS_FIRM_INFO.workingHours}</p>
-                  <p className="text-slate-500 text-xs">Sundays & Gazetted Holidays: Closed</p>
+              <div className="space-y-3 text-xs sm:text-sm text-gray-600">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="h-4 w-4 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <address className="not-italic leading-relaxed">
+                    {DEEVARS_FIRM_INFO.branchOfficeHaryana}
+                  </address>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Clock className="h-4 w-4 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <p className="text-xs text-gray-500">
+                    {DEEVARS_FIRM_INFO.workingHours} (Sundays Closed)
+                  </p>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Engagement Standards Card */}
-          <div className="deevars-card p-6 rounded-2xl space-y-4">
-            <div className="flex items-center gap-2.5 text-xs font-bold text-amber-400 uppercase tracking-wider">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Engagement Standards</span>
+            {/* Engagement Standards Card */}
+            <div className="dv-card p-6 rounded-2xl space-y-3 bg-emerald-50/40 border-emerald-100">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#66AC4C] uppercase tracking-wider">
+                <ShieldCheck className="h-4 w-4" />
+                <span>Our Engagement Standards</span>
+              </div>
+              <ul className="space-y-2 text-xs text-gray-600">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <span>Confidential review of your books and past tax filings</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <span>Prompt response within 1 business day guaranteed</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C] shrink-0 mt-0.5" />
+                  <span>Both in-person consultations (Delhi NCR) and secure digital meetings</span>
+                </li>
+              </ul>
             </div>
-            <ul className="space-y-2.5 text-xs text-slate-300">
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
-                <span>Confidential review of your books and past tax filings</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
-                <span>Response guaranteed within 1 business day</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
-                <span>Both in-person (Delhi NCR) and secure virtual meetings supported</span>
-              </li>
-            </ul>
           </div>
-        </div>
 
-        {/* Right Column (7 cols): Consultation Form */}
-        <div className="lg:col-span-7">
-          <div className="deevars-card p-6 sm:p-10 rounded-3xl border border-slate-800 bg-[#0b132b]/90 space-y-6 shadow-2xl">
-            <div className="space-y-1 border-b border-slate-800 pb-4">
-              <h2 className="text-2xl font-bold text-white">Book a Professional Consultation</h2>
-              <p className="text-xs sm:text-sm text-slate-400">
-                Please provide your contact information and brief details regarding your requirement.
-              </p>
+          {/* Right Column (7 cols): Consultation Form */}
+          <div className="lg:col-span-7">
+            <div className="dv-card p-6 sm:p-10 rounded-3xl border border-gray-200/90 shadow-xl space-y-6">
+              <div className="space-y-1 pb-4 border-b border-gray-100">
+                <h2 className="text-xl sm:text-2xl font-black text-[#023C6C]">
+                  Schedule a Consultation
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-500">
+                  Please provide your contact information and requirement brief. Our senior partners will review and respond promptly.
+                </p>
+              </div>
+
+              <ContactForm preselectedService={preselectedService} />
             </div>
-
-            <ContactForm preselectedService={preselectedService} />
           </div>
+
         </div>
       </div>
     </div>

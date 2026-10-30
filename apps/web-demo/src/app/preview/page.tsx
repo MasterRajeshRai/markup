@@ -1,6 +1,7 @@
 import React from 'react';
 import { cmsClient } from '@/lib/cms-client';
 import { BlockRenderer } from '@/components/block-renderer';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,9 +14,9 @@ export default async function PreviewPage({
 
   if (!token || !entryId) {
     return (
-      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-2">
-        <h1 className="text-xl font-bold text-white">Missing Preview Credentials</h1>
-        <p className="text-xs text-slate-400">A signed preview token and entryId parameter are required.</p>
+      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-3 bg-[#FAFAF6] min-h-screen">
+        <h1 className="text-xl font-bold text-[#023C6C]">Missing Preview Credentials</h1>
+        <p className="text-xs text-gray-500">A signed preview token and entryId parameter are required.</p>
       </div>
     );
   }
@@ -32,9 +33,9 @@ export default async function PreviewPage({
 
   if (!entry) {
     return (
-      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-2">
-        <h1 className="text-xl font-bold text-red-400">Invalid or Expired Preview Token</h1>
-        <p className="text-xs text-slate-400">{errorMsg || 'The preview token has expired or is invalid.'}</p>
+      <div className="py-24 text-center max-w-md mx-auto px-6 space-y-3 bg-[#FAFAF6] min-h-screen">
+        <h1 className="text-xl font-bold text-red-600">Invalid or Expired Preview Token</h1>
+        <p className="text-xs text-gray-500">{errorMsg || 'The preview token has expired or is invalid.'}</p>
       </div>
     );
   }
@@ -42,23 +43,25 @@ export default async function PreviewPage({
   const blocks = Array.isArray(entry.blocks) ? entry.blocks : [];
 
   return (
-    <div>
+    <div className="bg-[#FAFAF6] text-[#023C6C] min-h-screen pb-20">
       {/* Top Preview Banner */}
-      <div className="sticky top-16 z-30 bg-amber-500 text-slate-950 px-6 py-2 text-xs font-semibold flex items-center justify-between shadow-md">
+      <div className="sticky top-16 z-30 bg-[#66AC4C] text-white px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-md">
         <span>PREVIEW MODE — Viewing unpublished draft (Version {entry.currentVersion || 1})</span>
-        <span className="font-mono text-[11px] bg-amber-600/30 px-2 py-0.5 rounded">
+        <span className="font-mono text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full">
           Status: {entry.status}
         </span>
       </div>
 
-      <div className="py-8 max-w-4xl mx-auto px-6 text-center space-y-2">
-        <h1 className="text-3xl md:text-5xl font-black text-white">{entry.title}</h1>
-        <p className="text-xs text-slate-400 font-mono">Slug: /{entry.slug}</p>
+      <div className="py-10 max-w-4xl mx-auto px-6 text-center space-y-3">
+        <h1 className="heading-xl">{entry.title}</h1>
+        <p className="text-xs text-gray-500 font-mono">Slug: /{entry.slug}</p>
       </div>
 
-      {blocks.map((block: any) => (
-        <BlockRenderer key={block.id} block={block} />
-      ))}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
+        {blocks.map((block: any) => (
+          <BlockRenderer key={block.id} block={block} />
+        ))}
+      </div>
     </div>
   );
 }

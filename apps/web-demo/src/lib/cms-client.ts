@@ -841,6 +841,94 @@ export const FALLBACK_ARTICLES: ArticleItem[] = [
       description: 'Complete guide to DPIIT recognition and Section 80-IAC 3-year tax exemption for startups in India by Deevars Chartered Accountants.',
     },
   },
+  {
+    id: 'art-corporate-governance-secretarial-audit',
+    slug: 'corporate-governance-secretarial-audit-mca-guidelines',
+    title: 'Corporate Governance & Secretarial Vigilance: Navigating Board Disclosures, Related Party Transactions & Annual MCA Filings',
+    publishedAt: '2026-03-01T10:00:00.000Z',
+    category: 'Corporate Laws',
+    readTime: 7,
+    byline: 'CS Kavita Parmar',
+    authorRole: 'Partner – Corporate Laws & Secretarial Practice, Deevars',
+    summary: 'A practitioner’s analysis of Section 188 related party approvals, board report disclosures, secretarial audit compliance under Section 204, and annual ROC filing mandates for Indian corporations.',
+    taxonomies: [
+      { id: 't13', name: 'Corporate Laws', slug: 'corporate-laws' },
+      { id: 't14', name: 'Secretarial Audit', slug: 'secretarial-audit' },
+      { id: 't15', name: 'MCA & ROC', slug: 'mca-roc' },
+    ],
+    blocks: [
+      {
+        id: 'b1',
+        type: 'hero',
+        data: {
+          badge: 'Corporate Law Advisory',
+          title: 'Corporate Governance & Secretarial Vigilance in Indian Companies',
+          subtitle: 'With MCA V3 automated scrutiny and strict penalty provisions under the Companies Act 2013, secretarial compliance is now a cornerstone of enterprise risk management.',
+        },
+      },
+      {
+        id: 'b2',
+        type: 'paragraph',
+        data: {
+          text: 'The regulatory enforcement posture of the Ministry of Corporate Affairs (MCA) has shifted from passive document receipt to active digital surveillance through the MCA21 V3 platform. Corporate entities, whether private, unlisted public, or subsidiaries of listed entities, face rigorous scrutiny regarding board compositions, timely disclosures of Director interests (Form MBP-1), and strict adherence to secretarial standards issued by the Institute of Company Secretaries of India (ICSI).',
+        },
+      },
+      {
+        id: 'b3',
+        type: 'heading',
+        data: { text: 'Key Focus: Related Party Transactions Under Section 188', level: 2 },
+      },
+      {
+        id: 'b4',
+        type: 'paragraph',
+        data: {
+          text: 'Transactions with related parties require meticulous advance planning. In accordance with Section 188 of the Companies Act 2013 read with Rule 15 of Companies (Meetings of Board and its Powers) Rules, contracts or arrangements entered into without board approval or prior audit committee consent (where applicable) face risk of invalidation, director disqualification, and penal consequences. Ensuring that all transactions are strictly on an ‘arm’s length basis’ supported by transfer pricing or independent benchmark valuation is paramount.',
+        },
+      },
+      {
+        id: 'b5',
+        type: 'quote',
+        data: {
+          quote: 'Corporate governance is not a ceremonial compliance box to tick once a year; it is the fiduciary framework that safeguards board members, secures investor trust, and preserves enterprise valuation.',
+          author: 'CS Kavita Parmar',
+          role: 'Partner – Corporate Laws, Deevars (Ex-Head CS / CS, Central PSUs)',
+        },
+      },
+      {
+        id: 'b6',
+        type: 'heading',
+        data: { text: 'Annual Secretarial & ROC Filing Milestones', level: 2 },
+      },
+      {
+        id: 'b7',
+        type: 'list',
+        data: {
+          ordered: false,
+          items: [
+            'Form AOC-4 / AOC-4 XBRL: Filing of annual financial statements within 30 days of the Annual General Meeting (AGM).',
+            'Form MGT-7 / MGT-7A: Annual return filing reflecting shareholding patterns, directorship tenures, and board meeting frequencies within 60 days of AGM.',
+            'Form DIR-3 KYC: Mandatory annual director identification number verification before 30th September.',
+            'Form DPT-3: Annual return of deposits and outstanding loans/receipts not treated as deposits before 30th June.',
+            'Form MSME-1: Semi-annual returns detailing outstanding payments to Micro and Small enterprises.',
+          ],
+        },
+      },
+      {
+        id: 'b8',
+        type: 'cta',
+        data: {
+          title: 'Strengthen Your Board Governance & Secretarial Health',
+          description: 'Consult with CS Kavita Parmar and our corporate law practice for end-to-end secretarial audits, board resolutions, and MCA compliance.',
+          buttonText: 'Consult Corporate Law Practice',
+          buttonUrl: '/contact',
+        },
+      },
+    ],
+    seo: {
+      title: 'Corporate Governance & Secretarial Audit Guide | Deevars',
+      description: 'Expert guide to MCA compliance, Section 188 related party transactions, and secretarial audits by CS Kavita Parmar at Deevars.',
+    },
+  },
 ];
 
 export const FALLBACK_HOME = {
@@ -1194,8 +1282,9 @@ export const cmsClient = {
     entityType?: string;
     message: string;
     _honeypot?: string;
+    website_url_hp?: string;
   }) {
-    return await fetchCmsApi<{ success: boolean; message: string; submissionId?: string }>(
+    return await fetchCmsApi<{ success: boolean; message: string; submissionId?: string; referenceId?: string }>(
       '/forms/form_contact/submissions',
       {
         method: 'POST',

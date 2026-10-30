@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cmsClient } from '@/lib/cms-client';
 import { BlockRenderer } from '@/components/block-renderer';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     if (!entry) return { title: 'Page Not Found' };
 
     return {
-      title: `${entry.title} | Deevars Chartered Accountants`,
-      description: entry.seo?.description || entry.data?.summary || 'Deevars Chartered Accountants Page',
+      title: `${entry.title} | Deepesh Varshney & Co.`,
+      description: entry.seo?.description || entry.data?.summary || 'Deepesh Varshney & Co. Chartered Accountants',
+      alternates: { canonical: `https://deevars.com/${slug}` },
       openGraph: {
         title: entry.title,
         description: entry.seo?.description || entry.data?.summary || '',
@@ -47,7 +49,7 @@ export default async function DynamicCMSPage({ params }: PageProps) {
   const blocks = Array.isArray(page.blocks) ? page.blocks : [];
 
   return (
-    <main className="min-h-screen">
+    <main className="bg-[#FAFAF6] text-[#023C6C] min-h-screen">
       {/* Schema.org WebPage structured data */}
       <script
         type="application/ld+json"
@@ -65,25 +67,27 @@ export default async function DynamicCMSPage({ params }: PageProps) {
 
       {/* If page has blocks, render them */}
       {blocks.length > 0 ? (
-        <div className="space-y-12 pb-24">
+        <div className="space-y-12 pb-24 max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+          <Breadcrumbs tone="light" items={[{ label: page.title }]} />
           {blocks.map((block: any, idx: number) => (
             <BlockRenderer key={block.id || idx} block={block} />
           ))}
         </div>
       ) : (
-        /* Default Page Hero & Body container */
+        /* Default Page Container */
         <article className="max-w-4xl mx-auto px-6 py-16 space-y-8">
-          <div className="space-y-3 border-b border-slate-800 pb-8 text-center max-w-2xl mx-auto">
-            <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
+          <Breadcrumbs tone="light" items={[{ label: page.title }]} />
+          <div className="space-y-4 border-b border-gray-200 pb-8 text-center max-w-2xl mx-auto">
+            <h1 className="heading-xl leading-tight">
               {page.title}
             </h1>
             {page.data?.summary && (
-              <p className="text-base text-slate-300 leading-relaxed">{page.data.summary}</p>
+              <p className="text-base text-gray-600 leading-relaxed">{page.data.summary}</p>
             )}
           </div>
 
           {page.data?.content && (
-            <div className="prose prose-invert max-w-none text-slate-300 leading-relaxed whitespace-pre-wrap">
+            <div className="bg-white border border-gray-200 rounded-3xl p-8 sm:p-10 text-gray-700 leading-relaxed text-base whitespace-pre-wrap shadow-sm">
               {page.data.content}
             </div>
           )}
