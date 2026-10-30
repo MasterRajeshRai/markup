@@ -186,13 +186,13 @@ export function HeroSlider() {
       </div>
 
       {/* ── 1. HERO SECTION CONTAINER (BALANCED, CRISP & AIRY) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[35rem] lg:min-h-[39rem] flex items-center py-10 lg:py-14 xl:py-16">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[36rem] lg:min-h-[41rem] xl:min-h-[44rem] flex items-center py-10 lg:py-14 xl:py-16">
         <div
           key={s.key}
           role="group"
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
-          className="w-full grid lg:grid-cols-[1.12fr_1fr] gap-8 xl:gap-12 items-center hs-active"
+          className="w-full grid lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[0.95fr_1.22fr] gap-8 xl:gap-12 items-center hs-active"
         >
           {/* Left Column: Mix of All Font Weights & Tight Line-Height */}
           <div className="space-y-5 max-w-2xl relative z-10">
