@@ -537,3 +537,49 @@
 .anim-aurora-mesh {
   animation: aurora-mesh-flow 14s ease-in-out infinite;
 }
+
+/* ── Character Micro-Animations ──────────────────────────── */
+@keyframes character-breathe {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes lens-scan {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(10px, -6px) rotate(6deg);
+  }
+  50% {
+    transform: translate(-8px, 8px) rotate(-5deg);
+  }
+  75% {
+    transform: translate(5px, 10px) rotate(3deg);
+  }
+}
+
+@keyframes speech-bubble-pop {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.05) translateY(-3px);
+  }
+}
+
+.anim-character-breathe {
+  animation: character-breathe 3.8s ease-in-out infinite;
+}
+
+.anim-lens-scan {
+  animation: lens-scan 4s ease-in-out infinite;
+}
+
+.anim-speech-pop {
+  animation: speech-bubble-pop 2.8s ease-in-out infinite;
+}
