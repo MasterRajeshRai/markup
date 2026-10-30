@@ -153,17 +153,15 @@ export function HeroSlider() {
 
       {/* ── Main Slider Viewport ── */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[26rem] lg:min-h-[28rem] flex items-center py-10 lg:py-14">
-        {SLIDES.map((s, i) => {
-          const isActive = i === index;
-          if (!isActive) return null;
-
+        {(() => {
+          const s = SLIDES[index] || SLIDES[0];
           return (
             <div
               key={s.key}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${i + 1} of ${SLIDES.length}: ${s.label}`}
-              className="w-full grid lg:grid-cols-[1.2fr_0.8fr] gap-8 xl:gap-12 items-center"
+              aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
+              className="w-full grid lg:grid-cols-[1.2fr_0.8fr] gap-8 xl:gap-12 items-center hs-active"
             >
               {/* Left Column: Clean, High-Converting Content */}
               <div className="space-y-4 max-w-2xl relative z-10">
@@ -505,7 +503,7 @@ export function HeroSlider() {
               </div>
             </div>
           );
-        })}
+        })()}
       </div>
 
       {/* ── Slide Navigation Controls - Compact, Accessible Bar ── */}

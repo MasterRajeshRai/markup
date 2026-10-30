@@ -218,15 +218,21 @@
   mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%);
 }
 .hs-item {
-  opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: 0ms;
-}
-.hs-active .hs-item {
   opacity: 1;
   transform: translateY(0);
-  transition-delay: var(--d, 0ms);
+}
+.hs-active .hs-item {
+  animation: hs-fade-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes hs-fade-in {
+  0% {
+    opacity: 0.3;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes hs-progress { from { width: 0%; } to { width: 100%; } }
 .hs-progress { animation: hs-progress 7s linear forwards; }
