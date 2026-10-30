@@ -450,3 +450,31 @@
 .anim-aurora-4 {
   animation: aurora-orb-4 24s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+/* ── Particle-Forming Lined Globe in Light Color ── */
+@keyframes globe-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes globe-spin-rev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes particle-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 0.95; transform: scale(1.3); }
+}
+
+.anim-globe-spin {
+  animation: globe-spin 48s linear infinite;
+}
+
+.anim-globe-spin-rev {
+  animation: globe-spin-rev 38s linear infinite;
+}
+
+.anim-particle-pulse {
+  animation: particle-pulse 3.5s ease-in-out infinite;
+}
