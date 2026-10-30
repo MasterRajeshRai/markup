@@ -4,14 +4,14 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Calculator, Receipt, Shield, Building2, Rocket, Scale,
-  BookOpen, FileCheck2, TrendingUp, ArrowRight, CheckCircle2,
-  Eye
+  BookOpen, FileCheck2, TrendingUp, ArrowRight, Eye
 } from 'lucide-react';
 
 export interface ServiceParticle {
   id: string;
   slug: string;
   name: string;
+  shortLabel: string;
   category: string;
   icon: React.ElementType;
   lat: number;   // -90 to +90 degrees
@@ -26,6 +26,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'tax',
     slug: 'income-tax-advisory',
     name: 'Income Tax & Scrutiny Defense',
+    shortLabel: 'Income Tax',
     category: 'DIRECT TAXATION',
     icon: Calculator,
     lat: 22,
@@ -38,6 +39,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'gst',
     slug: 'gst-compliance',
     name: 'Multi-State GST Compliance',
+    shortLabel: 'GST Filing',
     category: 'INDIRECT TAX PRACTICE',
     icon: Receipt,
     lat: -16,
@@ -50,6 +52,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'audit',
     slug: 'audit-assurance',
     name: 'Statutory & Tax Audit',
+    shortLabel: 'Statutory Audit',
     category: 'STATUTORY ASSURANCE',
     icon: Shield,
     lat: 36,
@@ -62,6 +65,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'incorporation',
     slug: 'company-incorporation',
     name: 'SPICe+ MCA Incorporation',
+    shortLabel: 'MCA Setup',
     category: 'CORPORATE SETUP',
     icon: Building2,
     lat: -28,
@@ -74,6 +78,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'startup',
     slug: 'startup-sme-support',
     name: 'Startup Support & 80-IAC',
+    shortLabel: 'Startup & CFO',
     category: 'STARTUP & CFO',
     icon: Rocket,
     lat: 10,
@@ -86,6 +91,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'roc',
     slug: 'roc-compliance',
     name: 'Corporate Secretarial & ROC',
+    shortLabel: 'ROC Secretarial',
     category: 'SECRETARIAL LAW',
     icon: Scale,
     lat: -22,
@@ -98,6 +104,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'accounting',
     slug: 'accounting-bookkeeping',
     name: 'Double-Entry Accounting & MIS',
+    shortLabel: 'Accounting & MIS',
     category: 'FINANCIAL MANAGEMENT',
     icon: BookOpen,
     lat: 40,
@@ -110,6 +117,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'payroll',
     slug: 'payroll-tds-compliance',
     name: 'Executive Payroll & TDS Hub',
+    shortLabel: 'Payroll & TDS',
     category: 'REGULATORY COMPLIANCE',
     icon: FileCheck2,
     lat: -12,
@@ -122,6 +130,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     id: 'advisory',
     slug: 'financial-advisory',
     name: 'Valuations & Due Diligence',
+    shortLabel: 'Valuations',
     category: 'STRATEGIC FINANCE',
     icon: TrendingUp,
     lat: 4,
@@ -132,20 +141,20 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
   },
 ];
 
-// 64 Uniformly distributed spherical background constellation particles (Fibonacci lattice)
+// 64 Uniformly distributed spherical background constellation particles with enlarged radii
 const DENSE_PARTICLES = Array.from({ length: 64 }, (_, i) => {
   const phi = Math.acos(1 - (2 * (i + 0.5)) / 64);
   const theta = Math.PI * (1 + 5 ** 0.5) * i;
   const lat = 90 - (phi * 180) / Math.PI;
   const lon = ((theta * 180) / Math.PI) % 360;
-  const size = i % 4 === 0 ? 2.4 : i % 2 === 0 ? 1.8 : 1.3;
+  const size = i % 4 === 0 ? 3.6 : i % 2 === 0 ? 2.8 : 2.0;
   return { id: `dp-${i}`, lat, lon, size };
 });
 
-// Large Globe sphere constants
-const GLOBE_CX = 300;
-const GLOBE_CY = 260;
-const GLOBE_R = 205;
+// Large Globe sphere constants with expanded radius and center
+const GLOBE_CX = 320;
+const GLOBE_CY = 270;
+const GLOBE_R = 225;
 const TILT_RAD = (-18 * Math.PI) / 180; // axial tilt
 
 export function InteractiveParticleGlobe() {
@@ -253,8 +262,8 @@ export function InteractiveParticleGlobe() {
   const tooltipStyle = useMemo(() => {
     if (!hoveredProjected) return { display: 'none' };
 
-    const pctX = (hoveredProjected.screenX / 600) * 100;
-    const pctY = (hoveredProjected.screenY / 520) * 100;
+    const pctX = (hoveredProjected.screenX / 640) * 100;
+    const pctY = (hoveredProjected.screenY / 540) * 100;
 
     const isLower = pctY > 38;
     const isRight = pctX > 52;
@@ -270,7 +279,7 @@ export function InteractiveParticleGlobe() {
 
   return (
     <div
-      className="relative w-full max-w-[38rem] lg:max-w-[44rem] xl:max-w-[48rem] flex flex-col items-center justify-center select-none"
+      className="relative w-full max-w-[42rem] lg:max-w-[48rem] xl:max-w-[52rem] flex flex-col items-center justify-center select-none"
       onMouseEnter={() => setIsHoveringGlobe(true)}
       onMouseLeave={() => {
         setIsHoveringGlobe(false);
@@ -279,14 +288,14 @@ export function InteractiveParticleGlobe() {
     >
       {/* ── Soft Ethereal Radial Light Gradient Behind Globe ── */}
       <div
-        className="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_center,rgba(63,55,201,0.09)_0%,rgba(76,201,240,0.05)_45%,transparent_70%)] pointer-events-none"
+        className="absolute inset-2 rounded-full bg-[radial-gradient(circle_at_center,rgba(63,55,201,0.11)_0%,rgba(76,201,240,0.06)_45%,transparent_72%)] pointer-events-none"
         aria-hidden="true"
       />
 
       {/* ── Main Interactive Large & Dense SVG Sphere Stage ── */}
-      <div className="relative w-full aspect-[600/520] flex items-center justify-center">
+      <div className="relative w-full aspect-[640/540] flex items-center justify-center">
         <svg
-          viewBox="0 0 600 520"
+          viewBox="0 0 640 540"
           className="w-full h-full overflow-visible"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -301,15 +310,15 @@ export function InteractiveParticleGlobe() {
 
             {/* Glowing particle filter */}
             <filter id="activeBeaconGlow" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
 
-            <filter id="nodeSoftGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+            <filter id="nodeSoftGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.8" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -331,26 +340,26 @@ export function InteractiveParticleGlobe() {
             cy={GLOBE_CY}
             r={GLOBE_R}
             stroke="#3a0ca3"
-            strokeWidth="1.4"
-            strokeOpacity="0.16"
+            strokeWidth="1.5"
+            strokeOpacity="0.18"
           />
 
           {/* Outer Revolving Orbit Track */}
-          <g className="anim-globe-spin origin-[300px_260px]">
+          <g className="anim-globe-spin origin-[320px_270px]">
             <circle
               cx={GLOBE_CX}
               cy={GLOBE_CY}
-              r={GLOBE_R + 26}
+              r={GLOBE_R + 28}
               stroke="#4cc9f0"
-              strokeWidth="1.1"
-              strokeOpacity="0.16"
+              strokeWidth="1.2"
+              strokeOpacity="0.18"
               strokeDasharray="4 8"
             />
-            {/* Orbiting Satellites */}
-            <circle cx={GLOBE_CX + GLOBE_R + 26} cy={GLOBE_CY} r="3" fill="#4cc9f0" fillOpacity="0.8" filter="url(#nodeSoftGlow)" />
-            <circle cx={GLOBE_CX - GLOBE_R - 26} cy={GLOBE_CY} r="3" fill="#3f37c9" fillOpacity="0.75" />
-            <circle cx={GLOBE_CX} cy={GLOBE_CY - GLOBE_R - 26} r="2.5" fill="#3a0ca3" fillOpacity="0.7" />
-            <circle cx={GLOBE_CX} cy={GLOBE_CY + GLOBE_R + 26} r="2.5" fill="#4cc9f0" fillOpacity="0.65" />
+            {/* Orbiting Satellites with larger radii */}
+            <circle cx={GLOBE_CX + GLOBE_R + 28} cy={GLOBE_CY} r="4.5" fill="#4cc9f0" fillOpacity="0.85" filter="url(#nodeSoftGlow)" />
+            <circle cx={GLOBE_CX - GLOBE_R - 28} cy={GLOBE_CY} r="4" fill="#3f37c9" fillOpacity="0.8" />
+            <circle cx={GLOBE_CX} cy={GLOBE_CY - GLOBE_R - 28} r="3.5" fill="#3a0ca3" fillOpacity="0.75" />
+            <circle cx={GLOBE_CX} cy={GLOBE_CY + GLOBE_R + 28} r="3.5" fill="#4cc9f0" fillOpacity="0.7" />
           </g>
 
           {/* ── Tilted Spherical Coordinate Latitude Rings ── */}
@@ -362,8 +371,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R}
               ry={GLOBE_R * 0.35}
               stroke="#3f37c9"
-              strokeWidth="1.3"
-              strokeOpacity="0.20"
+              strokeWidth="1.4"
+              strokeOpacity="0.22"
             />
             {/* Latitude +30° */}
             <ellipse
@@ -372,8 +381,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.88}
               ry={GLOBE_R * 0.28}
               stroke="#3a0ca3"
-              strokeWidth="1"
-              strokeOpacity="0.15"
+              strokeWidth="1.1"
+              strokeOpacity="0.16"
               strokeDasharray="3 6"
             />
             {/* Latitude -30° */}
@@ -383,8 +392,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.88}
               ry={GLOBE_R * 0.28}
               stroke="#3a0ca3"
-              strokeWidth="1"
-              strokeOpacity="0.15"
+              strokeWidth="1.1"
+              strokeOpacity="0.16"
               strokeDasharray="3 6"
             />
             {/* Latitude +60° */}
@@ -394,8 +403,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
               stroke="#3f37c9"
-              strokeWidth="0.8"
-              strokeOpacity="0.13"
+              strokeWidth="0.9"
+              strokeOpacity="0.14"
               strokeDasharray="2 7"
             />
             {/* Latitude -60° */}
@@ -405,8 +414,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
               stroke="#3f37c9"
-              strokeWidth="0.8"
-              strokeOpacity="0.13"
+              strokeWidth="0.9"
+              strokeOpacity="0.14"
               strokeDasharray="2 7"
             />
           </g>
@@ -425,14 +434,14 @@ export function InteractiveParticleGlobe() {
                 ry={GLOBE_R}
                 transform={`rotate(-18 ${GLOBE_CX} ${GLOBE_CY})`}
                 stroke={isFlipped ? '#3a0ca3' : '#3f37c9'}
-                strokeWidth={isFlipped ? '0.7' : '1'}
-                strokeOpacity={isFlipped ? '0.07' : '0.16'}
+                strokeWidth={isFlipped ? '0.8' : '1.1'}
+                strokeOpacity={isFlipped ? '0.08' : '0.18'}
                 strokeDasharray={isFlipped ? '2 6' : undefined}
               />
             );
           })}
 
-          {/* ── Dense Background Micro-Particles (Creates High Particle Density) ── */}
+          {/* ── Dense Background Micro-Particles (Enlarged for Rich Definition) ── */}
           {projectedDenseParticles.map((dp) => (
             <circle
               key={dp.id}
@@ -440,26 +449,27 @@ export function InteractiveParticleGlobe() {
               cy={dp.screenY}
               r={dp.size}
               fill={dp.isFront ? '#3f37c9' : '#3a0ca3'}
-              fillOpacity={dp.opacity * (dp.isFront ? 0.65 : 0.25)}
+              fillOpacity={dp.opacity * (dp.isFront ? 0.7 : 0.28)}
             />
           ))}
 
-          {/* ── Back Hemisphere Service Particles ── */}
+          {/* ── Back Hemisphere Service Particles (Subtly Enlarged) ── */}
           {projectedServiceParticles
             .filter((p) => !p.isFront)
             .map((p) => (
-              <g key={`back-${p.id}`} opacity={p.opacity * 0.7}>
-                <circle cx={p.screenX} cy={p.screenY} r="3" fill="#3f37c9" fillOpacity="0.4" />
-                <circle cx={p.screenX} cy={p.screenY} r="6.5" stroke="#3f37c9" strokeWidth="0.7" strokeOpacity="0.2" strokeDasharray="2 4" />
+              <g key={`back-${p.id}`} opacity={p.opacity * 0.75}>
+                <circle cx={p.screenX} cy={p.screenY} r="4.5" fill="#3f37c9" fillOpacity="0.45" />
+                <circle cx={p.screenX} cy={p.screenY} r="8.5" stroke="#3f37c9" strokeWidth="0.9" strokeOpacity="0.25" strokeDasharray="2 4" />
               </g>
             ))}
 
-          {/* ── Front Hemisphere Interactive Service Particles ── */}
+          {/* ── Front Hemisphere Interactive Service Particles (Prominent Size & Readable Names) ── */}
           {projectedServiceParticles
             .filter((p) => p.isFront)
             .map((p) => {
               const isHovered = p.id === hoveredParticleId;
-              const radius = isHovered ? 8.5 : 5.5;
+              // Substantially enlarged particle beacons
+              const radius = isHovered ? 13 : 9;
 
               return (
                 <g
@@ -468,25 +478,25 @@ export function InteractiveParticleGlobe() {
                   onMouseEnter={() => setHoveredParticleId(p.id)}
                   onMouseLeave={() => setHoveredParticleId(null)}
                 >
-                  {/* Outer Pulsating Beacon Wave on hover only */}
+                  {/* Outer Pulsating Beacon Waves on Hover */}
                   {isHovered && (
                     <>
                       <circle
                         cx={p.screenX}
                         cy={p.screenY}
-                        r={radius + 10}
+                        r={radius + 14}
                         fill="none"
                         stroke="#4cc9f0"
-                        strokeWidth="1.2"
-                        strokeOpacity="0.6"
+                        strokeWidth="1.5"
+                        strokeOpacity="0.75"
                         className="animate-ping origin-center"
                       />
                       <circle
                         cx={p.screenX}
                         cy={p.screenY}
-                        r={radius + 5}
+                        r={radius + 7}
                         fill="#4cc9f0"
-                        fillOpacity="0.2"
+                        fillOpacity="0.28"
                       />
                     </>
                   )}
@@ -495,9 +505,9 @@ export function InteractiveParticleGlobe() {
                   <circle
                     cx={p.screenX}
                     cy={p.screenY}
-                    r={radius + 3.5}
+                    r={radius + 4.5}
                     fill={isHovered ? '#3f37c9' : '#3a0ca3'}
-                    fillOpacity={isHovered ? 0.4 : 0.18}
+                    fillOpacity={isHovered ? 0.45 : 0.22}
                     filter="url(#nodeSoftGlow)"
                   />
 
@@ -508,7 +518,7 @@ export function InteractiveParticleGlobe() {
                     r={radius}
                     fill={isHovered ? '#3f37c9' : '#3a0ca3'}
                     stroke="#FFFFFF"
-                    strokeWidth={isHovered ? 2.5 : 1.5}
+                    strokeWidth={isHovered ? 3 : 2}
                     filter={isHovered ? 'url(#activeBeaconGlow)' : undefined}
                   />
 
@@ -516,22 +526,26 @@ export function InteractiveParticleGlobe() {
                   <circle
                     cx={p.screenX}
                     cy={p.screenY}
-                    r={isHovered ? 3.5 : 2}
+                    r={isHovered ? 5.5 : 3.8}
                     fill="#4cc9f0"
                   />
 
-                  {/* Particle Mini Title */}
+                  {/* Particle Name: Substantially Enlarged Typography with Crisp Halo Stroke */}
                   <text
-                    x={p.screenX + (p.screenX > GLOBE_CX ? 14 : -14)}
-                    y={p.screenY + 4}
+                    x={p.screenX + (p.screenX > GLOBE_CX ? 20 : -20)}
+                    y={p.screenY + 4.5}
                     textAnchor={p.screenX > GLOBE_CX ? 'start' : 'end'}
-                    fill={isHovered ? '#1e1045' : '#4b5563'}
-                    fontSize={isHovered ? '11.5' : '10'}
-                    fontWeight={isHovered ? '700' : '500'}
+                    fill={isHovered ? '#1e1045' : '#1e1b4b'}
+                    stroke="#FFFFFF"
+                    strokeWidth={isHovered ? 4 : 3.2}
+                    paintOrder="stroke fill"
+                    strokeLinejoin="round"
+                    fontSize={isHovered ? '14' : '12.5'}
+                    fontWeight={isHovered ? '800' : '650'}
                     fontFamily="Plus Jakarta Sans, sans-serif"
-                    className="pointer-events-none select-none transition-colors duration-200 drop-shadow-xs"
+                    className="pointer-events-none select-none transition-all duration-200"
                   >
-                    {p.name.split(' ')[0]}
+                    {p.shortLabel}
                   </text>
                 </g>
               );
