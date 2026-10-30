@@ -5,7 +5,7 @@ import { DEEVARS_FIRM_INFO, FALLBACK_SERVICES } from '@/lib/cms-client';
 
 export function Footer() {
   return (
-    <footer className="bg-[#0F1B2D] text-slate-400">
+    <footer className="bg-[#023C6C] text-slate-400">
 
       {/* Pre-footer CTA strip */}
       <div className="border-b border-white/10 py-10 px-4 sm:px-6">
@@ -18,7 +18,7 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link href="/contact"
-              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#3D7A5C] hover:bg-[#4A9470] transition-all flex items-center gap-2 shadow-lg">
+              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#66AC4C] hover:bg-[#66AC4C] transition-all flex items-center gap-2 shadow-lg">
               Schedule Consultation <ArrowRight className="h-4 w-4" />
             </Link>
             <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
@@ -39,10 +39,10 @@ export function Footer() {
             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/15">
               <svg viewBox="0 0 36 36" className="h-6 w-6" fill="none">
                 <path d="M18 3L4 9V17C4 25.5 10 32 18 34C26 32 32 25.5 32 17V9L18 3Z"
-                  stroke="#4A9470" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  stroke="#66AC4C" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M12 11H17.5C21.09 11 24 13.91 24 17.5C24 21.09 21.09 24 17.5 24H12V11Z"
                   stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M12 17.5H23.5" stroke="#4A9470" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M12 17.5H23.5" stroke="#66AC4C" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </div>
             <div>
@@ -152,7 +152,7 @@ export function Footer() {
       </div>
 
       {/* ICAI disclaimer + copyright */}
-      <div className="border-t border-white/10 bg-[#0A1420] py-8 px-4 sm:px-6 text-xs text-slate-400">
+      <div className="border-t border-white/10 bg-[#01284A] py-8 px-4 sm:px-6 text-xs text-slate-400">
         <div className="max-w-7xl mx-auto space-y-4">
           <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-[11px] leading-relaxed">
             <span className="font-semibold text-slate-300">ICAI Regulatory Notice: </span>

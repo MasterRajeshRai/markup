@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -90,7 +90,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
   };
 
   return (
-    <div className="bg-[#FAFAF6] text-[#0F1B2D] pb-20 md:pb-0">
+    <div className="bg-[#FAFAF6] text-[#023C6C] pb-20 md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
 
       {/* ───────── HERO ───────── */}
@@ -115,8 +115,8 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
               </div>
 
               <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs text-gray-600">
-                <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#3D7A5C]" /> Guided by the ICAI Code of Ethics</li>
-                <li className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#3D7A5C]" /> {DEEVARS_FIRM_INFO.workingHours}</li>
+                <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#66AC4C]" /> Guided by the ICAI Code of Ethics</li>
+                <li className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#66AC4C]" /> {DEEVARS_FIRM_INFO.workingHours}</li>
               </ul>
             </div>
 
@@ -131,11 +131,11 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
               </div>
               {service.keyDeliverables?.length > 0 && (
                 <div className="hidden sm:block absolute -bottom-6 -left-4 lg:-left-8 w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#3D7A5C] mb-3">What we handle</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#66AC4C] mb-3">What we handle</p>
                   <ul className="space-y-2">
                     {service.keyDeliverables.slice(0, 3).map((d, i) => (
                       <li key={i} className="flex items-start gap-2 text-xs text-gray-700">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#3D7A5C] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C] shrink-0 mt-0.5" />
                         <span className="line-clamp-2">{d}</span>
                       </li>
                     ))}
@@ -153,13 +153,13 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           <ul className="flex items-center gap-1 overflow-x-auto py-2 -mx-1">
             {nav.map((n) => (
               <li key={n.id}>
-                <a href={`#${n.id}`} className="px-3 py-2 rounded-lg text-xs font-bold text-gray-600 hover:text-[#3D7A5C] hover:bg-green-50 whitespace-nowrap transition-colors">
+                <a href={`#${n.id}`} className="px-3 py-2 rounded-lg text-xs font-bold text-gray-600 hover:text-[#66AC4C] hover:bg-green-50 whitespace-nowrap transition-colors">
                   {n.label}
                 </a>
               </li>
             ))}
           </ul>
-          <Link href={enquiryHref} className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#3D7A5C] hover:bg-[#4A9470] px-4 py-2 rounded-lg whitespace-nowrap transition-colors">
+          <Link href={enquiryHref} className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#66AC4C] hover:bg-[#66AC4C] px-4 py-2 rounded-lg whitespace-nowrap transition-colors">
             Enquire <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -172,14 +172,14 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
             <span className="section-label">Overview</span>
             <h2 className="heading-lg">About this service</h2>
             <p className="text-gray-700 leading-relaxed text-base">{service.fullDescription}</p>
-            <Link href={enquiryHref} className="inline-flex items-center gap-2 text-sm font-bold text-[#3D7A5C] hover:gap-3 transition-all">
+            <Link href={enquiryHref} className="inline-flex items-center gap-2 text-sm font-bold text-[#66AC4C] hover:gap-3 transition-all">
               Discuss your requirement <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="dv-card p-7 space-y-5 !transform-none">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#3D7A5C]">
+              <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#66AC4C]">
                 <Users2 className="h-5 w-5" />
               </div>
               <h3 className="font-bold text-lg">Who this is for</h3>
@@ -187,7 +187,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
             <ul className="space-y-3">
               {service.targetAudience.map((a, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm text-gray-700">
-                  <CheckCircle2 className="h-4 w-4 text-[#3D7A5C] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-[#66AC4C] shrink-0 mt-0.5" />
                   <span className="leading-snug">{a}</span>
                 </li>
               ))}
@@ -206,7 +206,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {service.keyDeliverables.map((d, i) => (
               <li key={i} className="dv-card p-6 flex gap-4 !transform-none">
-                <span className="h-9 w-9 rounded-xl bg-[#0F1B2D] text-white text-xs font-black flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-xl bg-[#023C6C] text-white text-xs font-black flex items-center justify-center shrink-0">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span className="text-sm text-gray-700 leading-relaxed">{d}</span>
@@ -218,13 +218,13 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 
       {/* ───────── MID CTA ───────── */}
       <section className="px-4 sm:px-6 py-12 bg-white">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#3D7A5C] to-[#2F6249] text-white p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-green-900/10">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#66AC4C] to-[#1E4C33] text-white p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-green-900/10">
           <div className="space-y-1.5 text-center md:text-left">
             <h2 className="text-xl sm:text-2xl font-extrabold">Need help with {service.title.toLowerCase()}?</h2>
             <p className="text-sm text-green-50/90 max-w-xl">Tell us about your situation and we will explain what is required and how we can help.</p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link href={enquiryHref} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#0F1B2D] font-bold text-sm hover:bg-green-50 transition-colors">
+            <Link href={enquiryHref} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[#023C6C] font-bold text-sm hover:bg-green-50 transition-colors">
               Book a Consultation <ArrowRight className="h-4 w-4" />
             </Link>
             <a href={tel} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border-2 border-white/60 text-white font-bold text-sm hover:bg-white/10 transition-colors">
@@ -245,8 +245,8 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
             {service.processSteps.map((s, i) => (
               <li key={i} className="relative dv-card p-6 !transform-none">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="h-10 w-10 rounded-full bg-[#3D7A5C] text-white font-black text-sm flex items-center justify-center shadow-md">{i + 1}</span>
-                  {i < service.processSteps.length - 1 && <span className="hidden lg:block flex-1 h-px bg-gradient-to-r from-[#3D7A5C]/50 to-transparent" aria-hidden="true" />}
+                  <span className="h-10 w-10 rounded-full bg-[#66AC4C] text-white font-black text-sm flex items-center justify-center shadow-md">{i + 1}</span>
+                  {i < service.processSteps.length - 1 && <span className="hidden lg:block flex-1 h-px bg-gradient-to-r from-[#66AC4C]/50 to-transparent" aria-hidden="true" />}
                 </div>
                 <h3 className="font-bold text-base mb-1.5">{s.title}</h3>
                 <p className="text-sm text-gray-600 leading-relaxed">{s.description}</p>
@@ -298,9 +298,9 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
                 </p>
               </div>
               <div className="dv-card p-6 space-y-4 !transform-none">
-                <div className="flex items-center gap-2 font-bold text-sm"><HelpCircle className="h-5 w-5 text-[#3D7A5C]" /> Still have a question?</div>
-                <a href={tel} className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#3D7A5C]"><Phone className="h-4 w-4 text-[#3D7A5C]" /> {DEEVARS_FIRM_INFO.phonePrimary}</a>
-                <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#3D7A5C] break-all"><Mail className="h-4 w-4 text-[#3D7A5C] shrink-0" /> {DEEVARS_FIRM_INFO.emailPrimary}</a>
+                <div className="flex items-center gap-2 font-bold text-sm"><HelpCircle className="h-5 w-5 text-[#66AC4C]" /> Still have a question?</div>
+                <a href={tel} className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#66AC4C]"><Phone className="h-4 w-4 text-[#66AC4C]" /> {DEEVARS_FIRM_INFO.phonePrimary}</a>
+                <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#66AC4C] break-all"><Mail className="h-4 w-4 text-[#66AC4C] shrink-0" /> {DEEVARS_FIRM_INFO.emailPrimary}</a>
                 <Link href={enquiryHref} className="btn-green w-full justify-center">Send an Enquiry <ArrowRight className="h-4 w-4" /></Link>
               </div>
             </div>
@@ -318,7 +318,7 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
                 <span className="section-label">Related services</span>
                 <h2 className="heading-lg mt-2">You may also need</h2>
               </div>
-              <Link href="/services" className="text-sm font-bold text-[#3D7A5C] flex items-center gap-1.5 hover:gap-3 transition-all">
+              <Link href="/services" className="text-sm font-bold text-[#66AC4C] flex items-center gap-1.5 hover:gap-3 transition-all">
                 All services <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -333,9 +333,9 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 
       {/* ───────── FINAL CTA ───────── */}
       <section className="px-4 sm:px-6 pb-16 bg-white">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-[#0F1B2D] overflow-hidden grid lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-[#023C6C] overflow-hidden grid lg:grid-cols-[1.1fr_0.9fr]">
           <div className="p-8 sm:p-12 space-y-6 relative">
-            <div className="absolute -top-20 -left-20 h-64 w-64 rounded-full bg-[#3D7A5C]/25 blur-3xl" aria-hidden="true" />
+            <div className="absolute -top-20 -left-20 h-64 w-64 rounded-full bg-[#66AC4C]/25 blur-3xl" aria-hidden="true" />
             <div className="relative space-y-5">
               <span className="section-label !text-green-400 before:!bg-green-400">Let&apos;s talk</span>
               <h2 className="heading-lg !text-white">Ready to get started with {service.title}?</h2>
@@ -351,17 +351,17 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           </div>
           <div className="relative hidden lg:block min-h-[20rem]">
             {image && <Image src={image} alt="" fill sizes="40vw" className="object-cover opacity-95" />}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0F1B2D] via-[#0F1B2D]/20 to-transparent" aria-hidden="true" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#023C6C] via-[#023C6C]/20 to-transparent" aria-hidden="true" />
           </div>
         </div>
       </section>
 
       {/* ───────── MOBILE STICKY CTA ───────── */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-gray-200 p-3 flex gap-3">
-        <a href={tel} className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-[#0F1B2D] text-[#0F1B2D] font-bold text-sm">
+        <a href={tel} className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-[#023C6C] text-[#023C6C] font-bold text-sm">
           <Phone className="h-4 w-4" /> Call
         </a>
-        <Link href={enquiryHref} className="flex-[1.4] inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#3D7A5C] text-white font-bold text-sm">
+        <Link href={enquiryHref} className="flex-[1.4] inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#66AC4C] text-white font-bold text-sm">
           Book Consultation <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

@@ -23,9 +23,9 @@ const SLIDES = [
     cta: { label: 'Book a Consultation', href: '/contact' },
     secondary: { label: 'Explore Our Services', href: '/services' },
     chips: ['Income Tax', 'GST', 'Audit', 'Accounting', 'ROC Filings'],
-    from: '#0F1B2D',
-    to: '#1B4332',
-    glow: '#4A9470',
+    from: '#023C6C',
+    to: '#134E2F',
+    glow: '#66AC4C',
   },
   {
     key: 'tax',
@@ -38,9 +38,9 @@ const SLIDES = [
     cta: { label: 'Income Tax Services', href: '/services/income-tax-advisory' },
     secondary: { label: 'Book a Consultation', href: '/contact' },
     chips: ['ITR Filing', 'Advance Tax', 'Capital Gains', 'AIS / 26AS Review'],
-    from: '#10243B',
-    to: '#14532D',
-    glow: '#5DB386',
+    from: '#032F54',
+    to: '#165B32',
+    glow: '#66AC4C',
   },
   {
     key: 'gst',
@@ -53,9 +53,9 @@ const SLIDES = [
     cta: { label: 'GST Services', href: '/services/gst-compliance' },
     secondary: { label: 'Book a Consultation', href: '/contact' },
     chips: ['GSTR-1', 'GSTR-3B', 'GSTR-9 / 9C', 'ITC Reconciliation'],
-    from: '#1A1F3A',
-    to: '#1E4D3A',
-    glow: '#7BC8A4',
+    from: '#023C6C',
+    to: '#1A5C36',
+    glow: '#7BC560',
   },
   {
     key: 'audit',
@@ -68,8 +68,8 @@ const SLIDES = [
     cta: { label: 'Audit Services', href: '/services/audit-assurance' },
     secondary: { label: 'Book a Consultation', href: '/contact' },
     chips: ['Statutory Audit', 'Tax Audit 44AB', 'CARO 2020', 'Internal Controls'],
-    from: '#0B1A2E',
-    to: '#1F3D2B',
+    from: '#012B4E',
+    to: '#174D2E',
     glow: '#B8943A',
   },
   {
@@ -83,8 +83,8 @@ const SLIDES = [
     cta: { label: 'Startup & SME Support', href: '/services/startup-sme-support' },
     secondary: { label: 'Company Incorporation', href: '/services/company-incorporation' },
     chips: ['Pvt Ltd / LLP / OPC', 'ROC Filings', 'DPIIT', 'Virtual CFO'],
-    from: '#12202F',
-    to: '#233D2F',
+    from: '#02335C',
+    to: '#1C5233',
     glow: '#C8A84B',
   },
 ];
@@ -288,7 +288,7 @@ export function HeroSlider() {
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button type="button" onClick={() => go(index + 1)} aria-label="Next slide"
-              className="h-10 w-10 rounded-full bg-white text-[#0F1B2D] hover:bg-green-100 flex items-center justify-center transition-colors">
+              className="h-10 w-10 rounded-full bg-white text-[#023C6C] hover:bg-green-100 flex items-center justify-center transition-colors">
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>

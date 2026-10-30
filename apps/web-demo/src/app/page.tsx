@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -37,7 +37,7 @@ const WHY_DEEVARS = [
 ];
 
 const PRACTICE_FOCUS = [
-  { title: 'Direct Taxation', icon: Calculator, color: '#3D7A5C', bg: '#E8F4EE', items: ['Income Tax Returns (ITR 1–7)', 'Capital Gains & Property Sales', 'Advance Tax & TDS Reconciliation', 'Faceless Assessment Responses'] },
+  { title: 'Direct Taxation', icon: Calculator, color: '#66AC4C', bg: '#E8F4EE', items: ['Income Tax Returns (ITR 1–7)', 'Capital Gains & Property Sales', 'Advance Tax & TDS Reconciliation', 'Faceless Assessment Responses'] },
   { title: 'Indirect Taxation', icon: Receipt, color: '#1A2B3C', bg: '#EAE8F5', items: ['GST Registration & Amendments', 'Monthly GSTR-1 & 3B Filings', 'Annual GSTR-9 & 9C Audit', 'ITC Mismatch Reconciliations'] },
   { title: 'Corporate & Assurance', icon: Briefcase, color: '#B8943A', bg: '#FDF6E3', items: ['Company Incorporation (SPICe+)', 'ROC Annual Filings (AOC-4/MGT-7)', 'Statutory & Tax Audit (Sec 44AB)', 'Director KYC & DIN Compliance'] },
 ];
@@ -79,7 +79,7 @@ export default async function HomePage() {
   const faqs = FALLBACK_SERVICES.slice(0, 4).map((s) => ({ ...s.faqs[0], service: s.title }));
 
   return (
-    <div className="overflow-x-hidden bg-[#FAFAF6] text-[#0F1B2D]">
+    <div className="overflow-x-hidden bg-[#FAFAF6] text-[#023C6C]">
 
       {/* 1 — HERO SLIDER */}
       <HeroSlider />
@@ -88,29 +88,29 @@ export default async function HomePage() {
       <section aria-label="Firm details" className="bg-white border-b border-gray-100 shadow-sm relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
           <div className="flex items-center gap-3.5 group">
-            <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] flex items-center justify-center text-[#3D7A5C] group-hover:scale-110 transition-transform">
+            <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] flex items-center justify-center text-[#66AC4C] group-hover:scale-110 transition-transform">
               <Landmark className="h-5 w-5" />
             </div>
             <div>
-              <strong className="block text-[#0F1B2D] font-bold">{FALLBACK_SERVICES.length} Practice Disciplines</strong>
+              <strong className="block text-[#023C6C] font-bold">{FALLBACK_SERVICES.length} Practice Disciplines</strong>
               <span className="text-xs text-gray-500">Income Tax, GST, Audit & Corporate</span>
             </div>
           </div>
           <div className="flex items-center gap-3.5 group">
-            <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] flex items-center justify-center text-[#3D7A5C] group-hover:scale-110 transition-transform">
+            <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] flex items-center justify-center text-[#66AC4C] group-hover:scale-110 transition-transform">
               <Clock className="h-5 w-5" />
             </div>
             <div>
-              <strong className="block text-[#0F1B2D] font-bold">{DEEVARS_FIRM_INFO.workingHours}</strong>
+              <strong className="block text-[#023C6C] font-bold">{DEEVARS_FIRM_INFO.workingHours}</strong>
               <span className="text-xs text-gray-500">Available Monday through Saturday</span>
             </div>
           </div>
           <div className="flex items-center gap-3.5 group">
-            <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] flex items-center justify-center text-[#3D7A5C] group-hover:scale-110 transition-transform">
+            <div className="h-10 w-10 rounded-xl bg-[#E8F4EE] flex items-center justify-center text-[#66AC4C] group-hover:scale-110 transition-transform">
               <MapPin className="h-5 w-5" />
             </div>
             <div>
-              <strong className="block text-[#0F1B2D] font-bold">Badarpur, New Delhi</strong>
+              <strong className="block text-[#023C6C] font-bold">Badarpur, New Delhi</strong>
               <span className="text-xs text-gray-500">South Delhi Registered Office</span>
             </div>
           </div>
@@ -151,10 +151,10 @@ export default async function HomePage() {
 
                 <div className="p-6 flex flex-col flex-1 justify-between space-y-4">
                   <div>
-                    <h3 className="font-bold text-lg text-[#0F1B2D] group-hover:text-[#3D7A5C] transition-colors leading-snug">
+                    <h3 className="font-bold text-lg text-[#023C6C] group-hover:text-[#66AC4C] transition-colors leading-snug">
                       {profile.title}
                     </h3>
-                    <p className="text-xs font-semibold text-[#3D7A5C] mt-1">
+                    <p className="text-xs font-semibold text-[#66AC4C] mt-1">
                       {profile.subtitle}
                     </p>
                     <p className="text-xs text-gray-600 leading-relaxed mt-3">
@@ -164,7 +164,7 @@ export default async function HomePage() {
                   <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
                     <Link
                       href="/contact"
-                      className="text-xs font-bold text-[#3D7A5C] group-hover:text-[#2D5A44] flex items-center gap-1.5 transition-colors"
+                      className="text-xs font-bold text-[#66AC4C] group-hover:text-[#579940] flex items-center gap-1.5 transition-colors"
                     >
                       <span>Consult With Us</span>
                       <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
@@ -190,17 +190,17 @@ export default async function HomePage() {
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B2D]/40 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#023C6C]/40 via-transparent to-transparent" />
             </div>
 
             {/* Floating Trust Badge */}
             <div className="absolute -bottom-6 -right-6 sm:bottom-6 sm:right-6 glass-pill p-5 rounded-2xl shadow-xl max-w-xs animate-float-subtle hidden sm:block">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-[#3D7A5C] flex items-center justify-center text-white shrink-0">
+                <div className="h-10 w-10 rounded-xl bg-[#66AC4C] flex items-center justify-center text-white shrink-0">
                   <Shield className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-[#0F1B2D]">Institutional Precision</p>
+                  <p className="text-xs font-bold text-[#023C6C]">Institutional Precision</p>
                   <p className="text-[11px] text-gray-500">Strict adherence to ICAI standards & confidentiality</p>
                 </div>
               </div>
@@ -224,7 +224,7 @@ export default async function HomePage() {
                 'Absolute client confidentiality backed by professional ethics',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-[#3D7A5C] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 text-[#66AC4C] shrink-0 mt-0.5" />
                   <span className="text-sm text-gray-700 font-medium">{item}</span>
                 </li>
               ))}
@@ -255,17 +255,17 @@ export default async function HomePage() {
             {PROCESS_STEPS.map((step, i) => {
               const Icon = step.icon;
               return (
-                <div key={step.step} className="dv-card p-8 relative group hover:border-[#3D7A5C]/40 transition-all">
-                  <div className="absolute top-6 right-6 text-5xl font-black text-gray-200/80 group-hover:text-[#3D7A5C]/15 transition-colors select-none leading-none">
+                <div key={step.step} className="dv-card p-8 relative group hover:border-[#66AC4C]/40 transition-all">
+                  <div className="absolute top-6 right-6 text-5xl font-black text-gray-200/80 group-hover:text-[#66AC4C]/15 transition-colors select-none leading-none">
                     {step.step}
                   </div>
-                  <div className="h-12 w-12 rounded-2xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#3D7A5C] mb-5 group-hover:scale-110 transition-transform">
+                  <div className="h-12 w-12 rounded-2xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#66AC4C] mb-5 group-hover:scale-110 transition-transform">
                     <Icon className="h-6 w-6" />
                   </div>
-                  <h3 className="font-bold text-lg text-[#0F1B2D] mb-2">{step.title}</h3>
+                  <h3 className="font-bold text-lg text-[#023C6C] mb-2">{step.title}</h3>
                   <p className="text-sm text-gray-600 leading-relaxed">{step.desc}</p>
                   {i < PROCESS_STEPS.length - 1 && (
-                    <div className="absolute top-1/2 -right-4 hidden md:flex items-center justify-center w-8 h-8 bg-white rounded-full border border-gray-200 shadow-sm z-10 text-[#3D7A5C]">
+                    <div className="absolute top-1/2 -right-4 hidden md:flex items-center justify-center w-8 h-8 bg-white rounded-full border border-gray-200 shadow-sm z-10 text-[#66AC4C]">
                       <ChevronRight className="h-4 w-4" />
                     </div>
                   )}
@@ -291,11 +291,11 @@ export default async function HomePage() {
               </Link>
             </div>
             <div className="p-5 rounded-2xl bg-[#F5F3EC] border border-gray-100 space-y-2">
-              <p className="text-xs font-bold text-[#0F1B2D] uppercase tracking-wide">Have an urgent notice?</p>
+              <p className="text-xs font-bold text-[#023C6C] uppercase tracking-wide">Have an urgent notice?</p>
               <p className="text-xs text-gray-600 leading-relaxed">
                 Connect with us for quick review of Income Tax 143(1), 148 or GST ASMT-10 inquiries.
               </p>
-              <Link href="/contact" className="text-xs font-bold text-[#3D7A5C] inline-flex items-center gap-1 hover:underline pt-1">
+              <Link href="/contact" className="text-xs font-bold text-[#66AC4C] inline-flex items-center gap-1 hover:underline pt-1">
                 Contact Partner <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -318,17 +318,17 @@ export default async function HomePage() {
                       sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/95 text-[#0F1B2D] shadow-sm">
+                    <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/95 text-[#023C6C] shadow-sm">
                       {svc.tag}
                     </span>
                   </div>
                   <div className="p-5 flex flex-col flex-1 justify-between">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
-                        <div className="h-7 w-7 rounded-lg bg-[#E8F4EE] flex items-center justify-center text-[#3D7A5C]">
+                        <div className="h-7 w-7 rounded-lg bg-[#E8F4EE] flex items-center justify-center text-[#66AC4C]">
                           <Icon className="h-4 w-4" />
                         </div>
-                        <h3 className="font-bold text-base text-[#0F1B2D] group-hover:text-[#3D7A5C] transition-colors leading-snug">
+                        <h3 className="font-bold text-base text-[#023C6C] group-hover:text-[#66AC4C] transition-colors leading-snug">
                           {svc.title}
                         </h3>
                       </div>
@@ -336,7 +336,7 @@ export default async function HomePage() {
                         {svc.desc}
                       </p>
                     </div>
-                    <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-[#3D7A5C]">
+                    <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-[#66AC4C]">
                       <span>Explore Scope</span>
                       <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </div>
@@ -349,8 +349,8 @@ export default async function HomePage() {
       </section>
 
       {/* 6 — WHY DEEVARS (DARK LUXURY STRIP) */}
-      <section className="bg-[#0F1B2D] py-20 px-4 sm:px-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#3D7A5C]/20 rounded-full blur-3xl pointer-events-none" />
+      <section className="bg-[#023C6C] py-20 px-4 sm:px-6 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#66AC4C]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-14">
             <span className="section-label !text-green-400 before:!bg-green-400">Why Deevars</span>
@@ -393,7 +393,7 @@ export default async function HomePage() {
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-base text-[#0F1B2D]">{col.title}</h3>
+                      <h3 className="font-bold text-base text-[#023C6C]">{col.title}</h3>
                       <p className="text-xs text-gray-500">Regulatory Advisory</p>
                     </div>
                   </div>
@@ -423,13 +423,13 @@ export default async function HomePage() {
             <h2 className="heading-lg mt-2">Principal Partner</h2>
           </div>
           <div className="dv-card p-8 sm:p-12 rounded-3xl flex flex-col sm:flex-row items-center gap-8 shadow-sm">
-            <div className="h-28 w-28 rounded-2xl bg-gradient-to-br from-[#0F1B2D] to-[#3D7A5C] flex items-center justify-center shadow-lg shrink-0 border-2 border-white">
+            <div className="h-28 w-28 rounded-2xl bg-gradient-to-br from-[#023C6C] to-[#66AC4C] flex items-center justify-center shadow-lg shrink-0 border-2 border-white">
               <span className="text-3xl font-black text-white">DV</span>
             </div>
             <div className="space-y-3 text-center sm:text-left flex-1">
               <div>
-                <h3 className="font-bold text-2xl text-[#0F1B2D]">{DEEVARS_FIRM_INFO.founder}</h3>
-                <p className="text-sm font-semibold text-[#3D7A5C] mt-0.5">Founder &amp; Principal Partner</p>
+                <h3 className="font-bold text-2xl text-[#023C6C]">{DEEVARS_FIRM_INFO.founder}</h3>
+                <p className="text-sm font-semibold text-[#66AC4C] mt-0.5">Founder &amp; Principal Partner</p>
               </div>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Leads {DEEVARS_FIRM_INFO.fullName} from its registered office in Badarpur, New Delhi, focusing on direct tax litigation, GST compliance, and corporate advisory.
@@ -457,14 +457,14 @@ export default async function HomePage() {
                 <h2 className="heading-lg mt-2">Insights &amp; Regulatory Updates</h2>
                 <p className="text-sm text-gray-600 mt-2">Expert commentary on Indian tax circulars, case laws, and compliance procedures.</p>
               </div>
-              <Link href="/articles" className="flex items-center gap-1.5 text-sm font-bold text-[#3D7A5C] hover:gap-2.5 transition-all self-start md:self-auto whitespace-nowrap">
+              <Link href="/articles" className="flex items-center gap-1.5 text-sm font-bold text-[#66AC4C] hover:gap-2.5 transition-all self-start md:self-auto whitespace-nowrap">
                 View All Articles <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
               {articles.slice(0, 3).map((art: any) => (
                 <Link key={art.id} href={`/articles/${art.slug}`} className="dv-card rounded-2xl overflow-hidden group hover:shadow-xl transition-all">
-                  <div className="h-2 bg-gradient-to-r from-[#3D7A5C] to-[#5DB386]" />
+                  <div className="h-2 bg-gradient-to-r from-[#66AC4C] to-[#7BC560]" />
                   <div className="p-6 space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="green-badge">{art.category || 'Tax Advisory'}</span>
@@ -472,14 +472,14 @@ export default async function HomePage() {
                         <Clock className="h-3 w-3" /> {art.readTime || 5} min read
                       </span>
                     </div>
-                    <h3 className="font-bold text-base text-[#0F1B2D] group-hover:text-[#3D7A5C] transition-colors leading-snug line-clamp-2">
+                    <h3 className="font-bold text-base text-[#023C6C] group-hover:text-[#66AC4C] transition-colors leading-snug line-clamp-2">
                       {art.title}
                     </h3>
                     <p className="text-xs text-gray-600 line-clamp-3 leading-relaxed">
                       {art.summary}
                     </p>
                     <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-                      <span className="font-semibold text-[#0F1B2D]">{art.byline}</span>
+                      <span className="font-semibold text-[#023C6C]">{art.byline}</span>
                       <span>{new Date(art.publishedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                     </div>
                   </div>
@@ -499,13 +499,13 @@ export default async function HomePage() {
           </div>
           <div className="space-y-4">
             {faqs.map((f) => (
-              <details key={f.question} className="group dv-card rounded-2xl p-5 hover:border-[#3D7A5C]/40 transition-colors">
-                <summary className="cursor-pointer select-none flex items-center justify-between gap-4 font-bold text-sm text-[#0F1B2D]">
+              <details key={f.question} className="group dv-card rounded-2xl p-5 hover:border-[#66AC4C]/40 transition-colors">
+                <summary className="cursor-pointer select-none flex items-center justify-between gap-4 font-bold text-sm text-[#023C6C]">
                   <span>{f.question}</span>
-                  <span className="text-[#3D7A5C] text-lg group-open:rotate-45 transition-transform duration-200">+</span>
+                  <span className="text-[#66AC4C] text-lg group-open:rotate-45 transition-transform duration-200">+</span>
                 </summary>
                 <p className="mt-3 text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">{f.answer}</p>
-                <p className="mt-2 text-[11px] text-[#3D7A5C] font-medium">Relates to: {f.service}</p>
+                <p className="mt-2 text-[11px] text-[#66AC4C] font-medium">Relates to: {f.service}</p>
               </details>
             ))}
           </div>
@@ -518,7 +518,7 @@ export default async function HomePage() {
       {/* 11 — CLOSING CONTACT BANNER WITH REAL HUMAN CONSULTATION ARTWORK */}
       <section className="bg-white py-20 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="rounded-3xl overflow-hidden bg-[#0F1B2D] grid lg:grid-cols-[1.1fr_0.9fr] shadow-2xl relative">
+          <div className="rounded-3xl overflow-hidden bg-[#023C6C] grid lg:grid-cols-[1.1fr_0.9fr] shadow-2xl relative">
             <div className="p-8 sm:p-14 space-y-6 relative z-10 flex flex-col justify-center">
               <span className="section-label !text-green-400 before:!bg-green-400">Connect With Deevars</span>
               <h2 className="heading-lg !text-white leading-tight">
@@ -560,8 +560,8 @@ export default async function HomePage() {
                 sizes="(min-width: 1024px) 45vw, 100vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0F1B2D] via-[#0F1B2D]/30 to-transparent lg:block hidden" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F1B2D] via-transparent to-transparent lg:hidden block" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#023C6C] via-[#023C6C]/30 to-transparent lg:block hidden" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#023C6C] via-transparent to-transparent lg:hidden block" />
             </div>
           </div>
         </div>

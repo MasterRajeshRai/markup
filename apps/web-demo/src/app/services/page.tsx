@@ -37,7 +37,7 @@ export default async function ServicesPage() {
     .slice(0, 3);
 
   return (
-    <div className="bg-[#FAFAF6] text-[#0F1B2D]">
+    <div className="bg-[#FAFAF6] text-[#023C6C]">
       {/* HERO */}
       <section className="bg-[#F5F3EC] relative overflow-hidden">
         <div className="absolute inset-0 dot-grid opacity-40 pointer-events-none" />
@@ -48,7 +48,7 @@ export default async function ServicesPage() {
               <span className="section-label">Our Services</span>
               <h1 className="heading-xl">
                 Tax, audit and compliance,{' '}
-                <span className="text-[#3D7A5C]">under one roof</span>
+                <span className="text-[#66AC4C]">under one roof</span>
               </h1>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
                 From return filing to statutory audit, Deevars supports individuals, startups and
@@ -112,7 +112,7 @@ export default async function ServicesPage() {
               return (
                 <li key={s.title} className="dv-card p-7 relative">
                   <span className="absolute top-5 right-6 text-5xl font-black text-gray-100 select-none leading-none">0{i + 1}</span>
-                  <div className="h-12 w-12 rounded-2xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#3D7A5C] mb-4">
+                  <div className="h-12 w-12 rounded-2xl bg-[#E8F4EE] border border-green-100 flex items-center justify-center text-[#66AC4C] mb-4">
                     <Icon className="h-6 w-6" />
                   </div>
                   <h3 className="font-bold text-lg mb-1.5">{s.title}</h3>
@@ -126,8 +126,8 @@ export default async function ServicesPage() {
 
       {/* CTA */}
       <section className="py-16 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-[#0F1B2D] p-8 sm:p-12 relative overflow-hidden">
-          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#3D7A5C]/30 blur-3xl" aria-hidden="true" />
+        <div className="max-w-7xl mx-auto rounded-3xl bg-[#023C6C] p-8 sm:p-12 relative overflow-hidden">
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#66AC4C]/30 blur-3xl" aria-hidden="true" />
           <div className="relative grid lg:grid-cols-2 gap-10 items-center">
             <div className="space-y-5">
               <span className="section-label !text-green-400 before:!bg-green-400">Not sure where to start?</span>

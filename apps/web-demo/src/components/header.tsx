@@ -47,7 +47,7 @@ export function Header({ navItems = [
   return (
     <>
       {/* Top bar */}
-      <div className="bg-[#0F1B2D] text-xs text-slate-300 py-1.5 px-4 sm:px-6">
+      <div className="bg-[#023C6C] text-xs text-slate-300 py-1.5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 font-medium">
             <span className="h-1.5 w-1.5 rounded-full bg-green-400 inline-block" />
@@ -71,17 +71,17 @@ export function Header({ navItems = [
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="h-10 w-10 rounded-xl bg-[#0F1B2D] flex items-center justify-center shadow-sm group-hover:bg-[#243447] transition-colors">
+            <div className="h-10 w-10 rounded-xl bg-[#023C6C] flex items-center justify-center shadow-sm group-hover:bg-[#034D8A] transition-colors">
               <svg viewBox="0 0 36 36" className="h-6 w-6" fill="none">
                 <path d="M18 3L4 9V17C4 25.5 10 32 18 34C26 32 32 25.5 32 17V9L18 3Z"
-                  stroke="#4A9470" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  stroke="#66AC4C" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M12 11H17.5C21.09 11 24 13.91 24 17.5C24 21.09 21.09 24 17.5 24H12V11Z"
                   stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M12 17.5H23.5" stroke="#4A9470" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M12 17.5H23.5" stroke="#66AC4C" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </div>
             <div>
-              <div className="font-extrabold text-lg tracking-tight text-[#0F1B2D] leading-none group-hover:text-[#3D7A5C] transition-colors">
+              <div className="font-extrabold text-lg tracking-tight text-[#023C6C] leading-none group-hover:text-[#66AC4C] transition-colors">
                 DEEVARS
               </div>
               <div className="text-[10px] tracking-widest uppercase text-gray-400 font-medium">
@@ -102,7 +102,7 @@ export function Header({ navItems = [
                     onMouseLeave={() => setDropOpen(false)}>
                     <Link href="/services"
                       className={`px-3.5 py-2 text-sm font-semibold rounded-lg flex items-center gap-1 transition-colors ${
-                        isActive ? 'text-[#3D7A5C] bg-green-50' : 'text-gray-600 hover:text-[#0F1B2D] hover:bg-gray-50'
+                        isActive ? 'text-[#66AC4C] bg-green-50' : 'text-gray-600 hover:text-[#023C6C] hover:bg-gray-50'
                       }`}
                       aria-expanded={dropOpen}>
                       Services <ChevronDown className={`h-3.5 w-3.5 transition-transform ${dropOpen ? 'rotate-180' : ''}`} />
@@ -112,10 +112,10 @@ export function Header({ navItems = [
                         <div className="bg-white rounded-2xl border border-gray-100 shadow-2xl p-5">
                           <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
                             <div>
-                              <p className="font-bold text-sm text-[#0F1B2D]">Our Practice Disciplines</p>
+                              <p className="font-bold text-sm text-[#023C6C]">Our Practice Disciplines</p>
                               <p className="text-xs text-gray-400">Tax, Audit, Advisory & Corporate Services</p>
                             </div>
-                            <Link href="/services" className="text-xs font-bold text-[#3D7A5C] hover:text-[#4A9470] flex items-center gap-1">
+                            <Link href="/services" className="text-xs font-bold text-[#66AC4C] hover:text-[#66AC4C] flex items-center gap-1">
                               View All <ArrowRight className="h-3 w-3" />
                             </Link>
                           </div>
@@ -125,11 +125,11 @@ export function Header({ navItems = [
                               return (
                                 <Link key={i} href={pa.url}
                                   className="p-3 rounded-xl border border-gray-100 hover:border-green-200 hover:bg-green-50 transition-all flex gap-2.5 group">
-                                  <div className="h-7 w-7 rounded-lg bg-green-50 border border-green-100 flex items-center justify-center text-[#3D7A5C] shrink-0 group-hover:bg-green-100 transition-colors">
+                                  <div className="h-7 w-7 rounded-lg bg-green-50 border border-green-100 flex items-center justify-center text-[#66AC4C] shrink-0 group-hover:bg-green-100 transition-colors">
                                     <Icon className="h-3.5 w-3.5" />
                                   </div>
                                   <div>
-                                    <p className="text-xs font-bold text-[#0F1B2D] group-hover:text-[#3D7A5C] leading-snug">{pa.title}</p>
+                                    <p className="text-xs font-bold text-[#023C6C] group-hover:text-[#66AC4C] leading-snug">{pa.title}</p>
                                     <p className="text-[11px] text-gray-400 leading-tight mt-0.5">{pa.desc}</p>
                                   </div>
                                 </Link>
@@ -145,7 +145,7 @@ export function Header({ navItems = [
               return (
                 <Link key={item.url} href={item.url}
                   className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors ${
-                    isActive ? 'text-[#3D7A5C] bg-green-50' : 'text-gray-600 hover:text-[#0F1B2D] hover:bg-gray-50'
+                    isActive ? 'text-[#66AC4C] bg-green-50' : 'text-gray-600 hover:text-[#023C6C] hover:bg-gray-50'
                   }`}>
                   {item.title}
                 </Link>
@@ -156,7 +156,7 @@ export function Header({ navItems = [
           {/* CTA */}
           <div className="hidden sm:flex items-center gap-3">
             <Link href="/contact"
-              className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-[#3D7A5C] hover:bg-[#4A9470] transition-all shadow-sm hover:shadow-md flex items-center gap-2">
+              className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-[#66AC4C] hover:bg-[#66AC4C] transition-all shadow-sm hover:shadow-md flex items-center gap-2">
               Book Consultation <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -176,7 +176,7 @@ export function Header({ navItems = [
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <div className="absolute right-0 top-0 h-full w-80 bg-white shadow-2xl flex flex-col">
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
-              <span className="font-bold text-[#0F1B2D]">DEEVARS</span>
+              <span className="font-bold text-[#023C6C]">DEEVARS</span>
               <button onClick={() => setMobileOpen(false)} className="p-1.5 rounded-lg hover:bg-gray-100">
                 <X className="h-5 w-5 text-gray-600" />
               </button>
@@ -184,7 +184,7 @@ export function Header({ navItems = [
             <nav className="flex-1 overflow-y-auto p-4 space-y-1">
               {navItems.map((item) => (
                 <Link key={item.url} href={item.url}
-                  className="flex items-center px-4 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-green-50 hover:text-[#3D7A5C] transition-colors">
+                  className="flex items-center px-4 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-green-50 hover:text-[#66AC4C] transition-colors">
                   {item.title}
                 </Link>
               ))}
@@ -192,7 +192,7 @@ export function Header({ navItems = [
                 <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 px-4 py-2">Practice Areas</p>
                 {PRACTICE_AREAS.slice(0, 5).map((pa, i) => (
                   <Link key={i} href={pa.url}
-                    className="flex items-center px-4 py-2 text-xs text-gray-500 hover:text-[#3D7A5C] hover:bg-green-50 rounded-lg transition-colors">
+                    className="flex items-center px-4 py-2 text-xs text-gray-500 hover:text-[#66AC4C] hover:bg-green-50 rounded-lg transition-colors">
                     • {pa.title}
                   </Link>
                 ))}
@@ -200,11 +200,11 @@ export function Header({ navItems = [
             </nav>
             <div className="p-4 border-t border-gray-100">
               <Link href="/contact"
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-[#3D7A5C] hover:bg-[#4A9470] transition-colors">
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-[#66AC4C] hover:bg-[#66AC4C] transition-colors">
                 Book Consultation <ArrowRight className="h-4 w-4" />
               </Link>
               <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
-                className="mt-2 flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-[#3D7A5C]">
+                className="mt-2 flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-[#66AC4C]">
                 <Phone className="h-3 w-3" /> {DEEVARS_FIRM_INFO.phonePrimary}
               </a>
             </div>
