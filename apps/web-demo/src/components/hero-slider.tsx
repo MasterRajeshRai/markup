@@ -89,7 +89,7 @@ const INTERVAL_MS = 7500;
 function ParticleLinedGlobe() {
   return (
     <div
-      className="absolute -top-12 -right-12 sm:-top-16 sm:-right-16 lg:-top-20 lg:-right-20 w-[38rem] h-[38rem] sm:w-[44rem] sm:h-[44rem] lg:w-[50rem] lg:h-[50rem] xl:w-[56rem] xl:h-[56rem] pointer-events-none select-none z-0"
+      className="absolute -top-8 -right-8 sm:-top-10 sm:-right-10 lg:-top-12 lg:-right-12 w-[30rem] h-[30rem] sm:w-[34rem] sm:h-[34rem] lg:w-[38rem] lg:h-[38rem] xl:w-[41rem] xl:h-[41rem] pointer-events-none select-none z-0"
       aria-hidden="true"
     >
       <svg
@@ -395,30 +395,30 @@ export function HeroSlider() {
         <div className="absolute inset-0 dot-grid opacity-25 pointer-events-none" />
       </div>
 
-      {/* ── 1. INCREASED HERO SECTION HEIGHT (SPACIOUS & GRAND) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[38rem] lg:min-h-[44rem] xl:min-h-[48rem] flex items-center py-16 lg:py-22 xl:py-26">
+      {/* ── 1. BALANCED HERO SECTION HEIGHT (CRISP, SPACIOUS & ELEGANT) ── */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[34rem] lg:min-h-[38rem] xl:min-h-[42rem] flex items-center py-12 lg:py-16 xl:py-20">
         <div
           key={s.key}
           role="group"
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
-          className="w-full grid lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[0.95fr_1.25fr] gap-10 xl:gap-16 items-center hs-active"
+          className="w-full grid lg:grid-cols-[1.1fr_1fr] xl:grid-cols-[1.05fr_0.95fr] gap-10 xl:gap-14 items-center hs-active"
         >
           {/* Left Column: Clean, High-Converting Editorial Content */}
           <div className="space-y-5 max-w-2xl relative z-10">
-            <div className="hs-item inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/25 shadow-sm">
+            <div className="hs-item inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20 shadow-sm">
               <span className="h-2 w-2 rounded-full bg-[#3f37c9] animate-pulse" />
               <span>{s.eyebrow}</span>
             </div>
 
-            <h1 className="hs-item text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-[3.15rem] font-black tracking-tight text-[#1e1045] leading-[1.18] font-display">
+            <h1 className="hs-item text-3xl sm:text-4xl lg:text-[2.6rem] xl:text-[2.9rem] font-bold tracking-tight text-[#1e1045] leading-[1.2] font-display">
               {s.title}{' '}
-              <span className="text-[#3f37c9] block mt-1.5">
+              <span className="text-[#3f37c9] font-semibold block mt-1.5">
                 {s.accent}
               </span>
             </h1>
 
-            <p className="hs-item text-sm sm:text-base lg:text-lg text-gray-600 leading-relaxed max-w-xl font-medium">
+            <p className="hs-item text-sm sm:text-base lg:text-lg text-gray-600 leading-relaxed max-w-xl font-normal">
               {s.body}
             </p>
 
@@ -438,7 +438,7 @@ export function HeroSlider() {
             </div>
           </div>
 
-          {/* ── 2. LARGE RIGHT HAND SIDE IMAGES WITH REVOLVING PARTICLE LINED GLOBE IN BACKGROUND ── */}
+          {/* ── 2. REFINED RIGHT HAND SIDE IMAGES WITH REVOLVING PARTICLE LINED GLOBE IN BACKGROUND ── */}
           <div
             className="hs-item hidden lg:flex justify-center items-center relative z-10"
             aria-hidden="true"
@@ -446,15 +446,15 @@ export function HeroSlider() {
             {/* The Revolving Lined Globe in Light Color Floating in the Background */}
             <ParticleLinedGlobe />
 
-            {/* Extra Large Image Stage Container */}
-            <div className="relative w-full max-w-[38rem] lg:max-w-[43rem] xl:max-w-[47rem] h-[28rem] sm:h-[31rem] lg:h-[33rem] xl:h-[36rem] flex items-center justify-center z-10">
+            {/* Refined Proportional Image Stage Container */}
+            <div className="relative w-full max-w-[28rem] sm:max-w-[31rem] lg:max-w-[33rem] xl:max-w-[35rem] h-[22rem] sm:h-[24rem] lg:h-[26rem] xl:h-[27.5rem] flex items-center justify-center z-10">
 
               {/* ──────────────────────────────────────────────────────────
-                  SLIDE 1: INSTITUTIONAL GOVERNANCE (LARGE CONSULTATION PHOTO)
+                  SLIDE 1: INSTITUTIONAL GOVERNANCE (CONSULTATION PHOTO)
                  ────────────────────────────────────────────────────────── */}
               {s.key === 'overview' && (
                 <div className="relative w-full h-full flex items-center justify-center">
-                  {/* Large Photographic Card */}
+                  {/* Photographic Card */}
                   <div className="relative w-full h-full rounded-3xl overflow-hidden bg-white shadow-2xl border-2 border-purple-100 flex flex-col justify-between group">
                     {/* Background Photographic Layer */}
                     <div className="absolute inset-0 w-full h-full">
@@ -463,7 +463,7 @@ export function HeroSlider() {
                         alt="Deevars executive partners consultation"
                         fill
                         priority
-                        sizes="(min-width: 1280px) 700px, 600px"
+                        sizes="(min-width: 1280px) 560px, 480px"
                         className="object-cover object-top filter brightness-[0.92]"
                       />
                       {/* Gradient overlay for text legibility */}
@@ -471,34 +471,34 @@ export function HeroSlider() {
                     </div>
 
                     {/* Top Floating Badge */}
-                    <div className="relative z-10 p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-bold text-[#3a0ca3]">
+                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
+                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
                         <span className="h-2 w-2 rounded-full bg-[#10B981] animate-ping" />
                         <span>FRN: 032436N · ICAI Registered</span>
                       </div>
-                      <span className="bg-[#1e1045]/85 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20">
+                      <span className="bg-[#1e1045]/85 backdrop-blur-md text-white text-xs font-medium px-3 py-1 rounded-full border border-white/20">
                         New Delhi &amp; Haryana
                       </span>
                     </div>
 
                     {/* Bottom Partner Glassmorphic Banner */}
-                    <div className="relative z-10 p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2.5">
+                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="relative h-11 w-11 rounded-full overflow-hidden border-2 border-[#3a0ca3] shadow-md">
+                        <div className="flex items-center gap-2.5 sm:gap-3">
+                          <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-full overflow-hidden border-2 border-[#3a0ca3] shadow-md">
                             <Image src="/team/ca-deepesh-varshney.jpg" alt="CA Deepesh Varshney" fill className="object-cover" />
                           </div>
                           <div>
-                            <p className="text-sm font-black text-[#1e1045] leading-tight font-display">CA Deepesh Varshney</p>
-                            <p className="text-xs text-[#3f37c9] font-bold">Managing Partner · Ex-Price Waterhouse</p>
+                            <p className="text-sm font-semibold text-[#1e1045] leading-tight font-display">CA Deepesh Varshney</p>
+                            <p className="text-xs text-[#3f37c9] font-medium">Managing Partner · Ex-Price Waterhouse</p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-3 text-right">
+                        <div className="flex items-center gap-2.5 sm:gap-3 text-right">
                           <div>
-                            <p className="text-sm font-black text-[#1e1045] leading-tight font-display">CS Kavita Parmar</p>
-                            <p className="text-xs text-[#3f37c9] font-bold">Partner – Corporate Laws · Ex-PSU Head CS</p>
+                            <p className="text-sm font-semibold text-[#1e1045] leading-tight font-display">CS Kavita Parmar</p>
+                            <p className="text-xs text-[#3f37c9] font-medium">Partner – Corporate Laws · Ex-PSU Head CS</p>
                           </div>
-                          <div className="relative h-11 w-11 rounded-full overflow-hidden border-2 border-[#3f37c9] shadow-md">
+                          <div className="relative h-10 w-10 sm:h-11 sm:w-11 rounded-full overflow-hidden border-2 border-[#3f37c9] shadow-md">
                             <Image src="/team/cs-kavita-parmar.jpg" alt="CS Kavita Parmar" fill className="object-cover" />
                           </div>
                         </div>
@@ -507,12 +507,12 @@ export function HeroSlider() {
                   </div>
 
                   {/* Satellite Floating Pills */}
-                  <div className="absolute -top-4 -left-3 bg-[#3a0ca3] text-white px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold hs-float z-20">
+                  <div className="absolute -top-3.5 -left-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
                     <ShieldCheck className="h-4 w-4 text-[#4cc9f0]" />
                     <span>Ex-PwC Senior Audit Rigor</span>
                   </div>
 
-                  <div className="absolute -bottom-4 -right-3 bg-white px-4 py-2 rounded-2xl border border-purple-200 shadow-xl flex items-center gap-2 text-xs font-bold text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.4s' }}>
+                  <div className="absolute -bottom-3.5 -right-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-xl flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.4s' }}>
                     <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
                     <span>100% Regulatory Standards</span>
                   </div>
@@ -520,7 +520,7 @@ export function HeroSlider() {
               )}
 
               {/* ──────────────────────────────────────────────────────────
-                  SLIDE 2: ALGORITHMIC DIRECT TAX (LARGE TAX CONSULTATION PHOTO)
+                  SLIDE 2: ALGORITHMIC DIRECT TAX (TAX CONSULTATION PHOTO)
                  ────────────────────────────────────────────────────────── */}
               {s.key === 'tax' && (
                 <div className="relative w-full h-full flex items-center justify-center">
@@ -531,7 +531,7 @@ export function HeroSlider() {
                         src="/images/taxpayer.jpg"
                         alt="Taxpayer advisory and financial computing"
                         fill
-                        sizes="(min-width: 1280px) 700px, 600px"
+                        sizes="(min-width: 1280px) 560px, 480px"
                         className="object-cover filter brightness-[0.94]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
@@ -541,44 +541,44 @@ export function HeroSlider() {
                     <div className="absolute left-0 right-0 h-1.5 bg-gradient-to-r from-transparent via-[#4cc9f0] to-transparent anim-laser-sweep pointer-events-none shadow-[0_0_16px_#4cc9f0]" />
 
                     {/* Top Telemetry Header */}
-                    <div className="relative z-10 p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-bold text-[#3a0ca3]">
+                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
+                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
                         <Calculator className="h-4 w-4 text-[#3f37c9]" />
                         <span>Direct Tax Engine</span>
                       </div>
-                      <span className="bg-[#3f37c9] text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                      <span className="bg-[#3f37c9] text-white text-xs font-medium px-3 py-1 rounded-full shadow-sm">
                         AY 2026-27 Optimization
                       </span>
                     </div>
 
                     {/* Bottom Comparison Glass Card */}
-                    <div className="relative z-10 p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2.5">
+                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                          <span className="text-gray-500 text-xs block font-medium">Old Tax Regime</span>
-                          <span className="font-mono font-bold text-base text-gray-800">₹1,48,200</span>
+                          <span className="text-gray-500 text-xs block font-normal">Old Tax Regime</span>
+                          <span className="font-mono font-semibold text-sm sm:text-base text-gray-800">₹1,48,200</span>
                         </div>
                         <div className="bg-[#EDE9FE] p-3 rounded-xl border border-[#3f37c9]/30">
-                          <span className="text-[#3a0ca3] text-xs font-bold block">New Regime (115BAC)</span>
-                          <span className="font-mono font-black text-base text-[#3a0ca3]">₹92,400</span>
+                          <span className="text-[#3a0ca3] text-xs font-semibold block">New Regime (115BAC)</span>
+                          <span className="font-mono font-bold text-sm sm:text-base text-[#3a0ca3]">₹92,400</span>
                         </div>
                       </div>
-                      <div className="pt-2 flex items-center justify-between text-xs font-semibold text-gray-600">
-                        <span className="flex items-center gap-1.5 text-[#10B981] font-bold">
+                      <div className="pt-1.5 flex items-center justify-between text-xs font-medium text-gray-600">
+                        <span className="flex items-center gap-1.5 text-[#10B981] font-semibold">
                           <CheckCircle2 className="h-4 w-4" /> AIS &amp; 26AS 100% Reconciled
                         </span>
-                        <span className="text-[#3a0ca3] font-bold">Sec 148 Scrutiny Shield</span>
+                        <span className="text-[#3a0ca3] font-semibold">Sec 148 Scrutiny Shield</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Floating Tax Savings Badge */}
-                  <div className="absolute -bottom-4 -left-3 bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] text-white px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold hs-float z-20">
+                  <div className="absolute -bottom-3.5 -left-2 bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
                     <TrendingUp className="h-4 w-4 text-[#4cc9f0]" />
                     <span>₹55,800 Tax Optimized</span>
                   </div>
 
-                  <div className="absolute -top-4 -right-3 bg-white px-4 py-2 rounded-2xl border border-purple-200 shadow-md flex items-center gap-1.5 text-xs font-bold text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.3s' }}>
+                  <div className="absolute -top-3.5 -right-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-md flex items-center gap-1.5 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.3s' }}>
                     <Shield className="h-3.5 w-3.5 text-[#3f37c9]" />
                     <span>Faceless Defense Ready</span>
                   </div>
@@ -586,7 +586,7 @@ export function HeroSlider() {
               )}
 
               {/* ──────────────────────────────────────────────────────────
-                  SLIDE 3: GSTN RADAR (LARGE GST PRACTICE PHOTO)
+                  SLIDE 3: GSTN RADAR (GST PRACTICE PHOTO)
                  ────────────────────────────────────────────────────────── */}
               {s.key === 'gst' && (
                 <div className="relative w-full h-full flex items-center justify-center">
@@ -597,38 +597,38 @@ export function HeroSlider() {
                         src="/services/gst-compliance.jpg"
                         alt="GST compliance and reconciliation dashboard"
                         fill
-                        sizes="(min-width: 1280px) 700px, 600px"
+                        sizes="(min-width: 1280px) 560px, 480px"
                         className="object-cover filter brightness-[0.94]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
                     </div>
 
                     {/* Top Radar Sync Indicator */}
-                    <div className="relative z-10 p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-bold text-[#3a0ca3]">
+                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
+                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
                         <Receipt className="h-4 w-4 text-[#3f37c9]" />
                         <span>GSTN Automated Hub</span>
                       </div>
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#3f37c9] px-3 py-1 rounded-full shadow-sm">
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-white bg-[#3f37c9] px-3 py-1 rounded-full shadow-sm">
                         <span className="h-2 w-2 rounded-full bg-[#4cc9f0] animate-ping" />
                         Live Multi-State
                       </span>
                     </div>
 
                     {/* Bottom Status Card */}
-                    <div className="relative z-10 p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2.5">
+                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                          <span className="font-bold text-[#1e1045] block text-xs">GSTR-1 &amp; GSTR-3B</span>
-                          <span className="text-[11px] font-black text-[#10B981] mt-0.5 block">ON-TIME FILED</span>
+                          <span className="font-semibold text-[#1e1045] block text-xs">GSTR-1 &amp; GSTR-3B</span>
+                          <span className="text-[11px] font-bold text-[#10B981] mt-0.5 block">ON-TIME FILED</span>
                         </div>
                         <div className="p-3 rounded-xl bg-[#EDE9FE] border border-[#3f37c9]/30">
-                          <span className="font-bold text-[#3a0ca3] block text-xs">Rule 37A ITC Safeguard</span>
-                          <span className="text-[11px] font-black text-[#3a0ca3] mt-0.5 block">100% RECONCILED</span>
+                          <span className="font-semibold text-[#3a0ca3] block text-xs">Rule 37A ITC Safeguard</span>
+                          <span className="text-[11px] font-bold text-[#3a0ca3] mt-0.5 block">100% RECONCILED</span>
                         </div>
                       </div>
-                      <div className="pt-2 flex items-center justify-between text-xs font-semibold text-gray-600">
-                        <span className="flex items-center gap-1.5 text-[#3a0ca3] font-bold">
+                      <div className="pt-1.5 flex items-center justify-between text-xs font-medium text-gray-600">
+                        <span className="flex items-center gap-1.5 text-[#3a0ca3] font-semibold">
                           <Check className="h-4 w-4 text-[#10B981]" /> GSTR-9 / 9C Audit Ready
                         </span>
                         <span className="text-gray-500">Zero ITC Mismatch Notice</span>
@@ -637,12 +637,12 @@ export function HeroSlider() {
                   </div>
 
                   {/* Satellite Badges */}
-                  <div className="absolute -top-4 -right-3 bg-[#3a0ca3] text-white px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold hs-float z-20">
+                  <div className="absolute -top-3.5 -right-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
                     <CheckCircle2 className="h-4 w-4 text-[#4cc9f0]" />
                     <span>Zero ITC Mismatch</span>
                   </div>
 
-                  <div className="absolute -bottom-4 -left-3 bg-white px-4 py-2 rounded-2xl border border-purple-200 shadow-md flex items-center gap-2 text-xs font-bold text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.2s' }}>
+                  <div className="absolute -bottom-3.5 -left-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-md flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.2s' }}>
                     <Activity className="h-4 w-4 text-[#3f37c9]" />
                     <span>Automated Vendor Sync</span>
                   </div>
@@ -650,7 +650,7 @@ export function HeroSlider() {
               )}
 
               {/* ──────────────────────────────────────────────────────────
-                  SLIDE 4: STATUTORY AUDIT & ASSURANCE (LARGE AUDIT PHOTO)
+                  SLIDE 4: STATUTORY AUDIT & ASSURANCE (AUDIT PHOTO)
                  ────────────────────────────────────────────────────────── */}
               {s.key === 'audit' && (
                 <div className="relative w-full h-full flex items-center justify-center">
@@ -661,50 +661,50 @@ export function HeroSlider() {
                         src="/services/audit-assurance.jpg"
                         alt="Statutory audit and financial statements assurance"
                         fill
-                        sizes="(min-width: 1280px) 700px, 600px"
+                        sizes="(min-width: 1280px) 560px, 480px"
                         className="object-cover filter brightness-[0.94]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
                     </div>
 
                     {/* Top Assurance Indicator */}
-                    <div className="relative z-10 p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-bold text-[#3a0ca3]">
+                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
+                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
                         <Shield className="h-4 w-4 text-[#3f37c9]" />
                         <span>Statutory Assurance</span>
                       </div>
-                      <span className="bg-[#3f37c9] text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                      <span className="bg-[#3f37c9] text-white text-xs font-medium px-3 py-1 rounded-full shadow-sm">
                         Companies Act 2013
                       </span>
                     </div>
 
                     {/* Bottom Status Card */}
-                    <div className="relative z-10 p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2.5">
+                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
                       <div className="bg-[#EDE9FE] p-3 rounded-xl border border-[#3f37c9]/30 flex items-center justify-between text-xs">
                         <div>
-                          <span className="font-black text-[#3a0ca3] block text-xs">CARO 2020 &amp; Section 44AB</span>
+                          <span className="font-bold text-[#3a0ca3] block text-xs">CARO 2020 &amp; Section 44AB</span>
                           <span className="text-[11px] text-gray-600">Internal Financial Controls (IFC) Tested</span>
                         </div>
-                        <span className="text-xs font-black text-white bg-[#3a0ca3] px-3 py-1 rounded-lg shadow-sm">
+                        <span className="text-xs font-bold text-white bg-[#3a0ca3] px-3 py-1 rounded-lg shadow-sm">
                           VERIFIED
                         </span>
                       </div>
                       <div className="pt-1.5 flex items-center justify-between text-xs text-gray-700">
-                        <span className="font-bold text-[#1e1045] flex items-center gap-1.5">
+                        <span className="font-semibold text-[#1e1045] flex items-center gap-1.5">
                           <CheckCircle2 className="h-4 w-4 text-[#10B981]" /> Independent True &amp; Fair Opinion
                         </span>
-                        <span className="text-gray-500 font-medium">Big-4 Standards</span>
+                        <span className="text-gray-500 font-normal">Big-4 Standards</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Satellite Badges */}
-                  <div className="absolute -bottom-4 -left-3 bg-white px-4 py-2 rounded-2xl border border-purple-200 shadow-xl flex items-center gap-2 text-xs font-bold text-[#3a0ca3] hs-float z-20">
+                  <div className="absolute -bottom-3.5 -left-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-xl flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20">
                     <Lock className="h-4 w-4 text-[#3f37c9]" />
                     <span>Ex-PwC Quality Standard</span>
                   </div>
 
-                  <div className="absolute top-2 -right-3 bg-[#3a0ca3] text-white px-4 py-1.5 rounded-2xl shadow-md flex items-center gap-2 text-xs font-bold hs-float z-20" style={{ animationDelay: '1.6s' }}>
+                  <div className="absolute top-2 -right-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-md flex items-center gap-2 text-xs font-medium hs-float z-20" style={{ animationDelay: '1.6s' }}>
                     <Check className="h-4 w-4 text-[#4cc9f0]" />
                     <span>Ind AS Restatements</span>
                   </div>
@@ -712,7 +712,7 @@ export function HeroSlider() {
               )}
 
               {/* ──────────────────────────────────────────────────────────
-                  SLIDE 5: STARTUP SCALE & VIRTUAL CFO (LARGE STARTUP PHOTO)
+                  SLIDE 5: STARTUP SCALE & VIRTUAL CFO (STARTUP PHOTO)
                  ────────────────────────────────────────────────────────── */}
               {s.key === 'startup' && (
                 <div className="relative w-full h-full flex items-center justify-center">
@@ -723,51 +723,51 @@ export function HeroSlider() {
                         src="/services/startup-sme-support.jpg"
                         alt="Startup incorporation, DPIIT recognition and growth"
                         fill
-                        sizes="(min-width: 1280px) 700px, 600px"
+                        sizes="(min-width: 1280px) 560px, 480px"
                         className="object-cover filter brightness-[0.94]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
                     </div>
 
                     {/* Top Startup Header */}
-                    <div className="relative z-10 p-5 flex items-center justify-between">
-                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-bold text-[#3a0ca3]">
+                    <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between">
+                      <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-100 shadow-sm flex items-center gap-2 text-xs font-semibold text-[#3a0ca3]">
                         <Rocket className="h-4 w-4 text-[#3f37c9]" />
                         <span>Startup Scale Hub</span>
                       </div>
-                      <span className="bg-[#3f37c9] text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                      <span className="bg-[#3f37c9] text-white text-xs font-medium px-3 py-1 rounded-full shadow-sm">
                         Incorporation to Scaling
                       </span>
                     </div>
 
                     {/* Bottom Features Card */}
-                    <div className="relative z-10 p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2.5">
+                    <div className="relative z-10 p-4 sm:p-5 bg-white/95 backdrop-blur-md border-t border-purple-100/90 rounded-b-3xl space-y-2">
                       <div className="grid grid-cols-2 gap-3 text-xs">
                         <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                          <span className="font-bold text-[#1e1045] block text-xs">SPICe+ MCA</span>
-                          <span className="text-[11px] font-black text-[#10B981] mt-0.5 block">INCORPORATED</span>
+                          <span className="font-semibold text-[#1e1045] block text-xs">SPICe+ MCA</span>
+                          <span className="text-[11px] font-bold text-[#10B981] mt-0.5 block">INCORPORATED</span>
                         </div>
                         <div className="p-3 rounded-xl bg-[#EDE9FE] border border-[#3f37c9]/30">
-                          <span className="font-bold text-[#3a0ca3] block text-xs">Sec 80-IAC</span>
-                          <span className="text-[11px] font-black text-[#3a0ca3] mt-0.5 block">3-YR TAX HOLIDAY</span>
+                          <span className="font-semibold text-[#3a0ca3] block text-xs">Sec 80-IAC</span>
+                          <span className="text-[11px] font-bold text-[#3a0ca3] mt-0.5 block">3-YR TAX HOLIDAY</span>
                         </div>
                       </div>
-                      <div className="pt-2 flex items-center justify-between text-xs font-semibold text-gray-700">
-                        <span className="flex items-center gap-1.5 text-[#3a0ca3] font-bold">
+                      <div className="pt-1.5 flex items-center justify-between text-xs font-medium text-gray-700">
+                        <span className="flex items-center gap-1.5 text-[#3a0ca3] font-semibold">
                           <CheckCircle2 className="h-4 w-4 text-[#10B981]" /> Virtual CFO &amp; Board Governance
                         </span>
-                        <span className="text-gray-500 font-medium">CS Led</span>
+                        <span className="text-gray-500 font-normal">CS Led</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Satellite Badges */}
-                  <div className="absolute -top-4 -right-3 bg-[#3a0ca3] text-white px-4 py-2 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-bold hs-float z-20">
+                  <div className="absolute -top-3.5 -right-2 bg-[#3a0ca3] text-white px-3.5 py-1.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium hs-float z-20">
                     <Zap className="h-4 w-4 text-[#4cc9f0]" />
                     <span>DPIIT Recognition</span>
                   </div>
 
-                  <div className="absolute -bottom-4 -left-3 bg-white px-4 py-2 rounded-2xl border border-purple-200 shadow-md flex items-center gap-2 text-xs font-bold text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.5s' }}>
+                  <div className="absolute -bottom-3.5 -left-2 bg-white px-3.5 py-1.5 rounded-2xl border border-purple-200 shadow-md flex items-center gap-2 text-xs font-medium text-[#3a0ca3] hs-float z-20" style={{ animationDelay: '1.5s' }}>
                     <Scale className="h-4 w-4 text-[#3f37c9]" />
                     <span>CS Kavita Parmar Advisory</span>
                   </div>
@@ -784,12 +784,12 @@ export function HeroSlider() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 py-3">
           {/* Left: Clean Slide Index & Indicator Pips */}
           <div className="flex items-center gap-3.5">
-            <span className="font-mono text-sm font-black text-[#1e1045] tracking-tight">
+            <span className="font-mono text-sm font-semibold text-[#1e1045] tracking-tight">
               0{index + 1}
               <span className="text-gray-400 font-normal ml-1">/ 0{SLIDES.length}</span>
             </span>
 
-            <span className="text-xs font-bold text-[#3a0ca3] hidden sm:inline">
+            <span className="text-xs font-semibold text-[#3a0ca3] hidden sm:inline">
               · {s.label}
             </span>
 
