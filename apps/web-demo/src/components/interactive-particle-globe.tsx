@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Calculator, Receipt, Shield, Building2, Rocket, Scale,
   BookOpen, FileCheck2, TrendingUp, ArrowRight, CheckCircle2,
-  Sparkles, Globe2, Eye, X
+  Eye
 } from 'lucide-react';
 
 export interface ServiceParticle {
@@ -25,109 +25,109 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
   {
     id: 'tax',
     slug: 'income-tax-advisory',
-    name: 'Income Tax Advisory & Scrutiny Shield',
+    name: 'Income Tax & Scrutiny Defense',
     category: 'DIRECT TAXATION',
     icon: Calculator,
     lat: 22,
     lon: 15,
-    shortText: 'Algorithmic AIS & 26AS multi-point reconciliation, capital gains tax structuring, Section 148 faceless scrutiny defense, and AY 2026-27 regime selection.',
-    statutoryPills: ['Sec 148 Defense', 'AIS Reconciled', 'Old vs New Regime'],
+    shortText: 'Algorithmic 26AS/AIS reconciliation, high-value capital gains planning & Section 148 faceless defense.',
+    statutoryPills: ['Sec 148 Shield', '100% AIS Match'],
     accentColor: '#3a0ca3',
   },
   {
     id: 'gst',
     slug: 'gst-compliance',
-    name: 'Multi-State GST Portal Hub & Audits',
+    name: 'Multi-State GST Compliance',
     category: 'INDIRECT TAX PRACTICE',
     icon: Receipt,
     lat: -16,
     lon: 60,
-    shortText: 'Multi-state monthly GSTR-1 & 3B filings, automated vendor invoice matching to eliminate ITC loss under Rule 37A, and GSTR-9/9C annual audits.',
-    statutoryPills: ['Rule 37A ITC', 'GSTR-9 / 9C', 'Multi-State Hub'],
+    shortText: 'Monthly GSTR-1 & 3B filings, automated vendor matching, and Rule 37A ITC protection.',
+    statutoryPills: ['Rule 37A ITC', 'GSTR-9/9C Audit'],
     accentColor: '#3f37c9',
   },
   {
     id: 'audit',
     slug: 'audit-assurance',
-    name: 'Statutory Audits to Big-Four Standards',
+    name: 'Statutory & Tax Audit',
     category: 'STATUTORY ASSURANCE',
     icon: Shield,
     lat: 36,
     lon: 110,
-    shortText: 'Independent true-and-fair audit opinions under Companies Act 2013, Section 44AB tax audits, CARO 2020 reporting, and internal financial controls (IFC).',
-    statutoryPills: ['Companies Act 2013', 'CARO 2020', 'Ex-PwC Rigor'],
+    shortText: 'Independent true-and-fair opinions under Companies Act 2013 and Section 44AB tax audits.',
+    statutoryPills: ['Ex-PwC Rigor', 'CARO 2020'],
     accentColor: '#4361ee',
   },
   {
     id: 'incorporation',
     slug: 'company-incorporation',
-    name: 'Fast-Track SPICe+ MCA Incorporation',
+    name: 'SPICe+ MCA Incorporation',
     category: 'CORPORATE SETUP',
     icon: Building2,
     lat: -28,
     lon: 160,
-    shortText: 'Private Limited, LLP, and OPC setup via MCA SPICe+, custom MOA/AOA charter drafting, PAN/TAN integration, and INC-20A certificate.',
-    statutoryPills: ['SPICe+ MCA', 'MOA & AOA', 'INC-20A Ready'],
+    shortText: 'Fast-track Private Limited & LLP setup, custom MOA/AOA charter drafting, and INC-20A certificate.',
+    statutoryPills: ['SPICe+ MCA', 'INC-20A Ready'],
     accentColor: '#3a0ca3',
   },
   {
     id: 'startup',
     slug: 'startup-sme-support',
-    name: 'Startup Scale, DPIIT & 80-IAC Tax Holiday',
+    name: 'Startup Support & 80-IAC',
     category: 'STARTUP & CFO',
     icon: Rocket,
     lat: 10,
     lon: 205,
-    shortText: 'DPIIT recognition, 3-year Section 80-IAC 100% tax exemption applications, cap-table ESOP structuring, and fractional Virtual CFO advisory.',
-    statutoryPills: ['Sec 80-IAC 3-Yr Exemption', 'DPIIT Approved', 'Virtual CFO'],
+    shortText: 'DPIIT recognition, Section 80-IAC 3-year tax holiday filings, and fractional Virtual CFO.',
+    statutoryPills: ['80-IAC Tax Holiday', 'Virtual CFO'],
     accentColor: '#4cc9f0',
   },
   {
     id: 'roc',
     slug: 'roc-compliance',
-    name: 'Corporate Secretarial & MCA Governance',
+    name: 'Corporate Secretarial & ROC',
     category: 'SECRETARIAL LAW',
     icon: Scale,
     lat: -22,
     lon: 250,
-    shortText: 'Annual AOC-4, MGT-7 filings, DIR-3 KYC, Board & AGM minutes drafting, and statutory register maintenance led by CS Kavita Parmar (Ex-PSU Head CS).',
-    statutoryPills: ['Ex-PSU Head CS', 'AOC-4 & MGT-7', 'Zero Default'],
+    shortText: 'Annual AOC-4, MGT-7 filings, DIR-3 KYC, and AGM governance led by CS Kavita Parmar.',
+    statutoryPills: ['Ex-PSU Head CS', 'AOC-4 & MGT-7'],
     accentColor: '#3f37c9',
   },
   {
     id: 'accounting',
     slug: 'accounting-bookkeeping',
-    name: 'Disciplined Double-Entry Accounting & MIS',
+    name: 'Double-Entry Accounting & MIS',
     category: 'FINANCIAL MANAGEMENT',
     icon: BookOpen,
     lat: 40,
     lon: 295,
-    shortText: 'Ind AS compliant ledgers, Tally Prime / Zoho Books management, bank reconciliations, and monthly executive MIS reporting packages.',
-    statutoryPills: ['Ind AS Compliant', 'Monthly MIS Pack', 'Tally / Zoho'],
+    shortText: 'Ind AS compliant bookkeeping, bank reconciliations, and monthly executive MIS reporting.',
+    statutoryPills: ['Ind AS Compliant', 'Monthly MIS'],
     accentColor: '#3a0ca3',
   },
   {
     id: 'payroll',
     slug: 'payroll-tds-compliance',
-    name: 'Executive Payroll & TDS Return Filing',
+    name: 'Executive Payroll & TDS Hub',
     category: 'REGULATORY COMPLIANCE',
     icon: FileCheck2,
     lat: -12,
     lon: 340,
-    shortText: 'Salary tax structuring, quarterly Form 24Q/26Q TDS returns, timely Form 16 generation, and PF/ESI compliance to eliminate penalties.',
-    statutoryPills: ['Form 24Q / 26Q', 'Form 16 Issuance', 'PF & ESI Sync'],
+    shortText: 'Quarterly Form 24Q/26Q TDS returns, timely Form 16 generation, and PF/ESI regulatory sync.',
+    statutoryPills: ['Form 24Q/26Q', 'Form 16 Issued'],
     accentColor: '#4361ee',
   },
   {
     id: 'advisory',
     slug: 'financial-advisory',
-    name: 'Business Valuations & Due Diligence',
+    name: 'Valuations & Due Diligence',
     category: 'STRATEGIC FINANCE',
     icon: TrendingUp,
     lat: 4,
     lon: 80,
-    shortText: 'DCF and NAV business valuations, M&A financial due diligence, project CMA data for bank credit lines, and working capital optimization.',
-    statutoryPills: ['DCF Valuations', 'M&A Due Diligence', 'Bank CMA Data'],
+    shortText: 'DCF and NAV business valuations, M&A due diligence, and project CMA data for bank credit.',
+    statutoryPills: ['DCF Valuations', 'M&A Due Diligence'],
     accentColor: '#3a0ca3',
   },
 ];
@@ -150,14 +150,11 @@ const TILT_RAD = (-18 * Math.PI) / 180; // axial tilt
 
 export function InteractiveParticleGlobe() {
   const [rotation, setRotation] = useState(0);
+  // Show only on hover: null by default
   const [hoveredParticleId, setHoveredParticleId] = useState<string | null>(null);
-  const [pinnedParticleId, setPinnedParticleId] = useState<string | null>('tax');
   const [isHoveringGlobe, setIsHoveringGlobe] = useState(false);
   const animRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number | null>(null);
-
-  // Active particle is hovered particle if present, otherwise pinned particle
-  const activeParticleId = hoveredParticleId || pinnedParticleId;
 
   // Rotation animation loop: slows down significantly on hover
   useEffect(() => {
@@ -166,7 +163,7 @@ export function InteractiveParticleGlobe() {
       const delta = time - lastTimeRef.current;
       lastTimeRef.current = time;
 
-      // Significantly slower on hover for comfortable examination
+      // Slower rotation on hover so user has time to view
       const speed = isHoveringGlobe ? 0.00003 : 0.00045;
       setRotation((prev) => (prev + delta * speed) % (2 * Math.PI));
 
@@ -241,31 +238,35 @@ export function InteractiveParticleGlobe() {
     });
   }, [rotation]);
 
-  const activeService = SERVICE_PARTICLES.find((p) => p.id === activeParticleId) || SERVICE_PARTICLES[0];
-  const activeProjected = projectedServiceParticles.find((p) => p.id === activeParticleId);
-  const ActiveIcon = activeService.icon;
+  // Active particle is strictly the hovered particle
+  const hoveredParticle = hoveredParticleId
+    ? SERVICE_PARTICLES.find((p) => p.id === hoveredParticleId)
+    : null;
 
-  // Tooltip positioning anchored to the active particle
+  const hoveredProjected = hoveredParticleId
+    ? projectedServiceParticles.find((p) => p.id === hoveredParticleId)
+    : null;
+
+  const ActiveIcon = hoveredParticle?.icon || Calculator;
+
+  // Lightweight tooltip positioning anchored to the hovered particle
   const tooltipStyle = useMemo(() => {
-    if (!activeProjected) {
-      return { left: '50%', top: '48%', transform: 'translate(-50%, -50%)' };
-    }
+    if (!hoveredProjected) return { display: 'none' };
 
-    const pctX = (activeProjected.screenX / 600) * 100;
-    const pctY = (activeProjected.screenY / 520) * 100;
+    const pctX = (hoveredProjected.screenX / 600) * 100;
+    const pctY = (hoveredProjected.screenY / 520) * 100;
 
-    // Position above particle if in lower 65% of globe, otherwise below
-    const isLower = pctY > 40;
-    const isRight = pctX > 50;
+    const isLower = pctY > 38;
+    const isRight = pctX > 52;
 
     return {
       left: `${pctX}%`,
       top: `${pctY}%`,
       transform: isLower
-        ? `translate(${isRight ? '-80%' : '-20%'}, -112%)`
-        : `translate(${isRight ? '-80%' : '-20%'}, 18%)`,
+        ? `translate(${isRight ? '-82%' : '-18%'}, -108%)`
+        : `translate(${isRight ? '-82%' : '-18%'}, 14%)`,
     };
-  }, [activeProjected]);
+  }, [hoveredProjected]);
 
   return (
     <div
@@ -287,14 +288,14 @@ export function InteractiveParticleGlobe() {
           <defs>
             {/* Ambient Atmosphere Glow */}
             <radialGradient id="globeAtmosphereLarge" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#3f37c9" stopOpacity="0.12" />
-              <stop offset="55%" stopColor="#4cc9f0" stopOpacity="0.06" />
+              <stop offset="0%" stopColor="#3f37c9" stopOpacity="0.10" />
+              <stop offset="55%" stopColor="#4cc9f0" stopOpacity="0.05" />
               <stop offset="100%" stopColor="#3a0ca3" stopOpacity="0" />
             </radialGradient>
 
             {/* Glowing particle filter */}
             <filter id="activeBeaconGlow" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -302,7 +303,7 @@ export function InteractiveParticleGlobe() {
             </filter>
 
             <filter id="nodeSoftGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -314,7 +315,7 @@ export function InteractiveParticleGlobe() {
           <circle
             cx={GLOBE_CX}
             cy={GLOBE_CY}
-            r={GLOBE_R * 1.16}
+            r={GLOBE_R * 1.15}
             fill="url(#globeAtmosphereLarge)"
           />
 
@@ -324,8 +325,8 @@ export function InteractiveParticleGlobe() {
             cy={GLOBE_CY}
             r={GLOBE_R}
             stroke="#3a0ca3"
-            strokeWidth="1.5"
-            strokeOpacity="0.18"
+            strokeWidth="1.4"
+            strokeOpacity="0.16"
           />
 
           {/* Outer Revolving Orbit Track */}
@@ -333,17 +334,17 @@ export function InteractiveParticleGlobe() {
             <circle
               cx={GLOBE_CX}
               cy={GLOBE_CY}
-              r={GLOBE_R + 28}
+              r={GLOBE_R + 26}
               stroke="#4cc9f0"
-              strokeWidth="1.2"
-              strokeOpacity="0.18"
+              strokeWidth="1.1"
+              strokeOpacity="0.16"
               strokeDasharray="4 8"
             />
             {/* Orbiting Satellites */}
-            <circle cx={GLOBE_CX + GLOBE_R + 28} cy={GLOBE_CY} r="3.5" fill="#4cc9f0" fillOpacity="0.85" filter="url(#nodeSoftGlow)" />
-            <circle cx={GLOBE_CX - GLOBE_R - 28} cy={GLOBE_CY} r="3.5" fill="#3f37c9" fillOpacity="0.8" />
-            <circle cx={GLOBE_CX} cy={GLOBE_CY - GLOBE_R - 28} r="3" fill="#3a0ca3" fillOpacity="0.75" />
-            <circle cx={GLOBE_CX} cy={GLOBE_CY + GLOBE_R + 28} r="3" fill="#4cc9f0" fillOpacity="0.7" />
+            <circle cx={GLOBE_CX + GLOBE_R + 26} cy={GLOBE_CY} r="3" fill="#4cc9f0" fillOpacity="0.8" filter="url(#nodeSoftGlow)" />
+            <circle cx={GLOBE_CX - GLOBE_R - 26} cy={GLOBE_CY} r="3" fill="#3f37c9" fillOpacity="0.75" />
+            <circle cx={GLOBE_CX} cy={GLOBE_CY - GLOBE_R - 26} r="2.5" fill="#3a0ca3" fillOpacity="0.7" />
+            <circle cx={GLOBE_CX} cy={GLOBE_CY + GLOBE_R + 26} r="2.5" fill="#4cc9f0" fillOpacity="0.65" />
           </g>
 
           {/* ── Tilted Spherical Coordinate Latitude Rings ── */}
@@ -355,8 +356,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R}
               ry={GLOBE_R * 0.35}
               stroke="#3f37c9"
-              strokeWidth="1.4"
-              strokeOpacity="0.22"
+              strokeWidth="1.3"
+              strokeOpacity="0.20"
             />
             {/* Latitude +30° */}
             <ellipse
@@ -365,8 +366,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.88}
               ry={GLOBE_R * 0.28}
               stroke="#3a0ca3"
-              strokeWidth="1.1"
-              strokeOpacity="0.16"
+              strokeWidth="1"
+              strokeOpacity="0.15"
               strokeDasharray="3 6"
             />
             {/* Latitude -30° */}
@@ -376,8 +377,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.88}
               ry={GLOBE_R * 0.28}
               stroke="#3a0ca3"
-              strokeWidth="1.1"
-              strokeOpacity="0.16"
+              strokeWidth="1"
+              strokeOpacity="0.15"
               strokeDasharray="3 6"
             />
             {/* Latitude +60° */}
@@ -387,8 +388,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
               stroke="#3f37c9"
-              strokeWidth="0.9"
-              strokeOpacity="0.14"
+              strokeWidth="0.8"
+              strokeOpacity="0.13"
               strokeDasharray="2 7"
             />
             {/* Latitude -60° */}
@@ -398,8 +399,8 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
               stroke="#3f37c9"
-              strokeWidth="0.9"
-              strokeOpacity="0.14"
+              strokeWidth="0.8"
+              strokeOpacity="0.13"
               strokeDasharray="2 7"
             />
           </g>
@@ -418,8 +419,8 @@ export function InteractiveParticleGlobe() {
                 ry={GLOBE_R}
                 transform={`rotate(-18 ${GLOBE_CX} ${GLOBE_CY})`}
                 stroke={isFlipped ? '#3a0ca3' : '#3f37c9'}
-                strokeWidth={isFlipped ? '0.8' : '1.1'}
-                strokeOpacity={isFlipped ? '0.08' : '0.18'}
+                strokeWidth={isFlipped ? '0.7' : '1'}
+                strokeOpacity={isFlipped ? '0.07' : '0.16'}
                 strokeDasharray={isFlipped ? '2 6' : undefined}
               />
             );
@@ -433,7 +434,7 @@ export function InteractiveParticleGlobe() {
               cy={dp.screenY}
               r={dp.size}
               fill={dp.isFront ? '#3f37c9' : '#3a0ca3'}
-              fillOpacity={dp.opacity * (dp.isFront ? 0.7 : 0.3)}
+              fillOpacity={dp.opacity * (dp.isFront ? 0.65 : 0.25)}
             />
           ))}
 
@@ -441,9 +442,9 @@ export function InteractiveParticleGlobe() {
           {projectedServiceParticles
             .filter((p) => !p.isFront)
             .map((p) => (
-              <g key={`back-${p.id}`} opacity={p.opacity * 0.75}>
-                <circle cx={p.screenX} cy={p.screenY} r="3.5" fill="#3f37c9" fillOpacity="0.45" />
-                <circle cx={p.screenX} cy={p.screenY} r="7" stroke="#3f37c9" strokeWidth="0.8" strokeOpacity="0.25" strokeDasharray="2 4" />
+              <g key={`back-${p.id}`} opacity={p.opacity * 0.7}>
+                <circle cx={p.screenX} cy={p.screenY} r="3" fill="#3f37c9" fillOpacity="0.4" />
+                <circle cx={p.screenX} cy={p.screenY} r="6.5" stroke="#3f37c9" strokeWidth="0.7" strokeOpacity="0.2" strokeDasharray="2 4" />
               </g>
             ))}
 
@@ -451,41 +452,35 @@ export function InteractiveParticleGlobe() {
           {projectedServiceParticles
             .filter((p) => p.isFront)
             .map((p) => {
-              const isSelected = p.id === activeParticleId;
-              const radius = isSelected ? 9 : 6;
+              const isHovered = p.id === hoveredParticleId;
+              const radius = isHovered ? 8.5 : 5.5;
 
               return (
                 <g
                   key={`front-${p.id}`}
                   className="cursor-pointer transition-all duration-200"
-                  onMouseEnter={() => {
-                    setHoveredParticleId(p.id);
-                    setPinnedParticleId(p.id);
-                  }}
-                  onClick={() => {
-                    setHoveredParticleId(p.id);
-                    setPinnedParticleId(p.id);
-                  }}
+                  onMouseEnter={() => setHoveredParticleId(p.id)}
+                  onMouseLeave={() => setHoveredParticleId(null)}
                 >
-                  {/* Outer Pulsating Beacon Wave */}
-                  {isSelected && (
+                  {/* Outer Pulsating Beacon Wave on hover only */}
+                  {isHovered && (
                     <>
                       <circle
                         cx={p.screenX}
                         cy={p.screenY}
-                        r={radius + 12}
+                        r={radius + 10}
                         fill="none"
                         stroke="#4cc9f0"
-                        strokeWidth="1.5"
-                        strokeOpacity="0.65"
+                        strokeWidth="1.2"
+                        strokeOpacity="0.6"
                         className="animate-ping origin-center"
                       />
                       <circle
                         cx={p.screenX}
                         cy={p.screenY}
-                        r={radius + 6}
+                        r={radius + 5}
                         fill="#4cc9f0"
-                        fillOpacity="0.25"
+                        fillOpacity="0.2"
                       />
                     </>
                   )}
@@ -494,9 +489,9 @@ export function InteractiveParticleGlobe() {
                   <circle
                     cx={p.screenX}
                     cy={p.screenY}
-                    r={radius + 4}
-                    fill={isSelected ? '#3f37c9' : '#3a0ca3'}
-                    fillOpacity={isSelected ? 0.45 : 0.22}
+                    r={radius + 3.5}
+                    fill={isHovered ? '#3f37c9' : '#3a0ca3'}
+                    fillOpacity={isHovered ? 0.4 : 0.18}
                     filter="url(#nodeSoftGlow)"
                   />
 
@@ -505,28 +500,28 @@ export function InteractiveParticleGlobe() {
                     cx={p.screenX}
                     cy={p.screenY}
                     r={radius}
-                    fill={isSelected ? '#3f37c9' : '#3a0ca3'}
+                    fill={isHovered ? '#3f37c9' : '#3a0ca3'}
                     stroke="#FFFFFF"
-                    strokeWidth={isSelected ? 3 : 2}
-                    filter={isSelected ? 'url(#activeBeaconGlow)' : undefined}
+                    strokeWidth={isHovered ? 2.5 : 1.5}
+                    filter={isHovered ? 'url(#activeBeaconGlow)' : undefined}
                   />
 
                   {/* Center Dot Indicator */}
                   <circle
                     cx={p.screenX}
                     cy={p.screenY}
-                    r={isSelected ? 4 : 2.5}
+                    r={isHovered ? 3.5 : 2}
                     fill="#4cc9f0"
                   />
 
                   {/* Particle Mini Title */}
                   <text
-                    x={p.screenX + (p.screenX > GLOBE_CX ? 15 : -15)}
+                    x={p.screenX + (p.screenX > GLOBE_CX ? 14 : -14)}
                     y={p.screenY + 4}
                     textAnchor={p.screenX > GLOBE_CX ? 'start' : 'end'}
-                    fill={isSelected ? '#1e1045' : '#4b5563'}
-                    fontSize={isSelected ? '12' : '10.5'}
-                    fontWeight={isSelected ? '800' : '600'}
+                    fill={isHovered ? '#1e1045' : '#4b5563'}
+                    fontSize={isHovered ? '11.5' : '10'}
+                    fontWeight={isHovered ? '700' : '500'}
                     fontFamily="Plus Jakarta Sans, sans-serif"
                     className="pointer-events-none select-none transition-colors duration-200 drop-shadow-xs"
                   >
@@ -537,55 +532,57 @@ export function InteractiveParticleGlobe() {
             })}
         </svg>
 
-        {/* ── AWESOME DESIGN TOOLTIP ANCHORED TO HOVERED/PINNED PARTICLE ── */}
-        {activeProjected && (
+        {/* ── LIGHTWEIGHT, SLEEK DESIGN TOOLTIP (SHOWS ONLY ON HOVER) ── */}
+        {hoveredParticle && hoveredProjected && (
           <div
-            className="absolute z-30 transition-all duration-300 pointer-events-auto"
+            className="absolute z-30 transition-all duration-200 pointer-events-auto"
             style={tooltipStyle}
+            onMouseEnter={() => setHoveredParticleId(hoveredParticle.id)}
+            onMouseLeave={() => setHoveredParticleId(null)}
           >
-            <div className="relative bg-white/95 backdrop-blur-2xl border-2 border-purple-200/90 shadow-[0_20px_50px_rgba(58,12,163,0.22)] rounded-2xl p-4 sm:p-5 w-72 sm:w-84 max-w-[92vw]">
-              {/* Header with Icon, Category Tag & Direct Link */}
-              <div className="flex items-start justify-between gap-2.5">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 rounded-xl bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20 shadow-2xs shrink-0">
-                    <ActiveIcon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-[#3f37c9] bg-purple-50 px-2 py-0.5 rounded-md border border-purple-100">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse" />
-                      {activeService.category}
-                    </span>
-                    <h3 className="text-sm sm:text-base font-bold text-[#1e1045] leading-snug mt-0.5 font-display">
-                      {activeService.name}
-                    </h3>
-                  </div>
+            <div className="relative bg-white/95 backdrop-blur-xl border border-purple-100 shadow-[0_12px_36px_rgba(58,12,163,0.14)] rounded-xl p-3 sm:p-3.5 w-64 sm:w-72">
+              {/* Subtle top ambient highlight */}
+              <div className="absolute top-0 left-3 right-3 h-[1px] bg-gradient-to-r from-transparent via-[#3f37c9]/30 to-transparent" />
+
+              {/* Header with Icon & Category */}
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold tracking-wider uppercase text-[#3f37c9]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                    {hoveredParticle.category}
+                  </span>
+                  <h3 className="text-xs sm:text-[13px] font-bold text-[#1e1045] leading-snug mt-0.5 font-display">
+                    {hoveredParticle.name}
+                  </h3>
+                </div>
+                <div className="p-1.5 rounded-lg bg-[#EDE9FE] text-[#3a0ca3] shrink-0">
+                  <ActiveIcon className="h-3.5 w-3.5" />
                 </div>
               </div>
 
-              {/* Authentic Document-Grounded Detailed Text */}
-              <p className="text-xs text-gray-600 font-normal leading-relaxed mt-2.5">
-                {activeService.shortText}
+              {/* Lightweight Description */}
+              <p className="text-[11px] text-gray-500 font-normal leading-relaxed mt-1.5">
+                {hoveredParticle.shortText}
               </p>
 
-              {/* Statutory Highlights Chips */}
-              <div className="mt-3 pt-2.5 border-t border-purple-100/90 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {activeService.statutoryPills.map((pill, idx) => (
+              {/* Minimalist Micro Chips & Explore Link */}
+              <div className="mt-2.5 pt-2 border-t border-purple-100/70 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  {hoveredParticle.statutoryPills.map((pill, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#1e1045] bg-gray-50 border border-gray-200/80 px-2 py-0.5 rounded-md"
+                      className="text-[9.5px] font-medium text-gray-700 bg-gray-50 border border-gray-200/70 px-1.5 py-0.5 rounded"
                     >
-                      <CheckCircle2 className="h-3 w-3 text-[#10B981]" />
                       {pill}
                     </span>
                   ))}
                 </div>
 
                 <Link
-                  href={`/services/${activeService.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#3a0ca3] hover:text-[#3f37c9] transition-colors bg-[#EDE9FE]/80 hover:bg-[#EDE9FE] px-2.5 py-1 rounded-lg border border-[#3f37c9]/20"
+                  href={`/services/${hoveredParticle.slug}`}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3a0ca3] hover:text-[#3f37c9] transition-colors shrink-0"
                 >
-                  Explore <ArrowRight className="h-3.5 w-3.5" />
+                  Explore <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             </div>
