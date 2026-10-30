@@ -140,22 +140,26 @@ export function HeroSlider() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* ── Background Animated Flowing Gradient Mesh & Orbs ── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        {/* Animated Gradient Orb 1: Vibrant Brand Green #66AC4C (Top-Right) */}
+      {/* ── Background Super Awesome Animated Aurora Gradient Mesh & Orbs ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden anim-aurora-mesh" aria-hidden="true">
+        {/* Animated Aurora Orb 1: Vibrant Brand Green #66AC4C (Top-Right) */}
         <div
-          className="absolute -top-24 -right-16 w-[38rem] h-[38rem] rounded-full blur-3xl bg-gradient-to-br from-[#66AC4C]/35 via-emerald-400/25 to-transparent anim-orb-1 opacity-90 pointer-events-none"
+          className="absolute -top-32 -right-20 w-[44rem] h-[44rem] rounded-full blur-[100px] bg-gradient-to-br from-[#66AC4C]/45 via-emerald-400/35 to-transparent anim-aurora-1 opacity-95 pointer-events-none"
         />
-        {/* Animated Gradient Orb 2: Deep Navy #023C6C (Bottom-Left) */}
+        {/* Animated Aurora Orb 2: Deep Navy #023C6C & Royal Sapphire (Bottom-Left) */}
         <div
-          className="absolute -bottom-28 -left-20 w-[34rem] h-[34rem] rounded-full blur-3xl bg-gradient-to-tr from-[#023C6C]/25 via-sky-500/15 to-transparent anim-orb-2 opacity-85 pointer-events-none"
+          className="absolute -bottom-36 -left-24 w-[42rem] h-[42rem] rounded-full blur-[110px] bg-gradient-to-tr from-[#023C6C]/35 via-[#0369A1]/30 to-[#38BDF8]/20 anim-aurora-2 opacity-90 pointer-events-none"
         />
-        {/* Animated Gradient Orb 3: Center-Right Dynamic Glow */}
+        {/* Animated Aurora Orb 3: Radiant Warm Amber / Sunlight Accent (Center-Right) */}
         <div
-          className="absolute top-1/4 right-1/4 w-[28rem] h-[28rem] rounded-full blur-3xl bg-gradient-to-r from-[#EDF7EA] via-[#66AC4C]/20 to-transparent anim-orb-3 opacity-95 pointer-events-none"
+          className="absolute top-1/4 right-1/3 w-[30rem] h-[30rem] rounded-full blur-[90px] bg-gradient-to-r from-amber-400/25 via-[#66AC4C]/30 to-transparent anim-aurora-3 opacity-90 pointer-events-none"
         />
-        {/* Subtle radial white diffusion */}
-        <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/40 to-white/70 pointer-events-none" />
+        {/* Animated Aurora Orb 4: Soft Sage Wave (Bottom-Right) */}
+        <div
+          className="absolute -bottom-20 right-10 w-[36rem] h-[36rem] rounded-full blur-[95px] bg-gradient-to-tl from-[#EDF7EA] via-[#66AC4C]/30 to-transparent anim-aurora-4 opacity-95 pointer-events-none"
+        />
+        {/* Soft white radial diffusion for crystal-clear readability */}
+        <div className="absolute inset-0 bg-gradient-to-r from-white/70 via-white/30 to-white/70 pointer-events-none" />
         <div className="absolute inset-0 dot-grid opacity-35 pointer-events-none" />
       </div>
 

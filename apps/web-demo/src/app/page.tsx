@@ -82,41 +82,8 @@ export default async function HomePage() {
   return (
     <div className="overflow-x-hidden bg-[#FAFAF6] text-[#023C6C]">
 
-      {/* 1 — COMPACT HERO SLIDER (WHITE BG WITH LIGHT GRADIENTS) */}
+      {/* 1 — COMPACT HERO SLIDER (ANIMATED AURORA GRADIENT & MULTI-LAYERED VISUALS) */}
       <HeroSlider />
-
-      {/* Firm facts strip */}
-      <section aria-label="Firm details" className="bg-white border-b border-gray-100 shadow-sm relative z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs sm:text-sm">
-          <div className="flex items-center gap-3 group">
-            <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center text-[#66AC4C] group-hover:scale-105 transition-transform">
-              <Landmark className="h-4 w-4" />
-            </div>
-            <div>
-              <strong className="block text-[#023C6C] font-bold">FRN: {DEEVARS_FIRM_INFO.frn}</strong>
-              <span className="text-[11px] text-gray-500">ICAI Registered Chartered Accountants</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 group">
-            <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center text-[#66AC4C] group-hover:scale-105 transition-transform">
-              <Clock className="h-4 w-4" />
-            </div>
-            <div>
-              <strong className="block text-[#023C6C] font-bold">{DEEVARS_FIRM_INFO.workingHours}</strong>
-              <span className="text-[11px] text-gray-500">Available Monday through Saturday</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 group">
-            <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center text-[#66AC4C] group-hover:scale-105 transition-transform">
-              <MapPin className="h-4 w-4" />
-            </div>
-            <div>
-              <strong className="block text-[#023C6C] font-bold">Delhi &amp; Haryana Offices</strong>
-              <span className="text-[11px] text-gray-500">Badarpur (Delhi) &amp; Sector 30-33 (Faridabad)</span>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
       <section className="py-16 px-4 sm:px-6 bg-white border-b border-gray-100">
