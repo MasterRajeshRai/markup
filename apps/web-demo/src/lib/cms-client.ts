@@ -73,19 +73,26 @@ export interface ArticleItem {
 }
 
 export const DEEVARS_FIRM_INFO = {
-  name: 'Deevars',
-  fullName: 'Deevars & Co., Chartered Accountants',
-  designation: 'Chartered Accountants',
-  founder: 'Deepesh Varshney',
+  name: 'Deepesh Varshney & Co.',
+  shortName: 'Deevars',
+  fullName: 'Deepesh Varshney & Co., Chartered Accountants',
+  designation: 'Practicing Chartered Accountants',
+  status: 'Proprietorship Firm',
+  frn: '032436N',
+  founder: 'CA Deepesh Varshney',
+  seniorPartner: 'CS Kavita Parmar',
   tagline: 'Trusted Financial Clarity, Strategic Taxation & Corporate Governance',
-  registeredOffice: '74, Street No.54, H-2, Block E-3, Badarpur, New Delhi 110044',
+  registeredOffice: '74, 54-H/2, Molarband Ext., Badarpur, New Delhi - 110044',
+  branchOfficeHaryana: '9, 1st Floor, Phase III, SLF Mall, Sector 30-33, Faridabad, Haryana - 121003',
   phonePrimary: '+91 95825 37692',
-  phoneLandline: '0129-488 7116',
+  phoneLandline: '0129-487 1303',
+  phoneAlternate: '0129-488 7116',
   emailPrimary: 'deepesh.varshney@deevars.com',
+  emailSecondary: 'ca.deepeshvarshney@gmail.com',
   emailAccounts: 'accounts@deevars.com',
   website: 'https://deevars.com',
   workingHours: 'Monday – Saturday: 9:30 AM to 6:30 PM (IST)',
-  establishedLocation: 'New Delhi, India',
+  establishedLocation: 'New Delhi & NCR, India',
 };
 
 export const FALLBACK_SERVICES: ServiceItem[] = [
