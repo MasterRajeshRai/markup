@@ -7,11 +7,11 @@ const config: Config = {
   theme: {
     extend: {
       maxWidth: {
-        '7xl': '1366px',
-        'site': '1366px',
+        '7xl': '1440px',
+        'site': '1440px',
       },
       screens: {
-        'site': '1366px',
+        'site': '1440px',
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],

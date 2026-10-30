@@ -334,10 +334,10 @@
   box-shadow: 0 4px 20px rgba(58, 12, 163, 0.08);
 }
 
-/* ── Enforce 1366px Standard Desktop Width ───────────────── */
+/* ── Enforce 1440px Standard Desktop Width ───────────────── */
 .max-w-7xl,
 .site-container {
-  max-width: 1366px !important;
+  max-width: 1440px !important;
 }
 
 /* ── Complex Hero Visual Micro-Animations ───────────────── */
