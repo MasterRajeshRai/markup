@@ -5,72 +5,73 @@ import Link from 'next/link';
 import {
   ArrowRight, ChevronLeft, ChevronRight, Pause, Play,
   Calculator, Receipt, Shield, Building2, Rocket, Landmark,
-  CheckCircle2, TrendingUp, Sparkles, Check, Lock, Activity
+  CheckCircle2, TrendingUp, Sparkles, Check, Lock, Activity,
+  FileCheck2, ShieldCheck, Zap, Scale, BarChart3, AlertCircle
 } from 'lucide-react';
 
 /**
- * Lean, elegant slide definitions
+ * Slide configurations featuring authentic firm practice strengths
  */
 const SLIDES = [
   {
     key: 'overview',
     label: 'Our Firm',
     icon: Landmark,
-    eyebrow: 'Chartered Accountants · Badarpur, New Delhi',
-    title: 'Clear financial guidance for people and businesses',
-    accent: 'tax, audit and compliance',
-    body: 'Deevars helps individuals, startups and businesses navigate taxation, statutory audit, and corporate compliance with clarity and integrity.',
-    cta: { label: 'Book a Consultation', href: '/contact' },
-    secondary: { label: 'Explore Our Services', href: '/services' },
-    grad: 'from-emerald-500/10 via-sky-500/5 to-transparent',
+    eyebrow: 'Chartered Accountants · FRN 032436N · New Delhi & Haryana',
+    title: 'Institutional Financial Rigor & Strategic Advisory',
+    accent: 'for Enterprises, Founders & High Net-Worth Individuals',
+    body: 'Deepesh Varshney & Co. delivers institutional-grade statutory audit, multi-state GST compliance, direct tax litigation, and corporate secretarial governance under one roof.',
+    cta: { label: 'Book Partner Consultation', href: '/contact' },
+    secondary: { label: 'Explore Practice Areas', href: '/services' },
+    grad: 'from-[#023C6C]/10 via-[#66AC4C]/10 to-transparent',
   },
   {
     key: 'tax',
     label: 'Income Tax',
     icon: Calculator,
-    eyebrow: 'Income Tax & Advisory',
-    title: 'Income tax, planned and filed with precision',
-    accent: 'for individuals and firms',
-    body: 'Proactive return filing, advance tax planning, capital gains structuring, and expert representation in faceless scrutiny proceedings.',
-    cta: { label: 'Income Tax Services', href: '/services/income-tax-advisory' },
-    secondary: { label: 'Book a Consultation', href: '/contact' },
-    grad: 'from-blue-500/10 via-emerald-500/5 to-transparent',
+    eyebrow: 'Direct Taxation & Scrutiny Representation',
+    title: 'Income Tax Planned & Filed with Algorithmic Precision',
+    accent: 'Old vs New Regime Optimization & Faceless Defense',
+    body: 'Automated 26AS/AIS reconciliation, high-value capital gains structuring, Section 148 scrutiny defense, and custom break-even computations for FY 2025-26.',
+    cta: { label: 'Direct Tax Services', href: '/services/income-tax-advisory' },
+    secondary: { label: 'Schedule Tax Review', href: '/contact' },
+    grad: 'from-blue-500/10 via-emerald-500/10 to-transparent',
   },
   {
     key: 'gst',
-    label: 'GST',
+    label: 'GST Portal',
     icon: Receipt,
-    eyebrow: 'GST Compliance & Filing',
-    title: 'GST returns and reconciliation, handled properly',
-    accent: 'registration to annual return',
-    body: 'End-to-end GST registration, monthly GSTR-1 & 3B returns, automated GSTR-2B matching for Input Tax Credit, and annual GSTR-9/9C audit preparation.',
-    cta: { label: 'GST Services', href: '/services/gst-compliance' },
-    secondary: { label: 'Book a Consultation', href: '/contact' },
-    grad: 'from-green-500/10 via-amber-500/5 to-transparent',
+    eyebrow: 'Indirect Tax & Multi-State GST Compliance',
+    title: 'GST Returns & GSTR-2B Automated ITC Safeguard',
+    accent: 'Eliminate Input Tax Credit Leakage Under Rule 37A',
+    body: 'Flawless GSTR-1 & 3B filings, monthly automated vendor purchase matching, e-Way bills, and comprehensive GSTR-9 / 9C annual reconciliation audits.',
+    cta: { label: 'GST Practice Scope', href: '/services/gst-compliance' },
+    secondary: { label: 'Resolve GST Notice', href: '/contact' },
+    grad: 'from-[#66AC4C]/10 via-emerald-500/10 to-transparent',
   },
   {
     key: 'audit',
-    label: 'Audit',
+    label: 'Audit & Assurance',
     icon: Shield,
-    eyebrow: 'Audit & Assurance',
-    title: 'Audit and assurance to professional standards',
-    accent: 'statutory and tax audit',
-    body: 'Statutory audits under Companies Act 2013, tax audits under Section 44AB, CARO 2020 reporting, and internal financial control reviews.',
-    cta: { label: 'Audit Services', href: '/services/audit-assurance' },
-    secondary: { label: 'Book a Consultation', href: '/contact' },
-    grad: 'from-indigo-500/10 via-emerald-500/5 to-transparent',
+    eyebrow: 'Statutory, Tax Audit & CARO 2020 Reporting',
+    title: 'Statutory Audits to Big-Four Professional Standards',
+    accent: 'Independent Opinion Rooted in Ex-PwC Rigor',
+    body: 'Mandatory Companies Act 2013 statutory audits, Section 44AB tax audits, Internal Financial Controls (IFC) testing, and Ind AS restatements led by CA Deepesh Varshney.',
+    cta: { label: 'Audit & Assurance Scope', href: '/services/audit-assurance' },
+    secondary: { label: 'Consult Statutory Auditor', href: '/contact' },
+    grad: 'from-[#023C6C]/10 via-sky-500/10 to-transparent',
   },
   {
     key: 'startup',
-    label: 'Startups',
+    label: 'Startups & CFO',
     icon: Rocket,
-    eyebrow: 'Incorporation & Startup Support',
-    title: 'Set up and scale your emerging business',
-    accent: 'from incorporation onwards',
-    body: 'Private Limited, LLP and OPC incorporation via MCA SPICe+, ongoing ROC compliance, DPIIT startup recognition, and Virtual CFO advisory.',
-    cta: { label: 'Startup & SME Support', href: '/services/startup-sme-support' },
-    secondary: { label: 'Company Incorporation', href: '/services/company-incorporation' },
-    grad: 'from-emerald-500/10 via-blue-500/5 to-transparent',
+    eyebrow: 'Corporate Law, Incorporation & Fractional CFO',
+    title: 'Incorporate, Scale & Secure 80-IAC Tax Exemption',
+    accent: 'DPIIT Recognition, Board Governance & Virtual CFO',
+    body: 'End-to-end SPICe+ MCA incorporation, 3-year Section 80-IAC tax holiday filing, secretarial compliance led by CS Kavita Parmar, and investor-ready MIS reporting.',
+    cta: { label: 'Startup Advisory Scope', href: '/services/startup-sme-support' },
+    secondary: { label: 'Incorporate Company', href: '/services/company-incorporation' },
+    grad: 'from-[#66AC4C]/10 via-[#023C6C]/10 to-transparent',
   },
 ];
 
@@ -100,99 +101,92 @@ export function HeroSlider() {
 
   useEffect(() => {
     if (!running) return;
-    const t = setTimeout(() => go(index + 1), INTERVAL_MS);
-    return () => clearTimeout(t);
-  }, [running, index, go]);
+    const t = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), INTERVAL_MS);
+    return () => clearInterval(t);
+  }, [running]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight') go(index + 1);
-    if (e.key === 'ArrowLeft') go(index - 1);
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      go(index - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      go(index + 1);
+    }
   };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? touchX.current) - touchX.current;
+    if (Math.abs(dx) > 40) go(dx < 0 ? index + 1 : index - 1);
+    touchX.current = null;
+  };
+
+  const current = SLIDES[index];
 
   return (
     <section
-      role="region"
       aria-roledescription="carousel"
-      aria-label="Deevars services highlights"
-      className="relative overflow-hidden bg-white text-[#023C6C] select-none border-b border-gray-100"
+      aria-label="Deevars Core Practice Highlights"
+      className="relative bg-white overflow-hidden border-b border-gray-100 select-none"
+      onKeyDown={onKeyDown}
+      tabIndex={0}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      onKeyDown={onKeyDown}
-      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
-      onTouchEnd={(e) => {
-        if (touchX.current === null) return;
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
-        touchX.current = null;
-      }}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
     >
-      {/* Super subtle background lighting */}
+      {/* ── Background Subtle Light Gradient Atmosphere ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-emerald-100/40 blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-96 h-96 rounded-full bg-sky-100/40 blur-3xl" />
-        <div className="absolute inset-0 dot-grid opacity-25" />
+        <div
+          className={`absolute -top-32 -right-32 w-[34rem] h-[34rem] rounded-full blur-3xl transition-all duration-1000 bg-gradient-to-br ${current.grad} opacity-70`}
+        />
+        <div
+          className="absolute -bottom-24 -left-24 w-[28rem] h-[28rem] rounded-full blur-3xl bg-gradient-to-tr from-[#023C6C]/5 via-[#66AC4C]/5 to-transparent opacity-60"
+        />
+        <div className="absolute inset-0 dot-grid opacity-30" />
       </div>
 
-      {/* Slide tint transitions */}
-      {SLIDES.map((s, i) => (
-        <div
-          key={s.key}
-          aria-hidden="true"
-          className="absolute inset-0 transition-opacity duration-1000 ease-in-out pointer-events-none"
-          style={{ opacity: i === index ? 1 : 0 }}
-        >
-          <div className={`w-full h-full bg-gradient-to-r ${s.grad}`} />
-        </div>
-      ))}
-
-      {/* Main Slide Content - Compact & Clean Heights */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid" aria-live={running ? 'off' : 'polite'}>
+      {/* ── Main Slider Viewport ── */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[26rem] lg:min-h-[28rem] flex items-center py-10 lg:py-14">
         {SLIDES.map((s, i) => {
-          const active = i === index;
+          const isActive = i === index;
+          if (!isActive) return null;
+
           return (
             <div
               key={s.key}
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${SLIDES.length}: ${s.label}`}
-              aria-hidden={!active}
-              inert={!active}
-              className={`[grid-area:1/1] grid lg:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-12 items-center py-10 lg:py-14 min-h-[25rem] lg:min-h-[27rem] transition-opacity duration-700 ${
-                active ? 'opacity-100 hs-active' : 'opacity-0 pointer-events-none'
-              }`}
+              className="w-full grid lg:grid-cols-[1.2fr_0.8fr] gap-8 xl:gap-12 items-center"
             >
-              {/* Left Column: Clean Typography & CTAs */}
-              <div className="space-y-4 z-10">
-                <span
-                  className="hs-item inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#66AC4C]"
-                  style={{ ['--d' as any]: '0ms' }}
-                >
-                  <span className="h-0.5 w-5 bg-[#66AC4C] rounded-full" /> {s.eyebrow}
-                </span>
+              {/* Left Column: Clean, High-Converting Content */}
+              <div className="space-y-4 max-w-2xl relative z-10">
+                <div className="hs-item inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EDF7EA] text-[#023C6C] border border-[#66AC4C]/35 shadow-sm">
+                  <span className="h-2 w-2 rounded-full bg-[#66AC4C] animate-pulse" />
+                  <span>{s.eyebrow}</span>
+                </div>
 
-                <h1
-                  className="hs-item text-[clamp(1.85rem,3.4vw,2.85rem)] font-black leading-[1.15] tracking-tight text-[#023C6C]"
-                  style={{ ['--d' as any]: '100ms' }}
-                >
+                <h1 className="hs-item text-2xl sm:text-3xl lg:text-4xl xl:text-[2.65rem] font-black tracking-tight text-[#023C6C] leading-[1.2]">
                   {s.title}{' '}
-                  <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#023C6C] via-[#66AC4C] to-[#66AC4C]">
+                  <span className="text-[#66AC4C] block mt-1">
                     {s.accent}
                   </span>
                 </h1>
 
-                <p
-                  className="hs-item text-sm sm:text-base text-gray-600 max-w-lg leading-relaxed font-normal"
-                  style={{ ['--d' as any]: '200ms' }}
-                >
+                <p className="hs-item text-xs sm:text-sm lg:text-base text-gray-600 leading-relaxed max-w-xl" style={{ ['--d' as any]: '200ms' }}>
                   {s.body}
                 </p>
 
                 <div className="hs-item flex flex-wrap gap-3.5 pt-2" style={{ ['--d' as any]: '300ms' }}>
                   <Link
                     href={s.cta.href}
-                    className="btn-green !px-6 !py-3 !text-xs sm:!text-sm shadow-md shadow-[#66AC4C]/20 flex items-center gap-2"
+                    className="btn-green !px-6 !py-3 !text-xs sm:!text-sm shadow-md shadow-[#66AC4C]/25 flex items-center gap-2"
                   >
                     {s.cta.label} <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -205,181 +199,304 @@ export function HeroSlider() {
                 </div>
               </div>
 
-              {/* Right Column: Clean, Compact, Focused Visual Cards */}
+              {/* Right Column: Awesome Multi-Layered Animated Showcases */}
               <div
                 className="hs-item hidden lg:flex justify-center items-center z-10"
                 style={{ ['--d' as any]: '150ms' }}
                 aria-hidden="true"
               >
-                <div className="relative h-72 w-80 flex items-center justify-center">
+                <div className="relative h-80 w-96 flex items-center justify-center">
 
-                  {/* ── Slide 1 Visual: Institutional Governance ── */}
+                  {/* ──────────────────────────────────────────────────────────
+                      SLIDE 1: INSTITUTIONAL GOVERNANCE & FIRM CREST
+                     ────────────────────────────────────────────────────────── */}
                   {s.key === 'overview' && (
                     <div className="relative w-full h-full flex items-center justify-center">
-                      <div className="absolute inset-3 rounded-full border border-dashed border-[#023C6C]/20 anim-orbit-cw" />
-                      <div className="absolute inset-10 rounded-full border border-emerald-500/20 anim-orbit-ccw" />
+                      {/* Concentric Multi-Orbit Rings */}
+                      <div className="absolute inset-2 rounded-full border border-dashed border-[#023C6C]/25 anim-orbit-cw" />
+                      <div className="absolute inset-8 rounded-full border border-emerald-500/30 anim-orbit-ccw" />
+                      <div className="absolute inset-16 rounded-full border border-gray-200 anim-orbit-cw-fast opacity-50" />
 
-                      {/* Floating badging */}
-                      <div className="absolute top-2 left-2 bg-white px-3 py-1.5 rounded-xl border border-gray-100 shadow-md flex items-center gap-2 text-xs font-bold text-[#023C6C] hs-float">
+                      {/* Ambient Glow Aura */}
+                      <div className="absolute w-48 h-48 rounded-full bg-gradient-to-tr from-[#023C6C]/20 to-[#66AC4C]/25 blur-2xl anim-glow-pulse pointer-events-none" />
+
+                      {/* Floating Orbital Satellite Pills */}
+                      <div className="absolute -top-1 -left-2 bg-white px-3.5 py-1.5 rounded-full border border-gray-200/90 shadow-lg flex items-center gap-2 text-xs font-bold text-[#023C6C] hs-float">
+                        <span className="h-2 w-2 rounded-full bg-[#66AC4C] animate-ping" />
+                        <span>FRN: 032436N</span>
+                      </div>
+
+                      <div className="absolute top-8 -right-3 bg-white px-3.5 py-1.5 rounded-full border border-gray-200/90 shadow-lg flex items-center gap-1.5 text-xs font-bold text-[#023C6C] hs-float" style={{ animationDelay: '1.2s' }}>
                         <Sparkles className="h-3.5 w-3.5 text-[#66AC4C]" />
-                        <span>ICAI Standards</span>
-                      </div>
-                      <div className="absolute bottom-4 right-2 bg-white px-3 py-1.5 rounded-xl border border-gray-100 shadow-md flex items-center gap-2 text-xs font-bold text-[#023C6C] hs-float" style={{ animationDelay: '1.2s' }}>
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C]" />
-                        <span>Full Regulatory Scope</span>
+                        <span>ICAI Code of Ethics</span>
                       </div>
 
-                      {/* Main central card */}
-                      <div className="relative h-44 w-44 rounded-2xl bg-gradient-to-tr from-[#023C6C] to-[#66AC4C] p-1 shadow-xl anim-check-pop">
-                        <div className="h-full w-full rounded-[0.9rem] bg-white flex flex-col items-center justify-center p-4 text-center">
-                          <div className="h-14 w-14 rounded-xl bg-gradient-to-tr from-[#023C6C] to-[#66AC4C] flex items-center justify-center text-white shadow-md mb-2">
-                            <Landmark className="h-7 w-7" strokeWidth={1.5} />
+                      <div className="absolute -bottom-2 right-2 bg-white px-3.5 py-1.5 rounded-full border border-gray-200/90 shadow-lg flex items-center gap-2 text-xs font-bold text-[#023C6C] hs-float" style={{ animationDelay: '2.1s' }}>
+                        <ShieldCheck className="h-3.5 w-3.5 text-[#66AC4C]" />
+                        <span>Delhi &amp; Haryana Practice</span>
+                      </div>
+
+                      {/* Central 3D Embossed Shield Card */}
+                      <div className="relative h-48 w-48 rounded-3xl bg-gradient-to-tr from-[#023C6C] via-[#023C6C] to-[#66AC4C] p-1 shadow-2xl anim-check-pop">
+                        <div className="h-full w-full rounded-[1.35rem] bg-white flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+                          {/* Inner Sheen Sweep */}
+                          <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent anim-card-sheen pointer-events-none" />
+
+                          <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-[#023C6C] to-[#66AC4C] flex items-center justify-center text-white shadow-md mb-2 group">
+                            <Landmark className="h-8 w-8 text-white" strokeWidth={1.75} />
                           </div>
-                          <div className="text-xs font-black text-[#023C6C] uppercase">Deevars & Co.</div>
-                          <div className="text-[10px] text-[#66AC4C] font-bold">Chartered Accountants</div>
+                          <div className="text-xs font-black text-[#023C6C] uppercase tracking-wider">
+                            Deepesh Varshney &amp; Co.
+                          </div>
+                          <div className="text-[10px] text-[#66AC4C] font-extrabold uppercase tracking-wide mt-0.5">
+                            Chartered Accountants
+                          </div>
+                          <div className="mt-2 text-[9px] font-mono text-gray-400 bg-gray-50 px-2.5 py-0.5 rounded-full border border-gray-100">
+                            Est. New Delhi
+                          </div>
                         </div>
                       </div>
                     </div>
                   )}
 
-                  {/* ── Slide 2 Visual: Income Tax Computation ── */}
+                  {/* ──────────────────────────────────────────────────────────
+                      SLIDE 2: INCOME TAX ENGINE & LASER SCANNER
+                     ────────────────────────────────────────────────────────── */}
                   {s.key === 'tax' && (
                     <div className="relative w-full h-full flex items-center justify-center">
-                      <div className="relative w-72 h-64 rounded-2xl bg-white/95 border border-gray-200/90 shadow-xl p-5 flex flex-col justify-between overflow-hidden">
-                        <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#66AC4C] to-transparent anim-laser-sweep pointer-events-none" />
+                      {/* Ambient glow */}
+                      <div className="absolute w-56 h-56 rounded-full bg-gradient-to-tr from-blue-500/15 via-[#66AC4C]/20 to-transparent blur-2xl anim-glow-pulse pointer-events-none" />
 
+                      {/* Main Interactive Tax Ledger Card */}
+                      <div className="relative w-80 h-72 rounded-3xl bg-white/95 border border-gray-200/90 shadow-2xl p-5 flex flex-col justify-between overflow-hidden">
+                        {/* Continuous Laser Scanning Sweep */}
+                        <div className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#66AC4C] to-transparent anim-laser-sweep pointer-events-none shadow-[0_0_12px_#66AC4C]" />
+
+                        {/* Card Header */}
                         <div className="flex items-center justify-between pb-2.5 border-b border-gray-100">
                           <div className="flex items-center gap-2">
-                            <Calculator className="h-4 w-4 text-[#66AC4C]" />
-                            <span className="text-xs font-black text-[#023C6C]">ITR Filing & Audit</span>
+                            <div className="h-7 w-7 rounded-lg bg-emerald-50 flex items-center justify-center text-[#66AC4C]">
+                              <Calculator className="h-4 w-4" />
+                            </div>
+                            <span className="text-xs font-black text-[#023C6C]">Direct Tax Computation</span>
                           </div>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                             AY 2026-27
                           </span>
                         </div>
 
-                        <div className="space-y-2.5 py-1">
-                          <div className="flex items-center justify-between text-xs bg-gray-50/80 p-2 rounded-lg border border-gray-100">
-                            <span className="text-gray-600">Old vs New Regime</span>
-                            <span className="font-bold text-[#66AC4C]">Optimized</span>
+                        {/* Interactive Comparison Rows */}
+                        <div className="space-y-2 py-1">
+                          <div className="flex items-center justify-between text-xs bg-gray-50/90 p-2.5 rounded-xl border border-gray-100">
+                            <div>
+                              <span className="text-gray-500 text-[11px] block">Regime Optimization</span>
+                              <span className="font-bold text-[#023C6C]">Sec 115BAC vs Old</span>
+                            </div>
+                            <span className="font-bold text-xs text-[#66AC4C] bg-[#EDF7EA] px-2 py-0.5 rounded-md border border-[#66AC4C]/30 flex items-center gap-1">
+                              <TrendingUp className="h-3 w-3" /> Max Tax Saved
+                            </span>
                           </div>
-                          <div className="flex items-center justify-between text-xs bg-gray-50/80 p-2 rounded-lg border border-gray-100">
-                            <span className="text-gray-600">AIS / 26AS Match</span>
-                            <span className="font-bold text-blue-600 flex items-center gap-1">
-                              <Check className="h-3 w-3 text-[#66AC4C]" /> 100% Matched
+
+                          <div className="flex items-center justify-between text-xs bg-gray-50/90 p-2.5 rounded-xl border border-gray-100">
+                            <div>
+                              <span className="text-gray-500 text-[11px] block">CBDT Portal Sync</span>
+                              <span className="font-bold text-[#023C6C]">AIS / TIS / 26AS</span>
+                            </div>
+                            <span className="font-bold text-xs text-blue-600 flex items-center gap-1">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C]" /> 100% Reconciled
                             </span>
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-                          <span>Scrutiny Defense</span>
-                          <span className="font-bold text-[#66AC4C]">Active Ready</span>
+                        {/* Card Footer */}
+                        <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                          <span className="text-gray-500">Notice Defense (Sec 148 / 143(1))</span>
+                          <span className="font-bold text-[#66AC4C] flex items-center gap-1">
+                            <Shield className="h-3 w-3" /> Faceless Ready
+                          </span>
                         </div>
                       </div>
 
-                      {/* Floating badge */}
-                      <div className="absolute -bottom-2 -left-2 bg-white px-3 py-1.5 rounded-xl border border-gray-100 shadow-lg flex items-center gap-1.5 text-xs font-bold text-[#023C6C] hs-float">
+                      {/* Floating Satellite Chips */}
+                      <div className="absolute -bottom-2 -left-3 bg-[#023C6C] text-white px-3.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5 text-xs font-bold hs-float">
                         <TrendingUp className="h-3.5 w-3.5 text-[#66AC4C]" />
-                        <span>Capital Gains Tax Planned</span>
+                        <span>Capital Gains Restructured</span>
+                      </div>
+
+                      <div className="absolute -top-2 -right-2 bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-md flex items-center gap-1 text-[11px] font-bold text-[#023C6C] hs-float" style={{ animationDelay: '1.5s' }}>
+                        <Zap className="h-3 w-3 text-amber-500" />
+                        <span>Advance Tax Scheduled</span>
                       </div>
                     </div>
                   )}
 
-                  {/* ── Slide 3 Visual: GST Portal Live Sync ── */}
+                  {/* ──────────────────────────────────────────────────────────
+                      SLIDE 3: GST RECONCILIATION RADAR & LIVE SYNC
+                     ────────────────────────────────────────────────────────── */}
                   {s.key === 'gst' && (
                     <div className="relative w-full h-full flex items-center justify-center">
-                      <div className="relative w-72 h-64 rounded-2xl bg-white/95 border border-gray-200/90 shadow-xl p-5 flex flex-col justify-between">
+                      {/* Radar Scanning Ring */}
+                      <div className="absolute h-72 w-72 rounded-full border border-dashed border-[#66AC4C]/35 relative flex items-center justify-center">
+                        {/* Spinning Radar Sweep Beam */}
+                        <div className="absolute inset-0 rounded-full anim-radar-sweep pointer-events-none opacity-40">
+                          <div className="w-1/2 h-1/2 bg-gradient-to-br from-[#66AC4C]/40 to-transparent rounded-tl-full origin-bottom-right" />
+                        </div>
+                        <div className="absolute h-52 w-52 rounded-full border border-[#023C6C]/15" />
+                        <div className="absolute h-36 w-36 rounded-full border border-gray-200" />
+                      </div>
+
+                      {/* Main GST Portal Live Sync Card */}
+                      <div className="relative w-80 h-72 rounded-3xl bg-white/95 border border-gray-200/90 shadow-2xl p-5 flex flex-col justify-between">
                         <div className="flex items-center justify-between pb-2.5 border-b border-gray-100">
                           <div className="flex items-center gap-2">
-                            <Receipt className="h-4 w-4 text-[#66AC4C]" />
-                            <span className="text-xs font-black text-[#023C6C]">GST Portal Live Sync</span>
+                            <div className="h-7 w-7 rounded-lg bg-emerald-50 flex items-center justify-center text-[#66AC4C]">
+                              <Receipt className="h-4 w-4" />
+                            </div>
+                            <span className="text-xs font-black text-[#023C6C]">GSTN Automated Hub</span>
                           </div>
-                          <span className="flex h-2 w-2 relative">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#66AC4C] opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#66AC4C]" />
+                          <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#66AC4C] bg-[#EDF7EA] px-2.5 py-0.5 rounded-full border border-[#66AC4C]/30">
+                            <span className="h-2 w-2 rounded-full bg-[#66AC4C] animate-ping" />
+                            Live Sync Active
                           </span>
                         </div>
 
-                        <div className="space-y-2">
-                          <div className="p-2 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-between text-xs">
-                            <span className="font-semibold text-gray-700">GSTR-1 & 3B Monthly</span>
-                            <span className="text-[10px] font-extrabold text-[#66AC4C]">FILED</span>
+                        <div className="space-y-2 py-1">
+                          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between text-xs">
+                            <div>
+                              <span className="font-bold text-[#023C6C] block">GSTR-1 &amp; GSTR-3B</span>
+                              <span className="text-[10px] text-gray-500">Monthly Returns</span>
+                            </div>
+                            <span className="text-[10px] font-extrabold text-[#66AC4C] bg-white px-2 py-1 rounded-md border border-gray-200 shadow-sm">
+                              ZERO DEFAULT
+                            </span>
                           </div>
-                          <div className="p-2 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-between text-xs">
-                            <span className="font-semibold text-gray-700">GSTR-2B ITC Match</span>
-                            <span className="text-[10px] font-extrabold text-blue-600">RECONCILED</span>
+
+                          <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between text-xs">
+                            <div>
+                              <span className="font-bold text-[#023C6C] block">GSTR-2B ITC Match</span>
+                              <span className="text-[10px] text-gray-500">Rule 37A Safeguard</span>
+                            </div>
+                            <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 px-2 py-1 rounded-md border border-blue-200">
+                              RECONCILED
+                            </span>
                           </div>
                         </div>
 
                         <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
-                          <span className="text-gray-500">Annual Return</span>
-                          <span className="font-bold text-[#66AC4C]">GSTR-9 / 9C Ready</span>
+                          <span className="text-gray-500">Annual Audit Status</span>
+                          <span className="font-bold text-[#66AC4C] flex items-center gap-1">
+                            <Check className="h-3 w-3" /> GSTR-9 / 9C Verified
+                          </span>
                         </div>
                       </div>
 
-                      {/* Floating badge */}
-                      <div className="absolute -top-1 -right-2 bg-[#023C6C] text-white px-3 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5 text-xs font-bold hs-float">
+                      {/* Floating Badges */}
+                      <div className="absolute -top-2 -right-3 bg-[#023C6C] text-white px-3.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5 text-xs font-bold hs-float">
                         <CheckCircle2 className="h-3.5 w-3.5 text-[#66AC4C]" />
-                        <span>Zero Mismatch</span>
+                        <span>Zero ITC Mismatch</span>
+                      </div>
+
+                      <div className="absolute -bottom-2 -left-2 bg-white px-3 py-1.5 rounded-xl border border-gray-200 shadow-md flex items-center gap-1.5 text-[11px] font-bold text-[#023C6C] hs-float" style={{ animationDelay: '1.2s' }}>
+                        <Activity className="h-3.5 w-3.5 text-[#66AC4C]" />
+                        <span>e-Way Bill &amp; e-Invoice Ready</span>
                       </div>
                     </div>
                   )}
 
-                  {/* ── Slide 4 Visual: Statutory Audit & Assurance ── */}
+                  {/* ──────────────────────────────────────────────────────────
+                      SLIDE 4: STATUTORY AUDIT & INSTITUTIONAL ASSURANCE
+                     ────────────────────────────────────────────────────────── */}
                   {s.key === 'audit' && (
                     <div className="relative w-full h-full flex items-center justify-center">
-                      <div className="absolute inset-4 rounded-full border border-dashed border-[#023C6C]/20 anim-orbit-cw" />
+                      {/* Rotating compass rings */}
+                      <div className="absolute inset-2 rounded-full border border-dashed border-[#023C6C]/25 anim-orbit-cw" />
+                      <div className="absolute inset-10 rounded-full border border-[#66AC4C]/30 anim-orbit-ccw" />
 
-                      <div className="relative h-56 w-52 rounded-2xl bg-gradient-to-tr from-[#023C6C] to-[#66AC4C] p-1 shadow-xl anim-shield-sheen">
-                        <div className="h-full w-full rounded-[0.9rem] bg-white flex flex-col items-center justify-between p-4 text-center">
-                          <div className="h-16 w-16 rounded-xl bg-[#023C6C] flex items-center justify-center text-white shadow-md">
+                      {/* Main Sheen-Shield Card */}
+                      <div className="relative h-64 w-60 rounded-3xl bg-gradient-to-tr from-[#023C6C] to-[#66AC4C] p-1 shadow-2xl anim-shield-sheen">
+                        <div className="h-full w-full rounded-[1.35rem] bg-white flex flex-col items-center justify-between p-5 text-center relative overflow-hidden">
+                          {/* Card Sheen sweep */}
+                          <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/50 to-transparent anim-card-sheen pointer-events-none" />
+
+                          <div className="h-16 w-16 rounded-2xl bg-[#023C6C] flex items-center justify-center text-white shadow-lg mt-1">
                             <Shield className="h-9 w-9 text-[#66AC4C]" strokeWidth={1.75} />
                           </div>
-                          <div>
-                            <div className="text-xs font-black text-[#023C6C] uppercase tracking-wide">
+
+                          <div className="space-y-1 my-1">
+                            <div className="text-sm font-black text-[#023C6C] uppercase tracking-wide">
                               STATUTORY AUDIT
                             </div>
-                            <div className="text-[10px] text-gray-500 font-semibold mt-0.5">
+                            <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">
                               Companies Act 2013
                             </div>
                           </div>
-                          <div className="w-full pt-2 border-t border-gray-100 text-[10px] font-extrabold text-[#66AC4C]">
-                            CARO 2020 & 44AB
+
+                          <div className="w-full space-y-1.5 pt-2 border-t border-gray-100">
+                            <div className="text-[10px] font-extrabold text-[#66AC4C] bg-[#EDF7EA] py-1 px-2 rounded-md">
+                              CARO 2020 · Sec 44AB
+                            </div>
+                            <div className="text-[9px] font-semibold text-gray-500">
+                              Ex-Price Waterhouse Assurance Rigor
+                            </div>
                           </div>
                         </div>
                       </div>
 
-                      <div className="absolute -bottom-2 -left-2 bg-white px-3 py-1.5 rounded-xl border border-gray-100 shadow-md flex items-center gap-1.5 text-xs font-bold text-[#023C6C] hs-float">
+                      {/* Floating satellite badge */}
+                      <div className="absolute -bottom-2 -left-2 bg-white px-3.5 py-1.5 rounded-xl border border-gray-200 shadow-lg flex items-center gap-1.5 text-xs font-bold text-[#023C6C] hs-float">
                         <Lock className="h-3.5 w-3.5 text-[#66AC4C]" />
-                        <span>Independent Opinion</span>
+                        <span>Independent True &amp; Fair Opinion</span>
+                      </div>
+
+                      <div className="absolute top-2 -right-3 bg-white px-3 py-1 rounded-xl border border-gray-200 shadow-md flex items-center gap-1 text-[11px] font-bold text-[#023C6C] hs-float" style={{ animationDelay: '1.8s' }}>
+                        <Check className="h-3.5 w-3.5 text-[#66AC4C]" />
+                        <span>Internal Financial Controls (IFC)</span>
                       </div>
                     </div>
                   )}
 
-                  {/* ── Slide 5 Visual: Startup Launchpad ── */}
+                  {/* ──────────────────────────────────────────────────────────
+                      SLIDE 5: STARTUP LAUNCHPAD & VIRTUAL CFO
+                     ────────────────────────────────────────────────────────── */}
                   {s.key === 'startup' && (
                     <div className="relative w-full h-full flex items-center justify-center">
-                      <div className="absolute inset-4 rounded-full border border-dashed border-[#66AC4C]/30 anim-orbit-cw" />
+                      {/* Orbital Launch Orbit */}
+                      <div className="absolute inset-2 rounded-full border border-dashed border-[#66AC4C]/35 anim-orbit-cw" />
+                      <div className="absolute inset-10 rounded-full border border-blue-500/20 anim-orbit-ccw" />
 
-                      <div className="relative h-52 w-52 rounded-full bg-gradient-to-tr from-[#023C6C] via-white to-[#66AC4C] p-1 shadow-xl flex items-center justify-center">
-                        <div className="h-full w-full rounded-full bg-white flex flex-col items-center justify-center p-4 text-center">
-                          <div className="anim-rocket-levitate mb-2">
-                            <div className="h-14 w-14 rounded-xl bg-gradient-to-tr from-[#023C6C] to-[#66AC4C] p-3 shadow-md flex items-center justify-center">
-                              <Rocket className="h-8 w-8 text-white" strokeWidth={1.75} />
+                      {/* Central Launch Circular Hub */}
+                      <div className="relative h-60 w-60 rounded-full bg-gradient-to-tr from-[#023C6C] via-white to-[#66AC4C] p-1.5 shadow-2xl flex items-center justify-center">
+                        <div className="h-full w-full rounded-full bg-white flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+                          {/* Rocket with Thruster Animation */}
+                          <div className="anim-rocket-levitate mb-1 relative">
+                            <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-[#023C6C] to-[#66AC4C] p-3 shadow-xl flex items-center justify-center">
+                              <Rocket className="h-9 w-9 text-white" strokeWidth={1.75} />
                             </div>
+                            {/* Animated Thruster Flame Pulse */}
+                            <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-4 h-4 bg-amber-400 rounded-full blur-[2px] anim-thrust-pulse" />
                           </div>
-                          <div className="text-xs font-black text-[#023C6C] uppercase tracking-wider">
+
+                          <div className="text-xs font-black text-[#023C6C] uppercase tracking-wider mt-1">
                             Virtual CFO
                           </div>
-                          <div className="text-[10px] text-[#66AC4C] font-bold">
+                          <div className="text-[10px] text-[#66AC4C] font-extrabold uppercase tracking-wide">
                             SPICe+ Incorporation
+                          </div>
+                          <div className="text-[9px] font-mono text-gray-500 mt-1">
+                            DPIIT 80-IAC Exemptions
                           </div>
                         </div>
                       </div>
 
-                      <div className="absolute -top-1 -left-2 bg-white px-3 py-1.5 rounded-xl border border-gray-100 shadow-md flex items-center gap-1.5 text-xs font-bold text-[#023C6C] hs-float">
+                      {/* Floating satellite chips */}
+                      <div className="absolute -top-2 -left-2 bg-white px-3.5 py-1.5 rounded-xl border border-gray-200 shadow-lg flex items-center gap-1.5 text-xs font-bold text-[#023C6C] hs-float">
                         <Building2 className="h-3.5 w-3.5 text-[#023C6C]" />
-                        <span>DPIIT Recognition</span>
+                        <span>Private Limited &amp; LLP</span>
+                      </div>
+
+                      <div className="absolute -bottom-2 -right-2 bg-[#023C6C] text-white px-3.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5 text-xs font-bold hs-float" style={{ animationDelay: '1.4s' }}>
+                        <Sparkles className="h-3.5 w-3.5 text-[#66AC4C]" />
+                        <span>3-Yr Tax Holiday Ready</span>
                       </div>
                     </div>
                   )}
@@ -391,7 +508,7 @@ export function HeroSlider() {
         })}
       </div>
 
-      {/* Slide Navigation Controls - Compact Bar */}
+      {/* ── Slide Navigation Controls - Compact, Accessible Bar ── */}
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pb-6 z-20">
         <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-gray-100">
           {/* Tabs with smooth linear progress */}
@@ -404,9 +521,9 @@ export function HeroSlider() {
                 aria-selected={i === index}
                 aria-label={`Show slide ${i + 1}: ${s.label}`}
                 onClick={() => go(i)}
-                className="group text-left cursor-pointer transition-all"
+                className="group text-left cursor-pointer transition-all focus:outline-none"
               >
-                <span className="block h-1 rounded-full bg-gray-200 overflow-hidden">
+                <span className="block h-1.5 rounded-full bg-gray-200 overflow-hidden">
                   <span
                     key={i === index ? `p-${index}` : `s-${i}`}
                     className={`block h-full bg-[#66AC4C] ${i === index && running ? 'hs-progress' : ''}`}
@@ -417,7 +534,7 @@ export function HeroSlider() {
                   />
                 </span>
                 <span
-                  className={`hidden sm:block mt-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                  className={`hidden sm:block mt-2 text-[11px] font-bold uppercase tracking-wider transition-colors ${
                     i === index ? 'text-[#023C6C]' : 'text-gray-400 group-hover:text-gray-600'
                   }`}
                 >
@@ -427,8 +544,8 @@ export function HeroSlider() {
             ))}
           </div>
 
-          {/* Compact Buttons */}
-          <div className="flex items-center gap-1.5">
+          {/* Compact Pause & Prev/Next Buttons */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}
