@@ -270,15 +270,21 @@ export function InteractiveParticleGlobe() {
 
   return (
     <div
-      className="relative w-full max-w-[38rem] lg:max-w-[44rem] xl:max-w-[48rem] flex flex-col items-center select-none"
+      className="relative w-full max-w-[38rem] lg:max-w-[44rem] xl:max-w-[48rem] flex flex-col items-center justify-center select-none"
       onMouseEnter={() => setIsHoveringGlobe(true)}
       onMouseLeave={() => {
         setIsHoveringGlobe(false);
         setHoveredParticleId(null);
       }}
     >
+      {/* ── Soft Ethereal Radial Light Gradient Behind Globe ── */}
+      <div
+        className="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_center,rgba(63,55,201,0.09)_0%,rgba(76,201,240,0.05)_45%,transparent_70%)] pointer-events-none"
+        aria-hidden="true"
+      />
+
       {/* ── Main Interactive Large & Dense SVG Sphere Stage ── */}
-      <div className="relative w-full aspect-[600/520]">
+      <div className="relative w-full aspect-[600/520] flex items-center justify-center">
         <svg
           viewBox="0 0 600 520"
           className="w-full h-full overflow-visible"
@@ -589,8 +595,8 @@ export function InteractiveParticleGlobe() {
           </div>
         )}
 
-        {/* Floating Instruction Hint Badge */}
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-purple-100 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#3a0ca3] pointer-events-none z-10">
+        {/* Floating Instruction Hint Badge at Bottom */}
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-purple-100 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#3a0ca3] pointer-events-none z-10">
           <Eye className="h-3 w-3 text-[#3f37c9] animate-pulse" />
           <span>Hover particles to inspect practice areas</span>
         </div>

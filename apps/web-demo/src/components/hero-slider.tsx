@@ -10,20 +10,17 @@ import { InteractiveParticleGlobe } from './interactive-particle-globe';
 
 /**
  * Slide configurations featuring authentic firm practice strengths
- * Designed with a rich mix of font weights and tight, punchy line-height
+ * Designed with refined font weight (non-bold, elegant, executive) & light gradient styling
  */
 const SLIDES = [
   {
     key: 'overview',
     label: 'Our Firm',
     icon: Landmark,
-    eyebrowCategory: 'Chartered Accountants',
-    eyebrowDetail: 'FRN: 032436N · New Delhi & Haryana',
-    intro: 'Institutional Rigor &',
-    title: 'Precision Financial Governance',
+    eyebrow: 'Chartered Accountants · FRN 032436N · New Delhi & Haryana',
+    title: 'Precision Financial Governance & Institutional Rigor',
     accent: 'for Growing Enterprises, Founders & Family Offices',
-    bodyLead: 'Ex-Price Waterhouse audit pedigree',
-    body: 'meets agile corporate secretarial and tax advisory under one roof to safeguard your enterprise at every milestone.',
+    body: 'Deepesh Varshney & Co. brings together Ex-Price Waterhouse audit pedigree and seasoned corporate secretarial governance under one roof to safeguard your business at every stage.',
     cta: { label: 'Book Partner Consultation', href: '/contact' },
     secondary: { label: 'Explore Practice Areas', href: '/services' },
   },
@@ -31,13 +28,10 @@ const SLIDES = [
     key: 'tax',
     label: 'Income Tax',
     icon: Calculator,
-    eyebrowCategory: 'Direct Taxation',
-    eyebrowDetail: 'AY 2026-27 Optimization & Scrutiny Defense',
-    intro: 'Algorithmic Precision in',
-    title: 'Income Tax Planning & Litigation',
-    accent: 'Section 148 Scrutiny Defense & Capital Gains Structuring',
-    bodyLead: 'Automated AIS & 26AS reconciliation',
-    body: 'coupled with veteran representation before appellate tax authorities for high-net-worth individuals and corporate entities.',
+    eyebrow: 'Direct Taxation & Scrutiny Representation',
+    title: 'Direct Tax Strategy & Dispute Shield',
+    accent: 'Proactive Regime Optimization & Section 148 Defense',
+    body: 'Automated 26AS/AIS reconciliation, high-value capital gains planning, and seasoned representation before appellate tax authorities for corporate entities and HNIs.',
     cta: { label: 'Direct Tax Scope', href: '/services/income-tax-advisory' },
     secondary: { label: 'Schedule Tax Review', href: '/contact' },
   },
@@ -45,13 +39,10 @@ const SLIDES = [
     key: 'gst',
     label: 'GST Portal',
     icon: Receipt,
-    eyebrowCategory: 'Indirect Taxation',
-    eyebrowDetail: 'Multi-State Automated GST Hub',
-    intro: 'Full Compliance &',
-    title: 'Rule 37A Input Tax Credit Safeguard',
-    accent: 'Multi-State Returns & Zero Notice Audit Preparedness',
-    bodyLead: 'Flawless GSTR-1, 3B & 9C filings',
-    body: 'backed by automated monthly vendor invoice matching to ensure zero ITC reversal or notice liabilities across states.',
+    eyebrow: 'Indirect Tax & Multi-State Compliance',
+    title: 'Multi-State GST Compliance & Audits',
+    accent: '100% ITC Safeguard & Complete Rule 37A Protection',
+    body: 'Seamless GSTR-1 & 3B filings, automated monthly vendor purchase matching, e-Way bills, and thorough GSTR-9 / 9C annual reconciliations to eliminate notice liabilities.',
     cta: { label: 'GST Practice Scope', href: '/services/gst-compliance' },
     secondary: { label: 'Resolve GST Notice', href: '/contact' },
   },
@@ -59,13 +50,10 @@ const SLIDES = [
     key: 'audit',
     label: 'Assurance',
     icon: Shield,
-    eyebrowCategory: 'Statutory Assurance',
-    eyebrowDetail: 'Companies Act 2013 & CARO 2020 Reporting',
-    intro: 'Independent Opinion &',
-    title: 'Statutory Audits to Big-Four Standards',
-    accent: 'Section 44AB Tax Audits & Internal Financial Controls',
-    bodyLead: 'Rigorous risk-based audit procedures',
-    body: 'led personally by CA Deepesh Varshney adhering strictly to ICAI Standards on Auditing and regulatory compliance.',
+    eyebrow: 'Statutory, Tax Audit & CARO 2020 Reporting',
+    title: 'Statutory Assurance to Big-Four Standards',
+    accent: 'Independent True & Fair Opinions with Partner Agility',
+    body: 'Mandatory Companies Act statutory audits, Section 44AB tax audits, and Internal Financial Controls (IFC) testing led personally by CA Deepesh Varshney.',
     cta: { label: 'Audit & Assurance Scope', href: '/services/audit-assurance' },
     secondary: { label: 'Consult Statutory Auditor', href: '/contact' },
   },
@@ -73,13 +61,10 @@ const SLIDES = [
     key: 'startup',
     label: 'Startups & CFO',
     icon: Rocket,
-    eyebrowCategory: 'Corporate Secretarial',
-    eyebrowDetail: 'Fast-Track SPICe+ MCA Setup & Virtual CFO',
-    intro: 'Accelerate Scale with',
-    title: 'DPIIT Setup & 80-IAC 3-Year Tax Holiday',
-    accent: 'Fractional Virtual CFO & Investor-Ready Governance',
-    bodyLead: 'End-to-end SPICe+ incorporation',
-    body: 'and tax holiday advisory led by CS Kavita Parmar, providing institutional legal governance from day one.',
+    eyebrow: 'Corporate Law, Incorporation & Fractional CFO',
+    title: 'Empowering High-Growth Startups & Scaleups',
+    accent: 'Fast-Track SPICe+ Setup to Section 80-IAC Tax Exemption',
+    body: 'End-to-end MCA company incorporation, Section 80-IAC 3-year tax holiday filings, and corporate legal governance led by CS Kavita Parmar.',
     cta: { label: 'Startup Advisory Scope', href: '/services/startup-sme-support' },
     secondary: { label: 'Incorporate Company', href: '/services/company-incorporation' },
   },
@@ -147,7 +132,7 @@ export function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label="Deevars Core Practice Highlights"
-      className="relative bg-white overflow-hidden border-b border-purple-100 select-none"
+      className="relative bg-gradient-to-b from-[#FAF8FF] via-[#FFFFFF] to-[#F7F5FF] overflow-hidden border-b border-purple-100/80 select-none"
       onKeyDown={onKeyDown}
       tabIndex={0}
       onMouseEnter={() => setHovered(true)}
@@ -155,91 +140,79 @@ export function HeroSlider() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* ── Background: Super Light, Airy, Ethereal White-Dominant Animated Aurora (#3a0ca3 & #3f37c9) ── */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden bg-white" aria-hidden="true">
-        {/* Luminous Pearlescent Base */}
-        <div className="absolute inset-0 bg-[#FFFFFF]" />
+      {/* ── Background: Super Light, Ethereal Pearlescent Aurora with Gradient Radiance ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        {/* Soft Pearlescent Base Layer */}
+        <div className="absolute inset-0 bg-white/70" />
 
-        {/* Ethereal Super-Light Royal Ultramarine Aura (Top-Right) */}
+        {/* Ethereal Super-Light Royal Ultramarine Gradient Glow (Top-Right Behind Globe) */}
         <div
-          className="absolute -top-36 -right-20 w-[52rem] h-[52rem] rounded-full blur-[140px] bg-gradient-to-br from-[#3f37c9]/14 via-[#4cc9f0]/10 to-transparent anim-aurora-1 pointer-events-none"
+          className="absolute -top-32 -right-16 w-[56rem] h-[56rem] rounded-full blur-[140px] bg-gradient-to-br from-[#3f37c9]/12 via-[#4cc9f0]/10 via-[#EDE9FE]/40 to-transparent anim-aurora-1 pointer-events-none"
         />
 
         {/* Ethereal Super-Light Deep Indigo Aura (Bottom-Left) */}
         <div
-          className="absolute -bottom-40 -left-24 w-[48rem] h-[48rem] rounded-full blur-[140px] bg-gradient-to-tr from-[#3a0ca3]/10 via-[#3f37c9]/8 to-transparent anim-aurora-2 pointer-events-none"
+          className="absolute -bottom-36 -left-20 w-[50rem] h-[50rem] rounded-full blur-[140px] bg-gradient-to-tr from-[#3a0ca3]/8 via-[#EDE9FE]/50 to-transparent anim-aurora-2 pointer-events-none"
         />
 
-        {/* Ethereal Delicate Ice Blue & Violet Glow (Center) */}
+        {/* Ethereal Center Drift */}
         <div
-          className="absolute top-1/4 right-1/4 w-[38rem] h-[38rem] rounded-full blur-[130px] bg-gradient-to-r from-[#EDE9FE]/50 via-[#4cc9f0]/10 to-transparent anim-aurora-3 pointer-events-none"
+          className="absolute top-1/3 left-1/3 w-[40rem] h-[40rem] rounded-full blur-[130px] bg-gradient-to-r from-[#EDE9FE]/40 via-[#4cc9f0]/8 to-transparent anim-aurora-3 pointer-events-none"
         />
 
-        {/* Ethereal Royal Drift (Bottom-Right) */}
-        <div
-          className="absolute -bottom-24 right-16 w-[42rem] h-[42rem] rounded-full blur-[130px] bg-gradient-to-tl from-[#3a0ca3]/8 via-purple-300/10 to-transparent anim-aurora-4 pointer-events-none"
-        />
-
-        {/* Pure White Radial Diffusion Veil */}
-        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-white pointer-events-none" />
-        <div className="absolute inset-0 dot-grid opacity-25 pointer-events-none" />
+        {/* Radial Center Diffusion Veil */}
+        <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-white/90 pointer-events-none" />
+        <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
       </div>
 
-      {/* ── 1. HERO SECTION CONTAINER (BALANCED, CRISP & AIRY) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[36rem] lg:min-h-[41rem] xl:min-h-[44rem] flex items-center py-10 lg:py-14 xl:py-16">
+      {/* ── 1. HERO SECTION CONTAINER (PERFECTLY BALANCED & ALIGNED) ── */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[36rem] lg:min-h-[40rem] xl:min-h-[43rem] flex items-center py-10 lg:py-14 xl:py-16">
         <div
           key={s.key}
           role="group"
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
-          className="w-full grid lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[0.95fr_1.22fr] gap-8 xl:gap-12 items-center hs-active"
+          className="w-full grid lg:grid-cols-2 gap-10 lg:gap-12 xl:gap-16 items-center hs-active"
         >
-          {/* Left Column: Mix of All Font Weights & Tight Line-Height */}
-          <div className="space-y-5 max-w-2xl relative z-10">
-            {/* Eyebrow: Mix of Bold category and Light detail */}
-            <div className="hs-item inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20 shadow-xs">
+          {/* Left Column: Refined Non-Bold Typography with Light Gradient Accent */}
+          <div className="space-y-5 max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
+            {/* Eyebrow: Elegant, light pill badge */}
+            <div className="hs-item inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#EDE9FE]/90 text-[#3a0ca3] border border-[#3f37c9]/20 shadow-2xs self-start">
               <span className="h-2 w-2 rounded-full bg-[#3f37c9] animate-pulse" />
-              <span className="font-bold tracking-wide uppercase text-[11px] text-[#3a0ca3]">{s.eyebrowCategory}</span>
-              <span className="text-gray-400 font-light">·</span>
-              <span className="font-normal text-gray-700">{s.eyebrowDetail}</span>
+              <span>{s.eyebrow}</span>
             </div>
 
-            {/* Headline: Mix of font-light, font-black and font-medium with tight punchy line height */}
-            <h1 className="hs-item tracking-tight text-[#1e1045] leading-[1.12] sm:leading-[1.14] lg:leading-[1.16] font-display">
-              <span className="font-light text-xl sm:text-2xl lg:text-[1.85rem] text-gray-500 block mb-1">
-                {s.intro}
-              </span>
-              <span className="font-black text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-[3.15rem] tracking-tight text-[#1e1045] block">
-                {s.title}
-              </span>
-              <span className="font-medium text-lg sm:text-xl lg:text-[1.75rem] text-[#3f37c9] block mt-1 tracking-normal">
+            {/* Headline: Refined font-semibold (not overly bold) with luminous light gradient accent */}
+            <h1 className="hs-item text-3xl sm:text-4xl lg:text-[2.65rem] xl:text-[2.95rem] font-semibold tracking-[-0.02em] text-[#1e1045] leading-[1.2] lg:leading-[1.22] font-display">
+              {s.title}{' '}
+              <span className="block mt-2 font-medium text-xl sm:text-2xl lg:text-[1.85rem] bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] bg-clip-text text-transparent">
                 {s.accent}
               </span>
             </h1>
 
-            {/* Body: Mix of bold lead and normal text */}
-            <p className="hs-item text-base sm:text-lg text-gray-600 leading-normal max-w-xl font-normal">
-              <span className="font-semibold text-[#1e1045]">{s.bodyLead}</span> {s.body}
+            {/* Body: Clean, readable, non-bold paragraph */}
+            <p className="hs-item text-base sm:text-lg text-gray-600 leading-relaxed font-normal">
+              {s.body}
             </p>
 
-            {/* CTAs: Mix of bold primary and medium outline */}
+            {/* CTAs: Primary gradient button + sleek outline button */}
             <div className="hs-item flex flex-wrap gap-3.5 pt-2">
               <Link
                 href={s.cta.href}
-                className="btn-primary !px-7 !py-3 !text-sm !font-bold flex items-center gap-2 shadow-lg shadow-[#3a0ca3]/20"
+                className="btn-primary !px-7 !py-3.5 !text-sm !font-semibold flex items-center gap-2 shadow-lg shadow-[#3a0ca3]/20 bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] hover:from-[#320a8d] hover:to-[#372fb3] text-white"
               >
                 {s.cta.label} <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href={s.secondary.href}
-                className="btn-outline !px-7 !py-3 !text-sm !font-medium flex items-center gap-2"
+                className="btn-outline !px-7 !py-3.5 !text-sm !font-medium flex items-center gap-2 bg-white/80 hover:bg-white"
               >
                 {s.secondary.label}
               </Link>
             </div>
           </div>
 
-          {/* ── Right Column: Interactive 3D Particle Globe (Shows Services on Particle Hover) ── */}
+          {/* ── Right Column: Interactive 3D Particle Globe (Centered & Harmoniously Aligned) ── */}
           <div
             className="hs-item hidden lg:flex justify-center items-center relative z-10 w-full"
             aria-label="Interactive Deevars Services Globe"
@@ -249,8 +222,8 @@ export function HeroSlider() {
         </div>
       </div>
 
-      {/* ── 2. CLEAN NAVIGATION & PROGRESS LOADING BAR ── */}
-      <div className="relative border-t border-purple-100 bg-white/90 backdrop-blur-md">
+      {/* ── 2. STREAMLINED NAVIGATION & PROGRESS LOADING BAR ── */}
+      <div className="relative border-t border-purple-100/90 bg-white/85 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 py-3">
           {/* Left: Clean Slide Index & Indicator Pips */}
           <div className="flex items-center gap-3.5">
@@ -259,7 +232,7 @@ export function HeroSlider() {
               <span className="text-gray-400 font-normal ml-1">/ 0{SLIDES.length}</span>
             </span>
 
-            <span className="text-xs font-semibold text-[#3a0ca3] hidden sm:inline">
+            <span className="text-xs font-medium text-[#3a0ca3] hidden sm:inline">
               · {s.label}
             </span>
 
@@ -286,7 +259,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => go(index - 1)}
-              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-sm"
+              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70"
               aria-label="Previous slide"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -294,7 +267,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => setPlaying(!playing)}
-              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-sm"
+              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70"
               aria-label={playing ? 'Pause carousel' : 'Start carousel'}
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -302,7 +275,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => go(index + 1)}
-              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-sm"
+              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70"
               aria-label="Next slide"
             >
               <ChevronRight className="h-4 w-4" />
