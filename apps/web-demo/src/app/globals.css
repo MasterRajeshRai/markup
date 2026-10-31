@@ -478,3 +478,43 @@
 .anim-particle-pulse {
   animation: particle-pulse 3.5s ease-in-out infinite;
 }
+
+/* ── Executive Leadership Showcase Animations ────────────── */
+@keyframes partner-fade {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.96) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes partner-slide {
+  0% {
+    opacity: 0.2;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes timer-bar {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.anim-partner-fade {
+  animation: partner-fade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-partner-slide {
+  animation: partner-slide 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-timer-bar {
+  animation: timer-bar linear forwards;
+}
