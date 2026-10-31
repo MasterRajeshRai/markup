@@ -81,16 +81,16 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="relative py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#FAF8FF] to-[#FFFFFF] border-b border-purple-100/90 overflow-hidden select-none">
+      <section className="relative py-10 sm:py-12 lg:py-14 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#FAF8FF] to-[#FFFFFF] border-b border-purple-100/90 overflow-hidden select-none">
         {/* Subtle Ambient Background Light Gradients */}
         <div className="absolute inset-0 dot-grid opacity-15 pointer-events-none" aria-hidden="true" />
         <div className="absolute -top-32 right-1/4 w-[32rem] h-[32rem] rounded-full bg-gradient-to-br from-[#3f37c9]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
         <div className="absolute -bottom-32 left-1/4 w-[32rem] h-[32rem] rounded-full bg-gradient-to-tr from-[#3a0ca3]/5 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
 
-        <div className="relative max-w-7xl mx-auto space-y-12">
-          {/* Section Header: Prestigious Executive Presentation */}
+        <div className="relative max-w-7xl mx-auto space-y-6 sm:space-y-7">
+          {/* Section Header: Compact Executive Presentation */}
           <div className="text-center max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/95 backdrop-blur-md text-[#3a0ca3] border border-purple-200/80 shadow-[0_2px_12px_rgba(58,12,163,0.06)] mb-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/95 backdrop-blur-md text-[#3a0ca3] border border-purple-200/80 shadow-[0_2px_10px_rgba(58,12,163,0.05)] mb-2">
               <span className="flex h-2 w-2 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3f37c9] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3a0ca3]"></span>
@@ -100,18 +100,18 @@ export default async function HomePage() {
               <span className="text-gray-600 font-medium text-[11.5px]">ICAI &amp; ICSI Senior Practitioners</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold text-[#1e1045] font-display tracking-tight leading-[1.2]">
+            <h2 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-semibold text-[#1e1045] font-display tracking-tight leading-[1.2]">
               Led by Experienced{' '}
               <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] bg-clip-text text-transparent font-bold">
                 Regulatory Practitioners
               </span>
             </h2>
-            <p className="text-gray-600 text-sm sm:text-base mt-3 leading-relaxed font-normal">
+            <p className="text-gray-600 text-xs sm:text-sm mt-2 leading-relaxed font-normal">
               Combining 15+ years of Big-Four statutory audit precision and Central PSU secretarial governance under direct partner stewardship.
             </p>
           </div>
 
-          {/* Animated Dual-Partner Spotlight Showcase */}
+          {/* Compact Dual Partner Showcase (Zero Slides, Pure Class) */}
           <ExecutiveLeadershipShowcase />
         </div>
       </section>
