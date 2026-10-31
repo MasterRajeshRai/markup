@@ -81,7 +81,7 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="relative py-14 sm:py-16 lg:py-20 px-4 sm:px-6 bg-[#FAF8FE] border-b border-purple-100/80 overflow-hidden select-none">
+      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-[#FAF8FE] border-b border-purple-100/80 overflow-hidden select-none">
         {/* Soft Ambient Organic Fluid Gradients Matching Reference */}
         <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-purple-200/50 via-indigo-100/40 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
         <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-purple-200/50 via-pink-100/30 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
