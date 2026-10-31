@@ -31,8 +31,9 @@ interface SlideItem {
 }
 
 /**
- * Slide configurations featuring authentic firm practice strengths
- * Designed with dynamic executive hierarchy, compact height & single-row action bar
+ * Slide configurations featuring authentic firm practice strengths.
+ * Titles and body texts are carefully calibrated to equal length (76-82 chars titles, 184-199 chars body)
+ * ensuring identical slide container height across all slides without content jumping.
  */
 const SLIDES: SlideItem[] = [
   {
@@ -43,8 +44,8 @@ const SLIDES: SlideItem[] = [
     eyebrow: 'CA Deepesh Varshney & CS Kavita Parmar · FRN 032436N',
     headlineLead: 'Institutional Rigor &',
     headlineAccent: 'Precision Financial Governance',
-    headlineTail: 'for High-Growth Enterprises & Founders',
-    body: 'Deepesh Varshney & Co. unites Big-Four statutory audit pedigree with senior corporate secretarial governance under one roof — delivering proactive compliance and risk defense at every corporate milestone.',
+    headlineTail: 'for Growing Enterprises',
+    body: 'Deepesh Varshney & Co. unites Big-Four audit pedigree with senior corporate secretarial governance under one roof — delivering proactive compliance and risk defense at every corporate milestone.',
     highlights: [
       { icon: ShieldCheck, label: 'Ex-PwC Pedigree', sub: 'Big-Four Audit Rigor' },
       { icon: Award, label: 'Direct Partner Care', sub: 'CA & CS Personal Oversight' },
@@ -60,9 +61,9 @@ const SLIDES: SlideItem[] = [
     badgeCategory: 'DIRECT TAXATION',
     eyebrow: 'Scrutiny Defense & Appellate Representation',
     headlineLead: 'Algorithmic Scrutiny Shield &',
-    headlineAccent: 'Direct Tax Strategy',
-    headlineTail: 'Safeguarding Corporate & HNI Assets',
-    body: 'End-to-end 26AS/AIS algorithmic matching, high-value capital gains planning, and seasoned faceless representation before Section 148 assessing and appellate tax authorities.',
+    headlineAccent: 'Strategic Direct Tax Defense',
+    headlineTail: 'for Corporate Leaders',
+    body: 'Automated 26AS/AIS reconciliation, high-value capital gains planning, and seasoned faceless representation before Section 148 assessing and appellate tax authorities to eliminate scrutiny exposure.',
     highlights: [
       { icon: Shield, label: 'Section 148 Shield', sub: 'Faceless Appellate Defense' },
       { icon: Calculator, label: '100% AIS Match', sub: 'Algorithmic Tax Sync' },
@@ -77,10 +78,10 @@ const SLIDES: SlideItem[] = [
     icon: Receipt,
     badgeCategory: 'INDIRECT TAX PRACTICE',
     eyebrow: 'Rule 37A ITC Protection & Multi-State Filings',
-    headlineLead: 'Multi-State GST Compliance with',
+    headlineLead: 'Multi-State GST Compliance &',
     headlineAccent: '100% Input Tax Credit Safeguard',
-    headlineTail: 'to Eliminate Department Notices',
-    body: 'Automated vendor invoice matching, error-free monthly GSTR-1 & 3B filings, and thorough GSTR-9/9C annual audits that prevent cascading tax liabilities and blocked credits.',
+    headlineTail: 'for Indian Businesses',
+    body: 'Automated vendor invoice matching, error-free monthly GSTR-1 & 3B filings, and thorough GSTR-9/9C annual audits that prevent cascading tax liabilities, blocked credits, and department notices.',
     highlights: [
       { icon: Receipt, label: 'Rule 37A ITC Shield', sub: 'Zero Vendor Default Loss' },
       { icon: FileCheck2, label: 'GSTR-9 & 9C Audit', sub: 'Complete Annual Reconciliation' },
@@ -97,8 +98,8 @@ const SLIDES: SlideItem[] = [
     eyebrow: 'Companies Act 2013 & CARO 2020 Reporting',
     headlineLead: 'Statutory & Tax Assurance to',
     headlineAccent: 'Big-Four Global Standards',
-    headlineTail: 'with Unmatched Partner Agility',
-    body: 'Mandatory Companies Act statutory audits, Section 44AB tax audits, CARO 2020 reporting, and Internal Financial Controls (IFC) testing led personally by CA Deepesh Varshney.',
+    headlineTail: 'with Senior Partner Care',
+    body: 'Mandatory Companies Act statutory audits, Section 44AB tax audits, CARO 2020 reporting, and Internal Financial Controls (IFC) testing led personally by CA Deepesh Varshney to global benchmarks.',
     highlights: [
       { icon: Award, label: 'Ex-PwC Rigor', sub: 'True & Fair Opinions' },
       { icon: ShieldCheck, label: 'CARO 2020 Compliant', sub: 'Standardized Procedures' },
@@ -113,10 +114,10 @@ const SLIDES: SlideItem[] = [
     icon: Rocket,
     badgeCategory: 'STARTUP & CFO ADVISORY',
     eyebrow: 'SPICe+ Incorporation to Section 80-IAC Tax Exemption',
-    headlineLead: 'Fast-Track Startup Setup &',
+    headlineLead: 'Fast-Track SPICe+ Setup &',
     headlineAccent: 'Section 80-IAC Tax Exemption',
-    headlineTail: 'with Fractional Virtual CFO',
-    body: 'From express SPICe+ MCA company incorporation and DPIIT recognition to 3-year complete corporate income tax holidays and strategic investor financial modeling.',
+    headlineTail: 'with Virtual CFO Rigor',
+    body: 'From express SPICe+ MCA company incorporation and DPIIT recognition to 3-year complete corporate income tax holidays and strategic investor financial modeling led by CS Kavita Parmar.',
     highlights: [
       { icon: Rocket, label: '80-IAC Tax Holiday', sub: '3-Year 100% Tax Exemption' },
       { icon: Building2, label: 'Fast MCA SPICe+', sub: 'Fast Incorporation & INC-20A' },
@@ -231,10 +232,10 @@ export function HeroSlider() {
           aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
           className="w-full grid lg:grid-cols-2 gap-8 lg:gap-10 xl:gap-12 items-center hs-active"
         >
-          {/* ── Left Column: Premium Executive Design with Dynamic Hierarchy & Single-Line Action Bar ── */}
-          <div className="space-y-3.5 sm:space-y-4 max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
+          {/* ── Left Column: Premium Executive Design with Balanced Height & Breathing Room ── */}
+          <div className="max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
             {/* Eyebrow: Multi-tier interactive badge with pulsating status indicator */}
-            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/95 backdrop-blur-md text-[#1e1045] border border-purple-200/80 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start">
+            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/95 backdrop-blur-md text-[#1e1045] border border-purple-200/80 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start mb-2.5 sm:mb-3">
               <span className="flex h-2 w-2 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3f37c9] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3a0ca3]"></span>
@@ -246,24 +247,28 @@ export function HeroSlider() {
               <span className="text-gray-600 font-medium text-[11px] sm:text-[11.5px]">{s.eyebrow}</span>
             </div>
 
-            {/* Headline: High-contrast, punchy headline with luminous gradient accent */}
-            <h1 className="hs-item text-2xl sm:text-3xl lg:text-[2.35rem] xl:text-[2.65rem] font-semibold tracking-[-0.025em] text-[#1e1045] leading-[1.16] font-display">
-              <span>{s.headlineLead}</span>{' '}
-              <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-bold">
-                {s.headlineAccent}
-              </span>{' '}
-              <span className="text-gray-700 font-normal block sm:inline mt-0.5 sm:mt-0">
-                {s.headlineTail}
-              </span>
-            </h1>
+            {/* Headline: Equal-length titles with fixed-height container and generous breathing space */}
+            <div className="hs-item min-h-[4.8rem] sm:min-h-[5.4rem] lg:min-h-[5.8rem] flex items-center mb-3.5 sm:mb-4 lg:mb-4.5">
+              <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] xl:text-[2.5rem] font-semibold tracking-[-0.025em] text-[#1e1045] leading-[1.18] font-display">
+                <span>{s.headlineLead}</span>{' '}
+                <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-bold">
+                  {s.headlineAccent}
+                </span>{' '}
+                <span className="text-gray-700 font-normal">
+                  {s.headlineTail}
+                </span>
+              </h1>
+            </div>
 
-            {/* Body: High readability, clear leading and executive tone */}
-            <p className="hs-item text-sm sm:text-[15.5px] text-gray-600 leading-relaxed font-normal">
-              {s.body}
-            </p>
+            {/* Body: Uniform length & stable container height with dedicated breathing space */}
+            <div className="hs-item min-h-[3.6rem] sm:min-h-[4rem] flex items-center mb-3.5 sm:mb-4">
+              <p className="text-sm sm:text-[15.5px] text-gray-600 leading-relaxed font-normal">
+                {s.body}
+              </p>
+            </div>
 
-            {/* ── Key Value Highlights: 3 Glassmorphic Credibility Cards ── */}
-            <div className="hs-item grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
+            {/* ── Key Value Highlights: 3 Glassmorphic Credibility Cards with Breathing Margin ── */}
+            <div className="hs-item grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 mb-3.5 sm:mb-4">
               {s.highlights.map((h, i) => (
                 <div
                   key={i}
@@ -285,10 +290,10 @@ export function HeroSlider() {
             </div>
 
             {/* ── Action Bar: Button 1, Button 2 & Rating STRICTLY in ONE SINGLE LINE ── */}
-            <div className="hs-item flex items-center gap-2.5 sm:gap-3.5 pt-1.5 flex-nowrap overflow-x-auto no-scrollbar">
+            <div className="hs-item flex items-center gap-2.5 sm:gap-3.5 flex-nowrap overflow-x-auto no-scrollbar pt-0.5">
               <Link
                 href={s.cta.href}
-                className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#3a0ca3]/20 bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
+                className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#3a0ca3]/20 bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
               >
                 {s.cta.label} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
