@@ -150,6 +150,64 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 4 — OUR APPROACH */}
+      <section className="bg-white py-16 px-4 sm:px-6 border-y border-purple-100">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
+          <div className="relative">
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-purple-50">
+              <Image
+                src="/team/team-group.jpg"
+                alt="Deepesh Varshney & Co. Partners and Professionals"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="absolute -bottom-4 -right-4 glass-pill p-4 rounded-xl shadow-lg max-w-xs animate-float-subtle hidden sm:block border border-purple-100">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-[#3a0ca3] to-[#3f37c9] flex items-center justify-center text-white shrink-0 shadow-md">
+                  <Shield className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-[#1e1045]">Institutional Rigor</p>
+                  <p className="text-[10px] text-gray-500">Strict adherence to ICAI standards &amp; client privacy</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            <div>
+              <span className="section-label">Our Philosophy</span>
+              <h2 className="heading-lg mt-1 font-display">Compliance &amp; Strategic Insight in Perfect Balance</h2>
+            </div>
+            <p className="text-gray-600 leading-relaxed text-xs sm:text-sm">
+              At Deepesh Varshney &amp; Co., we believe compliance and forward-looking financial advisory should never be decoupled. We combine statutory precision with business acumen so you remain completely audit-ready while keeping taxes optimal.
+            </p>
+            <ul className="space-y-2.5 pt-1">
+              {[
+                'Historical reconciliation before filing any statutory return',
+                'Advance compliance calendars across GST, TDS, advance tax & ROC',
+                'Clear, jargon-free explanations of departmental notices',
+                'Firm values rooted in ethics, integrity and service to the nation',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#3f37c9] shrink-0 mt-0.5" />
+                  <span className="text-xs sm:text-sm text-gray-700 font-medium">{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link href="/about" className="btn-primary !text-xs !py-2.5 !px-5">
+                About Our Firm <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/services" className="btn-outline !text-xs !py-2.5 !px-5">
+                Explore All Services
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 5 — ENGAGEMENT PROCESS */}
       <section className="bg-[#F8F9FE] py-16 px-4 sm:px-6">
