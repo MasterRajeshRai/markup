@@ -7,7 +7,7 @@ import {
   Building2, Briefcase, Users, Rocket,
   Phone, Mail, Clock, ChevronRight, MapPin,
   FileText, UserCheck, Landmark, Sparkles, HelpCircle,
-  FileSpreadsheet, Award, Check
+  FileSpreadsheet, Award, Check, ShieldCheck
 } from 'lucide-react';
 import { cmsClient, DEEVARS_FIRM_INFO, FALLBACK_SERVICES } from '@/lib/cms-client';
 import { HeroSlider } from '@/components/hero-slider';
@@ -80,75 +80,192 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="py-16 px-4 sm:px-6 bg-white border-b border-purple-100">
-        <div className="max-w-7xl mx-auto space-y-10">
+      <section className="relative py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#FAF8FF] to-[#FFFFFF] border-b border-purple-100/90 overflow-hidden select-none">
+        {/* Subtle Ambient Background Light Gradients */}
+        <div className="absolute inset-0 dot-grid opacity-15 pointer-events-none" aria-hidden="true" />
+        <div className="absolute -top-32 right-1/4 w-[32rem] h-[32rem] rounded-full bg-gradient-to-br from-[#3f37c9]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -bottom-32 left-1/4 w-[32rem] h-[32rem] rounded-full bg-gradient-to-tr from-[#3a0ca3]/5 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+
+        <div className="relative max-w-7xl mx-auto space-y-12">
+          {/* Section Header: Prestigious Executive Presentation */}
           <div className="text-center max-w-2xl mx-auto">
-            <span className="section-label">Firm Leadership</span>
-            <h2 className="heading-lg mt-1 font-display">Led by Experienced Regulatory Practitioners</h2>
-            <p className="text-gray-600 text-xs sm:text-sm mt-2">
-              Combining 15+ years of Big-Four statutory audit precision and Central PSU secretarial governance.
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/95 backdrop-blur-md text-[#3a0ca3] border border-purple-200/80 shadow-[0_2px_12px_rgba(58,12,163,0.06)] mb-3">
+              <span className="flex h-2 w-2 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3f37c9] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3a0ca3]"></span>
+              </span>
+              <span className="tracking-wider uppercase text-[10.5px]">FIRM LEADERSHIP</span>
+              <span className="text-gray-300">·</span>
+              <span className="text-gray-600 font-medium text-[11.5px]">ICAI &amp; ICSI Senior Practitioners</span>
+            </div>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold text-[#1e1045] font-display tracking-tight leading-[1.2]">
+              Led by Experienced{' '}
+              <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] bg-clip-text text-transparent font-bold">
+                Regulatory Practitioners
+              </span>
+            </h2>
+            <p className="text-gray-600 text-sm sm:text-base mt-3 leading-relaxed font-normal">
+              Combining 15+ years of Big-Four statutory audit precision and Central PSU secretarial governance under direct partner stewardship.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 items-stretch">
-            {/* CA DEEPESH VARSHNEY */}
-            <div className="dv-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between border-2 border-purple-100 hover:border-[#3f37c9]/40 transition-all">
-              <div className="flex flex-col sm:flex-row gap-6 items-start">
-                <div className="relative aspect-[3/4] w-28 sm:w-32 rounded-xl overflow-hidden shadow-md bg-purple-50 shrink-0 border border-purple-100">
-                  <Image
-                    src="/team/ca-deepesh-varshney.jpg"
-                    alt="CA Deepesh Varshney, Founder & Managing Partner"
-                    fill
-                    sizes="140px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20">
-                    Founder &amp; Principal Partner
-                  </span>
-                  <h3 className="font-black text-xl text-[#1e1045] font-display">CA Deepesh Varshney</h3>
-                  <p className="text-xs font-bold text-[#3f37c9]">FCA · B.Com (Hons), MFC</p>
-                  <p className="text-xs text-gray-600 leading-relaxed pt-1">
-                    Fellow ICAI Member (2010 batch) with 15+ years of distinguished experience. Former Senior Auditor at <strong>Price Waterhouse (Big 4)</strong> and Ravi Rajan &amp; Co. Specializes in Ind AS transitions, statutory audits, and internal financial controls.
-                  </p>
+          {/* Partner Cards: Class, Premium, Enterprise Level Grid */}
+          <div className="grid md:grid-cols-2 gap-8 lg:gap-10 items-stretch">
+            {/* ── PARTNER 1: CA DEEPESH VARSHNEY ── */}
+            <div className="relative bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 lg:p-9 border border-purple-100 hover:border-[#3f37c9]/40 shadow-[0_4px_24px_rgba(58,12,163,0.05)] hover:shadow-[0_20px_48px_rgba(58,12,163,0.12)] transition-all duration-300 flex flex-col justify-between group overflow-hidden">
+              {/* Top ambient highlight line */}
+              <div className="absolute top-0 left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-[#3f37c9]/35 to-transparent group-hover:via-[#3f37c9]/80 transition-all duration-300" />
+
+              <div>
+                <div className="flex flex-col sm:flex-row gap-6 items-start">
+                  {/* Portrait & Marquee Floating Pedigree Tag */}
+                  <div className="flex flex-col items-center sm:items-start shrink-0">
+                    <div className="relative aspect-[3/4] w-28 sm:w-36 rounded-2xl overflow-hidden shadow-lg border-2 border-white ring-1 ring-purple-100 bg-gradient-to-br from-purple-50 to-indigo-50 group-hover:shadow-xl transition-all">
+                      <Image
+                        src="/team/ca-deepesh-varshney.jpg"
+                        alt="CA Deepesh Varshney, Founder & Principal Partner"
+                        fill
+                        sizes="(max-width: 640px) 120px, 160px"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    {/* Marquee Institutional Tag */}
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#3a0ca3] bg-[#EDE9FE] border border-[#3f37c9]/25 px-2.5 py-1 rounded-lg shadow-2xs">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#3a0ca3] shrink-0" />
+                      Ex-Price Waterhouse (5+ Yrs)
+                    </span>
+                  </div>
+
+                  {/* Partner Details */}
+                  <div className="space-y-2 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20">
+                        Founder &amp; Principal Partner
+                      </span>
+                      <span className="text-[10px] font-semibold text-gray-400">ICAI 2010 Batch</span>
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#1e1045] font-display tracking-tight group-hover:text-[#3a0ca3] transition-colors">
+                      CA Deepesh Varshney
+                    </h3>
+
+                    <p className="text-xs sm:text-[13px] font-semibold text-[#3f37c9] flex items-center gap-1.5">
+                      <Award className="h-3.5 w-3.5 text-[#3f37c9] shrink-0" />
+                      FCA · B.Com (Hons), MFC
+                    </p>
+
+                    <p className="text-xs sm:text-[13px] text-gray-600 leading-relaxed pt-1 font-normal">
+                      Fellow ICAI Member (2010 batch) with 15+ years of distinguished experience. Former Senior Auditor at <strong>Price Waterhouse (Big 4)</strong> and Ravi Rajan &amp; Co. Specializes in Ind AS transitions, statutory audits, and internal financial controls.
+                    </p>
+
+                    {/* Enterprise Competency Badges */}
+                    <div className="pt-2 flex flex-wrap gap-1.5">
+                      {['Ind AS Transitions', 'CARO 2020 Statutory Audit', 'IFC Internal Controls', 'Section 148 Tax Defense'].map((tag, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-gray-700 bg-gray-50 border border-gray-200/80 px-2 py-0.5 rounded-md group-hover:border-purple-200 transition-colors"
+                        >
+                          <CheckCircle2 className="h-2.5 w-2.5 text-[#3f37c9]" />
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="pt-4 mt-4 border-t border-purple-50 flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-500">Ex-Price Waterhouse (5+ Yrs)</span>
-                <Link href="/about" className="text-xs font-bold text-[#3a0ca3] flex items-center gap-1 hover:text-[#3f37c9] hover:underline">
-                  View Full Profile <ArrowRight className="h-3.5 w-3.5" />
+
+              {/* Card Footer */}
+              <div className="pt-5 mt-6 border-t border-purple-100/80 flex items-center justify-between gap-4">
+                <span className="text-[11.5px] font-medium text-gray-500 flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  ICAI Fellowship · FRN 032436N
+                </span>
+
+                <Link
+                  href="/about"
+                  className="group/btn inline-flex items-center gap-1.5 text-xs font-semibold text-[#3a0ca3] bg-[#FAF8FF] hover:bg-[#EDE9FE] px-3.5 py-1.5 rounded-xl border border-purple-200/70 hover:border-purple-300 transition-all shadow-2xs"
+                >
+                  View Full Profile <ArrowRight className="h-3.5 w-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
             </div>
 
-            {/* CS KAVITA PARMAR */}
-            <div className="dv-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between border-2 border-purple-100 hover:border-[#3f37c9]/40 transition-all">
-              <div className="flex flex-col sm:flex-row gap-6 items-start">
-                <div className="relative aspect-[3/4] w-28 sm:w-32 rounded-xl overflow-hidden shadow-md bg-purple-50 shrink-0 border border-purple-100">
-                  <Image
-                    src="/team/cs-kavita-parmar.jpg"
-                    alt="CS Kavita Parmar, Partner – Corporate Laws"
-                    fill
-                    sizes="140px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20">
-                    Partner – Corporate Laws
-                  </span>
-                  <h3 className="font-black text-xl text-[#1e1045] font-display">CS Kavita Parmar</h3>
-                  <p className="text-xs font-bold text-[#3f37c9]">Associate Member, ICSI (2010 Batch)</p>
-                  <p className="text-xs text-gray-600 leading-relaxed pt-1">
-                    15+ years leading secretarial governance. Former <strong>Company Secretary / Head CS</strong> across premier Central PSUs (WAPCOS, NHIDCL, NHPTL). Expert in IPO due diligence, SEBI DRHP filing, M&amp;A, and Board processes.
-                  </p>
+            {/* ── PARTNER 2: CS KAVITA PARMAR ── */}
+            <div className="relative bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 lg:p-9 border border-purple-100 hover:border-[#3f37c9]/40 shadow-[0_4px_24px_rgba(58,12,163,0.05)] hover:shadow-[0_20px_48px_rgba(58,12,163,0.12)] transition-all duration-300 flex flex-col justify-between group overflow-hidden">
+              {/* Top ambient highlight line */}
+              <div className="absolute top-0 left-6 right-6 h-[2px] bg-gradient-to-r from-transparent via-[#3f37c9]/35 to-transparent group-hover:via-[#3f37c9]/80 transition-all duration-300" />
+
+              <div>
+                <div className="flex flex-col sm:flex-row gap-6 items-start">
+                  {/* Portrait & Marquee Floating Pedigree Tag */}
+                  <div className="flex flex-col items-center sm:items-start shrink-0">
+                    <div className="relative aspect-[3/4] w-28 sm:w-36 rounded-2xl overflow-hidden shadow-lg border-2 border-white ring-1 ring-purple-100 bg-gradient-to-br from-purple-50 to-indigo-50 group-hover:shadow-xl transition-all">
+                      <Image
+                        src="/team/cs-kavita-parmar.jpg"
+                        alt="CS Kavita Parmar, Partner – Corporate Laws"
+                        fill
+                        sizes="(max-width: 640px) 120px, 160px"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    {/* Marquee Institutional Tag */}
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#3a0ca3] bg-[#EDE9FE] border border-[#3f37c9]/25 px-2.5 py-1 rounded-lg shadow-2xs">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#3a0ca3] shrink-0" />
+                      Ex-Central PSU Head CS
+                    </span>
+                  </div>
+
+                  {/* Partner Details */}
+                  <div className="space-y-2 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20">
+                        Partner – Corporate Laws
+                      </span>
+                      <span className="text-[10px] font-semibold text-gray-400">ICSI 2010 Batch</span>
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#1e1045] font-display tracking-tight group-hover:text-[#3a0ca3] transition-colors">
+                      CS Kavita Parmar
+                    </h3>
+
+                    <p className="text-xs sm:text-[13px] font-semibold text-[#3f37c9] flex items-center gap-1.5">
+                      <Award className="h-3.5 w-3.5 text-[#3f37c9] shrink-0" />
+                      Associate Member, ICSI (2010 Batch)
+                    </p>
+
+                    <p className="text-xs sm:text-[13px] text-gray-600 leading-relaxed pt-1 font-normal">
+                      15+ years leading secretarial governance. Former <strong>Company Secretary / Head CS</strong> across premier Central PSUs (WAPCOS, NHIDCL, NHPTL). Expert in IPO due diligence, SEBI DRHP filing, M&amp;A, and Board processes.
+                    </p>
+
+                    {/* Enterprise Competency Badges */}
+                    <div className="pt-2 flex flex-wrap gap-1.5">
+                      {['IPO Due Diligence & DRHP', 'Central PSU Secretarial', 'SEBI & MCA Governance', 'M&A Board Protocols'].map((tag, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1 text-[10.5px] font-medium text-gray-700 bg-gray-50 border border-gray-200/80 px-2 py-0.5 rounded-md group-hover:border-purple-200 transition-colors"
+                        >
+                          <CheckCircle2 className="h-2.5 w-2.5 text-[#3f37c9]" />
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="pt-4 mt-4 border-t border-purple-50 flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-500">Ex-Central PSU Head CS</span>
-                <Link href="/about" className="text-xs font-bold text-[#3a0ca3] flex items-center gap-1 hover:text-[#3f37c9] hover:underline">
-                  View Full Profile <ArrowRight className="h-3.5 w-3.5" />
+
+              {/* Card Footer */}
+              <div className="pt-5 mt-6 border-t border-purple-100/80 flex items-center justify-between gap-4">
+                <span className="text-[11.5px] font-medium text-gray-500 flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  ICSI Associate · Ministry of Corporate Affairs
+                </span>
+
+                <Link
+                  href="/about"
+                  className="group/btn inline-flex items-center gap-1.5 text-xs font-semibold text-[#3a0ca3] bg-[#FAF8FF] hover:bg-[#EDE9FE] px-3.5 py-1.5 rounded-xl border border-purple-200/70 hover:border-purple-300 transition-all shadow-2xs"
+                >
+                  View Full Profile <ArrowRight className="h-3.5 w-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
             </div>
