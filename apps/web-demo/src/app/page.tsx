@@ -81,14 +81,13 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#FAF8FF] to-[#FFFFFF] border-b border-purple-100/90 overflow-hidden select-none">
-        {/* Subtle Ambient Background Light Gradients */}
-        <div className="absolute inset-0 dot-grid opacity-15 pointer-events-none" aria-hidden="true" />
-        <div className="absolute -top-32 right-1/4 w-[32rem] h-[32rem] rounded-full bg-gradient-to-br from-[#3f37c9]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute -bottom-32 left-1/4 w-[32rem] h-[32rem] rounded-full bg-gradient-to-tr from-[#3a0ca3]/5 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+      <section className="relative py-12 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F7FF] to-[#FFFFFF] border-b border-purple-100/90 overflow-hidden select-none">
+        {/* Subtle Ambient Background Light Gradients & Curves */}
+        <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" aria-hidden="true" />
+        <div className="absolute -top-32 right-0 w-[42rem] h-[42rem] rounded-full bg-gradient-to-br from-[#3f37c9]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -bottom-32 left-0 w-[38rem] h-[38rem] rounded-full bg-gradient-to-tr from-[#3a0ca3]/6 via-purple-300/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
 
         <div className="relative max-w-7xl mx-auto">
-          {/* Pitch-Deck Style Executive Showcase */}
           <ExecutiveLeadershipShowcase />
         </div>
       </section>
