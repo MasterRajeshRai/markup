@@ -279,7 +279,7 @@ export function InteractiveParticleGlobe() {
 
   return (
     <div
-      className="relative w-full max-w-[42rem] lg:max-w-[48rem] xl:max-w-[52rem] flex flex-col items-center justify-center select-none"
+      className="relative w-full max-w-[32rem] lg:max-w-[36rem] xl:max-w-[39rem] flex flex-col items-center justify-center select-none"
       onMouseEnter={() => setIsHoveringGlobe(true)}
       onMouseLeave={() => {
         setIsHoveringGlobe(false);

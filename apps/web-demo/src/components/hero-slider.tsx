@@ -32,7 +32,7 @@ interface SlideItem {
 
 /**
  * Slide configurations featuring authentic firm practice strengths
- * Designed with dynamic executive hierarchy, value proof cards & glowing gradient typography
+ * Designed with dynamic executive hierarchy, compact height & single-row action bar
  */
 const SLIDES: SlideItem[] = [
   {
@@ -101,8 +101,8 @@ const SLIDES: SlideItem[] = [
     body: 'Mandatory Companies Act statutory audits, Section 44AB tax audits, CARO 2020 reporting, and Internal Financial Controls (IFC) testing led personally by CA Deepesh Varshney.',
     highlights: [
       { icon: Award, label: 'Ex-PwC Rigor', sub: 'True & Fair Opinions' },
-      { icon: ShieldCheck, label: 'CARO 2020 Compliant', sub: 'Standardized Audit Procedures' },
-      { icon: CheckCircle2, label: 'IFC Risk Testing', sub: 'Robust Internal Governance' },
+      { icon: ShieldCheck, label: 'CARO 2020 Compliant', sub: 'Standardized Procedures' },
+      { icon: CheckCircle2, label: 'IFC Risk Testing', sub: 'Internal Governance' },
     ],
     cta: { label: 'Audit & Assurance Scope', href: '/services/audit-assurance' },
     secondary: { label: 'Consult Statutory Auditor', href: '/contact' },
@@ -119,7 +119,7 @@ const SLIDES: SlideItem[] = [
     body: 'From express SPICe+ MCA company incorporation and DPIIT recognition to 3-year complete corporate income tax holidays and strategic investor financial modeling.',
     highlights: [
       { icon: Rocket, label: '80-IAC Tax Holiday', sub: '3-Year 100% Tax Exemption' },
-      { icon: Building2, label: 'Fast MCA SPICe+', sub: 'INC-20A & Fast Incorporation' },
+      { icon: Building2, label: 'Fast MCA SPICe+', sub: 'Fast Incorporation & INC-20A' },
       { icon: TrendingUp, label: 'Virtual CFO Advisory', sub: 'Runway & Board Reporting' },
     ],
     cta: { label: 'Startup Advisory Scope', href: '/services/startup-sme-support' },
@@ -204,17 +204,17 @@ export function HeroSlider() {
 
         {/* Ethereal Super-Light Royal Ultramarine Gradient Glow (Top-Right Behind Globe) */}
         <div
-          className="absolute -top-32 -right-16 w-[56rem] h-[56rem] rounded-full blur-[140px] bg-gradient-to-br from-[#3f37c9]/12 via-[#4cc9f0]/10 via-[#EDE9FE]/40 to-transparent anim-aurora-1 pointer-events-none"
+          className="absolute -top-32 -right-16 w-[52rem] h-[52rem] rounded-full blur-[130px] bg-gradient-to-br from-[#3f37c9]/12 via-[#4cc9f0]/10 via-[#EDE9FE]/40 to-transparent anim-aurora-1 pointer-events-none"
         />
 
         {/* Ethereal Super-Light Deep Indigo Aura (Bottom-Left) */}
         <div
-          className="absolute -bottom-36 -left-20 w-[50rem] h-[50rem] rounded-full blur-[140px] bg-gradient-to-tr from-[#3a0ca3]/8 via-[#EDE9FE]/50 to-transparent anim-aurora-2 pointer-events-none"
+          className="absolute -bottom-36 -left-20 w-[46rem] h-[46rem] rounded-full blur-[130px] bg-gradient-to-tr from-[#3a0ca3]/8 via-[#EDE9FE]/50 to-transparent anim-aurora-2 pointer-events-none"
         />
 
         {/* Ethereal Center Drift */}
         <div
-          className="absolute top-1/3 left-1/3 w-[40rem] h-[40rem] rounded-full blur-[130px] bg-gradient-to-r from-[#EDE9FE]/40 via-[#4cc9f0]/8 to-transparent anim-aurora-3 pointer-events-none"
+          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#EDE9FE]/40 via-[#4cc9f0]/8 to-transparent anim-aurora-3 pointer-events-none"
         />
 
         {/* Radial Center Diffusion Veil */}
@@ -222,95 +222,93 @@ export function HeroSlider() {
         <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
       </div>
 
-      {/* ── 1. HERO SECTION CONTAINER (PERFECTLY BALANCED & ALIGNED) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[38rem] lg:min-h-[42rem] xl:min-h-[44rem] flex items-center py-10 lg:py-14 xl:py-16">
+      {/* ── 1. HERO SECTION CONTAINER (COMPACTED BALANCED HEIGHT) ── */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[29rem] lg:min-h-[32rem] xl:min-h-[34rem] flex items-center py-6 sm:py-7 lg:py-8 xl:py-9">
         <div
           key={s.key}
           role="group"
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
-          className="w-full grid lg:grid-cols-2 gap-10 lg:gap-12 xl:gap-14 items-center hs-active"
+          className="w-full grid lg:grid-cols-2 gap-8 lg:gap-10 xl:gap-12 items-center hs-active"
         >
-          {/* ── Left Column: Premium Executive Design with Dynamic Hierarchy & Value Cards ── */}
-          <div className="space-y-6 max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
+          {/* ── Left Column: Premium Executive Design with Dynamic Hierarchy & Single-Line Action Bar ── */}
+          <div className="space-y-3.5 sm:space-y-4 max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
             {/* Eyebrow: Multi-tier interactive badge with pulsating status indicator */}
-            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/95 backdrop-blur-md text-[#1e1045] border border-purple-200/80 shadow-[0_2px_12px_rgba(58,12,163,0.06)] self-start">
+            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/95 backdrop-blur-md text-[#1e1045] border border-purple-200/80 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start">
               <span className="flex h-2 w-2 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3f37c9] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3a0ca3]"></span>
               </span>
-              <span className="font-bold text-[10.5px] tracking-wider uppercase text-[#3a0ca3] bg-[#EDE9FE] px-2.5 py-0.5 rounded-full">
+              <span className="font-bold text-[10px] sm:text-[10.5px] tracking-wider uppercase text-[#3a0ca3] bg-[#EDE9FE] px-2 py-0.5 rounded-full">
                 {s.badgeCategory}
               </span>
               <span className="text-gray-300">·</span>
-              <span className="text-gray-600 font-medium text-[11.5px]">{s.eyebrow}</span>
+              <span className="text-gray-600 font-medium text-[11px] sm:text-[11.5px]">{s.eyebrow}</span>
             </div>
 
             {/* Headline: High-contrast, punchy headline with luminous gradient accent */}
-            <h1 className="hs-item text-3xl sm:text-4xl lg:text-[2.65rem] xl:text-[2.95rem] font-semibold tracking-[-0.025em] text-[#1e1045] leading-[1.18] font-display">
+            <h1 className="hs-item text-2xl sm:text-3xl lg:text-[2.35rem] xl:text-[2.65rem] font-semibold tracking-[-0.025em] text-[#1e1045] leading-[1.16] font-display">
               <span>{s.headlineLead}</span>{' '}
               <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-bold">
                 {s.headlineAccent}
               </span>{' '}
-              <span className="text-gray-700 font-normal block sm:inline mt-1 sm:mt-0">
+              <span className="text-gray-700 font-normal block sm:inline mt-0.5 sm:mt-0">
                 {s.headlineTail}
               </span>
             </h1>
 
             {/* Body: High readability, clear leading and executive tone */}
-            <p className="hs-item text-base sm:text-[17px] text-gray-600 leading-relaxed font-normal">
+            <p className="hs-item text-sm sm:text-[15.5px] text-gray-600 leading-relaxed font-normal">
               {s.body}
             </p>
 
             {/* ── Key Value Highlights: 3 Glassmorphic Credibility Cards ── */}
-            <div className="hs-item grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <div className="hs-item grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
               {s.highlights.map((h, i) => (
                 <div
                   key={i}
-                  className="group flex sm:flex-col items-center sm:items-start gap-2.5 sm:gap-1.5 p-2.5 rounded-xl bg-white/85 hover:bg-white border border-purple-100 hover:border-[#3f37c9]/40 transition-all duration-200 shadow-2xs hover:shadow-xs"
+                  className="group flex sm:flex-col items-center sm:items-start gap-2 sm:gap-1 p-2 rounded-xl bg-white/85 hover:bg-white border border-purple-100 hover:border-[#3f37c9]/40 transition-all duration-200 shadow-2xs hover:shadow-xs"
                 >
                   <div className="flex items-center gap-1.5">
                     <span className="p-1 rounded-md bg-[#EDE9FE] text-[#3a0ca3] group-hover:bg-[#3a0ca3] group-hover:text-white transition-colors duration-200">
-                      <h.icon className="h-3.5 w-3.5" />
+                      <h.icon className="h-3 w-3" />
                     </span>
-                    <span className="text-xs font-bold text-[#1e1045]">
+                    <span className="text-[11.5px] sm:text-xs font-bold text-[#1e1045]">
                       {h.label}
                     </span>
                   </div>
-                  <span className="text-[11px] text-gray-500 font-normal leading-tight ml-auto sm:ml-0">
+                  <span className="text-[10.5px] text-gray-500 font-normal leading-tight ml-auto sm:ml-0">
                     {h.sub}
                   </span>
                 </div>
               ))}
             </div>
 
-            {/* ── Action Bar: High-Conversion CTAs + Social Proof Micro-Rating ── */}
-            <div className="hs-item flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href={s.cta.href}
-                  className="btn-primary !px-7 !py-3.5 !text-sm !font-semibold flex items-center gap-2 shadow-lg shadow-[#3a0ca3]/20 bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] hover:brightness-105 transition-all text-white rounded-xl"
-                >
-                  {s.cta.label} <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href={s.secondary.href}
-                  className="btn-outline !px-6 !py-3.5 !text-sm !font-medium flex items-center gap-2 bg-white/90 hover:bg-white text-gray-700 hover:text-[#3a0ca3] border border-purple-200/80 hover:border-purple-300 rounded-xl shadow-2xs"
-                >
-                  {s.secondary.label}
-                </Link>
-              </div>
+            {/* ── Action Bar: Button 1, Button 2 & Rating STRICTLY in ONE SINGLE LINE ── */}
+            <div className="hs-item flex items-center gap-2.5 sm:gap-3.5 pt-1.5 flex-nowrap overflow-x-auto no-scrollbar">
+              <Link
+                href={s.cta.href}
+                className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#3a0ca3]/20 bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
+              >
+                {s.cta.label} <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href={s.secondary.href}
+                className="btn-outline !px-3.5 sm:!px-4 !py-2.5 !text-xs sm:!text-[13px] !font-medium flex items-center gap-1.5 bg-white/90 hover:bg-white text-gray-700 hover:text-[#3a0ca3] border border-purple-200/80 hover:border-purple-300 rounded-lg shadow-2xs shrink-0 whitespace-nowrap"
+              >
+                {s.secondary.label}
+              </Link>
 
-              {/* Micro Trust Indicator */}
-              <div className="flex items-center gap-2 text-xs text-gray-500 pt-1 sm:pt-0 sm:border-l sm:border-purple-200 sm:pl-4">
+              {/* Micro Trust Rating - Single Line with subtle separator */}
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 shrink-0 whitespace-nowrap pl-1 sm:border-l sm:border-purple-200/80 sm:pl-3">
                 <div className="flex text-amber-400">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                    <Star key={i} className="h-3 w-3 fill-current" />
                   ))}
                 </div>
-                <span className="font-semibold text-gray-800">4.9/5</span>
-                <span className="text-gray-400">·</span>
-                <span className="font-medium text-gray-600">500+ Clients</span>
+                <span className="font-semibold text-gray-800 text-[11px] sm:text-xs">4.9/5</span>
+                <span className="text-gray-300">·</span>
+                <span className="font-medium text-gray-600 text-[11px] sm:text-xs">500+ Clients</span>
               </div>
             </div>
           </div>
@@ -327,7 +325,7 @@ export function HeroSlider() {
 
       {/* ── 2. STREAMLINED NAVIGATION & PROGRESS LOADING BAR ── */}
       <div className="relative border-t border-purple-100/90 bg-white/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 py-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 py-2.5">
           {/* Left: Clean Slide Index & Indicator Pips */}
           <div className="flex items-center gap-3.5">
             <span className="font-mono text-sm font-semibold text-[#1e1045] tracking-tight">
@@ -362,7 +360,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => go(index - 1)}
-              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70 cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70 cursor-pointer"
               aria-label="Previous slide"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -370,7 +368,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => setPlaying(!playing)}
-              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70 cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70 cursor-pointer"
               aria-label={playing ? 'Pause carousel' : 'Start carousel'}
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -378,7 +376,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => go(index + 1)}
-              className="p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70 cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 text-gray-700 hover:text-[#3a0ca3] hover:border-purple-300 hover:bg-[#EDE9FE] transition-colors shadow-2xs bg-white/70 cursor-pointer"
               aria-label="Next slide"
             >
               <ChevronRight className="h-4 w-4" />
