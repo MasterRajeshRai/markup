@@ -81,10 +81,10 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-[#FAF8FE] border-b border-purple-100/80 overflow-hidden select-none">
-        {/* Soft Ambient Organic Fluid Gradients Matching Reference */}
-        <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-purple-200/50 via-indigo-100/40 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-purple-200/50 via-pink-100/30 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-[#F8F9FE] border-b border-[#3a0ca3]/10 overflow-hidden select-none">
+        {/* Soft Ambient Theme Fluid Gradients (#3a0ca3 & #4cc9f0) */}
+        <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-[#3f37c9]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-[#3a0ca3]/6 via-purple-300/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
 
         <div className="relative max-w-7xl mx-auto">
           <ExecutiveLeadershipShowcase />
