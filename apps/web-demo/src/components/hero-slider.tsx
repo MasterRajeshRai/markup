@@ -235,8 +235,8 @@ export function HeroSlider() {
         <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
       </div>
 
-      {/* ── 1. HERO SECTION CONTAINER (COMPACTED BALANCED HEIGHT) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[29rem] lg:min-h-[32rem] xl:min-h-[34rem] flex items-center py-6 sm:py-7 lg:py-8 xl:py-9">
+      {/* ── 1. HERO SECTION CONTAINER (BALANCED HEIGHT & GENEROUS BREATHING ROOM) ── */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[30rem] lg:min-h-[33rem] xl:min-h-[35rem] flex items-center py-8 sm:py-9 lg:py-11 xl:py-12">
         <div
           key={s.key}
           role="group"
@@ -247,7 +247,7 @@ export function HeroSlider() {
           {/* ── Left Column: Premium Executive Design with Balanced Height & Breathing Room ── */}
           <div className="max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
             {/* Eyebrow: Multi-tier interactive badge with pulsating status indicator */}
-            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/95 backdrop-blur-md text-[#1e1045] border border-purple-200/80 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start mb-2.5 sm:mb-3">
+            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-white/95 backdrop-blur-md text-[#1e1045] border border-purple-200/80 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start mb-3.5 sm:mb-4">
               <span className="flex h-2 w-2 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3f37c9] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3a0ca3]"></span>
@@ -260,8 +260,8 @@ export function HeroSlider() {
             </div>
 
             {/* Headline: Equal-length titles with fixed-height container and generous breathing space */}
-            <div className="hs-item min-h-[4.8rem] sm:min-h-[5.4rem] lg:min-h-[5.8rem] flex items-center mb-3.5 sm:mb-4 lg:mb-4.5">
-              <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] xl:text-[2.5rem] font-semibold tracking-[-0.025em] text-[#1e1045] leading-[1.18] font-display">
+            <div className="hs-item min-h-[4.8rem] sm:min-h-[5.4rem] lg:min-h-[5.8rem] flex items-center mb-4 sm:mb-5 lg:mb-6">
+              <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] xl:text-[2.5rem] font-semibold tracking-[-0.025em] text-[#1e1045] leading-[1.22] font-display">
                 <span>{s.headlineLead}</span>{' '}
                 <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-bold">
                   {s.headlineAccent}
@@ -273,18 +273,18 @@ export function HeroSlider() {
             </div>
 
             {/* Body: Uniform length & stable container height with dedicated breathing space */}
-            <div className="hs-item min-h-[3.6rem] sm:min-h-[4rem] flex items-center mb-3.5 sm:mb-4">
+            <div className="hs-item min-h-[3.6rem] sm:min-h-[4rem] flex items-center mb-4 sm:mb-5 lg:mb-6">
               <p className="text-sm sm:text-[15.5px] text-gray-600 leading-relaxed font-normal">
                 {s.body}
               </p>
             </div>
 
             {/* ── Key Value Highlights: 3 Glassmorphic Credibility Cards with Breathing Margin ── */}
-            <div className="hs-item grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 mb-3.5 sm:mb-4">
+            <div className="hs-item grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-5 sm:mb-6">
               {s.highlights.map((h, i) => (
                 <div
                   key={i}
-                  className="group flex sm:flex-col items-center sm:items-start gap-2 sm:gap-1 p-2 rounded-xl bg-white/85 hover:bg-white border border-purple-100 hover:border-[#3f37c9]/40 transition-all duration-200 shadow-2xs hover:shadow-xs"
+                  className="group flex sm:flex-col items-center sm:items-start gap-2 sm:gap-1 p-2 sm:p-2.5 rounded-xl bg-white/85 hover:bg-white border border-purple-100 hover:border-[#3f37c9]/40 transition-all duration-200 shadow-2xs hover:shadow-xs"
                 >
                   <div className="flex items-center gap-1.5">
                     <span className="p-1 rounded-md bg-[#EDE9FE] text-[#3a0ca3] group-hover:bg-[#3a0ca3] group-hover:text-white transition-colors duration-200">
@@ -301,8 +301,8 @@ export function HeroSlider() {
               ))}
             </div>
 
-            {/* ── Action Bar: Button 1, Button 2 & Rating STRICTLY in ONE SINGLE LINE ── */}
-            <div className="hs-item flex items-center gap-2.5 sm:gap-3.5 flex-nowrap overflow-x-auto no-scrollbar pt-0.5">
+            {/* ── Action Bar: Button 1, Button 2 & Rating with Ample Breathing Space ── */}
+            <div className="hs-item flex items-center gap-2.5 sm:gap-3.5 flex-nowrap overflow-x-auto no-scrollbar pt-2 sm:pt-3">
               <Link
                 href={s.cta.href}
                 className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#3a0ca3]/20 bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
