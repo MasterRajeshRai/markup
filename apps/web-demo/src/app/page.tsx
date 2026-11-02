@@ -13,18 +13,10 @@ import { cmsClient, DEEVARS_FIRM_INFO, FALLBACK_SERVICES } from '@/lib/cms-clien
 import { HeroSlider } from '@/components/hero-slider';
 import { ExecutiveLeadershipShowcase } from '@/components/executive-leadership-showcase';
 import { WhoWeServeShowcase } from '@/components/who-we-serve-showcase';
+import { CoreServicesShowcase } from '@/components/core-services-showcase';
 
 export const dynamic = 'force-dynamic';
 
-/* ─── Service Practice Cards ─── */
-const SERVICES = [
-  { icon: Calculator, title: 'Income Tax & Advisory', desc: 'ITR filing, advance tax, capital gains structuring, and faceless scrutiny representation.', url: '/services/income-tax-advisory', tag: 'Direct Tax', img: '/services/income-tax-advisory.jpg' },
-  { icon: Receipt, title: 'GST Compliance & Filing', desc: 'GSTR-1, GSTR-3B, annual GSTR-9/9C reconciliation, and Input Tax Credit review.', url: '/services/gst-compliance', tag: 'Indirect Tax', img: '/services/gst-compliance.jpg' },
-  { icon: Shield, title: 'Statutory & Tax Audit', desc: 'Statutory audits under Companies Act 2013, Section 44AB tax audits, and CARO 2020 reporting.', url: '/services/audit-assurance', tag: 'Assurance', img: '/services/audit-assurance.jpg' },
-  { icon: Building2, title: 'Company & LLP Incorporation', desc: 'Private Limited, LLP and OPC setup via MCA SPICe+, MOA/AOA drafting, and INC-20A filings.', url: '/services/company-incorporation', tag: 'Corporate', img: '/services/company-incorporation.jpg' },
-  { icon: BookOpen, title: 'Accounting & Bookkeeping', desc: 'Cloud accounting, double-entry ledgers, bank reconciliation, and monthly executive MIS.', url: '/services/accounting-bookkeeping', tag: 'Finance', img: '/services/accounting-bookkeeping.jpg' },
-  { icon: Rocket, title: 'Startup & Virtual CFO Support', desc: 'DPIIT recognition, Section 80-IAC tax holiday, ESOP structuring, and fractional Virtual CFO.', url: '/services/startup-sme-support', tag: 'Advisory', img: '/services/startup-sme-support.jpg' },
-];
 
 const PROCESS_STEPS = [
   { step: '01', icon: UserCheck, title: 'Initial Consultation', desc: 'We assess your specific situation, historical filing status, and regulatory deadlines across taxation or corporate law.' },
@@ -163,76 +155,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6 — CORE SERVICES GRID */}
-      <section className="bg-white py-16 px-4 sm:px-6 border-b border-purple-100">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-[300px_1fr] gap-10 items-start">
-          <div className="space-y-4 lg:sticky lg:top-28">
-            <span className="section-label">Core Disciplines</span>
-            <h2 className="heading-lg font-display">End-to-End CA &amp; Corporate Services</h2>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              Covering statutory audit, direct tax litigation, GST reconciliation, corporate secretarial compliance, and startup governance.
-            </p>
-            <div className="pt-2">
-              <Link href="/services" className="btn-primary w-full justify-center !text-xs !py-3">
-                View All {FALLBACK_SERVICES.length} Services <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            <div className="p-4 rounded-xl bg-[#F8F9FE] border border-purple-100 space-y-1.5">
-              <p className="text-[11px] font-bold text-[#1e1045] uppercase tracking-wide">Have a pending tax notice?</p>
-              <p className="text-[11px] text-gray-600 leading-relaxed">
-                Connect with our partners for immediate review of Income Tax 143(1), 148, or GST ASMT-10 notices.
-              </p>
-              <Link href="/contact" className="text-xs font-bold text-[#3a0ca3] inline-flex items-center gap-1 hover:text-[#3f37c9] hover:underline pt-1">
-                Contact Partner <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
-            {SERVICES.map((svc) => {
-              const Icon = svc.icon;
-              return (
-                <Link
-                  key={svc.url}
-                  href={svc.url}
-                  className="dv-card rounded-2xl overflow-hidden flex flex-col justify-between group hover:-translate-y-1 transition-all"
-                >
-                  <div className="relative aspect-[16/10] w-full bg-purple-50 overflow-hidden">
-                    <Image
-                      src={svc.img}
-                      alt={svc.title}
-                      fill
-                      sizes="(min-width: 1024px) 25vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/95 text-[#1e1045] shadow-sm border border-purple-100">
-                      {svc.tag}
-                    </span>
-                  </div>
-                  <div className="p-5 flex flex-col flex-1 justify-between">
-                    <div>
-                      <div className="flex items-center gap-2 mb-2">
-                        <div className="h-7 w-7 rounded-lg bg-[#EDE9FE] flex items-center justify-center text-[#3a0ca3] shrink-0">
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        <h3 className="font-bold text-sm text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors leading-snug font-display">
-                          {svc.title}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
-                        {svc.desc}
-                      </p>
-                    </div>
-                    <div className="pt-3 mt-3 border-t border-purple-50 flex items-center justify-between text-xs font-bold text-[#3a0ca3] group-hover:text-[#3f37c9]">
-                      <span>Explore Scope</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+      {/* 6 — CORE SERVICES SHOWCASE */}
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] border-b border-[#3a0ca3]/10 overflow-hidden select-none">
+        <CoreServicesShowcase />
       </section>
 
       {/* 7 — WHY DEEVARS (DEEP INDIGO-PURPLE LUXURY STRIP) */}
