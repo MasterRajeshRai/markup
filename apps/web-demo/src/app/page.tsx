@@ -12,6 +12,7 @@ import {
 import { cmsClient, DEEVARS_FIRM_INFO, FALLBACK_SERVICES } from '@/lib/cms-client';
 import { HeroSlider } from '@/components/hero-slider';
 import { ExecutiveLeadershipShowcase } from '@/components/executive-leadership-showcase';
+import { WhoWeServeShowcase } from '@/components/who-we-serve-showcase';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,29 +39,6 @@ const WHY_DEEVARS = [
   { icon: Users, title: 'Direct Partner Contact', desc: 'Accessible consultations with experienced partners—CA Deepesh Varshney and CS Kavita Parmar.' },
 ];
 
-const CLIENT_PROFILES = [
-  {
-    title: 'Individual Taxpayers & Salaried Executives',
-    subtitle: 'ITR-1 / ITR-2, Capital Gains, Foreign Assets & Scrutiny',
-    desc: 'Navigating Old vs. New tax regimes, claiming eligible exemptions, verifying AIS/TIS mismatches, and filing verified returns smoothly.',
-    image: '/images/taxpayer.jpg',
-    badge: 'Direct Tax',
-  },
-  {
-    title: 'Proprietorships, Retailers & Traders',
-    subtitle: 'GST Compliance, Presumptive Taxation & Bookkeeping',
-    desc: 'Regular monthly GSTR-1/3B filings, Section 44AD/44ADA presumptive income analysis, and continuous tax guidance for peace of mind.',
-    image: '/images/business-owner.jpg',
-    badge: 'GST & Business',
-  },
-  {
-    title: 'Startups, SMEs & Corporate Entities',
-    subtitle: 'Incorporation, Statutory Audits, ROC & Virtual CFO',
-    desc: 'End-to-end support from SPICe+ MCA incorporation to monthly bookkeeping, TDS returns, Board governance, and statutory audit representation.',
-    image: '/images/consultation.jpg',
-    badge: 'Corporate Law',
-  },
-];
 
 /* ─── HomePage ─── */
 export default async function HomePage() {
@@ -92,62 +70,8 @@ export default async function HomePage() {
       </section>
 
       {/* 3 — WHO WE SERVE */}
-      <section className="py-16 px-4 sm:px-6 bg-[#F8F9FE]">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="section-label">Who We Serve</span>
-            <h2 className="heading-lg mt-1 font-display">Tailored Compliance for Every Stage of Business</h2>
-            <p className="text-gray-600 text-xs sm:text-sm mt-2 leading-relaxed">
-              Whether you are an individual taxpayer, a retail trader, or a corporation managing board governance—we deliver specialized solutions.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {CLIENT_PROFILES.map((profile, idx) => (
-              <div
-                key={idx}
-                className="dv-card rounded-2xl overflow-hidden group flex flex-col h-full hover:shadow-xl transition-all duration-300"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-purple-50">
-                  <Image
-                    src={profile.image}
-                    alt={profile.title}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
-                  <span className="absolute top-4 left-4 green-badge glass-pill shimmer-badge shadow-sm">
-                    {profile.badge}
-                  </span>
-                </div>
-
-                <div className="p-6 flex flex-col flex-1 justify-between space-y-3">
-                  <div>
-                    <h3 className="font-bold text-base text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors leading-snug font-display">
-                      {profile.title}
-                    </h3>
-                    <p className="text-xs font-bold text-[#3f37c9] mt-1">
-                      {profile.subtitle}
-                    </p>
-                    <p className="text-xs text-gray-600 leading-relaxed mt-2.5">
-                      {profile.desc}
-                    </p>
-                  </div>
-                  <div className="pt-3 border-t border-purple-50 flex items-center justify-between">
-                    <Link
-                      href="/contact"
-                      className="text-xs font-bold text-[#3a0ca3] flex items-center gap-1.5 transition-colors hover:text-[#3f37c9] hover:underline"
-                    >
-                      <span>Schedule Consultation</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section className="relative py-14 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] border-b border-[#3a0ca3]/10 overflow-hidden select-none">
+        <WhoWeServeShowcase />
       </section>
 
       {/* 4 — OUR APPROACH */}
