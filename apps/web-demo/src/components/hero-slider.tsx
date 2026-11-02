@@ -2,12 +2,24 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   ArrowRight, ChevronLeft, ChevronRight, Pause, Play,
   Calculator, Receipt, Shield, Building2, Rocket, Landmark,
   ShieldCheck, Award, Sparkles, Star, CheckCircle2, FileCheck2, TrendingUp
 } from 'lucide-react';
-import { InteractiveParticleGlobe } from './interactive-particle-globe';
+
+const InteractiveParticleGlobe = dynamic(
+  () => import('./interactive-particle-globe').then((mod) => mod.InteractiveParticleGlobe),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full max-w-[580px] aspect-[640/540] flex items-center justify-center animate-pulse">
+        <div className="w-64 h-64 rounded-full border border-purple-200/40 bg-purple-50/20" />
+      </div>
+    ),
+  }
+);
 
 interface HighlightItem {
   icon: React.ElementType;

@@ -156,6 +156,7 @@ const GLOBE_CX = 320;
 const GLOBE_CY = 270;
 const GLOBE_R = 225;
 const TILT_RAD = (-18 * Math.PI) / 180; // axial tilt
+const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export function InteractiveParticleGlobe() {
   const [rotation, setRotation] = useState(0);
@@ -200,10 +201,10 @@ export function InteractiveParticleGlobe() {
       const z = y0 * Math.sin(TILT_RAD) + z0 * Math.cos(TILT_RAD);
 
       const depthScale = (z + GLOBE_R * 1.6) / (GLOBE_R * 2.6);
-      const screenX = GLOBE_CX + x * (0.86 + 0.14 * depthScale);
-      const screenY = GLOBE_CY + y * (0.86 + 0.14 * depthScale);
+      const screenX = r2(GLOBE_CX + x * (0.86 + 0.14 * depthScale));
+      const screenY = r2(GLOBE_CY + y * (0.86 + 0.14 * depthScale));
       const isFront = z > -GLOBE_R * 0.25;
-      const opacity = Math.max(0.12, Math.min(0.85, (z + GLOBE_R) / (2 * GLOBE_R)));
+      const opacity = r2(Math.max(0.12, Math.min(0.85, (z + GLOBE_R) / (2 * GLOBE_R))));
 
       return {
         ...particle,
@@ -230,10 +231,10 @@ export function InteractiveParticleGlobe() {
       const z = y0 * Math.sin(TILT_RAD) + z0 * Math.cos(TILT_RAD);
 
       const depthScale = (z + GLOBE_R * 1.6) / (GLOBE_R * 2.6);
-      const screenX = GLOBE_CX + x * (0.86 + 0.14 * depthScale);
-      const screenY = GLOBE_CY + y * (0.86 + 0.14 * depthScale);
+      const screenX = r2(GLOBE_CX + x * (0.86 + 0.14 * depthScale));
+      const screenY = r2(GLOBE_CY + y * (0.86 + 0.14 * depthScale));
       const isFront = z > -GLOBE_R * 0.25;
-      const opacity = Math.max(0.2, Math.min(1, (z + GLOBE_R) / (2 * GLOBE_R)));
+      const opacity = r2(Math.max(0.2, Math.min(1, (z + GLOBE_R) / (2 * GLOBE_R))));
 
       return {
         ...particle,
@@ -299,6 +300,7 @@ export function InteractiveParticleGlobe() {
           className="w-full h-full overflow-visible"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          suppressHydrationWarning
         >
           <defs>
             {/* Ambient Atmosphere Glow */}
@@ -423,7 +425,7 @@ export function InteractiveParticleGlobe() {
           {/* ── Rotating Longitude Meridians ── */}
           {[0, 30, 60, 90, 120, 150].map((angleDeg) => {
             const rad = (angleDeg * Math.PI) / 180 + rotation;
-            const rx = Math.abs(GLOBE_R * Math.cos(rad));
+            const rx = r2(Math.abs(GLOBE_R * Math.cos(rad)));
             const isFlipped = Math.cos(rad) < 0;
             return (
               <ellipse
@@ -449,7 +451,7 @@ export function InteractiveParticleGlobe() {
               cy={dp.screenY}
               r={dp.size}
               fill={dp.isFront ? '#3f37c9' : '#3a0ca3'}
-              fillOpacity={dp.opacity * (dp.isFront ? 0.7 : 0.28)}
+              fillOpacity={r2(dp.opacity * (dp.isFront ? 0.7 : 0.28))}
             />
           ))}
 
