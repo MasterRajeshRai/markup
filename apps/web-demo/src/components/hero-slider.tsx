@@ -235,8 +235,8 @@ export function HeroSlider() {
         <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
       </div>
 
-      {/* ── 1. HERO SECTION CONTAINER (BALANCED HEIGHT & GENEROUS BREATHING ROOM) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[30rem] lg:min-h-[33rem] xl:min-h-[35rem] flex items-center py-8 sm:py-9 lg:py-11 xl:py-12">
+      {/* ── 1. HERO SECTION CONTAINER (REDUCED TOP PADDING TO MATCH BOTTOM) ── */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[25rem] lg:min-h-[27rem] flex items-center pt-3 sm:pt-4 lg:pt-5 pb-5 sm:pb-6 lg:pb-7">
         <div
           key={s.key}
           role="group"
