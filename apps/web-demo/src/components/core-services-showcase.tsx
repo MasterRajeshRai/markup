@@ -1,188 +1,351 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
   Calculator, Receipt, Shield, Building2, BookOpen, Rocket,
-  ArrowRight, ArrowUpRight, CheckCircle2, AlertCircle, Phone,
-  Sparkles, Layers, ShieldAlert, Award
+  ArrowRight, ArrowUpRight, CheckCircle2, Phone, Sparkles,
+  Layers, ShieldAlert, Award, Clock, FileCheck, LayoutGrid,
+  SlidersHorizontal, ChevronRight, UserCheck, Scale, Check
 } from 'lucide-react';
 
-interface ServiceCardItem {
+interface ServiceItem {
+  id: string;
   tag: string;
+  category: 'tax' | 'assurance' | 'corporate';
   title: string;
   desc: string;
   url: string;
   img: string;
   icon: React.ElementType;
-  scopePills: string[];
+  statutoryAct: string;
+  partnerInCharge: {
+    name: string;
+    role: string;
+    credential: string;
+  };
+  turnaround: string;
+  scopeHighlights: string[];
+  statutoryDeliverables: string[];
+  keyForms: string[];
 }
 
-const CORE_SERVICES: ServiceCardItem[] = [
+const SERVICES_DATA: ServiceItem[] = [
   {
+    id: 'income-tax-advisory',
     tag: 'Direct Tax',
+    category: 'tax',
     title: 'Income Tax & Advisory',
-    desc: 'ITR filing, advance tax, capital gains structuring, and faceless scrutiny representation.',
+    desc: 'ITR filing, advance tax computation, capital gains structuring, and faceless scrutiny representation.',
     url: '/services/income-tax-advisory',
     img: '/services/income-tax-advisory.jpg',
     icon: Calculator,
-    scopePills: [
-      'ITR-1 / 2 / 3 / 7',
-      'Capital Gains Structuring',
-      'Sec 148 Scrutiny Defense',
-      '26AS & AIS Match',
+    statutoryAct: 'Income Tax Act, 1961 • CBDT Guidelines',
+    partnerInCharge: {
+      name: 'CA Deepesh Varshney',
+      role: 'Principal Partner',
+      credential: 'FCA, DISA (ICAI)',
+    },
+    turnaround: '24-48 Hours Turnaround',
+    scopeHighlights: [
+      'ITR-1 / ITR-2 / ITR-3 & Corporate ITR-6',
+      'Old vs. New Tax Regime Mathematical Comparison',
+      'AIS, TIS & 26AS Ledger Reconciliation',
+      'Capital Gains Structuring (Real Estate & Shares)',
     ],
+    statutoryDeliverables: [
+      'Computation of Total Income & Tax Liability',
+      'Verified ITR-V Department Acknowledgement',
+      'Advance Tax Challans & Quarterly Schedules',
+      'Written Submissions for Faceless Scrutiny',
+    ],
+    keyForms: ['ITR 1-6', 'Sec 143(1)', 'Sec 148', 'Form 10-IEA'],
   },
   {
+    id: 'gst-compliance',
     tag: 'Indirect Tax',
+    category: 'tax',
     title: 'GST Compliance & Filing',
-    desc: 'GSTR-1, GSTR-3B, annual GSTR-9/9C reconciliation, and Input Tax Credit review.',
+    desc: 'GSTR-1, GSTR-3B, annual GSTR-9/9C reconciliation, and Input Tax Credit protection.',
     url: '/services/gst-compliance',
     img: '/services/gst-compliance.jpg',
     icon: Receipt,
-    scopePills: [
-      'Monthly GSTR-1 & 3B',
-      'GSTR-9/9C Annual Audit',
-      'Rule 37A ITC Protection',
-      'ASMT-10 Notice Defense',
+    statutoryAct: 'CGST / SGST / IGST Acts, 2017',
+    partnerInCharge: {
+      name: 'CA Deepesh Varshney',
+      role: 'Taxation Partner',
+      credential: 'FCA, DISA (ICAI)',
+    },
+    turnaround: 'Monthly & Annual Schedules',
+    scopeHighlights: [
+      'Monthly / Quarterly GSTR-1 & 3B Verified Submissions',
+      'Continuous GSTR-2B vs. Books ITC Matching',
+      'Annual GSTR-9 Return & GSTR-9C Reconciliation Statement',
+      'Rule 37A ITC Reversal & Re-crediting Audits',
     ],
+    statutoryDeliverables: [
+      'GSTR-1 & 3B Monthly Portal Receipts',
+      'Purchase Ledger Reconciliation Sheet',
+      'Form ASMT-10 Reply Dockets & Legal Submissions',
+      'Annual ITC Optimization & Audit Certification',
+    ],
+    keyForms: ['GSTR-1', 'GSTR-3B', 'GSTR-9/9C', 'ASMT-10'],
   },
   {
+    id: 'audit-assurance',
     tag: 'Assurance',
+    category: 'assurance',
     title: 'Statutory & Tax Audit',
     desc: 'Statutory audits under Companies Act 2013, Section 44AB tax audits, and CARO 2020 reporting.',
     url: '/services/audit-assurance',
     img: '/services/audit-assurance.jpg',
     icon: Shield,
-    scopePills: [
-      'Companies Act 2013',
-      'Tax Audit (Sec 44AB)',
-      'CARO 2020 Compliance',
-      'Internal Financial Controls',
+    statutoryAct: 'Companies Act, 2013 • Sec 44AB ITA 1961',
+    partnerInCharge: {
+      name: 'CA Deepesh Varshney',
+      role: 'Lead Audit Partner',
+      credential: 'FCA, DISA (ICAI)',
+    },
+    turnaround: 'Statutory Timeline Governance',
+    scopeHighlights: [
+      'Company Statutory Audit under Section 139–143',
+      'CARO 2020 Order Compliance & Verification',
+      'Section 44AB Tax Audit for Businesses & Professionals',
+      'Internal Financial Controls (IFC) Testing',
     ],
+    statutoryDeliverables: [
+      'Independent Auditor’s Report with True & Fair View',
+      'Form 3CA/3CB & Form 3CD Tax Audit Reports',
+      'UDIN-Generated ICAI Regulatory Filing Pack',
+      'Management Representation Letter & Observations',
+    ],
+    keyForms: ['Form 3CD', 'CARO 2020', 'Sec 44AB', 'UDIN Stamp'],
   },
   {
+    id: 'company-incorporation',
     tag: 'Corporate',
+    category: 'corporate',
     title: 'Company & LLP Incorporation',
     desc: 'Private Limited, LLP and OPC setup via MCA SPICe+, MOA/AOA drafting, and INC-20A filings.',
     url: '/services/company-incorporation',
     img: '/services/company-incorporation.jpg',
     icon: Building2,
-    scopePills: [
-      'SPICe+ MCA Setup',
-      'MOA & AOA Drafting',
-      'INC-20A Commencement',
-      'DIN & DSC Registration',
+    statutoryAct: 'Ministry of Corporate Affairs (MCA)',
+    partnerInCharge: {
+      name: 'CS Kavita Parmar',
+      role: 'Corporate Legal Partner',
+      credential: 'FCS, B.Com (ICSI)',
+    },
+    turnaround: '5–7 Working Days Fast-Track',
+    scopeHighlights: [
+      'MCA RUN Name Reservation & SPICe+ Part A/B',
+      'Director Identification Number (DIN) & Class 3 DSC',
+      'Custom MOA & AOA Object Clause Drafting',
+      'Form INC-20A Commencement of Business Mandate',
     ],
+    statutoryDeliverables: [
+      'Certificate of Incorporation (COI) with CIN',
+      'Company PAN, TAN & EPFO/ESIC Registrations',
+      'MCA Certified e-MOA & e-AOA Documents',
+      'Corporate Kit & Bank Account Opening Resolution',
+    ],
+    keyForms: ['SPICe+', 'RUN Form', 'INC-20A', 'e-MOA/AOA'],
   },
   {
+    id: 'accounting-bookkeeping',
     tag: 'Finance',
+    category: 'corporate',
     title: 'Accounting & Bookkeeping',
     desc: 'Cloud accounting, double-entry ledgers, bank reconciliation, and monthly executive MIS.',
     url: '/services/accounting-bookkeeping',
     img: '/services/accounting-bookkeeping.jpg',
     icon: BookOpen,
-    scopePills: [
-      'Cloud Accounting',
-      'Double-Entry Ledgers',
-      'Monthly Executive MIS',
-      'Bank & Vendor Reconcile',
+    statutoryAct: 'Indian Accounting Standards (Ind AS) / AS',
+    partnerInCharge: {
+      name: 'CA Deepesh Varshney',
+      role: 'Assurance Partner',
+      credential: 'FCA, DISA (ICAI)',
+    },
+    turnaround: 'Monthly & Real-Time Sync',
+    scopeHighlights: [
+      'Zoho Books, QuickBooks & Tally Prime Cloud Migration',
+      'Strict Double-Entry Ledger Posting & Journal Audits',
+      'Monthly Bank & Payment Gateway Reconciliations',
+      'Accounts Payable & Receivable Aging Governance',
     ],
+    statutoryDeliverables: [
+      'Monthly Balance Sheet, P&L & Cash Flow Statements',
+      'Executive MIS Dashboard & KPI Reports',
+      'Year-End Trial Balance & Audit-Ready Books',
+      'Vendor & Customer Reconciliation Statements',
+    ],
+    keyForms: ['Trial Balance', 'MIS Dashboard', 'P&L Statement', 'Ledger Audit'],
   },
   {
+    id: 'startup-sme-support',
     tag: 'Advisory',
+    category: 'corporate',
     title: 'Startup & Virtual CFO Support',
     desc: 'DPIIT recognition, Section 80-IAC tax holiday, ESOP structuring, and fractional Virtual CFO.',
     url: '/services/startup-sme-support',
     img: '/services/startup-sme-support.jpg',
     icon: Rocket,
-    scopePills: [
-      'DPIIT Recognition',
-      '80-IAC Tax Holiday',
-      'Virtual CFO Advisory',
-      'ESOP & Valuation Advisory',
+    statutoryAct: 'Startup India Initiative • DPIIT Framework',
+    partnerInCharge: {
+      name: 'CA Deepesh Varshney & CS Kavita Parmar',
+      role: 'Strategic Advisory Partners',
+      credential: 'FCA + FCS Institutional Practice',
+    },
+    turnaround: 'Dedicated Fractional Retainer',
+    scopeHighlights: [
+      'DPIIT Startup Recognition & Angel Tax Exemption',
+      'Section 80-IAC 3-Year 100% Tax Holiday Submissions',
+      'ESOP Scheme Drafting & Cap-Table Structuring',
+      'Fractional Virtual CFO & Investor Pitch Modeling',
     ],
+    statutoryDeliverables: [
+      'DPIIT Certificate of Recognition',
+      'Section 80-IAC Eligibility Docket',
+      'Formal ESOP Policy & Grant Letters',
+      'Board MIS, Runway Tracking & Valuation Opinions',
+    ],
+    keyForms: ['DPIIT Reg', 'Sec 80-IAC', 'ESOP Scheme', 'Valuation Cert'],
   },
 ];
 
+type CategoryFilter = 'all' | 'tax' | 'assurance' | 'corporate';
+
 export function CoreServicesShowcase() {
+  const [selectedServiceId, setSelectedServiceId] = useState<string>('income-tax-advisory');
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
+  const [viewMode, setViewMode] = useState<'cockpit' | 'matrix'>('cockpit');
+
+  const filteredServices = SERVICES_DATA.filter((svc) => {
+    if (activeCategory === 'all') return true;
+    return svc.category === activeCategory;
+  });
+
+  const activeService =
+    SERVICES_DATA.find((s) => s.id === selectedServiceId) || SERVICES_DATA[0];
+
+  const ActiveIcon = activeService.icon;
+
   return (
-    <div className="relative w-full max-w-7xl mx-auto space-y-9 sm:space-y-11 select-none">
-      {/* ── Ambient Background Glows ── */}
+    <div className="relative w-full max-w-7xl mx-auto space-y-7 sm:space-y-9 select-none">
+      {/* ── Ambient Theme Gradients ── */}
       <div
-        className="absolute -top-24 left-10 w-96 h-96 rounded-full bg-gradient-to-br from-[#3f37c9]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none"
+        className="absolute -top-20 left-1/4 w-[42rem] h-[42rem] rounded-full bg-gradient-to-br from-[#3f37c9]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none"
         aria-hidden="true"
       />
       <div
-        className="absolute -bottom-24 right-10 w-96 h-96 rounded-full bg-gradient-to-tr from-[#3a0ca3]/8 via-[#EDE9FE]/40 to-transparent blur-3xl pointer-events-none"
+        className="absolute -bottom-20 right-10 w-[38rem] h-[38rem] rounded-full bg-gradient-to-tr from-[#3a0ca3]/8 via-purple-300/10 to-transparent blur-3xl pointer-events-none"
         aria-hidden="true"
       />
 
-      {/* ── 1. SECTION HEADER (THEME BRAND ALIGNMENT) ── */}
-      <div className="relative text-center max-w-3xl mx-auto space-y-2.5 z-10">
-        <div className="flex items-center justify-center gap-3 sm:gap-4">
-          <span className="h-[1.5px] w-12 sm:w-20 bg-gradient-to-r from-transparent via-[#3f37c9]/30 to-[#3f37c9]/50" />
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] shadow-xs border border-[#3f37c9]/20 transition-all duration-300 hover:border-[#3f37c9]/40">
+      {/* ── 1. INNOVATIVE SECTION HEADER & CONTROLS ── */}
+      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#3a0ca3]/10 pb-6">
+        <div className="space-y-2.5 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20 text-[10.5px] font-bold tracking-wider uppercase">
             <Layers className="h-3.5 w-3.5 text-[#3a0ca3]" />
-            <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wider uppercase">
-              PRACTICE SCOPE • FULL-SPECTRUM ADVISORY
-            </span>
+            <span>INSTITUTIONAL CA PRACTICE • 9 SPECIALIZED SERVICES</span>
           </div>
-          <span className="h-[1.5px] w-12 sm:w-20 bg-gradient-to-l from-transparent via-[#3f37c9]/30 to-[#3f37c9]/50" />
+
+          <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-tight text-[#1e1045] font-display leading-[1.2]">
+            End-to-End CA &amp; Corporate Services{' '}
+            <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-extrabold block sm:inline">
+              Engineered for Compliance.
+            </span>
+          </h2>
+
+          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-normal">
+            Covering statutory audit, direct tax litigation, GST reconciliation, corporate secretarial compliance, and startup governance under senior partner stewardship.
+          </p>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight leading-[1.18] font-display text-[#1e1045]">
-          End-to-End CA &amp; Corporate Services{' '}
-          <span className="block bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-extrabold">
-            Built for Regulatory Precision.
-          </span>
-        </h2>
+        {/* View Switcher & All Services CTA */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {/* Cockpit / Matrix Mode Switcher */}
+          <div className="inline-flex items-center p-1 rounded-xl bg-purple-50 border border-purple-200/80 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setViewMode('cockpit')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                viewMode === 'cockpit'
+                  ? 'bg-white text-[#3a0ca3] shadow-xs'
+                  : 'text-gray-500 hover:text-[#1e1045]'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Interactive Cockpit</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('matrix')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                viewMode === 'matrix'
+                  ? 'bg-white text-[#3a0ca3] shadow-xs'
+                  : 'text-gray-500 hover:text-[#1e1045]'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              <span>Matrix View</span>
+            </button>
+          </div>
 
-        <p className="text-gray-600 text-xs sm:text-[13.5px] max-w-2xl mx-auto leading-relaxed font-normal">
-          Covering statutory audit, direct tax litigation, GST reconciliation, corporate secretarial compliance, and startup governance under direct partner stewardship.
-        </p>
-
-        <div className="w-12 h-1 bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] rounded-full mx-auto mt-2 shadow-xs" />
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs font-bold transition-all shadow-sm hover:shadow hover:-translate-y-0.5"
+          >
+            <span>View All 9 Services</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
-      {/* ── 2. HIGH-PRIORITY NOTICE DEFENSE CALLOUT BANNER ── */}
-      <div className="relative rounded-2xl bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#3a0ca3] text-white p-5 sm:p-6 shadow-xl border border-purple-900/40 z-10 overflow-hidden">
-        {/* Shimmer light effect */}
-        <div className="absolute top-0 right-0 w-80 h-full bg-gradient-to-l from-[#4cc9f0]/10 via-[#3f37c9]/10 to-transparent pointer-events-none" />
+      {/* ── 2. LIVE STATUTORY NOTICE DEFENSE RADAR (HIGH-IMPACT EMERGENCY CONSOLE) ── */}
+      <div className="relative z-10 rounded-2xl bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#3a0ca3] text-white p-4 sm:p-5 shadow-lg border border-purple-900/40 overflow-hidden">
+        {/* Shimmer backdrop effect */}
+        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#4cc9f0]/15 via-[#3f37c9]/10 to-transparent pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="h-11 w-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
+            <div className="relative h-11 w-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
               <ShieldAlert className="h-5 w-5" />
+              <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-amber-400 animate-ping" />
+              <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-amber-400" />
             </div>
+
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
-                <h3 className="text-sm sm:text-base font-bold text-white font-display">
-                  Have a pending tax or GST notice?
-                </h3>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
-                  Urgent Notice Review
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-400/30">
+                  Statutory Notice Review Desk
+                </span>
+                <span className="text-white/60 text-xs hidden sm:inline">•</span>
+                <span className="text-purple-200 text-xs font-semibold">
+                  24-Hour Scrutiny Turnaround SLA
                 </span>
               </div>
-              <p className="text-xs sm:text-[13px] text-purple-200 leading-relaxed max-w-2xl">
-                Connect with our senior partners for immediate statutory review of Income Tax Section 143(1), 148, or GST ASMT-10 notices before statutory timelines lapse.
+              <h3 className="text-sm sm:text-base font-bold text-white font-display">
+                Have a pending Income Tax or GST notice from the department?
+              </h3>
+              <p className="text-xs text-purple-200/90 leading-relaxed max-w-3xl">
+                Connect directly with our partners for immediate review of Income Tax Section 143(1) intimations, Section 148 reopening notices, or GST ASMT-10 discrepancy intimations before statutory response windows lapse.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-stretch sm:self-auto justify-end">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0 justify-start lg:justify-end pt-1 lg:pt-0">
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#1e1045] text-xs font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#1e1045] text-xs font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
             >
               <span>Contact Partner</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <a
               href="tel:+919582537692"
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition-all"
             >
               <Phone className="h-3.5 w-3.5 text-emerald-400" />
               <span className="hidden sm:inline">+91 95825 37692</span>
@@ -192,93 +355,398 @@ export function CoreServicesShowcase() {
         </div>
       </div>
 
-      {/* ── 3. SIX CORE SERVICES GRID (PREMIUM EXECUTIVE CARDS) ── */}
-      <div className="relative grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 items-stretch z-10">
-        {CORE_SERVICES.map((svc) => {
-          const Icon = svc.icon;
-          return (
-            <Link
-              key={svc.url}
-              href={svc.url}
-              className="group relative rounded-[2rem] bg-white border border-[#3a0ca3]/10 hover:border-[#3f37c9]/45 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_24px_55px_rgba(58,12,163,0.14)] hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden"
-            >
-              {/* Top ambient highlight line with cyan shimmer on hover */}
-              <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#3f37c9]/25 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500 z-20" />
+      {/* ── 3. FILTER PILLS (TAXATION / ASSURANCE / CORPORATE) ── */}
+      <div className="flex flex-wrap items-center gap-2 z-10 relative">
+        <span className="text-xs font-bold text-gray-500 mr-1 hidden sm:inline">Filter Discipline:</span>
+        {[
+          { key: 'all', label: 'All Practices (6)' },
+          { key: 'tax', label: 'Taxation & Litigations (2)' },
+          { key: 'assurance', label: 'Audit & Assurance (1)' },
+          { key: 'corporate', label: 'Corporate, Finance & Startups (3)' },
+        ].map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() => {
+              setActiveCategory(item.key as CategoryFilter);
+              // if active service is filtered out, select first available
+              const nextFiltered = SERVICES_DATA.filter((s) =>
+                item.key === 'all' ? true : s.category === item.key
+              );
+              if (nextFiltered.length > 0 && !nextFiltered.some((s) => s.id === selectedServiceId)) {
+                setSelectedServiceId(nextFiltered[0].id);
+              }
+            }}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              activeCategory === item.key
+                ? 'bg-[#3a0ca3] text-white shadow-xs'
+                : 'bg-white text-gray-600 hover:text-[#3a0ca3] border border-purple-100 hover:border-purple-300'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
 
-              {/* Card Image Banner with Vignette Overlay */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-purple-50">
-                <Image
-                  src={svc.img}
-                  alt={svc.title}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, 50vw"
-                  className="object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                />
+      {/* ── 4A. INTERACTIVE COCKPIT VIEW (DEFAULT HIGH-TECH SPLIT INTERACTION) ── */}
+      {viewMode === 'cockpit' && (
+        <div className="relative z-10 space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 items-stretch">
+          {/* Mobile Horizontal Selector (< lg) */}
+          <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none snap-x">
+            {filteredServices.map((svc, idx) => {
+              const Icon = svc.icon;
+              const isSelected = svc.id === activeService.id;
+              return (
+                <button
+                  key={svc.id}
+                  type="button"
+                  onClick={() => setSelectedServiceId(svc.id)}
+                  className={`snap-start shrink-0 inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition-all ${
+                    isSelected
+                      ? 'bg-white border-[#3f37c9] shadow-md ring-2 ring-[#3f37c9]/20'
+                      : 'bg-white/80 border-purple-100 text-gray-700'
+                  }`}
+                >
+                  <div
+                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      isSelected
+                        ? 'bg-gradient-to-tr from-[#3a0ca3] to-[#3f37c9] text-white'
+                        : 'bg-purple-100/70 text-[#3a0ca3]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </div>
+                  <div>
+                    <span className="text-[9px] font-bold text-[#3f37c9] uppercase tracking-wider block">
+                      0{idx + 1} • {svc.tag}
+                    </span>
+                    <span
+                      className={`text-xs font-bold whitespace-nowrap ${
+                        isSelected ? 'text-[#3a0ca3]' : 'text-[#1e1045]'
+                      }`}
+                    >
+                      {svc.title}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045]/85 via-[#1e1045]/30 to-transparent" />
+          {/* Desktop Left Service Selector Rail (5 Cols) */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col gap-2.5">
+            {filteredServices.map((svc, idx) => {
+              const Icon = svc.icon;
+              const isSelected = svc.id === activeService.id;
 
-                {/* Category Pill on Top-Left */}
-                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#3a0ca3] font-bold text-[10.5px] uppercase tracking-wider shadow-sm border border-purple-200/60 z-10">
-                  <Icon className="h-3 w-3 text-[#3a0ca3]" />
-                  <span>{svc.tag}</span>
+              return (
+                <div
+                  key={svc.id}
+                  onClick={() => setSelectedServiceId(svc.id)}
+                  onMouseEnter={() => setSelectedServiceId(svc.id)}
+                  className={`group relative cursor-pointer rounded-2xl p-4 transition-all duration-300 border text-left ${
+                    isSelected
+                      ? 'bg-white border-[#3f37c9] shadow-[0_10px_30px_rgba(58,12,163,0.12)] -translate-y-0.5 ring-2 ring-[#3f37c9]/20'
+                      : 'bg-white/80 hover:bg-white border-purple-100/80 hover:border-[#3f37c9]/40 shadow-xs'
+                  }`}
+                >
+                  {/* Left accent bar when active */}
+                  {isSelected && (
+                    <div className="absolute left-0 top-3 bottom-3 w-1.5 bg-gradient-to-b from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] rounded-r-full" />
+                  )}
+
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                          isSelected
+                            ? 'bg-gradient-to-tr from-[#3a0ca3] to-[#3f37c9] text-white shadow-sm'
+                            : 'bg-[#EDE9FE] text-[#3a0ca3] group-hover:bg-[#3a0ca3] group-hover:text-white'
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-bold text-[#3f37c9] uppercase tracking-wider">
+                            {svc.tag}
+                          </span>
+                          <span className="text-gray-300 text-xs">•</span>
+                          <span className="text-[10px] text-gray-500 font-mono">
+                            0{idx + 1}
+                          </span>
+                        </div>
+                        <h4
+                          className={`font-bold text-sm sm:text-[15px] truncate transition-colors ${
+                            isSelected ? 'text-[#3a0ca3]' : 'text-[#1e1045] group-hover:text-[#3a0ca3]'
+                          }`}
+                        >
+                          {svc.title}
+                        </h4>
+                      </div>
+                    </div>
+
+                    <ChevronRight
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                        isSelected
+                          ? 'text-[#3f37c9] translate-x-1'
+                          : 'text-gray-400 group-hover:text-[#3a0ca3] group-hover:translate-x-0.5'
+                      }`}
+                    />
+                  </div>
+
+                  {/* Micro Deliverable Pills */}
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 pl-12">
+                    {svc.keyForms.slice(0, 3).map((form, fIdx) => (
+                      <span
+                        key={fIdx}
+                        className={`text-[10px] px-2 py-0.5 rounded-md font-medium font-mono ${
+                          isSelected
+                            ? 'bg-purple-100/70 text-[#3a0ca3] font-semibold'
+                            : 'bg-gray-100 text-gray-600'
+                        }`}
+                      >
+                        {form}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Right Live Stage Cockpit (7 Cols) */}
+          <div className="lg:col-span-7 rounded-3xl bg-white border border-[#3a0ca3]/15 shadow-[0_16px_45px_rgba(58,12,163,0.08)] overflow-hidden flex flex-col justify-between">
+            {/* Stage Visual Banner */}
+            <div className="relative aspect-[21/9] sm:aspect-[24/9] w-full overflow-hidden bg-purple-900">
+              <Image
+                src={activeService.img}
+                alt={activeService.title}
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/60 to-transparent" />
+
+              {/* Floating Regulatory Act Tag */}
+              <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#1e1045] text-[11px] font-bold shadow-sm border border-purple-200/80">
+                <Scale className="h-3.5 w-3.5 text-[#3a0ca3]" />
+                <span>{activeService.statutoryAct}</span>
+              </div>
+
+              {/* Turnaround Badge */}
+              <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/90 text-white text-[10.5px] font-bold shadow-sm">
+                <Clock className="h-3 w-3" />
+                <span>{activeService.turnaround}</span>
+              </div>
+
+              {/* Overlaid Title & Category at bottom of image */}
+              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                <div>
+                  <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block mb-0.5">
+                    {activeService.tag} PRACTICE
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-white font-display">
+                    {activeService.title}
+                  </h3>
+                </div>
+                <div className="h-11 w-11 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md shrink-0">
+                  <ActiveIcon className="h-6 w-6" />
+                </div>
+              </div>
+            </div>
+
+            {/* Stage Body */}
+            <div className="p-6 sm:p-7 space-y-6 flex-1 flex flex-col justify-between">
+              <div className="space-y-5">
+                {/* Description */}
+                <p className="text-xs sm:text-[13.5px] text-gray-700 leading-relaxed font-normal">
+                  {activeService.desc}
+                </p>
+
+                {/* Scope Breakdown (2 Columns) */}
+                <div className="grid sm:grid-cols-2 gap-4 pt-1">
+                  {/* Left Column: Scope Highlights */}
+                  <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#F8F9FE] border border-purple-100/80">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#1e1045] uppercase tracking-wider">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9]" />
+                      <span>Engagement Scope</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {activeService.scopeHighlights.map((hl, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-gray-700 leading-snug">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#3f37c9] mt-1.5 shrink-0" />
+                          <span>{hl}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Right Column: Statutory Deliverables */}
+                  <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#F8F9FE] border border-purple-100/80">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#1e1045] uppercase tracking-wider">
+                      <FileCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>Statutory Deliverables</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {activeService.statutoryDeliverables.map((deliv, idx) => (
+                        <li key={idx} className="flex items-start gap-2 text-xs text-gray-700 leading-snug">
+                          <Check className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                          <span>{deliv}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
 
-                {/* Floating Overlapping Icon Badge */}
-                <div className="absolute -bottom-3.5 right-5 h-10 w-10 rounded-xl bg-gradient-to-tr from-[#3a0ca3] to-[#3f37c9] group-hover:from-[#31098e] group-hover:to-[#4361ee] text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110 z-10">
-                  <Icon className="h-5 w-5" />
+                {/* Partner Lead Attribution */}
+                <div className="flex items-center justify-between p-3 rounded-xl bg-purple-50/70 border border-purple-100 text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-8 w-8 rounded-full bg-[#EDE9FE] text-[#3a0ca3] flex items-center justify-center font-bold text-xs shrink-0">
+                      <UserCheck className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-gray-500 uppercase tracking-wider block font-semibold">
+                        Partner In Charge
+                      </span>
+                      <span className="font-bold text-[#1e1045]">
+                        {activeService.partnerInCharge.name}
+                      </span>{' '}
+                      <span className="text-gray-500 text-[11px]">
+                        ({activeService.partnerInCharge.credential})
+                      </span>
+                    </div>
+                  </div>
+
+                  <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-white text-[#3a0ca3] font-bold text-[10.5px] border border-purple-200">
+                    Direct Partner Review
+                  </span>
                 </div>
               </div>
 
-              {/* Card Body */}
-              <div className="p-6 sm:p-7 pt-6 flex-1 flex flex-col justify-between space-y-4">
-                <div className="space-y-1.5">
-                  <h3 className="font-bold text-lg sm:text-[19px] text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors duration-300 leading-snug font-display">
-                    {svc.title}
-                  </h3>
+              {/* Stage Actions */}
+              <div className="pt-4 border-t border-purple-100 flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  href={activeService.url}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#3a0ca3] hover:bg-[#31098e] text-white text-xs sm:text-[13px] font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 group"
+                >
+                  <span>Explore Full Scope &amp; Checklist</span>
+                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
 
-                  <p className="text-xs sm:text-[12.5px] text-gray-600 leading-relaxed font-normal pt-1">
-                    {svc.desc}
-                  </p>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-100/70 hover:bg-purple-200/70 text-[#3a0ca3] text-xs font-bold transition-all"
+                  >
+                    <span>Schedule Consultation</span>
+                  </Link>
+                  <a
+                    href="tel:+919582537692"
+                    className="h-10 w-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center transition-colors shadow-2xs"
+                    title="Direct Partner Call"
+                  >
+                    <Phone className="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── 4B. MATRIX VIEW (MODERN ASYMMETRIC BENTO GRID) ── */}
+      {viewMode === 'matrix' && (
+        <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {filteredServices.map((svc, sIdx) => {
+            const Icon = svc.icon;
+            return (
+              <div
+                key={svc.id}
+                className="group relative rounded-3xl bg-white border border-[#3a0ca3]/10 hover:border-[#3f37c9]/45 shadow-[0_10px_30px_rgba(58,12,163,0.06)] hover:shadow-[0_20px_45px_rgba(58,12,163,0.12)] hover:-translate-y-1.5 transition-all duration-400 flex flex-col justify-between overflow-hidden"
+              >
+                {/* Top image header with badge */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-purple-50">
+                  <Image
+                    src={svc.img}
+                    alt={svc.title}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, 50vw"
+                    className="object-cover group-hover:scale-106 transition-transform duration-600"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045]/85 via-[#1e1045]/20 to-transparent" />
+
+                  {/* Category Pill */}
+                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#3a0ca3] font-bold text-[10.5px] uppercase tracking-wider shadow-sm border border-purple-200/60 z-10">
+                    <Icon className="h-3 w-3 text-[#3a0ca3]" />
+                    <span>{svc.tag}</span>
+                  </div>
+
+                  {/* Overlapping Icon Badge */}
+                  <div className="absolute -bottom-3.5 right-4 h-10 w-10 rounded-xl bg-gradient-to-tr from-[#3a0ca3] to-[#3f37c9] group-hover:from-[#31098e] group-hover:to-[#4361ee] text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110 z-10">
+                    <Icon className="h-5 w-5" />
+                  </div>
                 </div>
 
-                {/* 4 Scope Deliverable Chips */}
-                <div className="grid grid-cols-2 gap-1.5 pt-2">
-                  {svc.scopePills.map((pill, pIdx) => (
-                    <div
-                      key={pIdx}
-                      className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#F8F9FE] group-hover:bg-[#EDE9FE] border border-purple-100/70 transition-colors duration-200"
+                {/* Card Body */}
+                <div className="p-6 pt-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] text-gray-500 font-mono">PRACTICE 0{sIdx + 1}</span>
+                    <h3 className="font-bold text-lg text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors leading-snug font-display">
+                      {svc.title}
+                    </h3>
+                    <p className="text-xs text-gray-600 leading-relaxed pt-1">
+                      {svc.desc}
+                    </p>
+                  </div>
+
+                  {/* Scope Chips */}
+                  <div className="grid grid-cols-2 gap-1.5 pt-1">
+                    {svc.keyForms.map((form, fIdx) => (
+                      <div
+                        key={fIdx}
+                        className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#F8F9FE] group-hover:bg-[#EDE9FE] border border-purple-100/70 transition-colors"
+                      >
+                        <CheckCircle2 className="h-3 w-3 text-[#3f37c9] shrink-0" />
+                        <span className="text-[10.5px] font-semibold text-[#1e1045] truncate">
+                          {form}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Footer link */}
+                  <div className="pt-3 border-t border-purple-100/70 flex items-center justify-between">
+                    <Link
+                      href={svc.url}
+                      className="text-xs font-bold text-[#3a0ca3] group-hover:text-[#3f37c9] inline-flex items-center gap-1 transition-colors"
                     >
-                      <CheckCircle2 className="h-3 w-3 text-[#3f37c9] shrink-0" />
-                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#1e1045] truncate">
-                        {pill}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Card Footer with "Explore Scope" CTA */}
-                <div className="pt-3 border-t border-purple-100/70 flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#3a0ca3] group-hover:text-[#3f37c9] flex items-center gap-1 transition-colors">
-                    Explore Scope
-                  </span>
-                  <div className="h-7 w-7 rounded-full bg-[#EDE9FE] group-hover:bg-[#3a0ca3] text-[#3a0ca3] group-hover:text-white flex items-center justify-center transition-all duration-300 group-hover:translate-x-1 shadow-2xs">
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                      Explore Scope
+                    </Link>
+                    <Link
+                      href={svc.url}
+                      className="h-7 w-7 rounded-full bg-[#EDE9FE] group-hover:bg-[#3a0ca3] text-[#3a0ca3] group-hover:text-white flex items-center justify-center transition-all duration-300 group-hover:translate-x-1 shadow-2xs"
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
                 </div>
               </div>
-            </Link>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
-      {/* ── 4. BOTTOM ACTION & CATALOGUE NAVIGATION ── */}
-      <div className="relative text-center pt-2 z-10">
+      {/* ── 5. BOTTOM CATALOGUE ANCHOR ── */}
+      <div className="relative text-center pt-3 z-10">
         <Link
           href="/services"
-          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs sm:text-[13px] font-bold transition-all shadow-[0_4px_16px_rgba(58,12,163,0.22)] hover:shadow-[0_8px_24px_rgba(58,12,163,0.32)] hover:-translate-y-0.5 group/btn"
+          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#EDE9FE] hover:bg-[#DDD6FE] text-[#3a0ca3] text-xs sm:text-[13px] font-bold transition-all border border-[#3f37c9]/20 hover:border-[#3f37c9]/40 group"
         >
-          <span>View All 9 Specialized Services</span>
-          <ArrowRight className="h-4 w-4 group-hover/btn:translate-x-1.5 transition-transform duration-300" />
+          <span>View All 9 Specialized CA &amp; Corporate Services</span>
+          <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
     </div>
