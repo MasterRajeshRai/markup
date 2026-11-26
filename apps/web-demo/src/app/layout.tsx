@@ -127,7 +127,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
-      <body className="min-h-screen bg-[#F8F9FE] dark:bg-[#040e23] text-[#1e1045] dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-[#3f37c9]/20 selection:text-[#3a0ca3] transition-colors duration-300">
+      <body className="min-h-screen bg-[#F8F9FE] dark:bg-[#0d0e11] text-[#00296b] dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-[#003f88]/20 selection:text-[#00296b] transition-colors duration-300">
         <ThemeProvider>
           <Header navItems={navItems} />
           <main className="flex-1">{children}</main>

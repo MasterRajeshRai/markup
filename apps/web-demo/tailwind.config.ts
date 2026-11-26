@@ -19,26 +19,28 @@ const config: Config = {
         display: ['"Outfit"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       colors: {
-        darkNavy: {
-          DEFAULT: '#051129',
-          deep: '#040e23',
-          surface: '#071635',
-          elevated: '#0b1d42',
+        darkGraphite: {
+          DEFAULT: '#15171c',
+          canvas: '#0d0e11',
+          surface: '#15171c',
+          elevated: '#1a1d24',
+          border: 'rgba(255, 255, 255, 0.08)',
         },
         brand: {
-          deep: '#3a0ca3',      /* Primary Zaffre Deep Indigo */
-          royal: '#3f37c9',     /* Primary Royal Ultramarine */
-          blue: '#4361ee',      /* Vibrant Blue Accent */
-          ice: '#4cc9f0',       /* Ice Blue Glow */
-          dark: '#1e1045',      /* Rich Deep Dark for Headings */
+          deep: '#00296b',      /* Deep Sapphire Navy */
+          royal: '#003f88',     /* Royal Cobalt Blue */
+          blue: '#00509d',      /* Cerulean / Aegean Blue */
+          ice: '#4cc9f0',       /* Ice Blue Glow Accent */
+          dark: '#00296b',      /* Primary Heading & Strong Text */
           light: '#F8F9FE',     /* Light Tint Background */
-          subtle: '#EDE9FE',    /* Soft Violet Pill Background */
+          subtle: '#E8EFF7',    /* Soft Blue Pill Background */
         },
         deevars: {
-          navy: '#3a0ca3',
-          royal: '#3f37c9',
-          green: '#3f37c9',
-          lightGreen: '#EDE9FE',
+          navy: '#00296b',
+          royal: '#003f88',
+          blue: '#00509d',
+          green: '#003f88',
+          lightGreen: '#E8EFF7',
           cream: '#F8F9FE',
         },
       },

@@ -202,7 +202,7 @@ export function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label="Deevars Core Practice Highlights"
-      className="relative bg-gradient-to-b from-[#FAF8FF] via-[#FFFFFF] to-[#F7F5FF] dark:from-[#040e23] dark:via-[#051129] dark:to-[#040e23] overflow-hidden border-b border-purple-100/80 dark:border-purple-900/40 select-none transition-colors duration-300"
+      className="relative bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] overflow-hidden border-b border-purple-100/80 dark:border-purple-900/40 select-none transition-colors duration-300"
       onKeyDown={onKeyDown}
       tabIndex={0}
       onMouseEnter={() => setHovered(true)}
@@ -213,25 +213,25 @@ export function HeroSlider() {
       {/* ── Background: Ethereal Pearlescent Aurora with Gradient Radiance ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         {/* Soft Pearlescent Base Layer */}
-        <div className="absolute inset-0 bg-white/70 dark:bg-[#040e23]/85 transition-colors duration-300" />
+        <div className="absolute inset-0 bg-white/70 dark:bg-[#0d0e11]/85 transition-colors duration-300" />
 
         {/* Ethereal Super-Light Royal Ultramarine Gradient Glow (Top-Right Behind Globe) */}
         <div
-          className="absolute -top-32 -right-16 w-[52rem] h-[52rem] rounded-full blur-[130px] bg-gradient-to-br from-[#3f37c9]/12 via-[#4cc9f0]/10 via-[#EDE9FE]/40 dark:from-[#3f37c9]/25 dark:via-[#4cc9f0]/15 dark:to-transparent to-transparent anim-aurora-1 pointer-events-none"
+          className="absolute -top-32 -right-16 w-[52rem] h-[52rem] rounded-full blur-[130px] bg-gradient-to-br from-[#003f88]/12 via-[#4cc9f0]/10 via-[#E8EFF7]/40 dark:from-[#003f88]/25 dark:via-[#4cc9f0]/15 dark:to-transparent to-transparent anim-aurora-1 pointer-events-none"
         />
 
         {/* Ethereal Super-Light Deep Indigo Aura (Bottom-Left) */}
         <div
-          className="absolute -bottom-36 -left-20 w-[46rem] h-[46rem] rounded-full blur-[130px] bg-gradient-to-tr from-[#3a0ca3]/8 via-[#EDE9FE]/50 dark:from-[#3a0ca3]/20 dark:via-purple-950/40 dark:to-transparent to-transparent anim-aurora-2 pointer-events-none"
+          className="absolute -bottom-36 -left-20 w-[46rem] h-[46rem] rounded-full blur-[130px] bg-gradient-to-tr from-[#00296b]/8 via-[#E8EFF7]/50 dark:from-[#00296b]/20 dark:via-purple-950/40 dark:to-transparent to-transparent anim-aurora-2 pointer-events-none"
         />
 
         {/* Ethereal Center Drift */}
         <div
-          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#EDE9FE]/40 via-[#4cc9f0]/8 dark:from-purple-900/20 dark:via-[#4cc9f0]/10 dark:to-transparent to-transparent anim-aurora-3 pointer-events-none"
+          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#E8EFF7]/40 via-[#4cc9f0]/8 dark:from-purple-900/20 dark:via-[#4cc9f0]/10 dark:to-transparent to-transparent anim-aurora-3 pointer-events-none"
         />
 
         {/* Radial Center Diffusion Veil */}
-        <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-white/90 dark:from-[#040e23]/90 dark:via-[#040e23]/75 dark:to-[#040e23]/90 pointer-events-none transition-colors duration-300" />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-white/90 dark:from-[#0d0e11]/90 dark:via-[#0d0e11]/75 dark:to-[#0d0e11]/90 pointer-events-none transition-colors duration-300" />
         <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
       </div>
 
@@ -247,12 +247,12 @@ export function HeroSlider() {
           {/* ── Left Column: Premium Executive Design with Balanced Height & Breathing Room ── */}
           <div className="max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
             {/* Eyebrow: Multi-tier interactive badge with pulsating status indicator */}
-            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-white/95 dark:bg-[#051129]/95 backdrop-blur-md text-[#1e1045] dark:text-white border border-purple-200/80 dark:border-purple-800/60 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start mb-3 sm:mb-3.5">
+            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-md text-[#00296b] dark:text-white border border-purple-200/80 dark:border-purple-800/60 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start mb-3 sm:mb-3.5">
               <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#3f37c9] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#3a0ca3]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#003f88] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00296b]"></span>
               </span>
-              <span className="font-bold text-[10px] sm:text-[10.5px] tracking-wider uppercase text-[#3a0ca3] dark:text-[#4cc9f0] bg-[#EDE9FE] dark:bg-purple-950/60 px-2 py-0.5 rounded-full">
+              <span className="font-bold text-[10px] sm:text-[10.5px] tracking-wider uppercase text-[#00296b] dark:text-[#4cc9f0] bg-[#E8EFF7] dark:bg-purple-950/60 px-2 py-0.5 rounded-full">
                 {s.badgeCategory}
               </span>
               <span className="text-gray-300 dark:text-purple-700">·</span>
@@ -261,9 +261,9 @@ export function HeroSlider() {
 
             {/* Headline: Equal-length titles with fixed-height container and generous breathing space */}
             <div className="hs-item h-[4.8rem] sm:h-[5.4rem] lg:h-[5.8rem] flex items-center mb-3 sm:mb-3.5 lg:mb-4">
-              <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] xl:text-[2.5rem] font-semibold tracking-[-0.025em] text-[#1e1045] dark:text-white leading-[1.22] font-display">
+              <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] xl:text-[2.5rem] font-semibold tracking-[-0.025em] text-[#00296b] dark:text-white leading-[1.22] font-display">
                 <span>{s.headlineLead}</span>{' '}
-                <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-bold">
+                <span className="bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-[#4cc9f0] dark:via-[#60a5fa] dark:to-[#93c5fd] bg-clip-text text-transparent font-bold">
                   {s.headlineAccent}
                 </span>{' '}
                 <span className="text-gray-700 dark:text-purple-100 font-normal">
@@ -284,13 +284,13 @@ export function HeroSlider() {
               {s.highlights.map((h, i) => (
                 <div
                   key={i}
-                  className="group flex sm:flex-col items-center sm:items-start gap-2 sm:gap-1 p-2 sm:p-2.5 rounded-xl bg-white/85 dark:bg-[#051129]/90 hover:bg-white dark:hover:bg-[#19103e] border border-purple-100 dark:border-purple-900/50 hover:border-[#3f37c9]/40 dark:hover:border-purple-600 transition-all duration-200 shadow-2xs hover:shadow-xs"
+                  className="group flex sm:flex-col items-center sm:items-start gap-2 sm:gap-1 p-2 sm:p-2.5 rounded-xl bg-white/85 dark:bg-[#15171c]/90 hover:bg-white dark:hover:bg-[#19103e] border border-purple-100 dark:border-purple-900/50 hover:border-[#003f88]/40 dark:hover:border-purple-600 transition-all duration-200 shadow-2xs hover:shadow-xs"
                 >
                   <div className="flex items-center gap-1.5">
-                    <span className="p-1 rounded-md bg-[#EDE9FE] dark:bg-purple-950/60 text-[#3a0ca3] dark:text-[#4cc9f0] group-hover:bg-[#3a0ca3] group-hover:text-white transition-colors duration-200">
+                    <span className="p-1 rounded-md bg-[#E8EFF7] dark:bg-purple-950/60 text-[#00296b] dark:text-[#4cc9f0] group-hover:bg-[#00296b] group-hover:text-white transition-colors duration-200">
                       <h.icon className="h-3 w-3" />
                     </span>
-                    <span className="text-[11.5px] sm:text-xs font-bold text-[#1e1045] dark:text-white">
+                    <span className="text-[11.5px] sm:text-xs font-bold text-[#00296b] dark:text-white">
                       {h.label}
                     </span>
                   </div>
@@ -305,13 +305,13 @@ export function HeroSlider() {
             <div className="hs-item flex items-center gap-2.5 sm:gap-3.5 flex-nowrap overflow-x-auto scrollbar-none pt-1 sm:pt-2">
               <Link
                 href={s.cta.href}
-                className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#3a0ca3]/20 bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
+                className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#00296b]/20 bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#4cc9f0] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
               >
                 {s.cta.label} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href={s.secondary.href}
-                className="btn-outline !px-3.5 sm:!px-4 !py-2.5 !text-xs sm:!text-[13px] !font-medium flex items-center gap-1.5 bg-white/90 dark:bg-[#051129] hover:bg-white text-gray-700 dark:text-gray-200 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] border border-purple-200/80 dark:border-purple-800/60 hover:border-purple-300 rounded-lg shadow-2xs shrink-0 whitespace-nowrap"
+                className="btn-outline !px-3.5 sm:!px-4 !py-2.5 !text-xs sm:!text-[13px] !font-medium flex items-center gap-1.5 bg-white/90 dark:bg-[#15171c] hover:bg-white text-gray-700 dark:text-gray-200 hover:text-[#00296b] dark:hover:text-[#4cc9f0] border border-purple-200/80 dark:border-purple-800/60 hover:border-purple-300 rounded-lg shadow-2xs shrink-0 whitespace-nowrap"
               >
                 {s.secondary.label}
               </Link>
@@ -341,16 +341,16 @@ export function HeroSlider() {
       </div>
 
       {/* ── 2. STREAMLINED NAVIGATION CONTROLS (WITHOUT LOADER BAR) ── */}
-      <div className="relative border-t border-purple-100/90 dark:border-blue-900/40 bg-white/85 dark:bg-[#051129]/95 backdrop-blur-md h-[46px] flex items-center">
+      <div className="relative border-t border-purple-100/90 dark:border-blue-900/40 bg-white/85 dark:bg-[#15171c]/95 backdrop-blur-md h-[46px] flex items-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full flex items-center justify-between gap-4">
           {/* Left: Clean Slide Index & Indicator Pips */}
           <div className="flex items-center gap-3.5">
-            <span className="font-mono text-sm font-semibold text-[#1e1045] dark:text-white tracking-tight">
+            <span className="font-mono text-sm font-semibold text-[#00296b] dark:text-white tracking-tight">
               0{index + 1}
               <span className="text-gray-400 font-normal ml-1">/ 0{SLIDES.length}</span>
             </span>
 
-            <span className="text-xs font-semibold text-[#3a0ca3] dark:text-[#4cc9f0] hidden sm:inline">
+            <span className="text-xs font-semibold text-[#00296b] dark:text-[#4cc9f0] hidden sm:inline">
               · {s.label}
             </span>
 
@@ -363,7 +363,7 @@ export function HeroSlider() {
                   onClick={() => go(i)}
                   className={`h-2 rounded-full transition-all duration-300 ${
                     i === index
-                      ? 'w-7 bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9]'
+                      ? 'w-7 bg-gradient-to-r from-[#00296b] to-[#003f88]'
                       : 'w-2 bg-purple-200 hover:bg-purple-300'
                   }`}
                   aria-label={`Go to slide ${i + 1}: ${slide.label}`}
@@ -377,7 +377,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => go(index - 1)}
-              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#EDE9FE] dark:hover:bg-[#0b1d42] transition-colors shadow-2xs bg-white/70 dark:bg-[#051129] cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#E8EFF7] dark:hover:bg-[#1a1d24] transition-colors shadow-2xs bg-white/70 dark:bg-[#15171c] cursor-pointer"
               aria-label="Previous slide"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -385,7 +385,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => setPlaying(!playing)}
-              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#EDE9FE] dark:hover:bg-[#0b1d42] transition-colors shadow-2xs bg-white/70 dark:bg-[#051129] cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#E8EFF7] dark:hover:bg-[#1a1d24] transition-colors shadow-2xs bg-white/70 dark:bg-[#15171c] cursor-pointer"
               aria-label={playing ? 'Pause carousel' : 'Start carousel'}
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -393,7 +393,7 @@ export function HeroSlider() {
             <button
               type="button"
               onClick={() => go(index + 1)}
-              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#EDE9FE] dark:hover:bg-[#0b1d42] transition-colors shadow-2xs bg-white/70 dark:bg-[#051129] cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#E8EFF7] dark:hover:bg-[#1a1d24] transition-colors shadow-2xs bg-white/70 dark:bg-[#15171c] cursor-pointer"
               aria-label="Next slide"
             >
               <ChevronRight className="h-4 w-4" />

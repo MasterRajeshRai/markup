@@ -19,7 +19,7 @@ export function ThemeToggle({ className = '' }: ThemeToggleProps) {
   if (!mounted) {
     return (
       <div
-        className={`h-9 w-9 rounded-xl border border-purple-100 dark:border-blue-900/50 bg-white/80 dark:bg-[#051129] ${className}`}
+        className={`h-9 w-9 rounded-xl border border-purple-100 dark:border-blue-900/50 bg-white/80 dark:bg-[#15171c] ${className}`}
         aria-hidden="true"
       />
     );
@@ -35,8 +35,8 @@ export function ThemeToggle({ className = '' }: ThemeToggleProps) {
       title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       className={`relative inline-flex items-center justify-center h-9 w-9 rounded-xl border transition-all duration-300 shadow-2xs hover:scale-105 active:scale-95 ${
         isDark
-          ? 'bg-[#071635] border-purple-700/60 text-amber-300 hover:text-amber-200 hover:bg-[#251859] hover:border-purple-500'
-          : 'bg-[#F8F9FE] border-purple-200/80 text-[#3a0ca3] hover:text-[#3f37c9] hover:bg-[#EDE9FE] hover:border-purple-300'
+          ? 'bg-[#1a1d24] border-purple-700/60 text-amber-300 hover:text-amber-200 hover:bg-[#251859] hover:border-purple-500'
+          : 'bg-[#F0F5FA] border-blue-200/80 text-[#00296b] hover:text-[#003f88] hover:bg-[#E8EFF7] hover:border-blue-300'
       } ${className}`}
     >
       {isDark ? (

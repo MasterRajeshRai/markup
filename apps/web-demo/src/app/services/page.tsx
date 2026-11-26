@@ -37,9 +37,9 @@ export default async function ServicesPage() {
     .slice(0, 3);
 
   return (
-    <div className="bg-[#F8F9FE] dark:bg-[#040e23] text-[#1e1045] dark:text-[#f1f0fb] transition-colors duration-300">
+    <div className="bg-[#F8F9FE] dark:bg-[#0d0e11] text-[#00296b] dark:text-[#f1f0fb] transition-colors duration-300">
       {/* HERO */}
-      <section className="bg-white dark:bg-[#040e23] border-b border-purple-100 dark:border-purple-900/40 relative overflow-hidden">
+      <section className="bg-white dark:bg-[#0d0e11] border-b border-purple-100 dark:border-purple-900/40 relative overflow-hidden">
         <div className="absolute inset-0 dot-grid opacity-30 pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <Breadcrumbs tone="light" items={[{ label: 'Services' }]} />
@@ -48,7 +48,7 @@ export default async function ServicesPage() {
               <span className="section-label">Our Services</span>
               <h1 className="heading-xl font-display">
                 Tax, audit and compliance,{' '}
-                <span className="text-[#3f37c9] block mt-1">under one roof</span>
+                <span className="text-[#003f88] block mt-1">under one roof</span>
               </h1>
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
                 From return filing to statutory audit, Deevars supports individuals, startups and
@@ -100,7 +100,7 @@ export default async function ServicesPage() {
       </section>
 
       {/* PROCESS */}
-      <section className="bg-white dark:bg-[#040e23] py-16 px-4 sm:px-6 border-y border-purple-100 dark:border-purple-900/40">
+      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-y border-purple-100 dark:border-purple-900/40">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="section-label">How it works</span>
@@ -112,7 +112,7 @@ export default async function ServicesPage() {
               return (
                 <li key={s.title} className="dv-card p-7 relative">
                   <span className="absolute top-5 right-6 text-5xl font-black text-purple-100 select-none leading-none font-display">0{i + 1}</span>
-                  <div className="h-12 w-12 rounded-2xl bg-[#EDE9FE] border border-purple-100 flex items-center justify-center text-[#3a0ca3] mb-4">
+                  <div className="h-12 w-12 rounded-2xl bg-[#E8EFF7] border border-purple-100 flex items-center justify-center text-[#00296b] mb-4">
                     <Icon className="h-6 w-6" />
                   </div>
                   <h3 className="font-bold text-lg mb-1.5 font-display">{s.title}</h3>
@@ -126,11 +126,11 @@ export default async function ServicesPage() {
 
       {/* CTA */}
       <section className="py-16 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#1e1045] p-8 sm:p-12 relative overflow-hidden shadow-2xl">
-          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#3f37c9]/30 blur-3xl" aria-hidden="true" />
+        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] p-8 sm:p-12 relative overflow-hidden shadow-2xl">
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#003f88]/30 blur-3xl" aria-hidden="true" />
           <div className="relative grid lg:grid-cols-2 gap-10 items-center">
             <div className="space-y-5">
-              <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#3f37c9]">Not sure where to start?</span>
+              <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">Not sure where to start?</span>
               <h2 className="heading-lg !text-white font-display">Tell us your requirement and we will point you to the right service.</h2>
               <p className="text-sm text-purple-200/80 leading-relaxed max-w-md">
                 If your needs span several areas, we can scope a combined engagement for you.

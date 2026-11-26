@@ -49,16 +49,16 @@ export default async function HomePage() {
   const faqs = FALLBACK_SERVICES.slice(0, 4).map((s) => ({ ...s.faqs[0], service: s.title }));
 
   return (
-    <div className="overflow-x-hidden bg-[#F8F9FE] dark:bg-[#040e23] text-[#1e1045] dark:text-[#f1f0fb] transition-colors duration-300">
+    <div className="overflow-x-hidden bg-[#F8F9FE] dark:bg-[#0d0e11] text-[#00296b] dark:text-[#f1f0fb] transition-colors duration-300">
 
       {/* 1 — COMPACT HERO SLIDER (ANIMATED AURORA GRADIENT & REAL RELEVANT IMAGES) */}
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-[#F8F9FE] dark:bg-[#040e23] border-b border-[#3a0ca3]/10 dark:border-purple-900/40 overflow-hidden select-none">
-        {/* Soft Ambient Theme Fluid Gradients (#3a0ca3 & #4cc9f0) */}
-        <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-[#3f37c9]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-[#3a0ca3]/6 via-purple-300/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-[#F8F9FE] dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
+        {/* Soft Ambient Theme Fluid Gradients (#00296b & #4cc9f0) */}
+        <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-[#003f88]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-[#00296b]/6 via-purple-300/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
 
         <div className="relative max-w-7xl mx-auto">
           <ExecutiveLeadershipShowcase />
@@ -66,15 +66,15 @@ export default async function HomePage() {
       </section>
 
       {/* 3 — WHO WE SERVE */}
-      <section className="relative py-14 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#040e23] dark:via-[#051129] dark:to-[#040e23] border-b border-[#3a0ca3]/10 dark:border-purple-900/40 overflow-hidden select-none">
+      <section className="relative py-14 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
         <WhoWeServeShowcase />
       </section>
 
       {/* 4 — OUR APPROACH */}
-      <section className="bg-white dark:bg-[#040e23] py-16 px-4 sm:px-6 border-y border-purple-100 dark:border-purple-900/40">
+      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-y border-purple-100 dark:border-purple-900/40">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <div className="relative">
-            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#071635] bg-purple-50 dark:bg-purple-950/40">
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#1a1d24] bg-purple-50 dark:bg-purple-950/40">
               <Image
                 src="/team/team-group.jpg"
                 alt="Deepesh Varshney & Co. Partners and Professionals"
@@ -85,11 +85,11 @@ export default async function HomePage() {
             </div>
             <div className="absolute -bottom-4 -right-4 glass-pill p-4 rounded-xl shadow-lg max-w-xs animate-float-subtle hidden sm:block border border-purple-100">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-[#3a0ca3] to-[#3f37c9] flex items-center justify-center text-white shrink-0 shadow-md">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-[#00296b] to-[#003f88] flex items-center justify-center text-white shrink-0 shadow-md">
                   <Shield className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-[#1e1045]">Institutional Rigor</p>
+                  <p className="text-xs font-bold text-[#00296b]">Institutional Rigor</p>
                   <p className="text-[10px] text-gray-500">Strict adherence to ICAI standards &amp; client privacy</p>
                 </div>
               </div>
@@ -99,7 +99,7 @@ export default async function HomePage() {
           <div className="space-y-5">
             <div>
               <span className="section-label">Our Philosophy</span>
-              <h2 className="heading-lg mt-1 font-display text-[#1e1045] dark:text-white">Compliance &amp; Strategic Insight in Perfect Balance</h2>
+              <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">Compliance &amp; Strategic Insight in Perfect Balance</h2>
             </div>
             <p className="text-gray-600 dark:text-purple-200/80 leading-relaxed text-xs sm:text-sm">
               At Deepesh Varshney &amp; Co., we believe compliance and forward-looking financial advisory should never be decoupled. We combine statutory precision with business acumen so you remain completely audit-ready while keeping taxes optimal.
@@ -112,7 +112,7 @@ export default async function HomePage() {
                 'Firm values rooted in ethics, integrity and service to the nation',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#3f37c9] dark:text-[#4cc9f0] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-[#003f88] dark:text-[#4cc9f0] shrink-0 mt-0.5" />
                   <span className="text-xs sm:text-sm text-gray-700 dark:text-purple-100 font-medium">{item}</span>
                 </li>
               ))}
@@ -130,11 +130,11 @@ export default async function HomePage() {
       </section>
 
       {/* 5 — ENGAGEMENT PROCESS */}
-      <section className="bg-[#F8F9FE] dark:bg-[#040e23] py-16 px-4 sm:px-6">
+      <section className="bg-[#F8F9FE] dark:bg-[#0d0e11] py-16 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="section-label">Engagement Workflow</span>
-            <h2 className="heading-lg mt-1 font-display text-[#1e1045] dark:text-white">How We Get Things Done</h2>
+            <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">How We Get Things Done</h2>
             <p className="text-gray-600 dark:text-purple-200/80 text-xs sm:text-sm mt-2">
               A transparent, dependable client workflow—from initial assessment to execution and ongoing support.
             </p>
@@ -143,14 +143,14 @@ export default async function HomePage() {
             {PROCESS_STEPS.map((step) => {
               const Icon = step.icon;
               return (
-                <div key={step.step} className="dv-card p-6 rounded-2xl relative group hover:border-[#3f37c9]/40 transition-all">
-                  <div className="absolute top-5 right-6 text-4xl font-black text-purple-200/50 group-hover:text-[#3f37c9]/20 transition-colors select-none font-display">
+                <div key={step.step} className="dv-card p-6 rounded-2xl relative group hover:border-[#003f88]/40 transition-all">
+                  <div className="absolute top-5 right-6 text-4xl font-black text-purple-200/50 group-hover:text-[#003f88]/20 transition-colors select-none font-display">
                     {step.step}
                   </div>
-                  <div className="h-10 w-10 rounded-xl bg-[#EDE9FE] border border-purple-100 flex items-center justify-center text-[#3a0ca3] mb-4 group-hover:scale-105 transition-transform">
+                  <div className="h-10 w-10 rounded-xl bg-[#E8EFF7] border border-purple-100 flex items-center justify-center text-[#00296b] mb-4 group-hover:scale-105 transition-transform">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="font-bold text-base text-[#1e1045] dark:text-white mb-1.5 font-display">{step.title}</h3>
+                  <h3 className="font-bold text-base text-[#00296b] dark:text-white mb-1.5 font-display">{step.title}</h3>
                   <p className="text-xs text-gray-600 dark:text-purple-200/80 leading-relaxed">{step.desc}</p>
                 </div>
               );
@@ -160,15 +160,15 @@ export default async function HomePage() {
       </section>
 
       {/* 6 — CORE SERVICES SHOWCASE */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#040e23] dark:via-[#051129] dark:to-[#040e23] border-b border-[#3a0ca3]/10 dark:border-purple-900/40 overflow-hidden select-none">
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
         <CoreServicesShowcase />
       </section>
 
       {/* 7 — WHY DEEVARS (DEEP INDIGO-PURPLE LUXURY STRIP) */}
-      <section className="bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#1e1045] py-16 px-4 sm:px-6 relative overflow-hidden text-white">
+      <section className="bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] py-16 px-4 sm:px-6 relative overflow-hidden text-white">
         <div className="max-w-7xl mx-auto relative z-10 space-y-10">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#3f37c9]">Why Deepesh Varshney &amp; Co.</span>
+            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">Why Deepesh Varshney &amp; Co.</span>
             <h2 className="heading-lg mt-1 !text-white font-display">Our Practice Principles</h2>
             <p className="text-purple-200/80 text-xs sm:text-sm mt-2">
               Founded on confidentiality, statutory precision, and direct partner access.
@@ -178,8 +178,8 @@ export default async function HomePage() {
             {WHY_DEEVARS.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:border-[#3f37c9]/60 hover:bg-white/[0.08] transition-all">
-                  <div className="h-10 w-10 rounded-xl bg-[#3f37c9]/25 border border-[#3f37c9]/40 flex items-center justify-center text-[#4cc9f0] mb-3">
+                <div key={item.title} className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:border-[#003f88]/60 hover:bg-white/[0.08] transition-all">
+                  <div className="h-10 w-10 rounded-xl bg-[#003f88]/25 border border-[#003f88]/40 flex items-center justify-center text-[#4cc9f0] mb-3">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-bold text-sm text-white mb-1.5 font-display">{item.title}</h3>
@@ -192,26 +192,26 @@ export default async function HomePage() {
       </section>
 
       {/* 8 — PRACTICE INSIGHTS & STATUTORY BLOG SHOWCASE */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#040e23] dark:via-[#051129] dark:to-[#040e23] border-b border-[#3a0ca3]/10 dark:border-purple-900/40 overflow-hidden select-none">
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
         <HomeBlogSection articles={articles} />
       </section>
 
       {/* 9 — FAQ */}
-      <section className="bg-[#F8F9FE] dark:bg-[#040e23] py-16 px-4 sm:px-6">
+      <section className="bg-[#F8F9FE] dark:bg-[#0d0e11] py-16 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8">
             <span className="section-label">Clarifications</span>
-            <h2 className="heading-lg mt-1 font-display text-[#1e1045] dark:text-white">Frequently Asked Questions</h2>
+            <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">Frequently Asked Questions</h2>
           </div>
           <div className="space-y-3">
             {faqs.map((f) => (
-              <details key={f.question} className="group dv-card rounded-2xl p-4 sm:p-5 hover:border-[#3f37c9]/40 transition-colors">
-                <summary className="cursor-pointer select-none flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-[#1e1045] dark:text-white">
+              <details key={f.question} className="group dv-card rounded-2xl p-4 sm:p-5 hover:border-[#003f88]/40 transition-colors">
+                <summary className="cursor-pointer select-none flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-[#00296b] dark:text-white">
                   <span>{f.question}</span>
-                  <span className="text-[#3f37c9] dark:text-[#4cc9f0] text-lg group-open:rotate-45 transition-transform font-bold">+</span>
+                  <span className="text-[#003f88] dark:text-[#4cc9f0] text-lg group-open:rotate-45 transition-transform font-bold">+</span>
                 </summary>
                 <p className="mt-2.5 text-xs sm:text-sm text-gray-600 dark:text-purple-200/80 leading-relaxed border-t border-purple-50 dark:border-purple-900/40 pt-2.5">{f.answer}</p>
-                <p className="mt-1.5 text-[11px] text-[#3a0ca3] dark:text-[#4cc9f0] font-bold">Related to: {f.service}</p>
+                <p className="mt-1.5 text-[11px] text-[#00296b] dark:text-[#4cc9f0] font-bold">Related to: {f.service}</p>
               </details>
             ))}
           </div>
@@ -219,11 +219,11 @@ export default async function HomePage() {
       </section>
 
       {/* 10 — CLOSING CONTACT BANNER WITH REAL LEADERSHIP PHOTO */}
-      <section className="bg-white dark:bg-[#040e23] py-16 px-4 sm:px-6 border-t border-purple-100 dark:border-purple-900/40">
+      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-t border-purple-100 dark:border-purple-900/40">
         <div className="max-w-7xl mx-auto">
-          <div className="rounded-3xl overflow-hidden bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#1e1045] grid lg:grid-cols-[1.1fr_0.9fr] shadow-2xl relative text-white">
+          <div className="rounded-3xl overflow-hidden bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] grid lg:grid-cols-[1.1fr_0.9fr] shadow-2xl relative text-white">
             <div className="p-8 sm:p-12 space-y-5 relative z-10 flex flex-col justify-center">
-              <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#3f37c9]">Connect With Our Partners</span>
+              <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">Connect With Our Partners</span>
               <h2 className="heading-lg !text-white leading-tight font-display">
                 Need Professional Financial or Corporate Consultation?
               </h2>
@@ -262,8 +262,8 @@ export default async function HomePage() {
                 sizes="(min-width: 1024px) 45vw, 100vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#1e1045] via-[#1e1045]/40 to-transparent lg:block hidden" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-transparent to-transparent lg:hidden block" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#00296b] via-[#00296b]/40 to-transparent lg:block hidden" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#00296b] via-transparent to-transparent lg:hidden block" />
             </div>
           </div>
         </div>

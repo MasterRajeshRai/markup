@@ -80,25 +80,25 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
     <div className="relative w-full max-w-7xl mx-auto space-y-9 sm:space-y-11 select-none">
       {/* ── Soft Ambient Glows ── */}
       <div
-        className="absolute -top-24 left-1/3 w-96 h-96 rounded-full bg-gradient-to-br from-[#3f37c9]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none"
+        className="absolute -top-24 left-1/3 w-96 h-96 rounded-full bg-gradient-to-br from-[#003f88]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none"
         aria-hidden="true"
       />
       <div
-        className="absolute -bottom-24 right-10 w-96 h-96 rounded-full bg-gradient-to-tr from-[#3a0ca3]/8 via-purple-300/10 to-transparent blur-3xl pointer-events-none"
+        className="absolute -bottom-24 right-10 w-96 h-96 rounded-full bg-gradient-to-tr from-[#00296b]/8 via-purple-300/10 to-transparent blur-3xl pointer-events-none"
         aria-hidden="true"
       />
 
       {/* ── 1. SECTION HEADER (THEME BRAND ALIGNMENT) ── */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#3a0ca3]/10 pb-6">
+      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#00296b]/10 pb-6">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EDE9FE] dark:bg-purple-950/60 text-[#3a0ca3] dark:text-[#4cc9f0] border border-[#3f37c9]/20 dark:border-purple-800/60 text-[10.5px] font-bold tracking-wider uppercase">
-            <Newspaper className="h-3.5 w-3.5 text-[#3a0ca3]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8EFF7] dark:bg-purple-950/60 text-[#00296b] dark:text-[#4cc9f0] border border-[#003f88]/20 dark:border-purple-800/60 text-[10.5px] font-bold tracking-wider uppercase">
+            <Newspaper className="h-3.5 w-3.5 text-[#00296b]" />
             <span>THOUGHT LEADERSHIP • TAX &amp; REGULATORY INTELLIGENCE</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-tight text-[#1e1045] dark:text-white font-display leading-[1.2]">
+          <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-tight text-[#00296b] dark:text-white font-display leading-[1.2]">
             Tax Insights &amp; Regulatory Guides{' '}
-            <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4cc9f0] bg-clip-text text-transparent font-extrabold block sm:inline">
+            <span className="bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-[#4cc9f0] dark:via-[#60a5fa] dark:to-[#93c5fd] bg-clip-text text-transparent font-extrabold block sm:inline">
               Direct from Partners.
             </span>
           </h2>
@@ -110,7 +110,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
 
         <Link
           href="/articles"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs font-bold transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 shrink-0 self-start md:self-auto group"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs font-bold transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 shrink-0 self-start md:self-auto group"
         >
           <span>Browse All Insights ({articles.length})</span>
           <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
@@ -133,8 +133,8 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             onClick={() => setSelectedCategory(tab.key)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
               selectedCategory === tab.key
-                ? 'bg-[#3a0ca3] text-white shadow-xs'
-                : 'bg-white dark:bg-[#051129] text-gray-600 dark:text-purple-200 hover:text-[#3a0ca3] dark:hover:text-white border border-purple-100 dark:border-purple-900/50 hover:border-purple-300'
+                ? 'bg-[#00296b] text-white shadow-xs'
+                : 'bg-white dark:bg-[#15171c] text-gray-600 dark:text-purple-200 hover:text-[#00296b] dark:hover:text-white border border-purple-100 dark:border-purple-900/50 hover:border-purple-300'
             }`}
           >
             {tab.label}
@@ -148,7 +148,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
         <div className="lg:col-span-7 flex flex-col">
           <Link
             href={`/articles/${featuredArticle.slug}`}
-            className="group relative rounded-3xl bg-white dark:bg-[#051129] border border-[#3a0ca3]/15 dark:border-purple-900/40 hover:border-[#3f37c9]/50 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(58,12,163,0.08)] hover:shadow-[0_24px_55px_rgba(58,12,163,0.15)] hover:-translate-y-1.5 transition-all duration-400 overflow-hidden flex flex-col justify-between flex-1"
+            className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 hover:border-[#003f88]/50 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(58,12,163,0.08)] hover:shadow-[0_24px_55px_rgba(58,12,163,0.15)] hover:-translate-y-1.5 transition-all duration-400 overflow-hidden flex flex-col justify-between flex-1"
           >
             {/* Top Featured Image Banner */}
             <div className="relative aspect-[16/9] sm:aspect-[16/10] w-full overflow-hidden bg-purple-900">
@@ -161,17 +161,17 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                 priority
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045] via-[#1e1045]/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#00296b] via-[#00296b]/40 to-transparent" />
 
               {/* Top Badges */}
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-[#1e1045] font-bold text-[11px] uppercase tracking-wider shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-[#00296b] font-bold text-[11px] uppercase tracking-wider shadow-sm">
                   <Sparkles className="h-3 w-3" />
                   <span>Featured Analysis</span>
                 </span>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#1e1045] font-semibold text-[11px] shadow-sm">
-                  <Calendar className="h-3 w-3 text-[#3f37c9]" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#00296b] font-semibold text-[11px] shadow-sm">
+                  <Calendar className="h-3 w-3 text-[#003f88]" />
                   <span>{formatDate(featuredArticle.publishedAt)}</span>
                 </span>
               </div>
@@ -194,7 +194,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             {/* Article Content Body */}
             <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
               <div className="space-y-2.5">
-                <h3 className="text-xl sm:text-2xl font-bold text-[#1e1045] dark:text-white group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] transition-colors leading-snug font-display">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0] transition-colors leading-snug font-display">
                   {featuredArticle.title}
                 </h3>
 
@@ -206,7 +206,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
               {/* Author & Read Action Footer */}
               <div className="pt-4 border-t border-purple-100 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-[#3f37c9]/30 shrink-0 shadow-2xs">
+                  <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-[#003f88]/30 shrink-0 shadow-2xs">
                     <Image
                       src={heroAvatar}
                       alt={featuredArticle.byline}
@@ -216,7 +216,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                     />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-[#1e1045] dark:text-white group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] transition-colors leading-tight">
+                    <h4 className="text-xs font-bold text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0] transition-colors leading-tight">
                       {featuredArticle.byline}
                     </h4>
                     <span className="text-[11px] text-gray-500 dark:text-purple-300 leading-tight block">
@@ -225,7 +225,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                   </div>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3a0ca3] dark:text-[#4cc9f0] group-hover:text-[#3f37c9] group-hover:translate-x-1 transition-all">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-[#4cc9f0] group-hover:text-[#003f88] group-hover:translate-x-1 transition-all">
                   <span>Read Analysis</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </div>
@@ -244,7 +244,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
               <Link
                 key={art.id}
                 href={`/articles/${art.slug}`}
-                className="group relative rounded-2xl bg-white dark:bg-[#051129] border border-[#3a0ca3]/10 dark:border-purple-900/40 hover:border-[#3f37c9]/40 dark:hover:border-[#4cc9f0]/40 p-4 sm:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
+                className="group relative rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 p-4 sm:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
               >
                 {/* Thumbnail Featured Image */}
                 <div className="relative aspect-[16/10] sm:aspect-square sm:w-32 rounded-xl overflow-hidden bg-purple-100 shrink-0">
@@ -255,8 +255,8 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                     sizes="(min-width: 640px) 130px, 100vw"
                     className="object-cover group-hover:scale-108 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045]/60 to-transparent sm:hidden" />
-                  <span className="absolute top-2 left-2 text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/95 text-[#3a0ca3] shadow-xs sm:hidden">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#00296b]/60 to-transparent sm:hidden" />
+                  <span className="absolute top-2 left-2 text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/95 text-[#00296b] shadow-xs sm:hidden">
                     {art.category}
                   </span>
                 </div>
@@ -265,7 +265,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                 <div className="flex-1 flex flex-col justify-between space-y-2 min-w-0">
                   <div className="space-y-1">
                     <div className="hidden sm:flex items-center justify-between text-[11px]">
-                      <span className="font-bold uppercase tracking-wider text-[#3a0ca3] dark:text-[#4cc9f0] text-[10px]">
+                      <span className="font-bold uppercase tracking-wider text-[#00296b] dark:text-[#4cc9f0] text-[10px]">
                         {art.category}
                       </span>
                       <span className="text-gray-400 font-mono text-[10.5px]">
@@ -273,7 +273,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                       </span>
                     </div>
 
-                    <h4 className="font-bold text-sm sm:text-[14.5px] text-[#1e1045] dark:text-white group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] transition-colors leading-snug line-clamp-2 font-display">
+                    <h4 className="font-bold text-sm sm:text-[14.5px] text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0] transition-colors leading-snug line-clamp-2 font-display">
                       {art.title}
                     </h4>
 
@@ -296,7 +296,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                       <span className="truncate">{art.byline.split(',')[0]}</span>
                     </div>
 
-                    <span className="text-[#3a0ca3] dark:text-[#4cc9f0] group-hover:translate-x-1 transition-transform font-bold text-xs shrink-0 flex items-center gap-0.5">
+                    <span className="text-[#00296b] dark:text-[#4cc9f0] group-hover:translate-x-1 transition-transform font-bold text-xs shrink-0 flex items-center gap-0.5">
                       <span>Read</span>
                       <ArrowRight className="h-3 w-3" />
                     </span>
@@ -307,18 +307,18 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
           })}
 
           {/* Quick Regulatory Briefing CTA Card */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#EDE9FE] to-purple-100/60 dark:from-[#0b1d42] dark:to-[#071635] border border-[#3f37c9]/20 dark:border-purple-800/50 p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
+          <div className="rounded-2xl bg-gradient-to-br from-[#E8EFF7] to-purple-100/60 dark:from-[#1a1d24] dark:to-[#1a1d24] border border-[#003f88]/20 dark:border-purple-800/50 p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#3a0ca3] dark:text-[#4cc9f0] uppercase tracking-wider block">
+              <span className="text-[10px] font-bold text-[#00296b] dark:text-[#4cc9f0] uppercase tracking-wider block">
                 STATUTORY NOTICES &amp; ADVISORY
               </span>
-              <p className="text-xs font-bold text-[#1e1045] dark:text-white">
+              <p className="text-xs font-bold text-[#00296b] dark:text-white">
                 Need custom advice on tax regime selection or audit prep?
               </p>
             </div>
             <Link
               href="/contact"
-              className="px-3.5 py-2 rounded-xl bg-[#3a0ca3] hover:bg-[#31098e] text-white text-xs font-bold shrink-0 shadow-xs hover:shadow transition-all"
+              className="px-3.5 py-2 rounded-xl bg-[#00296b] hover:bg-[#31098e] text-white text-xs font-bold shrink-0 shadow-xs hover:shadow transition-all"
             >
               Consult Partners
             </Link>
