@@ -58,7 +58,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lat: 36,
     lon: 110,
     shortText: 'Independent true-and-fair opinions under Companies Act 2013 and Section 44AB tax audits.',
-    statutoryPills: ['Ex-PwC Rigor', 'CARO 2020'],
+    statutoryPills: ['Statutory Rigor', 'CARO 2020'],
     accentColor: '#4361ee',
   },
   {
