@@ -9,6 +9,7 @@ import {
   Building2, Briefcase, Users, TrendingUp, Rocket,
 } from 'lucide-react';
 import { DEEVARS_FIRM_INFO } from '@/lib/cms-client';
+import { ThemeToggle } from './theme-toggle';
 
 const PRACTICE_AREAS = [
   { title: 'Income Tax & Advisory', url: '/services/income-tax-advisory', icon: Calculator, desc: 'ITR filing, advance tax & scrutiny defense' },
@@ -62,10 +63,10 @@ export function Header({ navItems = [
       </div>
 
       {/* Main nav */}
-      <header className={`sticky top-0 z-50 transition-all duration-200 border-b ${
+      <header className={`sticky top-0 z-50 transition-all duration-300 border-b ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md border-purple-100 shadow-md'
-          : 'bg-white border-gray-100'
+          ? 'bg-white/95 dark:bg-[#040e23]/95 backdrop-blur-md border-purple-100 dark:border-purple-900/50 shadow-md shadow-black/5 dark:shadow-black/30'
+          : 'bg-white dark:bg-[#040e23] border-gray-100 dark:border-purple-900/30'
       }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[4.75rem] flex items-center justify-between">
 
@@ -81,10 +82,10 @@ export function Header({ navItems = [
               </svg>
             </div>
             <div>
-              <div className="font-extrabold text-xl tracking-tight text-[#1e1045] leading-none group-hover:text-[#3a0ca3] transition-colors font-display">
+              <div className="font-extrabold text-xl tracking-tight text-[#1e1045] dark:text-white leading-none group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] transition-colors font-display">
                 DEEVARS
               </div>
-              <div className="text-[10px] tracking-widest uppercase text-gray-500 font-semibold mt-1">
+              <div className="text-[10px] tracking-widest uppercase text-gray-500 dark:text-purple-300 font-semibold mt-1">
                 Chartered Accountants
               </div>
             </div>
@@ -102,20 +103,22 @@ export function Header({ navItems = [
                     onMouseLeave={() => setDropOpen(false)}>
                     <Link href="/services"
                       className={`px-3.5 py-2 text-sm font-bold rounded-lg flex items-center gap-1 transition-colors ${
-                        isActive ? 'text-[#3a0ca3] bg-[#EDE9FE]' : 'text-gray-700 hover:text-[#3a0ca3] hover:bg-[#F8F9FE]'
+                        isActive
+                          ? 'text-[#3a0ca3] dark:text-[#4cc9f0] bg-[#EDE9FE] dark:bg-purple-950/60'
+                          : 'text-gray-700 dark:text-gray-200 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] hover:bg-[#F8F9FE] dark:hover:bg-white/5'
                       }`}
                       aria-expanded={dropOpen}>
-                      Services <ChevronDown className={`h-3.5 w-3.5 transition-transform ${dropOpen ? 'rotate-180 text-[#3a0ca3]' : ''}`} />
+                      Services <ChevronDown className={`h-3.5 w-3.5 transition-transform ${dropOpen ? 'rotate-180 text-[#3a0ca3] dark:text-[#4cc9f0]' : ''}`} />
                     </Link>
                     {dropOpen && (
                       <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-[720px] z-50">
-                        <div className="bg-white rounded-2xl border border-purple-100 shadow-2xl p-5">
-                          <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
+                        <div className="bg-white dark:bg-[#051129] rounded-2xl border border-purple-100 dark:border-purple-900/60 shadow-2xl p-5">
+                          <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100 dark:border-purple-900/40">
                             <div>
-                              <p className="font-extrabold text-sm text-[#1e1045]">Our Practice Disciplines</p>
-                              <p className="text-xs text-gray-500">Institutional Tax, Audit, Corporate Law &amp; Advisory</p>
+                              <p className="font-extrabold text-sm text-[#1e1045] dark:text-white">Our Practice Disciplines</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400">Institutional Tax, Audit, Corporate Law &amp; Advisory</p>
                             </div>
-                            <Link href="/services" className="text-xs font-bold text-[#3a0ca3] hover:text-[#3f37c9] flex items-center gap-1">
+                            <Link href="/services" className="text-xs font-bold text-[#3a0ca3] dark:text-[#4cc9f0] hover:text-[#3f37c9] flex items-center gap-1">
                               View All <ArrowRight className="h-3 w-3" />
                             </Link>
                           </div>
@@ -124,13 +127,13 @@ export function Header({ navItems = [
                               const Icon = pa.icon;
                               return (
                                 <Link key={i} href={pa.url}
-                                  className="p-3 rounded-xl border border-gray-100 hover:border-purple-200 hover:bg-[#F8F9FE] transition-all flex gap-3 group">
-                                  <div className="h-8 w-8 rounded-lg bg-[#EDE9FE] border border-purple-100 flex items-center justify-center text-[#3a0ca3] shrink-0 group-hover:bg-[#3a0ca3] group-hover:text-white transition-all">
+                                  className="p-3 rounded-xl border border-gray-100 dark:border-purple-900/40 hover:border-purple-200 dark:hover:border-purple-700 hover:bg-[#F8F9FE] dark:hover:bg-purple-950/50 transition-all flex gap-3 group">
+                                  <div className="h-8 w-8 rounded-lg bg-[#EDE9FE] dark:bg-purple-900/40 border border-purple-100 dark:border-purple-800/40 flex items-center justify-center text-[#3a0ca3] dark:text-[#4cc9f0] shrink-0 group-hover:bg-[#3a0ca3] group-hover:text-white transition-all">
                                     <Icon className="h-4 w-4" />
                                   </div>
                                   <div>
-                                    <p className="text-xs font-bold text-[#1e1045] group-hover:text-[#3a0ca3] leading-snug">{pa.title}</p>
-                                    <p className="text-[11px] text-gray-500 leading-tight mt-0.5">{pa.desc}</p>
+                                    <p className="text-xs font-bold text-[#1e1045] dark:text-white group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] leading-snug">{pa.title}</p>
+                                    <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight mt-0.5">{pa.desc}</p>
                                   </div>
                                 </Link>
                               );
@@ -145,7 +148,9 @@ export function Header({ navItems = [
               return (
                 <Link key={item.url} href={item.url}
                   className={`px-3.5 py-2 text-sm font-bold rounded-lg transition-colors ${
-                    isActive ? 'text-[#3a0ca3] bg-[#EDE9FE]' : 'text-gray-700 hover:text-[#3a0ca3] hover:bg-[#F8F9FE]'
+                    isActive
+                      ? 'text-[#3a0ca3] dark:text-[#4cc9f0] bg-[#EDE9FE] dark:bg-purple-950/60'
+                      : 'text-gray-700 dark:text-gray-200 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] hover:bg-[#F8F9FE] dark:hover:bg-white/5'
                   }`}>
                   {item.title}
                 </Link>
@@ -153,20 +158,24 @@ export function Header({ navItems = [
             })}
           </nav>
 
-          {/* CTA */}
+          {/* CTA & Theme Toggle */}
           <div className="hidden sm:flex items-center gap-3">
+            <ThemeToggle />
             <Link href="/contact"
               className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] hover:from-[#31098e] hover:to-[#352ea8] transition-all shadow-md shadow-[#3a0ca3]/20 flex items-center gap-2">
               Book Consultation <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          {/* Mobile toggle */}
-          <button onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 rounded-lg border border-purple-100 text-gray-700 hover:bg-[#F8F9FE]"
-            aria-label="Toggle menu" aria-expanded={mobileOpen}>
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile buttons */}
+          <div className="flex lg:hidden items-center gap-2">
+            <ThemeToggle />
+            <button onClick={() => setMobileOpen(!mobileOpen)}
+              className="p-2 rounded-lg border border-purple-100 dark:border-purple-900/50 text-gray-700 dark:text-gray-200 hover:bg-[#F8F9FE] dark:hover:bg-white/5"
+              aria-label="Toggle menu" aria-expanded={mobileOpen}>
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -174,38 +183,38 @@ export function Header({ navItems = [
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-          <div className="absolute right-0 top-0 h-full w-80 bg-white shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between p-5 border-b border-gray-100">
-              <span className="font-extrabold text-[#1e1045] font-display">DEEVARS</span>
-              <button onClick={() => setMobileOpen(false)} className="p-1.5 rounded-lg hover:bg-gray-100">
-                <X className="h-5 w-5 text-gray-600" />
+          <div className="absolute right-0 top-0 h-full w-80 bg-white dark:bg-[#051129] text-gray-700 dark:text-gray-200 shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-purple-900/40">
+              <span className="font-extrabold text-[#1e1045] dark:text-white font-display">DEEVARS</span>
+              <button onClick={() => setMobileOpen(false)} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10">
+                <X className="h-5 w-5 text-gray-600 dark:text-gray-300" />
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto p-4 space-y-1">
               {navItems.map((item) => (
                 <Link key={item.url} href={item.url}
-                  className="flex items-center px-4 py-3 rounded-xl text-sm font-bold text-gray-700 hover:bg-[#EDE9FE] hover:text-[#3a0ca3] transition-colors">
+                  className="flex items-center px-4 py-3 rounded-xl text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-[#EDE9FE] dark:hover:bg-purple-950/60 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] transition-colors">
                   {item.title}
                 </Link>
               ))}
-              <div className="pt-2 border-t border-gray-100">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 px-4 py-2">Practice Areas</p>
+              <div className="pt-2 border-t border-gray-100 dark:border-purple-900/40">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-purple-300 px-4 py-2">Practice Areas</p>
                 {PRACTICE_AREAS.slice(0, 5).map((pa, i) => (
                   <Link key={i} href={pa.url}
-                    className="flex items-center px-4 py-2 text-xs font-semibold text-gray-600 hover:text-[#3a0ca3] hover:bg-[#EDE9FE] rounded-lg transition-colors">
+                    className="flex items-center px-4 py-2 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0] hover:bg-[#EDE9FE] dark:hover:bg-purple-950/40 rounded-lg transition-colors">
                     • {pa.title}
                   </Link>
                 ))}
               </div>
             </nav>
-            <div className="p-4 border-t border-gray-100">
+            <div className="p-4 border-t border-gray-100 dark:border-purple-900/40">
               <Link href="/contact"
                 className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#3a0ca3] to-[#3f37c9] hover:from-[#31098e] hover:to-[#352ea8] transition-colors shadow-md shadow-[#3a0ca3]/20">
                 Book Consultation <ArrowRight className="h-4 w-4" />
               </Link>
               <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
-                className="mt-3 flex items-center justify-center gap-1.5 text-xs text-gray-500 hover:text-[#3a0ca3]">
-                <Phone className="h-3.5 w-3.5 text-[#3a0ca3]" /> {DEEVARS_FIRM_INFO.phonePrimary}
+                className="mt-3 flex items-center justify-center gap-1.5 text-xs text-gray-500 dark:text-purple-300 hover:text-[#3a0ca3] dark:hover:text-[#4cc9f0]">
+                <Phone className="h-3.5 w-3.5 text-[#3a0ca3] dark:text-[#4cc9f0]" /> {DEEVARS_FIRM_INFO.phonePrimary}
               </a>
             </div>
           </div>

@@ -37,6 +37,10 @@
     color-scheme: light;
   }
 
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
     background-color: #F8F9FE;
     color: #1e1045;
@@ -45,6 +49,11 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
+
+  html.dark body {
+  background-color: #040e23;
+  color: #f1f5f9;
+}
 
   h1, h2, h3, h4, .font-display {
     font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -56,6 +65,11 @@
     color: #3a0ca3;
   }
 
+  html.dark ::selection {
+    background-color: rgba(76, 201, 240, 0.3);
+    color: #ffffff;
+  }
+
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -63,6 +77,14 @@
   select:focus-visible {
     outline: 2px solid #3f37c9;
     outline-offset: 2px;
+  }
+
+  html.dark a:focus-visible,
+  html.dark button:focus-visible,
+  html.dark input:focus-visible,
+  html.dark textarea:focus-visible,
+  html.dark select:focus-visible {
+    outline: 2px solid #4cc9f0;
   }
 }
 
@@ -78,6 +100,16 @@
   border-color: rgba(63, 55, 201, 0.3);
   box-shadow: 0 12px 32px rgba(58, 12, 163, 0.09);
   transform: translateY(-2px);
+}
+
+html.dark .dv-card {
+  background: #051129;
+  border-color: rgba(76, 201, 240, 0.16);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+html.dark .dv-card:hover {
+  border-color: rgba(76, 201, 240, 0.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
 }
 
 /* ── Buttons ─────────────────────────────────────────────── */
@@ -140,6 +172,17 @@
   box-shadow: 0 4px 14px rgba(58, 12, 163, 0.2);
 }
 
+html.dark .btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  color: #4cc9f0;
+  border-color: rgba(76, 201, 240, 0.4);
+}
+html.dark .btn-outline:hover {
+  background: #3a0ca3;
+  color: #ffffff;
+  border-color: #3a0ca3;
+}
+
 /* ── Section labels ──────────────────────────────────────── */
 .section-label {
   display: inline-flex;
@@ -160,6 +203,13 @@
   border-radius: 2px;
 }
 
+html.dark .section-label {
+  color: #4cc9f0;
+}
+html.dark .section-label::before {
+  background: linear-gradient(90deg, #4cc9f0, #3f37c9);
+}
+
 /* ── Badge / pill ────────────────────────────────────────── */
 .green-badge {
   display: inline-block;
@@ -172,6 +222,12 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   border: 1px solid rgba(63, 55, 201, 0.2);
+}
+
+html.dark .green-badge {
+  background: rgba(63, 55, 201, 0.25);
+  color: #4cc9f0;
+  border-color: rgba(76, 201, 240, 0.3);
 }
 
 /* ── Stat box ────────────────────────────────────────────── */
@@ -196,6 +252,9 @@
   background-image: radial-gradient(circle, rgba(58, 12, 163, 0.08) 1.2px, transparent 1.2px);
   background-size: 20px 20px;
 }
+html.dark .dot-grid {
+  background-image: radial-gradient(circle, rgba(147, 112, 219, 0.12) 1.2px, transparent 1.2px);
+}
 
 /* ── Section alternating bg ──────────────────────────────── */
 .bg-cream { background-color: #F8F9FE; }
@@ -203,10 +262,82 @@
 .bg-navy  { background-color: #1e1045; }
 .bg-green-tint { background-color: #EDE9FE; }
 
+html.dark .bg-cream { background-color: #040e23; }
+html.dark .bg-cream-light { background-color: #051129; }
+html.dark .bg-green-tint { background-color: #0b1d42; }
+
+/* ── Global Dark Mode Color & Component Adaptations ───────── */
+html.dark body {
+  background-color: #0b061d;
+  color: #f1f0fb;
+}
+
+html.dark .text-gray-600 {
+  color: #c4c1dc;
+}
+html.dark .text-gray-700 {
+  color: #dedcf1;
+}
+html.dark .text-gray-500 {
+  color: #a49fc4;
+}
+html.dark .text-gray-400 {
+  color: #8b85b2;
+}
+
+html.dark .bg-white { background-color: #051129; }
+
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80 {
+  background-color: rgba(5, 17, 41, 0.94);
+}
+
+html.dark .bg-\[\#F8F9FE\] {
+  background-color: #0b061d;
+}
+
+html.dark .bg-\[\#EDE9FE\] {
+  background-color: #1f134d;
+}
+
+html.dark .text-\[\#1e1045\] {
+  color: #ffffff;
+}
+
+html.dark .border-purple-100,
+html.dark .border-purple-100\/70,
+html.dark .border-purple-100\/80,
+html.dark .border-purple-100\/90,
+html.dark .border-purple-200,
+html.dark .border-purple-200\/80,
+html.dark .border-purple-200\/60,
+html.dark .border-\[\#3a0ca3\]\/10,
+html.dark .border-\[\#3a0ca3\]\/15,
+html.dark .border-gray-100 {
+  border-color: rgba(147, 112, 219, 0.22);
+}
+
+html.dark .shadow-2xs,
+html.dark .shadow-xs,
+html.dark .shadow-sm,
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
 /* ── Typography ──────────────────────────────────────────── */
 .heading-xl { font-size: clamp(1.85rem, 3.6vw, 2.75rem); font-weight: 900; line-height: 1.15; letter-spacing: -0.025em; color: #1e1045; }
 .heading-lg { font-size: clamp(1.45rem, 2.6vw, 2.15rem); font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: #1e1045; }
 .heading-md { font-size: clamp(1.15rem, 1.8vw, 1.5rem); font-weight: 700; line-height: 1.35; color: #1e1045; }
+
+html.dark .heading-xl,
+html.dark .heading-lg,
+html.dark .heading-md {
+  color: #ffffff;
+}
 
 /* ── Image placeholder ───────────────────────────────────── */
 .img-placeholder {
@@ -517,4 +648,10 @@
 
 .anim-timer-bar {
   animation: timer-bar linear forwards;
+}
+
+html.dark .glass-pill {
+  background: rgba(5, 17, 41, 0.92) !important;
+  border-color: rgba(76, 201, 240, 0.2) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
+import { ThemeProvider, themeInitScript } from '@/components/theme-provider';
 import { cmsClient, DEEVARS_FIRM_INFO } from '@/lib/cms-client';
 
 export const metadata: Metadata = {
@@ -118,17 +119,20 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
-      <body className="min-h-screen bg-[#F8F9FE] text-[#1e1045] flex flex-col font-sans antialiased selection:bg-[#3f37c9]/20 selection:text-[#3a0ca3]">
-        <Header navItems={navItems} />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body className="min-h-screen bg-[#F8F9FE] dark:bg-[#040e23] text-[#1e1045] dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-[#3f37c9]/20 selection:text-[#3a0ca3] transition-colors duration-300">
+        <ThemeProvider>
+          <Header navItems={navItems} />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

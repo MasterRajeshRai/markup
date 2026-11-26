@@ -34,9 +34,9 @@ export default async function ContactPage({
   const preselectedService = resolvedParams?.service || '';
 
   return (
-    <div className="bg-[#F8F9FE] text-[#1e1045] min-h-screen">
+    <div className="bg-[#F8F9FE] dark:bg-[#040e23] text-[#1e1045] dark:text-[#f1f0fb] min-h-screen transition-colors duration-300">
       {/* ── 1. HEADER SECTION (ETHEREAL AURORA & REASSURANCE STRIP) ── */}
-      <section className="relative bg-gradient-to-b from-[#FFFFFF] via-[#FAF8FF] to-[#F8F9FE] border-b border-purple-100/90 py-10 sm:py-14 px-4 sm:px-6 overflow-hidden select-none">
+      <section className="relative bg-gradient-to-b from-[#FFFFFF] via-[#FAF8FF] to-[#F8F9FE] dark:from-[#040e23] dark:via-[#051129] dark:to-[#040e23] border-b border-purple-100/90 dark:border-purple-900/40 py-10 sm:py-14 px-4 sm:px-6 overflow-hidden select-none">
         {/* Ambient Glows */}
         <div
           className="absolute -top-32 right-0 w-[42rem] h-[42rem] rounded-full blur-[130px] bg-gradient-to-br from-[#3f37c9]/12 via-[#4cc9f0]/10 to-transparent pointer-events-none"
@@ -53,40 +53,40 @@ export default async function ContactPage({
 
           <div className="max-w-3xl space-y-3 pt-2">
             {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] shadow-xs border border-[#3f37c9]/20">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EDE9FE] dark:bg-[#0b1d42] text-[#3a0ca3] dark:text-[#4cc9f0] shadow-xs border border-[#3f37c9]/20 dark:border-blue-800/50">
               <Sparkles className="h-3.5 w-3.5 text-[#3a0ca3]" />
               <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wider uppercase">
                 CONTACT &amp; CONSULTATIONS • DIRECT PARTNER ACCESS
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-[#1e1045] tracking-tight leading-[1.14]">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-[#1e1045] dark:text-white tracking-tight leading-[1.14]">
               Connect with Deepesh Varshney &amp; Co.{' '}
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] font-extrabold">
                 Chartered Accountants
               </span>
             </h1>
 
-            <p className="text-xs sm:text-sm lg:text-[15px] text-gray-600 leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm lg:text-[15px] text-gray-600 dark:text-purple-200/80 leading-relaxed font-normal">
               Whether you require immediate assistance with an income tax scrutiny notice, year-end statutory audit, monthly GST filings, or corporate incorporation—our partners are directly accessible.
             </p>
           </div>
 
           {/* 4-Pill Reassurance Bar */}
           <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-4xl">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 border border-purple-100 shadow-2xs">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 dark:bg-[#051129]/90 border border-purple-100 dark:border-purple-900/40 shadow-2xs">
               <Zap className="h-4 w-4 text-[#3f37c9] shrink-0" />
               <span className="text-[11.5px] font-bold text-[#1e1045]">1-Day Response Guarantee</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 border border-purple-100 shadow-2xs">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 dark:bg-[#051129]/90 border border-purple-100 dark:border-purple-900/40 shadow-2xs">
               <ShieldCheck className="h-4 w-4 text-[#3a0ca3] shrink-0" />
               <span className="text-[11.5px] font-bold text-[#1e1045]">100% Client Confidentiality</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 border border-purple-100 shadow-2xs">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 dark:bg-[#051129]/90 border border-purple-100 dark:border-purple-900/40 shadow-2xs">
               <Award className="h-4 w-4 text-[#3f37c9] shrink-0" />
               <span className="text-[11.5px] font-bold text-[#1e1045]">Senior Partner Review</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 border border-purple-100 shadow-2xs">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/90 dark:bg-[#051129]/90 border border-purple-100 dark:border-purple-900/40 shadow-2xs">
               <MapPin className="h-4 w-4 text-[#4361ee] shrink-0" />
               <span className="text-[11.5px] font-bold text-[#1e1045]">Delhi NCR &amp; Virtual</span>
             </div>
@@ -165,7 +165,7 @@ export default async function ContactPage({
                   href="https://share.google/qQ8cmFZp2yqa795Q8"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-[#3a0ca3] hover:text-[#3f37c9] flex items-center gap-1"
+                  className="text-xs font-bold text-[#3a0ca3] dark:text-[#4cc9f0] hover:text-[#3f37c9] flex items-center gap-1"
                 >
                   <span>Google Map</span>
                   <ExternalLink className="h-3 w-3" />
@@ -234,22 +234,22 @@ export default async function ContactPage({
             </div>
 
             {/* Engagement Standards Card */}
-            <div className="p-5 rounded-2xl space-y-2.5 bg-[#EDE9FE]/60 border border-[#3f37c9]/20 shadow-2xs">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#3a0ca3] uppercase tracking-wider">
+            <div className="p-5 rounded-2xl space-y-2.5 bg-[#EDE9FE]/60 dark:bg-[#071635] border border-[#3f37c9]/20 dark:border-blue-800/50 shadow-2xs">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#3a0ca3] dark:text-[#4cc9f0] uppercase tracking-wider">
                 <ShieldCheck className="h-4 w-4 text-[#3a0ca3]" />
                 <span>Our Engagement Standards</span>
               </div>
-              <ul className="space-y-2 text-xs text-gray-700">
+              <ul className="space-y-2 text-xs text-gray-700 dark:text-slate-200">
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] dark:text-[#4cc9f0] shrink-0 mt-0.5" />
                   <span>Strict adherence to ICAI Code of Ethics &amp; client privacy</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] dark:text-[#4cc9f0] shrink-0 mt-0.5" />
                   <span>Prompt response within 1 business day guaranteed</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] dark:text-[#4cc9f0] shrink-0 mt-0.5" />
                   <span>Both in-person consultations (Delhi NCR) and secure digital meetings</span>
                 </li>
               </ul>
@@ -258,16 +258,16 @@ export default async function ContactPage({
 
           {/* Right Column (7 cols): Consultation Form */}
           <div className="lg:col-span-7">
-            <div className="group relative rounded-[2rem] bg-white border border-[#3a0ca3]/15 shadow-[0_16px_45px_rgba(58,12,163,0.08)] p-6 sm:p-9 space-y-6 overflow-hidden">
+            <div className="group relative rounded-[2rem] bg-white dark:bg-[#051129] border border-[#3a0ca3]/15 dark:border-purple-900/40 shadow-[0_16px_45px_rgba(58,12,163,0.08)] p-6 sm:p-9 space-y-6 overflow-hidden">
               {/* Top ambient highlight line */}
               <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#3f37c9]/30 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500" />
 
               <div className="space-y-1.5 pb-4 border-b border-purple-50">
-                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EDE9FE] text-[#3a0ca3] text-[10px] font-bold uppercase tracking-wider">
+                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EDE9FE] dark:bg-[#0b1d42] text-[#3a0ca3] dark:text-[#4cc9f0] text-[10px] font-bold uppercase tracking-wider dark:border dark:border-blue-800/50">
                   <CalendarCheck className="h-3 w-3 text-[#3a0ca3]" />
                   <span>Book An Advisory Session</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-[#1e1045] font-display">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1e1045] dark:text-white font-display">
                   Schedule a Consultation
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">

@@ -82,7 +82,7 @@ export function WhoWeServeShowcase() {
         {/* Top Centered Pill with Flanking Lines */}
         <div className="flex items-center justify-center gap-3 sm:gap-4">
           <span className="h-[1.5px] w-12 sm:w-20 bg-gradient-to-r from-transparent via-[#3f37c9]/30 to-[#3f37c9]/50" />
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] shadow-xs border border-[#3f37c9]/20 transition-all duration-300 hover:border-[#3f37c9]/40">
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#EDE9FE] dark:bg-purple-950/60 text-[#3a0ca3] dark:text-[#4cc9f0] shadow-xs border border-[#3f37c9]/20 dark:border-purple-800/60 transition-all duration-300 hover:border-[#3f37c9]/40">
             <Briefcase className="h-3.5 w-3.5 text-[#3a0ca3]" />
             <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wider uppercase">
               WHO WE SERVE • PRACTICE DOMAINS
@@ -93,14 +93,14 @@ export function WhoWeServeShowcase() {
 
         {/* Two-Line High-Impact Headline */}
         <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight leading-[1.18] font-display">
-          <span className="text-[#1e1045]">Tailored Compliance for</span>{' '}
+          <span className="text-[#1e1045] dark:text-white">Tailored Compliance for</span>{' '}
           <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] bg-clip-text text-transparent font-extrabold">
             Every Stage of Business.
           </span>
         </h2>
 
         {/* Subtitle */}
-        <p className="text-gray-600 text-xs sm:text-[13.5px] max-w-2xl mx-auto leading-relaxed font-normal">
+        <p className="text-gray-600 dark:text-purple-200/80 text-xs sm:text-[13.5px] max-w-2xl mx-auto leading-relaxed font-normal">
           Whether you are an individual taxpayer, a retail trader, or a corporation managing board governance—we deliver specialized statutory solutions.
         </p>
 
@@ -115,7 +115,7 @@ export function WhoWeServeShowcase() {
           return (
             <div
               key={idx}
-              className="group relative rounded-[2rem] bg-white border border-[#3a0ca3]/10 hover:border-[#3f37c9]/40 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_24px_55px_rgba(58,12,163,0.14)] hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden"
+              className="group relative rounded-[2rem] bg-white dark:bg-[#051129] border border-[#3a0ca3]/10 dark:border-purple-900/40 hover:border-[#3f37c9]/40 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_24px_55px_rgba(58,12,163,0.14)] hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden"
             >
               {/* Top ambient highlight line with cyan shimmer on hover */}
               <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#3f37c9]/25 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500 z-20" />
@@ -134,7 +134,7 @@ export function WhoWeServeShowcase() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1e1045]/85 via-[#1e1045]/30 to-transparent" />
 
                 {/* Floating Category Pill */}
-                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#3a0ca3] font-bold text-[10.5px] uppercase tracking-wider shadow-sm border border-purple-200/60 z-10">
+                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 dark:bg-[#051129]/95 backdrop-blur-md text-[#3a0ca3] dark:text-[#4cc9f0] font-bold text-[10.5px] uppercase tracking-wider shadow-sm border border-purple-200/60 dark:border-purple-800/60 z-10">
                   <BadgeIcon className="h-3 w-3 text-[#3a0ca3]" />
                   <span>{profile.badge}</span>
                 </div>
@@ -148,15 +148,15 @@ export function WhoWeServeShowcase() {
               {/* ── Card Content ── */}
               <div className="p-6 sm:p-7 pt-6 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h3 className="font-bold text-lg sm:text-[19px] text-[#1e1045] group-hover:text-[#3a0ca3] transition-colors duration-300 leading-snug font-display">
+                  <h3 className="font-bold text-lg sm:text-[19px] text-[#1e1045] dark:text-white group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] transition-colors duration-300 leading-snug font-display">
                     {profile.title}
                   </h3>
 
-                  <p className="text-xs font-semibold text-[#3f37c9] leading-tight">
+                  <p className="text-xs font-semibold text-[#3f37c9] dark:text-[#4cc9f0] leading-tight">
                     {profile.subtitle}
                   </p>
 
-                  <p className="text-xs sm:text-[12.5px] text-gray-600 leading-relaxed font-normal pt-1">
+                  <p className="text-xs sm:text-[12.5px] text-gray-600 dark:text-purple-200/80 leading-relaxed font-normal pt-1">
                     {profile.desc}
                   </p>
                 </div>
@@ -166,10 +166,10 @@ export function WhoWeServeShowcase() {
                   {profile.accentPills.map((pill, pIdx) => (
                     <div
                       key={pIdx}
-                      className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#F8F9FE] hover:bg-[#EDE9FE] border border-purple-100/70 transition-colors duration-200"
+                      className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#F8F9FE] dark:bg-[#071635] hover:bg-[#EDE9FE] dark:hover:bg-purple-900/40 border border-purple-100/70 dark:border-purple-800/50 transition-colors duration-200"
                     >
                       <CheckCircle2 className="h-3 w-3 text-[#3f37c9] shrink-0" />
-                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#1e1045] truncate">
+                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#1e1045] dark:text-purple-100 truncate">
                         {pill}
                       </span>
                     </div>

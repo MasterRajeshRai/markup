@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/**/*.{js,ts,jsx,tsx,mdx}',
   ],
@@ -18,6 +19,12 @@ const config: Config = {
         display: ['"Outfit"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       colors: {
+        darkNavy: {
+          DEFAULT: '#051129',
+          deep: '#040e23',
+          surface: '#071635',
+          elevated: '#0b1d42',
+        },
         brand: {
           deep: '#3a0ca3',      /* Primary Zaffre Deep Indigo */
           royal: '#3f37c9',     /* Primary Royal Ultramarine */

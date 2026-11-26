@@ -37,9 +37,9 @@ export default async function ServicesPage() {
     .slice(0, 3);
 
   return (
-    <div className="bg-[#F8F9FE] text-[#1e1045]">
+    <div className="bg-[#F8F9FE] dark:bg-[#040e23] text-[#1e1045] dark:text-[#f1f0fb] transition-colors duration-300">
       {/* HERO */}
-      <section className="bg-white border-b border-purple-100 relative overflow-hidden">
+      <section className="bg-white dark:bg-[#040e23] border-b border-purple-100 dark:border-purple-900/40 relative overflow-hidden">
         <div className="absolute inset-0 dot-grid opacity-30 pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <Breadcrumbs tone="light" items={[{ label: 'Services' }]} />
@@ -100,7 +100,7 @@ export default async function ServicesPage() {
       </section>
 
       {/* PROCESS */}
-      <section className="bg-white py-16 px-4 sm:px-6 border-y border-purple-100">
+      <section className="bg-white dark:bg-[#040e23] py-16 px-4 sm:px-6 border-y border-purple-100 dark:border-purple-900/40">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="section-label">How it works</span>

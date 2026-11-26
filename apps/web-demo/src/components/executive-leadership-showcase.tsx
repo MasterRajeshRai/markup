@@ -36,7 +36,7 @@ export function ExecutiveLeadershipShowcase() {
         {/* Top Centered Pill with Flanking Brand Gradient Lines */}
         <div className="flex items-center justify-center gap-3 sm:gap-4">
           <span className="h-[1.5px] w-12 sm:w-24 bg-gradient-to-r from-transparent via-[#3f37c9]/30 to-[#3f37c9]/50" />
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] shadow-xs border border-[#3f37c9]/20 transition-all duration-300 hover:border-[#3f37c9]/40">
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#EDE9FE] dark:bg-purple-950/60 text-[#3a0ca3] dark:text-[#4cc9f0] shadow-xs border border-[#3f37c9]/20 dark:border-purple-800/60 transition-all duration-300 hover:border-[#3f37c9]/40">
             <Users className="h-3.5 w-3.5 text-[#3a0ca3]" />
             <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wider uppercase">
               OUR LEADERSHIP • PARTNER STEWARDSHIP
@@ -47,14 +47,14 @@ export function ExecutiveLeadershipShowcase() {
 
         {/* Two-Line High-Impact Headline in Theme Colors */}
         <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-tight leading-[1.15] font-display">
-          <span className="text-[#1e1045]">Expertise That Inspires</span> <br />
+          <span className="text-[#1e1045] dark:text-white">Expertise That Inspires</span> <br />
           <span className="bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee] bg-clip-text text-transparent font-extrabold">
             Confidence That Lasts.
           </span>
         </h2>
 
         {/* Subtitle Text */}
-        <p className="text-gray-600 text-xs sm:text-[13px] max-w-2xl mx-auto leading-relaxed font-normal">
+        <p className="text-gray-600 dark:text-purple-200/80 text-xs sm:text-[13px] max-w-2xl mx-auto leading-relaxed font-normal">
           Combining 15+ years of Big-Four statutory audit precision and Central PSU corporate
           secretarial governance under direct partner involvement on every file.
         </p>
@@ -66,14 +66,14 @@ export function ExecutiveLeadershipShowcase() {
       {/* ── 2. DUAL EXECUTIVE CARDS (ANIMATED & THEMED) ── */}
       <div className="relative grid lg:grid-cols-2 gap-5 xl:gap-6 items-stretch z-10">
         {/* ── CARD 1: CA DEEPESH VARSHNEY ── */}
-        <div className="group relative rounded-[1.75rem] bg-white border border-[#3a0ca3]/10 hover:border-[#3f37c9]/40 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_20px_48px_rgba(58,12,163,0.12)] hover:-translate-y-1.5 transition-all duration-500 p-5 sm:p-6 flex flex-col md:flex-row gap-5 items-stretch overflow-hidden">
+        <div className="group relative rounded-[1.75rem] bg-white dark:bg-[#051129] border border-[#3a0ca3]/10 dark:border-purple-900/40 hover:border-[#3f37c9]/40 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_20px_48px_rgba(58,12,163,0.12)] hover:-translate-y-1.5 transition-all duration-500 p-5 sm:p-6 flex flex-col md:flex-row gap-5 items-stretch overflow-hidden">
           {/* Top subtle brand highlight line with cyan shimmer on hover */}
           <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#3f37c9]/25 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500" />
 
           {/* Left Column: Portrait Arch Container + Animated Dot Matrix */}
           <div className="md:w-[42%] shrink-0 flex flex-col justify-between">
             {/* The Arch Container with Organic Wave Backdrop */}
-            <div className="relative w-full h-56 sm:h-64 md:h-[17.5rem] rounded-[20px] overflow-hidden bg-gradient-to-tr from-[#EDE9FE] via-purple-50/70 to-white border border-[#3f37c9]/15 flex items-end justify-center">
+            <div className="relative w-full h-56 sm:h-64 md:h-[17.5rem] rounded-[20px] overflow-hidden bg-gradient-to-tr from-[#EDE9FE] via-purple-50/70 to-white dark:from-[#0b1d42] dark:via-[#071635] dark:to-[#051129] border border-[#3f37c9]/15 dark:border-purple-800/40 flex items-end justify-center">
               {/* Organic Curved Wave Arc in Background */}
               <div
                 className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-gradient-to-br from-[#3f37c9]/15 to-transparent pointer-events-none"
@@ -100,7 +100,7 @@ export function ExecutiveLeadershipShowcase() {
               <div className="absolute inset-x-0 bottom-0 z-15 pointer-events-none">
                 <svg
                   viewBox="0 0 200 40"
-                  className="w-full h-8 text-white fill-current"
+                  className="w-full h-8 text-white dark:text-[#051129] fill-current"
                   preserveAspectRatio="none"
                 >
                   <path d="M0,28 C50,42 140,5 200,22 L200,40 L0,40 Z" />
@@ -138,7 +138,7 @@ export function ExecutiveLeadershipShowcase() {
           <div className="flex-1 flex flex-col justify-between space-y-3 py-0.5 z-20">
             <div className="space-y-1.5">
               {/* Role Pill Badge */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EDE9FE] text-[#3a0ca3] self-start border border-[#3f37c9]/25 shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EDE9FE] dark:bg-purple-950/60 text-[#3a0ca3] dark:text-[#4cc9f0] self-start border border-[#3f37c9]/25 dark:border-purple-800/60 shadow-2xs">
                 <Trophy className="h-3 w-3 text-[#3a0ca3]" />
                 <span className="text-[10px] font-bold tracking-wider uppercase">
                   FOUNDER &amp; PRINCIPAL PARTNER
@@ -146,12 +146,12 @@ export function ExecutiveLeadershipShowcase() {
               </div>
 
               {/* Partner Name (Single Line) */}
-              <h3 className="text-xl sm:text-[22px] lg:text-[23px] font-bold text-[#1e1045] font-display tracking-tight leading-snug whitespace-nowrap group-hover:text-[#3a0ca3] transition-colors duration-300">
+              <h3 className="text-xl sm:text-[22px] lg:text-[23px] font-bold text-[#1e1045] dark:text-white font-display tracking-tight leading-snug whitespace-nowrap group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] transition-colors duration-300">
                 CA Deepesh Varshney
               </h3>
 
               {/* Qualification Line with Icon */}
-              <p className="text-xs sm:text-[12.5px] font-semibold text-[#3f37c9] flex items-center gap-1.5">
+              <p className="text-xs sm:text-[12.5px] font-semibold text-[#3f37c9] dark:text-[#4cc9f0] flex items-center gap-1.5">
                 <GraduationCap className="h-3.5 w-3.5 text-[#3f37c9] shrink-0" />
                 <span>FCA • B.Com (Hons) • MFC (AMU)</span>
               </p>
@@ -169,10 +169,10 @@ export function ExecutiveLeadershipShowcase() {
                   key={idx}
                   className="group/item flex items-center gap-2.5 transition-transform duration-200 hover:translate-x-1"
                 >
-                  <span className="flex items-center justify-center h-6 w-6 rounded-md bg-[#EDE9FE] border border-[#3f37c9]/20 text-[#3a0ca3] group-hover/item:bg-[#3a0ca3] group-hover/item:text-white transition-all duration-300 shrink-0 shadow-2xs">
+                  <span className="flex items-center justify-center h-6 w-6 rounded-md bg-[#EDE9FE] dark:bg-purple-950/60 border border-[#3f37c9]/20 dark:border-purple-800/50 text-[#3a0ca3] dark:text-[#4cc9f0] group-hover/item:bg-[#3a0ca3] group-hover/item:text-white transition-all duration-300 shrink-0 shadow-2xs">
                     <item.icon className="h-3.5 w-3.5" />
                   </span>
-                  <span className="text-[#1e1045] text-xs sm:text-[12.5px] font-medium leading-tight group-hover/item:text-[#3a0ca3] transition-colors">
+                  <span className="text-[#1e1045] dark:text-purple-100 text-xs sm:text-[12.5px] font-medium leading-tight group-hover/item:text-[#3a0ca3] dark:group-hover/item:text-[#4cc9f0] transition-colors">
                     {item.text}
                   </span>
                 </div>
@@ -193,14 +193,14 @@ export function ExecutiveLeadershipShowcase() {
         </div>
 
         {/* ── CARD 2: CS KAVITA PARMAR ── */}
-        <div className="group relative rounded-[1.75rem] bg-white border border-[#3a0ca3]/10 hover:border-[#3f37c9]/40 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_20px_48px_rgba(58,12,163,0.12)] hover:-translate-y-1.5 transition-all duration-500 p-5 sm:p-6 flex flex-col md:flex-row gap-5 items-stretch overflow-hidden">
+        <div className="group relative rounded-[1.75rem] bg-white dark:bg-[#051129] border border-[#3a0ca3]/10 dark:border-purple-900/40 hover:border-[#3f37c9]/40 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_20px_48px_rgba(58,12,163,0.12)] hover:-translate-y-1.5 transition-all duration-500 p-5 sm:p-6 flex flex-col md:flex-row gap-5 items-stretch overflow-hidden">
           {/* Top subtle brand highlight line with cyan shimmer on hover */}
           <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#3f37c9]/25 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500" />
 
           {/* Left Column: Portrait Arch Container + Animated Dot Matrix */}
           <div className="md:w-[42%] shrink-0 flex flex-col justify-between">
             {/* The Arch Container with Organic Wave Backdrop */}
-            <div className="relative w-full h-56 sm:h-64 md:h-[17.5rem] rounded-[20px] overflow-hidden bg-gradient-to-tr from-[#EDE9FE] via-purple-50/70 to-white border border-[#3f37c9]/15 flex items-end justify-center">
+            <div className="relative w-full h-56 sm:h-64 md:h-[17.5rem] rounded-[20px] overflow-hidden bg-gradient-to-tr from-[#EDE9FE] via-purple-50/70 to-white dark:from-[#0b1d42] dark:via-[#071635] dark:to-[#051129] border border-[#3f37c9]/15 dark:border-purple-800/40 flex items-end justify-center">
               {/* Organic Curved Wave Arc in Background */}
               <div
                 className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-gradient-to-br from-[#3f37c9]/15 to-transparent pointer-events-none"
@@ -227,7 +227,7 @@ export function ExecutiveLeadershipShowcase() {
               <div className="absolute inset-x-0 bottom-0 z-15 pointer-events-none">
                 <svg
                   viewBox="0 0 200 40"
-                  className="w-full h-8 text-white fill-current"
+                  className="w-full h-8 text-white dark:text-[#051129] fill-current"
                   preserveAspectRatio="none"
                 >
                   <path d="M0,28 C50,42 140,5 200,22 L200,40 L0,40 Z" />
@@ -265,7 +265,7 @@ export function ExecutiveLeadershipShowcase() {
           <div className="flex-1 flex flex-col justify-between space-y-3 py-0.5 z-20">
             <div className="space-y-1.5">
               {/* Role Pill Badge */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EDE9FE] text-[#3a0ca3] self-start border border-[#3f37c9]/25 shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#EDE9FE] dark:bg-purple-950/60 text-[#3a0ca3] dark:text-[#4cc9f0] self-start border border-[#3f37c9]/25 dark:border-purple-800/60 shadow-2xs">
                 <Scale className="h-3 w-3 text-[#3a0ca3]" />
                 <span className="text-[10px] font-bold tracking-wider uppercase">
                   PARTNER – CORPORATE LAWS
@@ -273,12 +273,12 @@ export function ExecutiveLeadershipShowcase() {
               </div>
 
               {/* Partner Name (Single Line) */}
-              <h3 className="text-xl sm:text-[22px] lg:text-[23px] font-bold text-[#1e1045] font-display tracking-tight leading-snug whitespace-nowrap group-hover:text-[#3a0ca3] transition-colors duration-300">
+              <h3 className="text-xl sm:text-[22px] lg:text-[23px] font-bold text-[#1e1045] dark:text-white font-display tracking-tight leading-snug whitespace-nowrap group-hover:text-[#3a0ca3] dark:group-hover:text-[#4cc9f0] transition-colors duration-300">
                 CS Kavita Parmar
               </h3>
 
               {/* Qualification Line with Icon */}
-              <p className="text-xs sm:text-[12.5px] font-semibold text-[#3f37c9] flex items-center gap-1.5">
+              <p className="text-xs sm:text-[12.5px] font-semibold text-[#3f37c9] dark:text-[#4cc9f0] flex items-center gap-1.5">
                 <User className="h-3.5 w-3.5 text-[#3f37c9] shrink-0" />
                 <span>Associate Member, ICSI</span>
               </p>
@@ -296,10 +296,10 @@ export function ExecutiveLeadershipShowcase() {
                   key={idx}
                   className="group/item flex items-center gap-2.5 transition-transform duration-200 hover:translate-x-1"
                 >
-                  <span className="flex items-center justify-center h-6 w-6 rounded-md bg-[#EDE9FE] border border-[#3f37c9]/20 text-[#3a0ca3] group-hover/item:bg-[#3a0ca3] group-hover/item:text-white transition-all duration-300 shrink-0 shadow-2xs">
+                  <span className="flex items-center justify-center h-6 w-6 rounded-md bg-[#EDE9FE] dark:bg-purple-950/60 border border-[#3f37c9]/20 dark:border-purple-800/50 text-[#3a0ca3] dark:text-[#4cc9f0] group-hover/item:bg-[#3a0ca3] group-hover/item:text-white transition-all duration-300 shrink-0 shadow-2xs">
                     <item.icon className="h-3.5 w-3.5" />
                   </span>
-                  <span className="text-[#1e1045] text-xs sm:text-[12.5px] font-medium leading-tight group-hover/item:text-[#3a0ca3] transition-colors">
+                  <span className="text-[#1e1045] dark:text-purple-100 text-xs sm:text-[12.5px] font-medium leading-tight group-hover/item:text-[#3a0ca3] dark:group-hover/item:text-[#4cc9f0] transition-colors">
                     {item.text}
                   </span>
                 </div>
