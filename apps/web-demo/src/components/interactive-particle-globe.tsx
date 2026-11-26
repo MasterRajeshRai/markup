@@ -612,7 +612,7 @@ export function InteractiveParticleGlobe() {
         )}
 
         {/* Floating Instruction Hint Badge at Bottom */}
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-purple-100 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#3a0ca3] pointer-events-none z-10">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-purple-100 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#3a0ca3] pointer-events-none z-10">
           <Eye className="h-3 w-3 text-[#3f37c9] animate-pulse" />
           <span>Hover particles to inspect practice areas</span>
         </div>
