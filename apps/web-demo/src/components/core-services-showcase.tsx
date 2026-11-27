@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   Calculator, Receipt, Shield, Building2, BookOpen, Rocket,
   ArrowRight, ArrowUpRight, CheckCircle2, Phone, Sparkles,
-  Layers, ShieldAlert, Award, Clock, FileCheck, LayoutGrid,
+  Layers, Award, Clock, FileCheck, LayoutGrid,
   SlidersHorizontal, ChevronRight, UserCheck, Scale, Check
 } from 'lucide-react';
 
@@ -300,58 +300,6 @@ export function CoreServicesShowcase() {
             <span>View All 9 Services</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
-        </div>
-      </div>
-
-      {/* ── 2. LIVE STATUTORY NOTICE DEFENSE RADAR (HIGH-IMPACT EMERGENCY CONSOLE) ── */}
-      <div className="relative z-10 rounded-2xl bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] text-white p-4 sm:p-5 shadow-lg border border-purple-900/40 overflow-hidden">
-        {/* Shimmer backdrop effect */}
-        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#4cc9f0]/15 via-[#003f88]/10 to-transparent pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="relative h-11 w-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
-              <ShieldAlert className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-amber-400 animate-ping" />
-              <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-amber-400" />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-400/30">
-                  Statutory Notice Review Desk
-                </span>
-                <span className="text-white/60 text-xs hidden sm:inline">•</span>
-                <span className="text-purple-200 text-xs font-semibold">
-                  24-Hour Scrutiny Turnaround SLA
-                </span>
-              </div>
-              <h3 className="text-sm sm:text-base font-bold text-white font-display">
-                Have a pending Income Tax or GST notice from the department?
-              </h3>
-              <p className="text-xs text-purple-200/90 leading-relaxed max-w-3xl">
-                Connect directly with our partners for immediate review of Income Tax Section 143(1) intimations, Section 148 reopening notices, or GST ASMT-10 discrepancy intimations before statutory response windows lapse.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0 justify-start lg:justify-end pt-1 lg:pt-0">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#00296b] text-xs font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
-            >
-              <span>Contact Partner</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <a
-              href="tel:+919582537692"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition-all"
-            >
-              <Phone className="h-3.5 w-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">+91 95825 37692</span>
-              <span className="sm:hidden">Call</span>
-            </a>
-          </div>
         </div>
       </div>
 
