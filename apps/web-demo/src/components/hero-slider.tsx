@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {
-  ArrowRight, ChevronLeft, ChevronRight, Pause, Play,
+  ArrowRight, ChevronLeft, ChevronRight,
   Calculator, Receipt, Shield, Building2, Rocket, Landmark,
   ShieldCheck, Award, Sparkles, Star, CheckCircle2, FileCheck2, TrendingUp
 } from 'lucide-react';
@@ -42,11 +42,6 @@ interface SlideItem {
   secondary: { label: string; href: string };
 }
 
-/**
- * Slide configurations featuring authentic firm practice strengths.
- * Titles and body texts are carefully calibrated to equal length (76-82 chars titles, 184-199 chars body)
- * ensuring identical slide container height across all slides without content jumping.
- */
 const SLIDES: SlideItem[] = [
   {
     key: 'overview',
@@ -128,15 +123,15 @@ const SLIDES: SlideItem[] = [
     eyebrow: 'SPICe+ Incorporation to Section 80-IAC Tax Exemption',
     headlineLead: 'Fast-Track SPICe+ Setup &',
     headlineAccent: 'Section 80-IAC Tax Exemption',
-    headlineTail: 'with Virtual CFO Rigor',
-    body: 'From express SPICe+ MCA company incorporation and DPIIT recognition to 3-year complete corporate income tax holidays and strategic investor financial modeling led by CS Kavita Parmar.',
+    headlineTail: 'for Funded Founders',
+    body: 'End-to-end MCA incorporation, DPIIT recognition, 3-year Section 80-IAC angel tax holidays, ESOP policy drafting, and fractional Virtual CFO governance to prepare startups for institutional funding.',
     highlights: [
-      { icon: Rocket, label: '80-IAC Tax Holiday', sub: '3-Year 100% Tax Exemption' },
-      { icon: Building2, label: 'Fast MCA SPICe+', sub: 'Fast Incorporation & INC-20A' },
-      { icon: TrendingUp, label: 'Virtual CFO Advisory', sub: 'Runway & Board Reporting' },
+      { icon: Rocket, label: '5-Day Fast Setup', sub: 'MCA SPICe+ Incorporation' },
+      { icon: Sparkles, label: 'Section 80-IAC', sub: '100% Tax Exemption Filing' },
+      { icon: Landmark, label: 'Fractional CFO', sub: 'MIS & Cap-Table Advisory' },
     ],
     cta: { label: 'Startup Advisory Scope', href: '/services/startup-sme-support' },
-    secondary: { label: 'Incorporate Company', href: '/services/company-incorporation' },
+    secondary: { label: 'Incorporate Entity', href: '/contact' },
   },
 ];
 
@@ -202,7 +197,7 @@ export function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label="Deevars Core Practice Highlights"
-      className="relative bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] overflow-hidden border-b border-purple-100/80 dark:border-purple-900/40 select-none transition-colors duration-300"
+      className="relative bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] overflow-hidden border-b border-purple-100/80 dark:border-blue-900/40 select-none transition-colors duration-300"
       onKeyDown={onKeyDown}
       tabIndex={0}
       onMouseEnter={() => setHovered(true)}
@@ -215,9 +210,9 @@ export function HeroSlider() {
         {/* Soft Pearlescent Base Layer */}
         <div className="absolute inset-0 bg-white/70 dark:bg-[#0d0e11]/85 transition-colors duration-300" />
 
-        {/* Ethereal Super-Light Royal Ultramarine Gradient Glow (Top-Right Behind Globe) */}
+        {/* Ethereal Super-Light Royal Ultramarine Gradient Glow */}
         <div
-          className="absolute -top-32 -right-16 w-[52rem] h-[52rem] rounded-full blur-[130px] bg-gradient-to-br from-[#003f88]/12 via-[#4cc9f0]/10 via-[#E8EFF7]/40 dark:from-[#003f88]/25 dark:via-[#4cc9f0]/15 dark:to-transparent to-transparent anim-aurora-1 pointer-events-none"
+          className="absolute -top-32 -right-16 w-[52rem] h-[52rem] rounded-full blur-[130px] bg-gradient-to-br from-[#003f88]/12 via-[#00509d]/10 via-[#E8EFF7]/40 dark:from-[#003f88]/25 dark:via-[#00509d]/15 dark:to-transparent to-transparent anim-aurora-1 pointer-events-none"
         />
 
         {/* Ethereal Super-Light Deep Indigo Aura (Bottom-Left) */}
@@ -227,7 +222,7 @@ export function HeroSlider() {
 
         {/* Ethereal Center Drift */}
         <div
-          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#E8EFF7]/40 via-[#4cc9f0]/8 dark:from-purple-900/20 dark:via-[#4cc9f0]/10 dark:to-transparent to-transparent anim-aurora-3 pointer-events-none"
+          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#E8EFF7]/40 via-[#00509d]/8 dark:from-purple-900/20 dark:via-[#00509d]/10 dark:to-transparent to-transparent anim-aurora-3 pointer-events-none"
         />
 
         {/* Radial Center Diffusion Veil */}
@@ -235,8 +230,8 @@ export function HeroSlider() {
         <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
       </div>
 
-      {/* ── 1. HERO SECTION CONTAINER (CONSTANT FIXED HEIGHT TO ELIMINATE JITTER) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-[34rem] sm:h-[28.5rem] lg:h-[29.5rem] xl:h-[30rem] flex items-center pt-2 sm:pt-3 lg:pt-4 pb-3 sm:pb-4 lg:pb-5 overflow-hidden">
+      {/* ── 1. HERO SECTION CONTAINER (INCREASED HEIGHT FOR SPACIOUS BREATHING ROOM) ── */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[35rem] sm:min-h-[31.5rem] lg:min-h-[33rem] xl:min-h-[34rem] flex items-center pt-6 sm:pt-8 lg:pt-10 pb-16 sm:pb-18 overflow-hidden">
         <div
           key={s.key}
           role="group"
@@ -305,7 +300,7 @@ export function HeroSlider() {
             <div className="hs-item flex items-center gap-2.5 sm:gap-3.5 flex-nowrap overflow-x-auto scrollbar-none pt-1 sm:pt-2">
               <Link
                 href={s.cta.href}
-                className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#00296b]/20 bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#4cc9f0] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
+                className="btn-primary !px-4 sm:!px-5 !py-2.5 !text-xs sm:!text-[13px] !font-semibold flex items-center gap-1.5 shadow-md shadow-[#00296b]/20 bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] hover:brightness-105 transition-all text-white rounded-lg shrink-0 whitespace-nowrap"
               >
                 {s.cta.label} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -340,65 +335,55 @@ export function HeroSlider() {
         </div>
       </div>
 
-      {/* ── 2. STREAMLINED NAVIGATION CONTROLS (WITHOUT LOADER BAR) ── */}
-      <div className="relative border-t border-purple-100/90 dark:border-blue-900/40 bg-white/85 dark:bg-[#15171c]/95 backdrop-blur-md h-[46px] flex items-center">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full flex items-center justify-between gap-4">
-          {/* Left: Clean Slide Index & Indicator Pips */}
-          <div className="flex items-center gap-3.5">
-            <span className="font-mono text-sm font-semibold text-[#00296b] dark:text-white tracking-tight">
-              0{index + 1}
-              <span className="text-gray-400 font-normal ml-1">/ 0{SLIDES.length}</span>
-            </span>
-
-            <span className="text-xs font-semibold text-[#00296b] dark:text-[#4cc9f0] hidden sm:inline">
-              · {s.label}
-            </span>
-
-            {/* Pagination Pips */}
-            <div className="flex items-center gap-1.5 ml-2">
-              {SLIDES.map((slide, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => go(i)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    i === index
-                      ? 'w-7 bg-gradient-to-r from-[#00296b] to-[#003f88]'
-                      : 'w-2 bg-purple-200 hover:bg-purple-300'
+      {/* ── 2. SIMPLE, ELEGANT FLOATING SLIDER NAVIGATION ── */}
+      <div className="absolute bottom-4 sm:bottom-5 inset-x-0 z-20 flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 pointer-events-none">
+        {/* Simple Slide Selector Pills */}
+        <div className="flex items-center gap-1 sm:gap-1.5 pointer-events-auto bg-white/70 dark:bg-[#15171c]/70 backdrop-blur-md p-1 rounded-full border border-gray-200/60 dark:border-white/10 shadow-xs">
+          {SLIDES.map((slide, i) => {
+            const isActive = i === index;
+            return (
+              <button
+                key={slide.key}
+                type="button"
+                onClick={() => go(i)}
+                className={`flex items-center gap-1.5 py-1 px-2.5 sm:px-3 rounded-full text-xs font-semibold transition-all duration-300 ${
+                  isActive
+                    ? 'bg-[#00296b] text-white shadow-xs dark:bg-[#00509d]'
+                    : 'text-gray-600 hover:text-[#00296b] dark:text-gray-400 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                }`}
+                aria-label={`Go to slide ${i + 1}: ${slide.label}`}
+              >
+                <span
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    isActive ? 'w-3 bg-white' : 'w-1.5 bg-gray-400 dark:bg-gray-500'
                   }`}
-                  aria-label={`Go to slide ${i + 1}: ${slide.label}`}
                 />
-              ))}
-            </div>
-          </div>
+                <span className={isActive ? 'inline' : 'hidden md:inline'}>
+                  {slide.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-          {/* Right: Controls (Previous, Play/Pause, Next) */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => go(index - 1)}
-              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#E8EFF7] dark:hover:bg-[#1a1d24] transition-colors shadow-2xs bg-white/70 dark:bg-[#15171c] cursor-pointer"
-              aria-label="Previous slide"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setPlaying(!playing)}
-              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#E8EFF7] dark:hover:bg-[#1a1d24] transition-colors shadow-2xs bg-white/70 dark:bg-[#15171c] cursor-pointer"
-              aria-label={playing ? 'Pause carousel' : 'Start carousel'}
-            >
-              {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => go(index + 1)}
-              className="p-1.5 sm:p-2 rounded-xl border border-purple-100 dark:border-blue-900/50 text-gray-700 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] hover:border-purple-300 hover:bg-[#E8EFF7] dark:hover:bg-[#1a1d24] transition-colors shadow-2xs bg-white/70 dark:bg-[#15171c] cursor-pointer"
-              aria-label="Next slide"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
+        {/* Minimalist Prev / Next Chevrons */}
+        <div className="flex items-center gap-1.5 pointer-events-auto">
+          <button
+            type="button"
+            onClick={() => go(index - 1)}
+            className="h-8 w-8 rounded-full flex items-center justify-center bg-white/70 dark:bg-[#15171c]/70 backdrop-blur-md text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-[#1a1d24] hover:text-[#00296b] dark:hover:text-[#4cc9f0] border border-gray-200/60 dark:border-white/10 transition-all shadow-xs"
+            aria-label="Previous slide"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => go(index + 1)}
+            className="h-8 w-8 rounded-full flex items-center justify-center bg-white/70 dark:bg-[#15171c]/70 backdrop-blur-md text-gray-700 dark:text-gray-200 hover:bg-white dark:hover:bg-[#1a1d24] hover:text-[#00296b] dark:hover:text-[#4cc9f0] border border-gray-200/60 dark:border-white/10 transition-all shadow-xs"
+            aria-label="Next slide"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </section>
