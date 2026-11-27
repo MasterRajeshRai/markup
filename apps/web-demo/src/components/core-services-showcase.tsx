@@ -295,7 +295,7 @@ export function CoreServicesShowcase() {
 
           <Link
             href="/services"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs font-bold transition-all shadow-sm hover:shadow hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] text-white text-xs font-bold transition-all shadow-sm hover:shadow hover:-translate-y-0.5"
           >
             <span>View All 9 Services</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -446,7 +446,7 @@ export function CoreServicesShowcase() {
                   onMouseEnter={() => setSelectedServiceId(svc.id)}
                   className={`group relative cursor-pointer rounded-2xl p-4 transition-all duration-300 border text-left ${
                     isSelected
-                      ? 'bg-white dark:bg-[#1a1d24] border-[#003f88] dark:border-[#4cc9f0] shadow-[0_10px_30px_rgba(58,12,163,0.12)] -translate-y-0.5 ring-2 ring-[#003f88]/20 dark:ring-[#4cc9f0]/30'
+                      ? 'bg-white dark:bg-[#1a1d24] border-[#003f88] dark:border-[#4cc9f0] shadow-[0_10px_30px_rgba(0, 41, 107, 0.12)] -translate-y-0.5 ring-2 ring-[#003f88]/20 dark:ring-[#4cc9f0]/30'
                       : 'bg-white/80 dark:bg-[#15171c]/80 hover:bg-white dark:hover:bg-[#15171c] border-purple-100/80 dark:border-purple-900/40 hover:border-[#003f88]/40 shadow-xs'
                   }`}
                 >
@@ -517,7 +517,7 @@ export function CoreServicesShowcase() {
           </div>
 
           {/* Right Live Stage Cockpit (7 Cols) */}
-          <div className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 shadow-[0_16px_45px_rgba(58,12,163,0.08)] overflow-hidden flex flex-col justify-between">
+          <div className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 shadow-[0_16px_45px_rgba(0, 41, 107, 0.08)] overflow-hidden flex flex-col justify-between">
             {/* Stage Visual Banner */}
             <div className="relative aspect-[21/9] sm:aspect-[24/9] w-full overflow-hidden bg-purple-900">
               <Image
@@ -630,7 +630,7 @@ export function CoreServicesShowcase() {
               <div className="pt-4 border-t border-purple-100 flex flex-wrap items-center justify-between gap-3">
                 <Link
                   href={activeService.url}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00296b] hover:bg-[#31098e] text-white text-xs sm:text-[13px] font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 group"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] text-white text-xs sm:text-[13px] font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 group"
                 >
                   <span>Explore Full Scope &amp; Checklist</span>
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
@@ -665,7 +665,7 @@ export function CoreServicesShowcase() {
             return (
               <div
                 key={svc.id}
-                className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/45 dark:hover:border-[#4cc9f0]/40 shadow-[0_10px_30px_rgba(58,12,163,0.06)] hover:shadow-[0_20px_45px_rgba(58,12,163,0.12)] hover:-translate-y-1.5 transition-all duration-400 flex flex-col justify-between overflow-hidden"
+                className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/45 dark:hover:border-[#4cc9f0]/40 shadow-[0_10px_30px_rgba(0, 41, 107, 0.06)] hover:shadow-[0_20px_45px_rgba(0, 41, 107, 0.12)] hover:-translate-y-1.5 transition-all duration-400 flex flex-col justify-between overflow-hidden"
               >
                 {/* Top image header with badge */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-purple-50">
@@ -685,7 +685,7 @@ export function CoreServicesShowcase() {
                   </div>
 
                   {/* Overlapping Icon Badge */}
-                  <div className="absolute -bottom-3.5 right-4 h-10 w-10 rounded-xl bg-gradient-to-tr from-[#00296b] to-[#003f88] group-hover:from-[#31098e] group-hover:to-[#00509d] text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110 z-10">
+                  <div className="absolute -bottom-3.5 right-4 h-10 w-10 rounded-xl bg-gradient-to-tr from-[#00296b] to-[#003f88] group-hover:from-[#003f88] group-hover:to-[#00509d] text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110 z-10">
                     <Icon className="h-5 w-5" />
                   </div>
                 </div>

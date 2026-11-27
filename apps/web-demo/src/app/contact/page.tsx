@@ -147,7 +147,7 @@ export default async function ContactPage({
             </div>
 
             {/* Delhi Head Office Card */}
-            <div className="dv-card p-6 rounded-2xl space-y-4 bg-white border border-[#00296b]/10 shadow-[0_8px_24px_rgba(58,12,163,0.05)]">
+            <div className="dv-card p-6 rounded-2xl space-y-4 bg-white border border-[#00296b]/10 shadow-[0_8px_24px_rgba(0, 41, 107, 0.05)]">
               <div className="flex items-center justify-between pb-3 border-b border-purple-50">
                 <div className="flex items-center gap-2.5">
                   <div className="h-9 w-9 rounded-xl bg-[#E8EFF7] text-[#00296b] flex items-center justify-center">
@@ -210,7 +210,7 @@ export default async function ContactPage({
             </div>
 
             {/* Haryana Branch Office Card */}
-            <div className="dv-card p-6 rounded-2xl space-y-3 bg-white border border-[#00296b]/10 shadow-[0_8px_24px_rgba(58,12,163,0.05)]">
+            <div className="dv-card p-6 rounded-2xl space-y-3 bg-white border border-[#00296b]/10 shadow-[0_8px_24px_rgba(0, 41, 107, 0.05)]">
               <div className="flex items-center gap-2.5 pb-2.5 border-b border-purple-50">
                 <div className="h-8 w-8 rounded-xl bg-purple-50 text-[#003f88] flex items-center justify-center">
                   <Building className="h-4 w-4" />
@@ -258,7 +258,7 @@ export default async function ContactPage({
 
           {/* Right Column (7 cols): Consultation Form */}
           <div className="lg:col-span-7">
-            <div className="group relative rounded-[2rem] bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 shadow-[0_16px_45px_rgba(58,12,163,0.08)] p-6 sm:p-9 space-y-6 overflow-hidden">
+            <div className="group relative rounded-[2rem] bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 shadow-[0_16px_45px_rgba(0, 41, 107, 0.08)] p-6 sm:p-9 space-y-6 overflow-hidden">
               {/* Top ambient highlight line */}
               <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#003f88]/30 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500" />
 

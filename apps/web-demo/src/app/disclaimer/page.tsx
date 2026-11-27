@@ -13,15 +13,15 @@ export const metadata: Metadata = {
 
 export default function DisclaimerPage() {
   return (
-    <div className="bg-[#F8F9FE] text-[#1e1045] min-h-screen">
+    <div className="bg-[#F8F9FE] text-[#00296b] min-h-screen">
       {/* Header */}
       <section className="bg-white border-b border-purple-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-12 space-y-6">
           <Breadcrumbs tone="light" items={[{ label: 'Regulatory Disclaimer' }]} />
 
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/30">
-              <Scale className="h-3.5 w-3.5 text-[#3f37c9]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#E8EFF7] text-[#00296b] border border-[#003f88]/30">
+              <Scale className="h-3.5 w-3.5 text-[#003f88]" />
               <span>Statutory Compliance Notice</span>
             </div>
             <h1 className="heading-xl font-display">
@@ -38,13 +38,13 @@ export default function DisclaimerPage() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         {/* Notice Card */}
         <div className="p-6 sm:p-8 rounded-2xl border border-purple-200 bg-white shadow-sm flex items-start gap-4">
-          <AlertCircle className="h-6 w-6 text-[#3a0ca3] shrink-0 mt-0.5" />
+          <AlertCircle className="h-6 w-6 text-[#00296b] shrink-0 mt-0.5" />
           <div className="space-y-2 text-sm text-gray-700 leading-relaxed">
-            <strong className="text-[#1e1045] block font-bold text-base font-display">
+            <strong className="text-[#00296b] block font-bold text-base font-display">
               Voluntary Access &amp; Non-Solicitation Notice
             </strong>
             <p>
-              By accessing this website (<a href="https://deevars.com" className="text-[#3a0ca3] font-bold underline underline-offset-2">https://deevars.com</a>), the user acknowledges that they are voluntarily seeking information about Deepesh Varshney &amp; Co., Chartered Accountants (Deevars), and that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever by the firm or any of its partners or team members.
+              By accessing this website (<a href="https://deevars.com" className="text-[#00296b] font-bold underline underline-offset-2">https://deevars.com</a>), the user acknowledges that they are voluntarily seeking information about Deepesh Varshney &amp; Co., Chartered Accountants (Deevars), and that there has been no advertisement, personal communication, solicitation, invitation, or inducement of any sort whatsoever by the firm or any of its partners or team members.
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@ export default function DisclaimerPage() {
         {/* Clauses */}
         <div className="bg-white border border-purple-100 rounded-3xl p-6 sm:p-10 space-y-8 text-gray-700 leading-relaxed text-sm shadow-sm">
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               1. Adherence to ICAI Regulations
             </h2>
             <p>
@@ -64,7 +64,7 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               2. No Guarantee of Outcomes
             </h2>
             <p>
@@ -73,7 +73,7 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               3. Informational Content &amp; Professional Consultation
             </h2>
             <p>
@@ -82,7 +82,7 @@ export default function DisclaimerPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               4. Verified Firm Representation &amp; Offices
             </h2>
             <p>
@@ -91,8 +91,8 @@ export default function DisclaimerPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="p-4 rounded-xl border border-purple-100 bg-[#F8F9FE] space-y-2">
-                <div className="flex items-center gap-2 text-[#1e1045] font-bold text-xs uppercase tracking-wider">
-                  <Building2 className="h-4 w-4 text-[#3a0ca3]" />
+                <div className="flex items-center gap-2 text-[#00296b] font-bold text-xs uppercase tracking-wider">
+                  <Building2 className="h-4 w-4 text-[#00296b]" />
                   <span>Head Office (New Delhi)</span>
                 </div>
                 <p className="text-xs text-gray-700">{DEEVARS_FIRM_INFO.registeredOffice}</p>
@@ -100,8 +100,8 @@ export default function DisclaimerPage() {
               </div>
 
               <div className="p-4 rounded-xl border border-purple-100 bg-[#F8F9FE] space-y-2">
-                <div className="flex items-center gap-2 text-[#1e1045] font-bold text-xs uppercase tracking-wider">
-                  <MapPin className="h-4 w-4 text-[#3a0ca3]" />
+                <div className="flex items-center gap-2 text-[#00296b] font-bold text-xs uppercase tracking-wider">
+                  <MapPin className="h-4 w-4 text-[#00296b]" />
                   <span>Branch Office (Haryana)</span>
                 </div>
                 <p className="text-xs text-gray-700">{DEEVARS_FIRM_INFO.branchOfficeHaryana}</p>
@@ -110,7 +110,7 @@ export default function DisclaimerPage() {
             </div>
 
             <p className="text-xs text-gray-500 pt-2">
-              Official Inquiries: <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="text-[#3a0ca3] font-bold underline">{DEEVARS_FIRM_INFO.emailPrimary}</a>
+              Official Inquiries: <a href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`} className="text-[#00296b] font-bold underline">{DEEVARS_FIRM_INFO.emailPrimary}</a>
             </p>
           </section>
         </div>

@@ -80,7 +80,7 @@ export function ServiceCard({
           </span>
           <Link
             href={`/contact?service=${encodeURIComponent(service.title)}`}
-            className="text-[11px] font-bold text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] px-3.5 py-1.5 rounded-lg transition-all shadow-sm relative z-20"
+            className="text-[11px] font-bold text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] px-3.5 py-1.5 rounded-lg transition-all shadow-sm relative z-20"
           >
             Enquire
           </Link>

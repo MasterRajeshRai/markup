@@ -115,7 +115,7 @@ export function WhoWeServeShowcase() {
           return (
             <div
               key={idx}
-              className="group relative rounded-[2rem] bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(58,12,163,0.06)] hover:shadow-[0_24px_55px_rgba(58,12,163,0.14)] hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden"
+              className="group relative rounded-[2rem] bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(0, 41, 107, 0.06)] hover:shadow-[0_24px_55px_rgba(0, 41, 107, 0.14)] hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden"
             >
               {/* Top ambient highlight line with cyan shimmer on hover */}
               <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#003f88]/25 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500 z-20" />
@@ -140,7 +140,7 @@ export function WhoWeServeShowcase() {
                 </div>
 
                 {/* Overlapping Floating Icon Badge */}
-                <div className="absolute -bottom-3.5 right-5 h-10 w-10 rounded-xl bg-gradient-to-tr from-[#00296b] to-[#003f88] group-hover:from-[#31098e] group-hover:to-[#00509d] text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110 z-10">
+                <div className="absolute -bottom-3.5 right-5 h-10 w-10 rounded-xl bg-gradient-to-tr from-[#00296b] to-[#003f88] group-hover:from-[#003f88] group-hover:to-[#00509d] text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110 z-10">
                   <BadgeIcon className="h-5 w-5" />
                 </div>
               </div>
@@ -180,7 +180,7 @@ export function WhoWeServeShowcase() {
                 <div className="pt-3 border-t border-purple-100/70">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs sm:text-[12.5px] font-bold transition-all shadow-[0_4px_14px_rgba(58,12,163,0.2)] hover:shadow-[0_6px_20px_rgba(58,12,163,0.32)] hover:-translate-y-0.5 group/btn"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] text-white text-xs sm:text-[12.5px] font-bold transition-all shadow-[0_4px_14px_rgba(0, 41, 107, 0.2)] hover:shadow-[0_6px_20px_rgba(0, 41, 107, 0.32)] hover:-translate-y-0.5 group/btn"
                   >
                     <span>Schedule Consultation</span>
                     <ArrowRight className="h-3.5 w-3.5 group-hover/btn:translate-x-1.5 transition-transform duration-300" />

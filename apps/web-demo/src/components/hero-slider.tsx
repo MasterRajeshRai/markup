@@ -205,7 +205,7 @@ export function HeroSlider() {
           role="group"
           aria-roledescription="slide"
           aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
-          className="w-full grid lg:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center hs-active"
+          className="w-full grid lg:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center hs-active max-w-full"
         >
           {/* ── Left Column: Clean & Elegant Typography ── */}
           <div className="max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
@@ -243,7 +243,7 @@ export function HeroSlider() {
             </div>
 
             {/* 3. Action Bar: Buttons & Trust Rating (No boxes below paragraph) */}
-            <div className="hs-item flex items-center gap-3 sm:gap-4 flex-nowrap overflow-x-auto scrollbar-none pt-1">
+            <div className="hs-item flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
               <Link
                 href={s.cta.href}
                 className="btn-primary !px-5 sm:!px-6 !py-3 !text-xs sm:!text-[13.5px] !font-semibold flex items-center gap-2 shadow-md shadow-[#00296b]/20 bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] hover:brightness-105 transition-all text-white rounded-xl shrink-0 whitespace-nowrap"

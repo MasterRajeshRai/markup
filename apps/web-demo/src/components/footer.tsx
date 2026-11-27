@@ -21,7 +21,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/contact"
-              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] transition-all flex items-center gap-2 shadow-md shadow-[#00296b]/20"
+              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] transition-all flex items-center gap-2 shadow-md shadow-[#00296b]/20"
             >
               <span>Schedule Consultation</span>
               <ArrowRight className="h-4 w-4" />

@@ -110,7 +110,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
 
         <Link
           href="/articles"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs font-bold transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 shrink-0 self-start md:self-auto group"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] text-white text-xs font-bold transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 shrink-0 self-start md:self-auto group"
         >
           <span>Browse All Insights ({articles.length})</span>
           <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
@@ -148,7 +148,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
         <div className="lg:col-span-7 flex flex-col">
           <Link
             href={`/articles/${featuredArticle.slug}`}
-            className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 hover:border-[#003f88]/50 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(58,12,163,0.08)] hover:shadow-[0_24px_55px_rgba(58,12,163,0.15)] hover:-translate-y-1.5 transition-all duration-400 overflow-hidden flex flex-col justify-between flex-1"
+            className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 hover:border-[#003f88]/50 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(0, 41, 107, 0.08)] hover:shadow-[0_24px_55px_rgba(0, 41, 107, 0.15)] hover:-translate-y-1.5 transition-all duration-400 overflow-hidden flex flex-col justify-between flex-1"
           >
             {/* Top Featured Image Banner */}
             <div className="relative aspect-[16/9] sm:aspect-[16/10] w-full overflow-hidden bg-purple-900">
@@ -318,7 +318,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             </div>
             <Link
               href="/contact"
-              className="px-3.5 py-2 rounded-xl bg-[#00296b] hover:bg-[#31098e] text-white text-xs font-bold shrink-0 shadow-xs hover:shadow transition-all"
+              className="px-3.5 py-2 rounded-xl bg-[#00296b] hover:bg-[#003f88] text-white text-xs font-bold shrink-0 shadow-xs hover:shadow transition-all"
             >
               Consult Partners
             </Link>

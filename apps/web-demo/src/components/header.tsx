@@ -162,7 +162,7 @@ export function Header({ navItems = [
           <div className="hidden sm:flex items-center gap-3">
             <ThemeToggle />
             <Link href="/contact"
-              className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] transition-all shadow-md shadow-[#00296b]/20 flex items-center gap-2">
+              className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] transition-all shadow-md shadow-[#00296b]/20 flex items-center gap-2">
               Book Consultation <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -209,7 +209,7 @@ export function Header({ navItems = [
             </nav>
             <div className="p-4 border-t border-gray-100 dark:border-purple-900/40">
               <Link href="/contact"
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] transition-colors shadow-md shadow-[#00296b]/20">
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] transition-colors shadow-md shadow-[#00296b]/20">
                 Book Consultation <ArrowRight className="h-4 w-4" />
               </Link>
               <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}

@@ -13,15 +13,15 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-[#F8F9FE] text-[#1e1045] min-h-screen">
+    <div className="bg-[#F8F9FE] text-[#00296b] min-h-screen">
       {/* Header */}
       <section className="bg-white border-b border-purple-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-12 space-y-6">
           <Breadcrumbs tone="light" items={[{ label: 'Terms of Use' }]} />
 
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/30">
-              <FileText className="h-3.5 w-3.5 text-[#3f37c9]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-[#E8EFF7] text-[#00296b] border border-[#003f88]/30">
+              <FileText className="h-3.5 w-3.5 text-[#003f88]" />
               <span>Practice Guidelines</span>
             </div>
             <h1 className="heading-xl font-display">
@@ -38,16 +38,16 @@ export default function TermsPage() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div className="bg-white border border-purple-100 rounded-3xl p-6 sm:p-10 space-y-8 text-gray-700 leading-relaxed text-sm shadow-sm">
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               1. Acceptance of Terms
             </h2>
             <p>
-              By accessing or browsing this website (<a href="https://deevars.com" className="text-[#3a0ca3] font-bold underline">https://deevars.com</a>), you acknowledge that you have read, understood, and agreed to be bound by these Terms of Use and the statutory regulatory guidelines issued by the Institute of Chartered Accountants of India (ICAI). If you do not agree with these terms, you should discontinue use of the website immediately.
+              By accessing or browsing this website (<a href="https://deevars.com" className="text-[#00296b] font-bold underline">https://deevars.com</a>), you acknowledge that you have read, understood, and agreed to be bound by these Terms of Use and the statutory regulatory guidelines issued by the Institute of Chartered Accountants of India (ICAI). If you do not agree with these terms, you should discontinue use of the website immediately.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               2. Informational Character — No Client Relationship Formed
             </h2>
             <p>
@@ -59,7 +59,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               3. Not a Substitute for Professional Counsel
             </h2>
             <p>
@@ -68,7 +68,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               4. Intellectual Property Rights
             </h2>
             <p>
@@ -77,7 +77,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#1e1045] border-b border-purple-50 pb-2 font-display">
+            <h2 className="text-lg font-bold text-[#00296b] border-b border-purple-50 pb-2 font-display">
               5. Governing Law &amp; Jurisdiction
             </h2>
             <p>

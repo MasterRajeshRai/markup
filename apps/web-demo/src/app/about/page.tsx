@@ -33,7 +33,7 @@ const SECTORS = [
 
 export default function AboutPage() {
   return (
-    <div className="bg-[#F8F9FE] text-[#1e1045] pb-16">
+    <div className="bg-[#F8F9FE] text-[#00296b] pb-16">
       {/* ── 1. HERO SECTION ── */}
       <section className="bg-white border-b border-purple-100 relative overflow-hidden">
         <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
@@ -42,9 +42,9 @@ export default function AboutPage() {
 
           <div className="max-w-3xl space-y-4 pt-4">
             <span className="section-label">ICAI Firm Reg. No: {DEEVARS_FIRM_INFO.frn}</span>
-            <h1 className="heading-xl text-[#1e1045] font-display">
+            <h1 className="heading-xl text-[#00296b] font-display">
               About Deepesh Varshney &amp; Co.{' '}
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#3a0ca3] via-[#3f37c9] to-[#4361ee]">
+              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d]">
                 Chartered Accountants
               </span>
             </h1>
@@ -57,19 +57,19 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8">
             <div className="bg-[#F8F9FE] p-4 rounded-xl border border-purple-100">
               <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block">Profession</span>
-              <span className="text-sm font-extrabold text-[#1e1045]">{DEEVARS_FIRM_INFO.designation}</span>
+              <span className="text-sm font-extrabold text-[#00296b]">{DEEVARS_FIRM_INFO.designation}</span>
             </div>
             <div className="bg-[#F8F9FE] p-4 rounded-xl border border-purple-100">
               <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block">Registration</span>
-              <span className="text-sm font-extrabold text-[#3a0ca3]">FRN: {DEEVARS_FIRM_INFO.frn}</span>
+              <span className="text-sm font-extrabold text-[#00296b]">FRN: {DEEVARS_FIRM_INFO.frn}</span>
             </div>
             <div className="bg-[#F8F9FE] p-4 rounded-xl border border-purple-100">
               <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block">Status</span>
-              <span className="text-sm font-extrabold text-[#1e1045]">{DEEVARS_FIRM_INFO.status}</span>
+              <span className="text-sm font-extrabold text-[#00296b]">{DEEVARS_FIRM_INFO.status}</span>
             </div>
             <div className="bg-[#F8F9FE] p-4 rounded-xl border border-purple-100">
               <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block">Locations</span>
-              <span className="text-sm font-extrabold text-[#1e1045]">Delhi &amp; Haryana</span>
+              <span className="text-sm font-extrabold text-[#00296b]">Delhi &amp; Haryana</span>
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function AboutPage() {
             </p>
 
             <div className="pt-2">
-              <h3 className="text-xs font-black uppercase tracking-wider text-[#1e1045] mb-3">Our Responsibilities Towards the Nation</h3>
+              <h3 className="text-xs font-black uppercase tracking-wider text-[#00296b] mb-3">Our Responsibilities Towards the Nation</h3>
               <p className="text-xs sm:text-sm text-gray-600 leading-relaxed bg-white p-4 rounded-xl border border-purple-100">
                 Today, India stands as a global priority destination for business and investment. When foreign and domestic investors establish enterprises in India, they rely on ethical professionals. As responsible citizens and statutory custodians, we uphold national values and present India&apos;s financial ecosystem with utmost credibility.
               </p>
@@ -108,7 +108,7 @@ export default function AboutPage() {
                 className="object-cover"
               />
             </div>
-            <div className="glass-pill p-4 rounded-xl shadow-lg mt-3 text-center text-xs font-bold text-[#1e1045] border border-purple-100">
+            <div className="glass-pill p-4 rounded-xl shadow-lg mt-3 text-center text-xs font-bold text-[#00296b] border border-purple-100">
               Partners &amp; Key Professionals of Deepesh Varshney &amp; Co.
             </div>
           </div>
@@ -126,10 +126,10 @@ export default function AboutPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="dv-card p-6 rounded-2xl flex flex-col justify-between">
               <div>
-                <div className="h-10 w-10 rounded-xl bg-[#EDE9FE] text-[#3a0ca3] flex items-center justify-center mb-4">
+                <div className="h-10 w-10 rounded-xl bg-[#E8EFF7] text-[#00296b] flex items-center justify-center mb-4">
                   <Compass className="h-5 w-5" />
                 </div>
-                <h3 className="font-bold text-base text-[#1e1045] mb-2 font-display">Our Mission</h3>
+                <h3 className="font-bold text-base text-[#00296b] mb-2 font-display">Our Mission</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
                   To provide reliable professional services with uncompromised integrity, technical excellence, and strict confidentiality tailored to each client&apos;s statutory requirements.
                 </p>
@@ -138,10 +138,10 @@ export default function AboutPage() {
 
             <div className="dv-card p-6 rounded-2xl flex flex-col justify-between">
               <div>
-                <div className="h-10 w-10 rounded-xl bg-purple-50 text-[#3f37c9] flex items-center justify-center mb-4">
+                <div className="h-10 w-10 rounded-xl bg-purple-50 text-[#003f88] flex items-center justify-center mb-4">
                   <Eye className="h-5 w-5" />
                 </div>
-                <h3 className="font-bold text-base text-[#1e1045] mb-2 font-display">Our Vision</h3>
+                <h3 className="font-bold text-base text-[#00296b] mb-2 font-display">Our Vision</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
                   To establish a comprehensive, single-window platform for clients for all their accounting, taxation, audit, and corporate governance needs while advancing the CA profession.
                 </p>
@@ -150,10 +150,10 @@ export default function AboutPage() {
 
             <div className="dv-card p-6 rounded-2xl flex flex-col justify-between">
               <div>
-                <div className="h-10 w-10 rounded-xl bg-blue-50 text-[#4361ee] flex items-center justify-center mb-4">
+                <div className="h-10 w-10 rounded-xl bg-blue-50 text-[#00509d] flex items-center justify-center mb-4">
                   <Scale className="h-5 w-5" />
                 </div>
-                <h3 className="font-bold text-base text-[#1e1045] mb-2 font-display">Our Beliefs</h3>
+                <h3 className="font-bold text-base text-[#00296b] mb-2 font-display">Our Beliefs</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
                   We believe deeply in moral grounding and accept that there are no shortcuts to delivering enduring, high-quality professional accounting and advisory services.
                 </p>
@@ -162,10 +162,10 @@ export default function AboutPage() {
 
             <div className="dv-card p-6 rounded-2xl flex flex-col justify-between">
               <div>
-                <div className="h-10 w-10 rounded-xl bg-[#EDE9FE] text-[#3a0ca3] flex items-center justify-center mb-4">
+                <div className="h-10 w-10 rounded-xl bg-[#E8EFF7] text-[#00296b] flex items-center justify-center mb-4">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
-                <h3 className="font-bold text-base text-[#1e1045] mb-2 font-display">Our Ethics</h3>
+                <h3 className="font-bold text-base text-[#00296b] mb-2 font-display">Our Ethics</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">
                   We never compromise on the regulatory code of conduct. We strictly abide by professional ethics and restrain from any act that might discredit the profession.
                 </p>
@@ -199,13 +199,13 @@ export default function AboutPage() {
                 />
               </div>
               <div>
-                <h3 className="font-black text-2xl text-[#1e1045] font-display">CA Deepesh Varshney</h3>
-                <p className="text-xs font-bold text-[#3f37c9] uppercase tracking-wider mt-0.5">FCA · Founder &amp; Managing Partner</p>
+                <h3 className="font-black text-2xl text-[#00296b] font-display">CA Deepesh Varshney</h3>
+                <p className="text-xs font-bold text-[#003f88] uppercase tracking-wider mt-0.5">FCA · Founder &amp; Managing Partner</p>
                 <p className="text-xs text-gray-500 font-medium mt-1">B.Com (Hons), MFC, FCA (2010 Batch)</p>
               </div>
               <div className="flex justify-center lg:justify-start gap-2 pt-1">
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20">15+ Years Exp.</span>
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-[#3a0ca3]">Ex-Price Waterhouse</span>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#E8EFF7] text-[#00296b] border border-[#003f88]/20">15+ Years Exp.</span>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-[#00296b]">Ex-Price Waterhouse</span>
               </div>
             </div>
 
@@ -223,7 +223,7 @@ export default function AboutPage() {
               </div>
 
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wider text-[#1e1045] mb-2.5">Key Areas of Practice</h4>
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#00296b] mb-2.5">Key Areas of Practice</h4>
                 <div className="grid sm:grid-cols-2 gap-2 text-xs text-gray-700">
                   {[
                     'Statutory, Internal & Tax Audits (Sec 44AB)',
@@ -234,7 +234,7 @@ export default function AboutPage() {
                     'Forensic Audits & Certifications for Listed Cos',
                   ].map((skill, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#003f88] shrink-0" />
                       <span>{skill}</span>
                     </div>
                   ))}
@@ -256,13 +256,13 @@ export default function AboutPage() {
                 />
               </div>
               <div>
-                <h3 className="font-black text-2xl text-[#1e1045] font-display">CS Kavita Parmar</h3>
-                <p className="text-xs font-bold text-[#3f37c9] uppercase tracking-wider mt-0.5">Partner – Corporate Laws &amp; Secretarial</p>
+                <h3 className="font-black text-2xl text-[#00296b] font-display">CS Kavita Parmar</h3>
+                <p className="text-xs font-bold text-[#003f88] uppercase tracking-wider mt-0.5">Partner – Corporate Laws &amp; Secretarial</p>
                 <p className="text-xs text-gray-500 font-medium mt-1">Associate Member, ICSI (2010 Batch)</p>
               </div>
               <div className="flex justify-center lg:justify-start gap-2 pt-1">
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#EDE9FE] text-[#3a0ca3] border border-[#3f37c9]/20">15+ Years Exp.</span>
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-100 text-[#3a0ca3]">Ex-PSU Head CS</span>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#E8EFF7] text-[#00296b] border border-[#003f88]/20">15+ Years Exp.</span>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-purple-100 text-[#00296b]">Ex-PSU Head CS</span>
               </div>
             </div>
 
@@ -286,7 +286,7 @@ export default function AboutPage() {
               </div>
 
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wider text-[#1e1045] mb-2.5">Key Areas of Practice</h4>
+                <h4 className="text-xs font-black uppercase tracking-wider text-[#00296b] mb-2.5">Key Areas of Practice</h4>
                 <div className="grid sm:grid-cols-2 gap-2 text-xs text-gray-700">
                   {[
                     'Corporate Law Advisory under Companies Act 2013',
@@ -297,7 +297,7 @@ export default function AboutPage() {
                     'Vigil Mechanism (Whistle Blower) Implementation',
                   ].map((skill, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#3f37c9] shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#003f88] shrink-0" />
                       <span>{skill}</span>
                     </div>
                   ))}
@@ -308,7 +308,7 @@ export default function AboutPage() {
 
           {/* REST OF THE SENIOR TEAM */}
           <div className="space-y-6 pt-4">
-            <h3 className="heading-md text-[#1e1045] font-display">Senior Professional Team</h3>
+            <h3 className="heading-md text-[#00296b] font-display">Senior Professional Team</h3>
             <div className="grid md:grid-cols-2 gap-8">
               {/* CA HIMANSHU GUPTA */}
               <div className="dv-card rounded-2xl p-6 flex flex-col sm:flex-row gap-6 items-start">
@@ -323,8 +323,8 @@ export default function AboutPage() {
                 </div>
                 <div className="space-y-2">
                   <div>
-                    <h4 className="font-bold text-lg text-[#1e1045] font-display">CA Himanshu Gupta</h4>
-                    <p className="text-xs font-bold text-[#3f37c9]">FCA · 2011 Batch (14 Years Exp.)</p>
+                    <h4 className="font-bold text-lg text-[#00296b] font-display">CA Himanshu Gupta</h4>
+                    <p className="text-xs font-bold text-[#003f88]">FCA · 2011 Batch (14 Years Exp.)</p>
                   </div>
                   <p className="text-xs text-gray-600 leading-relaxed">
                     Fellow member of ICAI with 14 years in assurance, audit, and tax. Handled internal audits of print media giants (Times of India, Business Standard), manufacturing (Jai Pee Group), and logistics (VRL Logistics).
@@ -348,8 +348,8 @@ export default function AboutPage() {
                 </div>
                 <div className="space-y-2">
                   <div>
-                    <h4 className="font-bold text-lg text-[#1e1045] font-display">CA Vikas Mittal</h4>
-                    <p className="text-xs font-bold text-[#3f37c9]">ACA · 2015 Batch (10 Years Exp.)</p>
+                    <h4 className="font-bold text-lg text-[#00296b] font-display">CA Vikas Mittal</h4>
+                    <p className="text-xs font-bold text-[#003f88]">ACA · 2015 Batch (10 Years Exp.)</p>
                   </div>
                   <p className="text-xs text-gray-600 leading-relaxed">
                     Associate member of ICAI with a decade of expertise in accounting, taxation, and assurance. Conducted internal audits and physical stock verification of manufacturing units and service sectors.
@@ -379,9 +379,9 @@ export default function AboutPage() {
             {SECTORS.map((sec, i) => (
               <div
                 key={i}
-                className="p-3.5 rounded-xl bg-[#F8F9FE] border border-purple-100 hover:border-[#3f37c9] hover:bg-[#EDE9FE] transition-all flex items-center gap-2.5 text-xs font-bold text-[#1e1045]"
+                className="p-3.5 rounded-xl bg-[#F8F9FE] border border-purple-100 hover:border-[#003f88] hover:bg-[#E8EFF7] transition-all flex items-center gap-2.5 text-xs font-bold text-[#00296b]"
               >
-                <div className="h-2 w-2 rounded-full bg-[#3a0ca3]" />
+                <div className="h-2 w-2 rounded-full bg-[#00296b]" />
                 <span>{sec}</span>
               </div>
             ))}
@@ -391,9 +391,9 @@ export default function AboutPage() {
 
       {/* ── 6. OFFICE LOCATIONS & CTA ── */}
       <section className="py-16 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#1e1045] via-[#240046] to-[#1e1045] p-8 sm:p-12 text-white grid lg:grid-cols-2 gap-10 items-center shadow-2xl">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-gradient-to-r from-[#00296b] via-[#240046] to-[#00296b] p-8 sm:p-12 text-white grid lg:grid-cols-2 gap-10 items-center shadow-2xl">
           <div className="space-y-4">
-            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#3f37c9]">Two NCR Offices</span>
+            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">Two NCR Offices</span>
             <h2 className="heading-lg !text-white leading-tight font-display">Visit Us or Request a Consultation</h2>
             <p className="text-xs sm:text-sm text-purple-200/80 leading-relaxed max-w-md">
               We provide both in-person consultations at our offices in Delhi &amp; Haryana and seamless digital advisory for clients across India.

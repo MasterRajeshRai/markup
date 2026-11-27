@@ -117,7 +117,7 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
         </div>
         {referenceId && (
           <div className="p-3 rounded-xl bg-white border border-emerald-200 inline-block text-xs font-mono text-gray-700">
-            Reference Tracking ID: <strong className="text-[#3a0ca3]">{referenceId}</strong>
+            Reference Tracking ID: <strong className="text-[#00296b]">{referenceId}</strong>
           </div>
         )}
         <div className="pt-2">
@@ -136,7 +136,7 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
                 website_url_hp: '',
               });
             }}
-            className="text-xs font-bold text-[#3a0ca3] hover:underline"
+            className="text-xs font-bold text-[#00296b] hover:underline"
           >
             Submit Another Inquiry
           </button>
@@ -177,8 +177,8 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
       {/* Full Name & Email */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label htmlFor="fullName" className="block text-xs font-bold text-[#1e1045]">
-            Full Name <span className="text-[#3f37c9]">*</span>
+          <label htmlFor="fullName" className="block text-xs font-bold text-[#00296b]">
+            Full Name <span className="text-[#003f88]">*</span>
           </label>
           <input
             id="fullName"
@@ -187,16 +187,16 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
             placeholder="e.g. Rajesh Sharma"
             value={formData.fullName}
             onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#1e1045] placeholder-gray-400 focus:outline-none transition-colors ${
-              errors.fullName ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#3f37c9]'
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#00296b] placeholder-gray-400 focus:outline-none transition-colors ${
+              errors.fullName ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#003f88]'
             }`}
           />
           {errors.fullName && <p className="text-[11px] text-red-500">{errors.fullName}</p>}
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="email" className="block text-xs font-bold text-[#1e1045]">
-            Work / Personal Email <span className="text-[#3f37c9]">*</span>
+          <label htmlFor="email" className="block text-xs font-bold text-[#00296b]">
+            Work / Personal Email <span className="text-[#003f88]">*</span>
           </label>
           <input
             id="email"
@@ -205,8 +205,8 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
             placeholder="e.g. rajesh@company.com"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#1e1045] placeholder-gray-400 focus:outline-none transition-colors ${
-              errors.email ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#3f37c9]'
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#00296b] placeholder-gray-400 focus:outline-none transition-colors ${
+              errors.email ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#003f88]'
             }`}
           />
           {errors.email && <p className="text-[11px] text-red-500">{errors.email}</p>}
@@ -216,8 +216,8 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
       {/* Phone & Entity Type */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label htmlFor="phone" className="block text-xs font-bold text-[#1e1045]">
-            Contact Phone <span className="text-[#3f37c9]">*</span>
+          <label htmlFor="phone" className="block text-xs font-bold text-[#00296b]">
+            Contact Phone <span className="text-[#003f88]">*</span>
           </label>
           <input
             id="phone"
@@ -226,22 +226,22 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
             placeholder="e.g. +91 98765 43210"
             value={formData.phone}
             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#1e1045] placeholder-gray-400 focus:outline-none transition-colors ${
-              errors.phone ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#3f37c9]'
+            className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#00296b] placeholder-gray-400 focus:outline-none transition-colors ${
+              errors.phone ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#003f88]'
             }`}
           />
           {errors.phone && <p className="text-[11px] text-red-500">{errors.phone}</p>}
         </div>
 
         <div className="space-y-1">
-          <label htmlFor="entityType" className="block text-xs font-bold text-[#1e1045]">
+          <label htmlFor="entityType" className="block text-xs font-bold text-[#00296b]">
             Entity / Client Profile
           </label>
           <select
             id="entityType"
             value={formData.entityType}
             onChange={(e) => setFormData({ ...formData, entityType: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-[#1e1045] focus:outline-none focus:border-[#3f37c9] transition-colors"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-[#00296b] focus:outline-none focus:border-[#003f88] transition-colors"
           >
             {ENTITY_TYPES.map((type, idx) => (
               <option key={idx} value={type}>
@@ -254,14 +254,14 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
 
       {/* Practice Area Selection */}
       <div className="space-y-1">
-        <label htmlFor="serviceCategory" className="block text-xs font-bold text-[#1e1045]">
+        <label htmlFor="serviceCategory" className="block text-xs font-bold text-[#00296b]">
           Primary Practice Area of Inquiry
         </label>
         <select
           id="serviceCategory"
           value={formData.serviceCategory}
           onChange={(e) => setFormData({ ...formData, serviceCategory: e.target.value })}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-[#1e1045] focus:outline-none focus:border-[#3f37c9] transition-colors"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-[#00296b] focus:outline-none focus:border-[#003f88] transition-colors"
         >
           {SERVICE_OPTIONS.map((srv, idx) => (
             <option key={idx} value={srv}>
@@ -273,8 +273,8 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
 
       {/* Message / Brief */}
       <div className="space-y-1">
-        <label htmlFor="message" className="block text-xs font-bold text-[#1e1045]">
-          Requirement Details &amp; Background <span className="text-[#3f37c9]">*</span>
+        <label htmlFor="message" className="block text-xs font-bold text-[#00296b]">
+          Requirement Details &amp; Background <span className="text-[#003f88]">*</span>
         </label>
         <textarea
           id="message"
@@ -283,8 +283,8 @@ export function ContactForm({ preselectedService = '' }: { preselectedService?: 
           placeholder="Brief details regarding your tax notice, statutory audit requirements, incorporation structuring, or pending filings..."
           value={formData.message}
           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-          className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#1e1045] placeholder-gray-400 focus:outline-none transition-colors ${
-            errors.message ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#3f37c9]'
+          className={`w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs sm:text-sm text-[#00296b] placeholder-gray-400 focus:outline-none transition-colors ${
+            errors.message ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-[#003f88]'
           }`}
         />
         {errors.message && <p className="text-[11px] text-red-500">{errors.message}</p>}

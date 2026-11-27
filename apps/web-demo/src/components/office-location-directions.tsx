@@ -69,7 +69,7 @@ export function OfficeLocationDirections() {
         </div>
 
         {/* ── Interactive Map Box with Overlaid Action Card ── */}
-        <div className="relative rounded-[2rem] bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 shadow-[0_16px_50px_rgba(58,12,163,0.08)] overflow-hidden">
+        <div className="relative rounded-[2rem] bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 shadow-[0_16px_50px_rgba(0, 41, 107, 0.08)] overflow-hidden">
           {/* Top Info Bar */}
           <div className="px-5 py-3.5 bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] text-white flex flex-wrap items-center justify-between gap-3 text-xs border-b border-blue-900/40">
             <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function OfficeLocationDirections() {
                   href={GOOGLE_MAPS_DIRECTIONS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#31098e] hover:to-[#352ea8] text-white text-xs font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] text-white text-xs font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
                 >
                   <Navigation className="h-3.5 w-3.5" />
                   <span>Get Directions</span>
