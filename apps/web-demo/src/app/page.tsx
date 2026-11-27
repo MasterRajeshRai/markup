@@ -154,67 +154,56 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 9 — CLOSING CONTACT BANNER WITH REAL LEADERSHIP PHOTO (FULL WIDTH) */}
-      <section className="relative w-full bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] py-16 sm:py-20 lg:py-24 text-white overflow-hidden border-t border-[#00296b]/20 dark:border-white/10">
-        {/* Soft Ambient Theme Fluid Gradients */}
-        <div className="absolute top-0 right-1/4 w-[40rem] h-[40rem] rounded-full bg-gradient-to-br from-[#003f88]/20 via-[#4cc9f0]/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute bottom-0 left-10 w-[30rem] h-[30rem] rounded-full bg-gradient-to-tr from-[#001f52]/40 via-white/5 to-transparent blur-2xl pointer-events-none" aria-hidden="true" />
+      {/* 9 — CLOSING CONSULTATION BANNER (FULL WIDTH SEAMLESS RIGHT BACKGROUND) */}
+      <section className="relative w-full bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] min-h-[460px] lg:min-h-[500px] flex items-center text-white overflow-hidden border-t border-[#00296b]/20 dark:border-white/10 select-none">
+        {/* Soft Ambient Theme Fluid Glows */}
+        <div className="absolute top-0 left-10 w-[30rem] h-[30rem] rounded-full bg-gradient-to-br from-[#003f88]/20 via-[#4cc9f0]/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-[1.15fr_0.85fr] gap-10 lg:gap-14 items-center">
-          <div className="space-y-6">
-            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">Connect With Our Partners</span>
+        {/* Right-Hand Background Image fading seamlessly into the navy gradient */}
+        <div className="absolute top-0 right-0 bottom-0 w-full lg:w-[48%] xl:w-[45%] pointer-events-none select-none z-0">
+          <Image
+            src="/team/team-group.jpg"
+            alt="Partners at Deepesh Varshney & Co."
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover object-top opacity-60 lg:opacity-90"
+          />
+          {/* Seamless gradient masks to prevent hard edges */}
+          <div className="absolute inset-y-0 left-0 w-32 sm:w-48 lg:w-64 bg-gradient-to-r from-[#00296b] via-[#00296b]/85 to-transparent hidden lg:block" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#001f52] via-[#001f52]/60 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#001f52] via-[#001f52]/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#001f52] via-[#001f52]/80 to-[#001f52]/40 lg:hidden block" />
+        </div>
+
+        {/* Left-Hand Content Container (No overlap with right-hand image) */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 py-16 sm:py-20 lg:py-24">
+          <div className="max-w-xl lg:max-w-[55%] xl:max-w-[54%] space-y-6">
+            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">
+              Connect With Our Partners
+            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold !text-white leading-[1.18] font-display tracking-tight">
               Need Professional Financial or Corporate Consultation?
             </h2>
-            <p className="text-blue-100/90 text-sm sm:text-base leading-relaxed max-w-xl font-normal">
+            <p className="text-blue-100/90 text-sm sm:text-base leading-relaxed font-normal">
               Reach out directly to CA Deepesh Varshney and CS Kavita Parmar for seasoned counsel on statutory audit standards, direct tax scrutiny defense, GST reconciliation, or company secretarial governance.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <Link href="/contact" className="inline-flex items-center gap-2 bg-white text-[#00296b] hover:bg-blue-50 text-xs sm:text-[13px] py-3.5 px-7 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 shrink-0">
-                Book a Consultation <ArrowRight className="h-4 w-4" />
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2.5 bg-white text-[#00296b] hover:bg-blue-50 text-xs sm:text-[13.5px] py-4 px-8 rounded-xl font-bold transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5 shrink-0"
+              >
+                <span>Book a Consultation</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
-              <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`} className="btn-outline !border-white/40 !text-white !bg-white/5 hover:!bg-white/15 !text-xs sm:!text-[13px] !py-3.5 !px-6 font-semibold flex items-center gap-2">
-                <Phone className="h-4 w-4 text-[#4cc9f0]" /> Call Partner
-              </a>
-            </div>
-
-            <div className="pt-5 border-t border-white/15 grid sm:grid-cols-2 gap-3 text-xs sm:text-[13px] text-blue-100/90">
-              <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#4cc9f0] shrink-0" />
-                <span>{DEEVARS_FIRM_INFO.phonePrimary} · {DEEVARS_FIRM_INFO.phoneLandline}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-[#4cc9f0] shrink-0" />
-                <span>{DEEVARS_FIRM_INFO.emailPrimary}</span>
-              </div>
-              <div className="flex items-start gap-2.5 sm:col-span-2">
-                <MapPin className="h-4 w-4 text-[#4cc9f0] shrink-0 mt-0.5" />
-                <span>{DEEVARS_FIRM_INFO.registeredOffice}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative">
-            <div className="relative aspect-[4/3] sm:aspect-[16/11] rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 bg-[#001f52]">
-              <Image
-                src="/team/team-group.jpg"
-                alt="Partners at Deepesh Varshney & Co."
-                fill
-                priority
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#001f52]/70 via-transparent to-transparent pointer-events-none" />
-
-              {/* Floating verified partner stewardship pill */}
-              <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-[#001f52]/80 backdrop-blur-md border border-white/20 flex items-center justify-between text-white text-xs">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-[#4cc9f0]" />
-                  <span className="font-bold text-white text-xs">Direct Partner Involvement</span>
-                </div>
-                <span className="text-[11px] font-medium text-blue-200">ICAI &amp; ICSI Registered</span>
-              </div>
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-blue-200 hover:text-white transition-colors"
+              >
+                <span>About Our Firm</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
