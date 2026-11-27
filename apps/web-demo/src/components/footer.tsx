@@ -5,37 +5,7 @@ import { DEEVARS_FIRM_INFO, FALLBACK_SERVICES } from '@/lib/cms-client';
 
 export function Footer() {
   return (
-    <footer className="bg-white dark:bg-[#0d0e11] text-gray-600 dark:text-slate-300 border-t border-purple-100 dark:border-purple-900/40 transition-colors duration-300">
-
-      {/* Pre-footer CTA strip */}
-      <div className="border-b border-purple-200/70 dark:border-white/10 py-10 px-4 sm:px-6 bg-gradient-to-r from-[#E8EFF7] via-[#F0F5FA] to-[#E8EFF7] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] transition-colors duration-300">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
-            <h3 className="text-xl font-black text-[#00296b] dark:text-white font-display">
-              Schedule a Direct Consultation with Deevars
-            </h3>
-            <p className="text-sm text-gray-600 dark:text-purple-200/80 mt-1 max-w-xl">
-              Discuss your tax, audit, or corporate structuring requirements with experienced Chartered Accountants.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/contact"
-              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] transition-all flex items-center gap-2 shadow-md shadow-[#00296b]/20"
-            >
-              <span>Schedule Consultation</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
-              href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
-              className="px-5 py-3 rounded-xl text-sm font-semibold border border-[#00296b]/20 dark:border-purple-300/30 hover:border-[#00296b] dark:hover:border-purple-300/60 bg-white dark:bg-transparent text-[#00296b] dark:text-white transition-colors flex items-center gap-2 shadow-2xs"
-            >
-              <Phone className="h-4 w-4 text-[#00296b] dark:text-[#4cc9f0]" />
-              <span>{DEEVARS_FIRM_INFO.phonePrimary}</span>
-            </a>
-          </div>
-        </div>
-      </div>
+    <footer className="bg-white dark:bg-[#0d0e11] text-gray-600 dark:text-slate-300 border-t border-[#00296b]/10 dark:border-white/10 transition-colors duration-300">
 
       {/* Main 4-column grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">

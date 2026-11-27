@@ -135,36 +135,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 6 — ENGAGEMENT PROCESS */}
-      <section className="bg-[#F8F9FE] dark:bg-[#0d0e11] py-16 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="section-label">Engagement Workflow</span>
-            <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">How We Get Things Done</h2>
-            <p className="text-gray-600 dark:text-slate-300 text-xs sm:text-sm mt-2">
-              A transparent, dependable client workflow—from initial assessment to execution and ongoing support.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {PROCESS_STEPS.map((step) => {
-              const Icon = step.icon;
-              return (
-                <div key={step.step} className="dv-card p-6 rounded-2xl relative group hover:border-[#003f88]/40 transition-all">
-                  <div className="absolute top-5 right-6 text-4xl font-black text-blue-200/50 group-hover:text-[#003f88]/20 transition-colors select-none font-display">
-                    {step.step}
-                  </div>
-                  <div className="h-10 w-10 rounded-xl bg-[#E8EFF7] border border-[#00296b]/10 dark:border-white/10 flex items-center justify-center text-[#00296b] mb-4 group-hover:scale-105 transition-transform">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-bold text-base text-[#00296b] dark:text-white mb-1.5 font-display">{step.title}</h3>
-                  <p className="text-xs text-gray-600 dark:text-slate-300 leading-relaxed">{step.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* 7 — WHY DEEVARS (NAVY BRAND LUXURY STRIP) */}
       <section className="bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] py-16 px-4 sm:px-6 relative overflow-hidden text-white">
         <div className="max-w-7xl mx-auto relative z-10 space-y-10">
