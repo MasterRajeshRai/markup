@@ -14,23 +14,10 @@ import { HeroSlider } from '@/components/hero-slider';
 import { ExecutiveLeadershipShowcase } from '@/components/executive-leadership-showcase';
 import { WhoWeServeShowcase } from '@/components/who-we-serve-showcase';
 import { CoreServicesShowcase } from '@/components/core-services-showcase';
+import { PracticePrinciplesShowcase } from '@/components/practice-principles-showcase';
 import { HomeBlogSection } from '@/components/home-blog-section';
 
 export const dynamic = 'force-dynamic';
-
-
-const PROCESS_STEPS = [
-  { step: '01', icon: UserCheck, title: 'Initial Consultation', desc: 'We assess your specific situation, historical filing status, and regulatory deadlines across taxation or corporate law.' },
-  { step: '02', icon: FileText, title: 'Document Audit & Strategy', desc: 'We conduct rigorous reconciliation across ledgers, AIS/26AS or portal data, and agree on an actionable engagement scope.' },
-  { step: '03', icon: Landmark, title: 'Execution & Ongoing Defense', desc: 'Our team completes verified portal submissions and provides active representation for any department notices or queries.' },
-];
-
-const WHY_DEEVARS = [
-  { icon: Shield, title: 'ICAI Code of Ethics', desc: 'Strict regulatory adherence, absolute confidentiality, and professional independence in all engagements.' },
-  { icon: Clock, title: 'Deadline Governance', desc: 'Advance statutory tracking across GST, TDS, advance tax, and ROC annual compliance calendars.' },
-  { icon: CheckCircle2, title: 'Reconciliation Precision', desc: 'Cross-verifying ledgers against AIS/TIS, 26AS, and GSTR-2B before filing any return.' },
-  { icon: Users, title: 'Direct Partner Contact', desc: 'Accessible consultations with experienced partners—CA Deepesh Varshney and CS Kavita Parmar.' },
-];
 
 
 /* ─── HomePage ─── */
@@ -135,39 +122,17 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7 — WHY DEEVARS (NAVY BRAND LUXURY STRIP) */}
-      <section className="bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] py-16 px-4 sm:px-6 relative overflow-hidden text-white">
-        <div className="max-w-7xl mx-auto relative z-10 space-y-10">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">Why Deepesh Varshney &amp; Co.</span>
-            <h2 className="heading-lg mt-1 !text-white font-display">Our Practice Principles</h2>
-            <p className="text-slate-300 text-xs sm:text-sm mt-2">
-              Founded on confidentiality, statutory precision, and direct partner access.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {WHY_DEEVARS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="p-6 rounded-2xl border border-white/10 bg-white/5 hover:border-[#003f88]/60 hover:bg-white/[0.08] transition-all">
-                  <div className="h-10 w-10 rounded-xl bg-[#003f88]/25 border border-[#003f88]/40 flex items-center justify-center text-[#4cc9f0] mb-3">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-bold text-sm text-white mb-1.5 font-display">{item.title}</h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      {/* 6 — OUR PRACTICE PRINCIPLES (WHY DEEPESH VARSHNEY & CO.) */}
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
+        <PracticePrinciplesShowcase />
       </section>
 
-      {/* 8 — PRACTICE INSIGHTS & STATUTORY BLOG SHOWCASE */}
+      {/* 7 — PRACTICE INSIGHTS & STATUTORY BLOG SHOWCASE */}
       <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
         <HomeBlogSection articles={articles} />
       </section>
 
-      {/* 9 — FAQ */}
+      {/* 8 — FAQ */}
       <section className="bg-[#F8F9FE] dark:bg-[#0d0e11] py-16 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8">
@@ -189,7 +154,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 10 — CLOSING CONTACT BANNER WITH REAL LEADERSHIP PHOTO */}
+      {/* 9 — CLOSING CONTACT BANNER WITH REAL LEADERSHIP PHOTO */}
       <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-t border-[#00296b]/10 dark:border-white/10">
         <div className="max-w-7xl mx-auto">
           <div className="rounded-3xl overflow-hidden bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] grid lg:grid-cols-[1.1fr_0.9fr] shadow-2xl relative text-white">
