@@ -70,7 +70,13 @@ export default async function HomePage() {
         <WhoWeServeShowcase />
       </section>
 
-      {/* 4 — OUR APPROACH */}
+      {/* 4 — CORE SERVICES SHOWCASE (END-TO-END CA & CORPORATE SERVICES) */}
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
+        <CoreServicesShowcase />
+      </section>
+
+
+      {/* 5 — OUR APPROACH */}
       <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-y border-[#00296b]/10 dark:border-white/10">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <div className="relative">
@@ -129,7 +135,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5 — ENGAGEMENT PROCESS */}
+      {/* 6 — ENGAGEMENT PROCESS */}
       <section className="bg-[#F8F9FE] dark:bg-[#0d0e11] py-16 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -157,11 +163,6 @@ export default async function HomePage() {
             })}
           </div>
         </div>
-      </section>
-
-      {/* 6 — CORE SERVICES SHOWCASE */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
-        <CoreServicesShowcase />
       </section>
 
       {/* 7 — WHY DEEVARS (NAVY BRAND LUXURY STRIP) */}
