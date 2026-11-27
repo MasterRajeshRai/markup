@@ -33,7 +33,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 15,
     shortText: 'Algorithmic 26AS/AIS reconciliation, high-value capital gains planning & Section 148 faceless defense.',
     statutoryPills: ['Sec 148 Shield', '100% AIS Match'],
-    accentColor: '#3a0ca3',
+    accentColor: '#00296b',
   },
   {
     id: 'gst',
@@ -46,7 +46,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 60,
     shortText: 'Monthly GSTR-1 & 3B filings, automated vendor matching, and Rule 37A ITC protection.',
     statutoryPills: ['Rule 37A ITC', 'GSTR-9/9C Audit'],
-    accentColor: '#3f37c9',
+    accentColor: '#003f88',
   },
   {
     id: 'audit',
@@ -59,7 +59,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 110,
     shortText: 'Independent true-and-fair opinions under Companies Act 2013 and Section 44AB tax audits.',
     statutoryPills: ['Statutory Rigor', 'CARO 2020'],
-    accentColor: '#4361ee',
+    accentColor: '#00509d',
   },
   {
     id: 'incorporation',
@@ -72,7 +72,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 160,
     shortText: 'Fast-track Private Limited & LLP setup, custom MOA/AOA charter drafting, and INC-20A certificate.',
     statutoryPills: ['SPICe+ MCA', 'INC-20A Ready'],
-    accentColor: '#3a0ca3',
+    accentColor: '#00296b',
   },
   {
     id: 'startup',
@@ -98,7 +98,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 250,
     shortText: 'Annual AOC-4, MGT-7 filings, DIR-3 KYC, and AGM governance led by CS Kavita Parmar.',
     statutoryPills: ['Ex-PSU Head CS', 'AOC-4 & MGT-7'],
-    accentColor: '#3f37c9',
+    accentColor: '#003f88',
   },
   {
     id: 'accounting',
@@ -111,7 +111,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 295,
     shortText: 'Ind AS compliant bookkeeping, bank reconciliations, and monthly executive MIS reporting.',
     statutoryPills: ['Ind AS Compliant', 'Monthly MIS'],
-    accentColor: '#3a0ca3',
+    accentColor: '#00296b',
   },
   {
     id: 'payroll',
@@ -124,7 +124,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 340,
     shortText: 'Quarterly Form 24Q/26Q TDS returns, timely Form 16 generation, and PF/ESI regulatory sync.',
     statutoryPills: ['Form 24Q/26Q', 'Form 16 Issued'],
-    accentColor: '#4361ee',
+    accentColor: '#00509d',
   },
   {
     id: 'advisory',
@@ -137,7 +137,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 80,
     shortText: 'DCF and NAV business valuations, M&A due diligence, and project CMA data for bank credit.',
     statutoryPills: ['DCF Valuations', 'M&A Due Diligence'],
-    accentColor: '#3a0ca3',
+    accentColor: '#00296b',
   },
 ];
 
@@ -289,7 +289,7 @@ export function InteractiveParticleGlobe() {
     >
       {/* ── Soft Ethereal Radial Light Gradient Behind Globe ── */}
       <div
-        className="absolute inset-2 rounded-full bg-[radial-gradient(circle_at_center,rgba(63,55,201,0.11)_0%,rgba(76,201,240,0.06)_45%,transparent_72%)] pointer-events-none"
+        className="absolute inset-2 rounded-full bg-[radial-gradient(circle_at_center,rgba(0,63,136,0.08)_0%,rgba(76,201,240,0.05)_45%,transparent_72%)] dark:bg-[radial-gradient(circle_at_center,rgba(0,80,157,0.18)_0%,rgba(76,201,240,0.08)_45%,transparent_72%)] pointer-events-none"
         aria-hidden="true"
       />
 
@@ -305,9 +305,9 @@ export function InteractiveParticleGlobe() {
           <defs>
             {/* Ambient Atmosphere Glow */}
             <radialGradient id="globeAtmosphereLarge" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#3f37c9" stopOpacity="0.10" />
-              <stop offset="55%" stopColor="#4cc9f0" stopOpacity="0.05" />
-              <stop offset="100%" stopColor="#3a0ca3" stopOpacity="0" />
+              <stop offset="0%" stopColor="#003f88" stopOpacity="0.12" />
+              <stop offset="55%" stopColor="#4cc9f0" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#00296b" stopOpacity="0" />
             </radialGradient>
 
             {/* Glowing particle filter */}
@@ -341,9 +341,10 @@ export function InteractiveParticleGlobe() {
             cx={GLOBE_CX}
             cy={GLOBE_CY}
             r={GLOBE_R}
-            stroke="#3a0ca3"
+            stroke="currentColor"
+            className="text-[#003f88] dark:text-[#4cc9f0]"
             strokeWidth="1.5"
-            strokeOpacity="0.18"
+            strokeOpacity="0.2"
           />
 
           {/* Outer Revolving Orbit Track */}
@@ -354,13 +355,13 @@ export function InteractiveParticleGlobe() {
               r={GLOBE_R + 28}
               stroke="#4cc9f0"
               strokeWidth="1.2"
-              strokeOpacity="0.18"
+              strokeOpacity="0.22"
               strokeDasharray="4 8"
             />
             {/* Orbiting Satellites with larger radii */}
             <circle cx={GLOBE_CX + GLOBE_R + 28} cy={GLOBE_CY} r="4.5" fill="#4cc9f0" fillOpacity="0.85" filter="url(#nodeSoftGlow)" />
-            <circle cx={GLOBE_CX - GLOBE_R - 28} cy={GLOBE_CY} r="4" fill="#3f37c9" fillOpacity="0.8" />
-            <circle cx={GLOBE_CX} cy={GLOBE_CY - GLOBE_R - 28} r="3.5" fill="#3a0ca3" fillOpacity="0.75" />
+            <circle cx={GLOBE_CX - GLOBE_R - 28} cy={GLOBE_CY} r="4" fill="#00509d" fillOpacity="0.8" />
+            <circle cx={GLOBE_CX} cy={GLOBE_CY - GLOBE_R - 28} r="3.5" fill="#003f88" fillOpacity="0.75" />
             <circle cx={GLOBE_CX} cy={GLOBE_CY + GLOBE_R + 28} r="3.5" fill="#4cc9f0" fillOpacity="0.7" />
           </g>
 
@@ -372,9 +373,10 @@ export function InteractiveParticleGlobe() {
               cy={GLOBE_CY}
               rx={GLOBE_R}
               ry={GLOBE_R * 0.35}
-              stroke="#3f37c9"
+              stroke="currentColor"
+              className="text-[#003f88] dark:text-[#4cc9f0]"
               strokeWidth="1.4"
-              strokeOpacity="0.22"
+              strokeOpacity="0.25"
             />
             {/* Latitude +30° */}
             <ellipse
@@ -382,9 +384,10 @@ export function InteractiveParticleGlobe() {
               cy={GLOBE_CY - GLOBE_R * 0.48}
               rx={GLOBE_R * 0.88}
               ry={GLOBE_R * 0.28}
-              stroke="#3a0ca3"
+              stroke="currentColor"
+              className="text-[#00296b] dark:text-[#60a5fa]"
               strokeWidth="1.1"
-              strokeOpacity="0.16"
+              strokeOpacity="0.18"
               strokeDasharray="3 6"
             />
             {/* Latitude -30° */}
@@ -393,9 +396,10 @@ export function InteractiveParticleGlobe() {
               cy={GLOBE_CY + GLOBE_R * 0.48}
               rx={GLOBE_R * 0.88}
               ry={GLOBE_R * 0.28}
-              stroke="#3a0ca3"
+              stroke="currentColor"
+              className="text-[#00296b] dark:text-[#60a5fa]"
               strokeWidth="1.1"
-              strokeOpacity="0.16"
+              strokeOpacity="0.18"
               strokeDasharray="3 6"
             />
             {/* Latitude +60° */}
@@ -404,9 +408,10 @@ export function InteractiveParticleGlobe() {
               cy={GLOBE_CY - GLOBE_R * 0.78}
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
-              stroke="#3f37c9"
+              stroke="currentColor"
+              className="text-[#003f88] dark:text-[#4cc9f0]"
               strokeWidth="0.9"
-              strokeOpacity="0.14"
+              strokeOpacity="0.16"
               strokeDasharray="2 7"
             />
             {/* Latitude -60° */}
@@ -415,9 +420,10 @@ export function InteractiveParticleGlobe() {
               cy={GLOBE_CY + GLOBE_R * 0.78}
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
-              stroke="#3f37c9"
+              stroke="currentColor"
+              className="text-[#003f88] dark:text-[#4cc9f0]"
               strokeWidth="0.9"
-              strokeOpacity="0.14"
+              strokeOpacity="0.16"
               strokeDasharray="2 7"
             />
           </g>
@@ -435,7 +441,7 @@ export function InteractiveParticleGlobe() {
                 rx={Math.max(1, rx)}
                 ry={GLOBE_R}
                 transform={`rotate(-18 ${GLOBE_CX} ${GLOBE_CY})`}
-                stroke={isFlipped ? '#3a0ca3' : '#3f37c9'}
+                stroke={isFlipped ? '#00296b' : '#003f88'}
                 strokeWidth={isFlipped ? '0.8' : '1.1'}
                 strokeOpacity={isFlipped ? '0.08' : '0.18'}
                 strokeDasharray={isFlipped ? '2 6' : undefined}
@@ -450,7 +456,7 @@ export function InteractiveParticleGlobe() {
               cx={dp.screenX}
               cy={dp.screenY}
               r={dp.size}
-              fill={dp.isFront ? '#3f37c9' : '#3a0ca3'}
+              fill={dp.isFront ? '#003f88' : '#00296b'}
               fillOpacity={r2(dp.opacity * (dp.isFront ? 0.7 : 0.28))}
             />
           ))}
@@ -460,8 +466,8 @@ export function InteractiveParticleGlobe() {
             .filter((p) => !p.isFront)
             .map((p) => (
               <g key={`back-${p.id}`} opacity={p.opacity * 0.75}>
-                <circle cx={p.screenX} cy={p.screenY} r="4.5" fill="#3f37c9" fillOpacity="0.45" />
-                <circle cx={p.screenX} cy={p.screenY} r="8.5" stroke="#3f37c9" strokeWidth="0.9" strokeOpacity="0.25" strokeDasharray="2 4" />
+                <circle cx={p.screenX} cy={p.screenY} r="4.5" fill="currentColor" className="text-[#003f88] dark:text-[#4cc9f0]" fillOpacity="0.45" />
+                <circle cx={p.screenX} cy={p.screenY} r="8.5" stroke="currentColor" className="text-[#003f88] dark:text-[#4cc9f0]" strokeWidth="0.9" strokeOpacity="0.25" strokeDasharray="2 4" />
               </g>
             ))}
 
@@ -508,7 +514,7 @@ export function InteractiveParticleGlobe() {
                     cx={p.screenX}
                     cy={p.screenY}
                     r={radius + 4.5}
-                    fill={isHovered ? '#3f37c9' : '#3a0ca3'}
+                    fill={isHovered ? '#003f88' : '#00296b'}
                     fillOpacity={isHovered ? 0.45 : 0.22}
                     filter="url(#nodeSoftGlow)"
                   />
@@ -518,7 +524,7 @@ export function InteractiveParticleGlobe() {
                     cx={p.screenX}
                     cy={p.screenY}
                     r={radius}
-                    fill={isHovered ? '#3f37c9' : '#3a0ca3'}
+                    fill={isHovered ? '#003f88' : '#00296b'}
                     stroke="#FFFFFF"
                     strokeWidth={isHovered ? 3 : 2}
                     filter={isHovered ? 'url(#activeBeaconGlow)' : undefined}
@@ -528,24 +534,24 @@ export function InteractiveParticleGlobe() {
                   <circle
                     cx={p.screenX}
                     cy={p.screenY}
-                    r={isHovered ? 5.5 : 3.8}
+                    r={isHovered ? 5 : 3.5}
                     fill="#4cc9f0"
                   />
 
-                  {/* Particle Name: Substantially Enlarged Typography with Crisp Halo Stroke */}
+                  {/* Particle Name: Clean Typography without Outer Glow or Outline */}
                   <text
-                    x={p.screenX + (p.screenX > GLOBE_CX ? 20 : -20)}
-                    y={p.screenY + 4.5}
+                    x={p.screenX + (p.screenX > GLOBE_CX ? 18 : -18)}
+                    y={p.screenY + 4}
                     textAnchor={p.screenX > GLOBE_CX ? 'start' : 'end'}
-                    fill={isHovered ? '#1e1045' : '#1e1b4b'}
-                    stroke="#FFFFFF"
-                    strokeWidth={isHovered ? 4 : 3.2}
-                    paintOrder="stroke fill"
-                    strokeLinejoin="round"
-                    fontSize={isHovered ? '14' : '12.5'}
-                    fontWeight={isHovered ? '800' : '650'}
+                    fill="currentColor"
+                    fontSize={isHovered ? '13' : '11.5'}
+                    fontWeight={isHovered ? '700' : '600'}
                     fontFamily="Plus Jakarta Sans, sans-serif"
-                    className="pointer-events-none select-none transition-all duration-200"
+                    className={`pointer-events-none select-none transition-colors duration-200 ${
+                      isHovered
+                        ? 'text-[#00509d] dark:text-[#4cc9f0]'
+                        : 'text-[#00296b] dark:text-slate-200'
+                    }`}
                   >
                     {p.shortLabel}
                   </text>
@@ -562,38 +568,38 @@ export function InteractiveParticleGlobe() {
             onMouseEnter={() => setHoveredParticleId(hoveredParticle.id)}
             onMouseLeave={() => setHoveredParticleId(null)}
           >
-            <div className="relative bg-white/95 backdrop-blur-xl border border-purple-100 shadow-[0_12px_36px_rgba(58,12,163,0.14)] rounded-xl p-3 sm:p-3.5 w-64 sm:w-72">
+            <div className="relative bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-xl border border-blue-100/80 dark:border-white/10 shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] rounded-xl p-3 sm:p-3.5 w-64 sm:w-72">
               {/* Subtle top ambient highlight */}
-              <div className="absolute top-0 left-3 right-3 h-[1px] bg-gradient-to-r from-transparent via-[#3f37c9]/30 to-transparent" />
+              <div className="absolute top-0 left-3 right-3 h-[1px] bg-gradient-to-r from-transparent via-[#003f88]/40 dark:via-[#4cc9f0]/40 to-transparent" />
 
               {/* Header with Icon & Category */}
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold tracking-wider uppercase text-[#3f37c9]">
+                  <span className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold tracking-wider uppercase text-[#003f88] dark:text-[#4cc9f0]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse" />
                     {hoveredParticle.category}
                   </span>
-                  <h3 className="text-xs sm:text-[13px] font-bold text-[#1e1045] leading-snug mt-0.5 font-display">
+                  <h3 className="text-xs sm:text-[13px] font-bold text-[#00296b] dark:text-white leading-snug mt-0.5 font-display">
                     {hoveredParticle.name}
                   </h3>
                 </div>
-                <div className="p-1.5 rounded-lg bg-[#EDE9FE] text-[#3a0ca3] shrink-0">
+                <div className="p-1.5 rounded-lg bg-[#E8EFF7] dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] shrink-0 border border-blue-100/50 dark:border-white/10">
                   <ActiveIcon className="h-3.5 w-3.5" />
                 </div>
               </div>
 
               {/* Lightweight Description */}
-              <p className="text-[11px] text-gray-500 font-normal leading-relaxed mt-1.5">
+              <p className="text-[11px] text-gray-600 dark:text-slate-300 font-normal leading-relaxed mt-1.5">
                 {hoveredParticle.shortText}
               </p>
 
               {/* Minimalist Micro Chips & Explore Link */}
-              <div className="mt-2.5 pt-2 border-t border-purple-100/70 flex items-center justify-between gap-2">
+              <div className="mt-2.5 pt-2 border-t border-gray-100 dark:border-white/10 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                   {hoveredParticle.statutoryPills.map((pill, idx) => (
                     <span
                       key={idx}
-                      className="text-[9.5px] font-medium text-gray-700 bg-gray-50 border border-gray-200/70 px-1.5 py-0.5 rounded"
+                      className="text-[9.5px] font-medium text-[#00296b] dark:text-slate-200 bg-[#E8EFF7] dark:bg-[#1a1d24] border border-[#003f88]/15 dark:border-white/10 px-1.5 py-0.5 rounded"
                     >
                       {pill}
                     </span>
@@ -602,7 +608,7 @@ export function InteractiveParticleGlobe() {
 
                 <Link
                   href={`/services/${hoveredParticle.slug}`}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3a0ca3] hover:text-[#3f37c9] transition-colors shrink-0"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00296b] dark:text-[#4cc9f0] hover:text-[#003f88] dark:hover:text-[#60a5fa] transition-colors shrink-0"
                 >
                   Explore <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -612,8 +618,8 @@ export function InteractiveParticleGlobe() {
         )}
 
         {/* Floating Instruction Hint Badge at Bottom */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-purple-100 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#3a0ca3] pointer-events-none z-10">
-          <Eye className="h-3 w-3 text-[#3f37c9] animate-pulse" />
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 dark:bg-[#15171c]/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-blue-100/80 dark:border-white/10 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#00296b] dark:text-slate-200 pointer-events-none z-10">
+          <Eye className="h-3 w-3 text-[#003f88] dark:text-[#4cc9f0] animate-pulse" />
           <span>Hover particles to inspect practice areas</span>
         </div>
       </div>

@@ -185,12 +185,12 @@ export function HeroSlider() {
 
         {/* Ethereal Super-Light Deep Indigo Aura (Bottom-Left) */}
         <div
-          className="absolute -bottom-36 -left-20 w-[46rem] h-[46rem] rounded-full blur-[130px] bg-gradient-to-tr from-[#00296b]/8 via-[#E8EFF7]/50 dark:from-[#00296b]/20 dark:via-purple-950/40 dark:to-transparent to-transparent anim-aurora-2 pointer-events-none"
+          className="absolute -bottom-36 -left-20 w-[46rem] h-[46rem] rounded-full blur-[130px] bg-gradient-to-tr from-[#00296b]/8 via-[#E8EFF7]/50 dark:from-[#00296b]/20 dark:via-[#003f88]/20 dark:to-transparent to-transparent anim-aurora-2 pointer-events-none"
         />
 
         {/* Ethereal Center Drift */}
         <div
-          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#E8EFF7]/40 via-[#00509d]/8 dark:from-purple-900/20 dark:via-[#00509d]/10 dark:to-transparent to-transparent anim-aurora-3 pointer-events-none"
+          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#E8EFF7]/40 via-[#00509d]/8 dark:from-[#00296b]/20 dark:via-[#00509d]/10 dark:to-transparent to-transparent anim-aurora-3 pointer-events-none"
         />
 
         {/* Radial Center Diffusion Veil */}
@@ -210,16 +210,16 @@ export function HeroSlider() {
           {/* ── Left Column: Clean & Elegant Typography ── */}
           <div className="max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
             {/* Eyebrow: Multi-tier interactive badge with pulsating status indicator */}
-            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-md text-[#00296b] dark:text-white border border-purple-200/80 dark:border-purple-800/60 shadow-[0_2px_10px_rgba(58,12,163,0.05)] self-start mb-4 sm:mb-5">
+            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-md text-[#00296b] dark:text-white border border-blue-100/80 dark:border-white/10 shadow-xs self-start mb-4 sm:mb-5">
               <span className="flex h-2 w-2 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#003f88] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00296b]"></span>
               </span>
-              <span className="font-bold text-[10px] sm:text-[10.5px] tracking-wider uppercase text-[#00296b] dark:text-[#4cc9f0] bg-[#E8EFF7] dark:bg-purple-950/60 px-2 py-0.5 rounded-full">
+              <span className="font-bold text-[10px] sm:text-[10.5px] tracking-wider uppercase text-[#00296b] dark:text-[#4cc9f0] bg-[#E8EFF7] dark:bg-[#1a1d24] px-2 py-0.5 rounded-full">
                 {s.badgeCategory}
               </span>
-              <span className="text-gray-300 dark:text-purple-700">·</span>
-              <span className="text-gray-600 dark:text-purple-200 font-medium text-[11px] sm:text-[11.5px]">{s.eyebrow}</span>
+              <span className="text-gray-300 dark:text-gray-600">·</span>
+              <span className="text-gray-600 dark:text-slate-300 font-medium text-[11px] sm:text-[11.5px]">{s.eyebrow}</span>
             </div>
 
             {/* 1. Main Title: Slightly increased height and font size for clear impact */}
@@ -229,7 +229,7 @@ export function HeroSlider() {
                 <span className="bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-[#4cc9f0] dark:via-[#60a5fa] dark:to-[#93c5fd] bg-clip-text text-transparent font-bold">
                   {s.headlineAccent}
                 </span>{' '}
-                <span className="text-gray-700 dark:text-purple-100 font-normal">
+                <span className="text-gray-700 dark:text-slate-200 font-normal">
                   {s.headlineTail}
                 </span>
               </h1>
@@ -237,7 +237,7 @@ export function HeroSlider() {
 
             {/* 2. Paragraph with generous gap from title */}
             <div className="hs-item mb-7 sm:mb-8">
-              <p className="text-sm sm:text-base lg:text-[16.5px] text-gray-600 dark:text-purple-200/90 leading-relaxed font-normal max-w-xl">
+              <p className="text-sm sm:text-base lg:text-[16.5px] text-gray-600 dark:text-slate-300 leading-relaxed font-normal max-w-xl">
                 {s.body}
               </p>
             </div>
@@ -252,21 +252,21 @@ export function HeroSlider() {
               </Link>
               <Link
                 href={s.secondary.href}
-                className="btn-outline !px-4 sm:!px-5 !py-3 !text-xs sm:!text-[13.5px] !font-medium flex items-center gap-1.5 bg-white/90 dark:bg-[#15171c] hover:bg-white text-gray-700 dark:text-gray-200 hover:text-[#00296b] dark:hover:text-[#4cc9f0] border border-purple-200/80 dark:border-purple-800/60 hover:border-purple-300 rounded-xl shadow-2xs shrink-0 whitespace-nowrap"
+                className="btn-outline !px-4 sm:!px-5 !py-3 !text-xs sm:!text-[13.5px] !font-medium flex items-center gap-1.5 bg-white/90 dark:bg-[#15171c] hover:bg-white text-gray-700 dark:text-gray-200 hover:text-[#00296b] dark:hover:text-[#4cc9f0] border border-gray-200/80 dark:border-white/10 hover:border-[#003f88]/40 rounded-xl shadow-2xs shrink-0 whitespace-nowrap"
               >
                 {s.secondary.label}
               </Link>
 
               {/* Micro Trust Rating - Single Line with subtle separator */}
-              <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-purple-300/80 shrink-0 whitespace-nowrap pl-1 sm:border-l sm:border-purple-200/80 dark:sm:border-purple-900/60 sm:pl-4">
+              <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400 shrink-0 whitespace-nowrap pl-1 sm:border-l sm:border-gray-200 dark:sm:border-white/10 sm:pl-4">
                 <div className="flex text-amber-400">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="h-3.5 w-3.5 fill-current" />
                   ))}
                 </div>
                 <span className="font-semibold text-gray-800 dark:text-white text-xs">4.9/5</span>
-                <span className="text-gray-300 dark:text-purple-700">·</span>
-                <span className="font-medium text-gray-600 dark:text-purple-300 text-xs">500+ Clients</span>
+                <span className="text-gray-300 dark:text-gray-600">·</span>
+                <span className="font-medium text-gray-600 dark:text-slate-300 text-xs">500+ Clients</span>
               </div>
             </div>
           </div>
