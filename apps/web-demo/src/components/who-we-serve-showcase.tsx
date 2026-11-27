@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   UserCheck, Store, Building2, ArrowRight,
   ShieldCheck, Calculator, Receipt, Briefcase,
-  CheckCircle2, Sparkles
+  CheckCircle2, Sparkles, TrendingUp
 } from 'lucide-react';
 
 interface ProfileItem {
@@ -82,8 +82,8 @@ export function WhoWeServeShowcase() {
         {/* Top Centered Pill with Flanking Lines */}
         <div className="flex items-center justify-center gap-3 sm:gap-4">
           <span className="h-[1.5px] w-12 sm:w-20 bg-gradient-to-r from-transparent via-[#003f88]/30 to-[#003f88]/50" />
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#E8EFF7] dark:bg-purple-950/60 text-[#00296b] dark:text-[#4cc9f0] shadow-xs border border-[#003f88]/20 dark:border-purple-800/60 transition-all duration-300 hover:border-[#003f88]/40">
-            <Briefcase className="h-3.5 w-3.5 text-[#00296b]" />
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 rounded-full bg-[#E8EFF7] dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] shadow-xs border border-[#003f88]/20 dark:border-white/10 transition-all duration-300 hover:border-[#003f88]/40">
+            <Briefcase className="h-3.5 w-3.5 text-[#00296b] dark:text-[#4cc9f0]" />
             <span className="text-[10px] sm:text-[10.5px] font-bold tracking-wider uppercase">
               WHO WE SERVE • PRACTICE DOMAINS
             </span>
@@ -100,7 +100,7 @@ export function WhoWeServeShowcase() {
         </h2>
 
         {/* Subtitle */}
-        <p className="text-gray-600 dark:text-purple-200/80 text-xs sm:text-[13.5px] max-w-2xl mx-auto leading-relaxed font-normal">
+        <p className="text-gray-600 dark:text-slate-300 text-xs sm:text-[13.5px] max-w-2xl mx-auto leading-relaxed font-normal">
           Whether you are an individual taxpayer, a retail trader, or a corporation managing board governance—we deliver specialized statutory solutions.
         </p>
 
@@ -115,27 +115,27 @@ export function WhoWeServeShowcase() {
           return (
             <div
               key={idx}
-              className="group relative rounded-[2rem] bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(0, 41, 107, 0.06)] hover:shadow-[0_24px_55px_rgba(0, 41, 107, 0.14)] hover:-translate-y-2 transition-all duration-500 flex flex-col justify-between overflow-hidden"
+              className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-blue-100/80 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col justify-between overflow-hidden"
             >
               {/* Top ambient highlight line with cyan shimmer on hover */}
               <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#003f88]/25 to-transparent group-hover:via-[#4cc9f0] transition-all duration-500 z-20" />
 
               {/* ── Card Image Header with Overlays ── */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-purple-50">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F0F5FA] dark:bg-[#1a1d24]">
                 <Image
                   src={profile.image}
                   alt={profile.title}
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                  className="object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
 
                 {/* Dark Vignette Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#00296b]/85 via-[#00296b]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#00296b]/80 via-[#00296b]/25 to-transparent" />
 
                 {/* Floating Category Pill */}
-                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 dark:bg-[#1a1d24]/95 backdrop-blur-md text-[#00296b] dark:text-[#4cc9f0] font-bold text-[10.5px] uppercase tracking-wider shadow-sm border border-purple-200/60 dark:border-white/10 z-10">
-                  <BadgeIcon className="h-3 w-3 text-[#00296b]" />
+                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 dark:bg-[#1a1d24]/95 backdrop-blur-md text-[#00296b] dark:text-[#4cc9f0] font-bold text-[10.5px] uppercase tracking-wider shadow-sm border border-white/60 dark:border-white/10 z-10">
+                  <BadgeIcon className="h-3 w-3 text-[#00296b] dark:text-[#4cc9f0]" />
                   <span>{profile.badge}</span>
                 </div>
 
@@ -156,7 +156,7 @@ export function WhoWeServeShowcase() {
                     {profile.subtitle}
                   </p>
 
-                  <p className="text-xs sm:text-[12.5px] text-gray-600 dark:text-purple-200/80 leading-relaxed font-normal pt-1">
+                  <p className="text-xs sm:text-[12.5px] text-gray-600 dark:text-slate-300 leading-relaxed font-normal pt-1">
                     {profile.desc}
                   </p>
                 </div>
@@ -166,10 +166,10 @@ export function WhoWeServeShowcase() {
                   {profile.accentPills.map((pill, pIdx) => (
                     <div
                       key={pIdx}
-                      className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#F8F9FE] dark:bg-[#1a1d24] hover:bg-[#E8EFF7] dark:hover:bg-purple-900/40 border border-purple-100/70 dark:border-purple-800/50 transition-colors duration-200"
+                      className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#F0F5FA] dark:bg-[#1a1d24] hover:bg-[#E8EFF7] dark:hover:bg-[#1e2330] border border-blue-100/60 dark:border-white/10 transition-colors duration-200"
                     >
-                      <CheckCircle2 className="h-3 w-3 text-[#003f88] shrink-0" />
-                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#00296b] dark:text-purple-100 truncate">
+                      <CheckCircle2 className="h-3 w-3 text-[#003f88] dark:text-[#4cc9f0] shrink-0" />
+                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-[#00296b] dark:text-slate-200 truncate">
                         {pill}
                       </span>
                     </div>
@@ -177,10 +177,10 @@ export function WhoWeServeShowcase() {
                 </div>
 
                 {/* ── Card Footer Action Button ── */}
-                <div className="pt-3 border-t border-purple-100/70">
+                <div className="pt-3 border-t border-gray-100 dark:border-white/10">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] text-white text-xs sm:text-[12.5px] font-bold transition-all shadow-[0_4px_14px_rgba(0, 41, 107, 0.2)] hover:shadow-[0_6px_20px_rgba(0, 41, 107, 0.32)] hover:-translate-y-0.5 group/btn"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] hover:brightness-105 text-white text-xs sm:text-[12.5px] font-bold transition-all shadow-md shadow-[#00296b]/20 hover:-translate-y-0.5 group/btn"
                   >
                     <span>Schedule Consultation</span>
                     <ArrowRight className="h-3.5 w-3.5 group-hover/btn:translate-x-1.5 transition-transform duration-300" />
