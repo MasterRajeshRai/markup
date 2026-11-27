@@ -55,10 +55,10 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-[#F8F9FE] dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
+      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
         {/* Soft Ambient Theme Fluid Gradients (#00296b & #4cc9f0) */}
         <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-[#003f88]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-[#00296b]/6 via-purple-300/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-[#00296b]/6 via-[#00509d]/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
 
         <div className="relative max-w-7xl mx-auto">
           <ExecutiveLeadershipShowcase />
@@ -66,15 +66,15 @@ export default async function HomePage() {
       </section>
 
       {/* 3 — WHO WE SERVE */}
-      <section className="relative py-14 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
+      <section className="relative py-14 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
         <WhoWeServeShowcase />
       </section>
 
       {/* 4 — OUR APPROACH */}
-      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-y border-purple-100 dark:border-purple-900/40">
+      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-y border-[#00296b]/10 dark:border-white/10">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <div className="relative">
-            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#1a1d24] bg-purple-50 dark:bg-purple-950/40">
+            <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#1a1d24] bg-[#E8EFF7]/40 dark:bg-[#15171c]">
               <Image
                 src="/team/team-group.jpg"
                 alt="Deepesh Varshney & Co. Partners and Professionals"
@@ -83,7 +83,7 @@ export default async function HomePage() {
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-4 -right-4 glass-pill p-4 rounded-xl shadow-lg max-w-xs animate-float-subtle hidden sm:block border border-purple-100">
+            <div className="absolute -bottom-4 -right-4 glass-pill p-4 rounded-xl shadow-lg max-w-xs animate-float-subtle hidden sm:block border border-[#00296b]/10 dark:border-white/10">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-[#00296b] to-[#003f88] flex items-center justify-center text-white shrink-0 shadow-md">
                   <Shield className="h-5 w-5" />
@@ -101,7 +101,7 @@ export default async function HomePage() {
               <span className="section-label">Our Philosophy</span>
               <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">Compliance &amp; Strategic Insight in Perfect Balance</h2>
             </div>
-            <p className="text-gray-600 dark:text-purple-200/80 leading-relaxed text-xs sm:text-sm">
+            <p className="text-gray-600 dark:text-slate-300 leading-relaxed text-xs sm:text-sm">
               At Deepesh Varshney &amp; Co., we believe compliance and forward-looking financial advisory should never be decoupled. We combine statutory precision with business acumen so you remain completely audit-ready while keeping taxes optimal.
             </p>
             <ul className="space-y-2.5 pt-1">
@@ -113,7 +113,7 @@ export default async function HomePage() {
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-[#003f88] dark:text-[#4cc9f0] shrink-0 mt-0.5" />
-                  <span className="text-xs sm:text-sm text-gray-700 dark:text-purple-100 font-medium">{item}</span>
+                  <span className="text-xs sm:text-sm text-gray-700 dark:text-slate-200 font-medium">{item}</span>
                 </li>
               ))}
             </ul>
@@ -135,7 +135,7 @@ export default async function HomePage() {
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="section-label">Engagement Workflow</span>
             <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">How We Get Things Done</h2>
-            <p className="text-gray-600 dark:text-purple-200/80 text-xs sm:text-sm mt-2">
+            <p className="text-gray-600 dark:text-slate-300 text-xs sm:text-sm mt-2">
               A transparent, dependable client workflow—from initial assessment to execution and ongoing support.
             </p>
           </div>
@@ -144,14 +144,14 @@ export default async function HomePage() {
               const Icon = step.icon;
               return (
                 <div key={step.step} className="dv-card p-6 rounded-2xl relative group hover:border-[#003f88]/40 transition-all">
-                  <div className="absolute top-5 right-6 text-4xl font-black text-purple-200/50 group-hover:text-[#003f88]/20 transition-colors select-none font-display">
+                  <div className="absolute top-5 right-6 text-4xl font-black text-blue-200/50 group-hover:text-[#003f88]/20 transition-colors select-none font-display">
                     {step.step}
                   </div>
-                  <div className="h-10 w-10 rounded-xl bg-[#E8EFF7] border border-purple-100 flex items-center justify-center text-[#00296b] mb-4 group-hover:scale-105 transition-transform">
+                  <div className="h-10 w-10 rounded-xl bg-[#E8EFF7] border border-[#00296b]/10 dark:border-white/10 flex items-center justify-center text-[#00296b] mb-4 group-hover:scale-105 transition-transform">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-bold text-base text-[#00296b] dark:text-white mb-1.5 font-display">{step.title}</h3>
-                  <p className="text-xs text-gray-600 dark:text-purple-200/80 leading-relaxed">{step.desc}</p>
+                  <p className="text-xs text-gray-600 dark:text-slate-300 leading-relaxed">{step.desc}</p>
                 </div>
               );
             })}
@@ -160,17 +160,17 @@ export default async function HomePage() {
       </section>
 
       {/* 6 — CORE SERVICES SHOWCASE */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
         <CoreServicesShowcase />
       </section>
 
-      {/* 7 — WHY DEEVARS (DEEP INDIGO-PURPLE LUXURY STRIP) */}
+      {/* 7 — WHY DEEVARS (NAVY BRAND LUXURY STRIP) */}
       <section className="bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] py-16 px-4 sm:px-6 relative overflow-hidden text-white">
         <div className="max-w-7xl mx-auto relative z-10 space-y-10">
           <div className="text-center max-w-2xl mx-auto">
             <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">Why Deepesh Varshney &amp; Co.</span>
             <h2 className="heading-lg mt-1 !text-white font-display">Our Practice Principles</h2>
-            <p className="text-purple-200/80 text-xs sm:text-sm mt-2">
+            <p className="text-slate-300 text-xs sm:text-sm mt-2">
               Founded on confidentiality, statutory precision, and direct partner access.
             </p>
           </div>
@@ -183,7 +183,7 @@ export default async function HomePage() {
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-bold text-sm text-white mb-1.5 font-display">{item.title}</h3>
-                  <p className="text-xs text-purple-200/70 leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
                 </div>
               );
             })}
@@ -192,7 +192,7 @@ export default async function HomePage() {
       </section>
 
       {/* 8 — PRACTICE INSIGHTS & STATUTORY BLOG SHOWCASE */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-purple-900/40 overflow-hidden select-none">
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
         <HomeBlogSection articles={articles} />
       </section>
 
@@ -210,7 +210,7 @@ export default async function HomePage() {
                   <span>{f.question}</span>
                   <span className="text-[#003f88] dark:text-[#4cc9f0] text-lg group-open:rotate-45 transition-transform font-bold">+</span>
                 </summary>
-                <p className="mt-2.5 text-xs sm:text-sm text-gray-600 dark:text-purple-200/80 leading-relaxed border-t border-purple-50 dark:border-purple-900/40 pt-2.5">{f.answer}</p>
+                <p className="mt-2.5 text-xs sm:text-sm text-gray-600 dark:text-slate-300 leading-relaxed border-t border-blue-50 dark:border-white/10 pt-2.5">{f.answer}</p>
                 <p className="mt-1.5 text-[11px] text-[#00296b] dark:text-[#4cc9f0] font-bold">Related to: {f.service}</p>
               </details>
             ))}
@@ -219,7 +219,7 @@ export default async function HomePage() {
       </section>
 
       {/* 10 — CLOSING CONTACT BANNER WITH REAL LEADERSHIP PHOTO */}
-      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-t border-purple-100 dark:border-purple-900/40">
+      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-t border-[#00296b]/10 dark:border-white/10">
         <div className="max-w-7xl mx-auto">
           <div className="rounded-3xl overflow-hidden bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] grid lg:grid-cols-[1.1fr_0.9fr] shadow-2xl relative text-white">
             <div className="p-8 sm:p-12 space-y-5 relative z-10 flex flex-col justify-center">
@@ -227,7 +227,7 @@ export default async function HomePage() {
               <h2 className="heading-lg !text-white leading-tight font-display">
                 Need Professional Financial or Corporate Consultation?
               </h2>
-              <p className="text-purple-200/80 text-xs sm:text-sm leading-relaxed max-w-md">
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-md">
                 Reach out to CA Deepesh Varshney and CS Kavita Parmar for guidance on statutory audit, tax scrutiny, GST reconciliation, or company secretarial governance.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
@@ -238,7 +238,7 @@ export default async function HomePage() {
                   <Phone className="h-4 w-4 text-[#4cc9f0]" /> Call Partner
                 </a>
               </div>
-              <div className="pt-3 space-y-2 text-xs text-purple-200/80 border-t border-white/10">
+              <div className="pt-3 space-y-2 text-xs text-slate-300 border-t border-white/10">
                 <div className="flex items-center gap-2">
                   <Phone className="h-3.5 w-3.5 text-[#4cc9f0]" />
                   <span>{DEEVARS_FIRM_INFO.phonePrimary} · {DEEVARS_FIRM_INFO.phoneLandline}</span>

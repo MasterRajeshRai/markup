@@ -15,7 +15,7 @@ const InteractiveParticleGlobe = dynamic(
     ssr: false,
     loading: () => (
       <div className="w-full max-w-[580px] aspect-[640/540] flex items-center justify-center animate-pulse">
-        <div className="w-64 h-64 rounded-full border border-purple-200/40 bg-purple-50/20" />
+        <div className="w-64 h-64 rounded-full border border-[#003f88]/20 bg-[#E8EFF7]/30" />
       </div>
     ),
   }
@@ -165,7 +165,7 @@ export function HeroSlider() {
     <section
       aria-roledescription="carousel"
       aria-label="Deevars Core Practice Highlights"
-      className="relative bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] overflow-hidden border-b border-purple-100/80 dark:border-blue-900/40 select-none transition-colors duration-300"
+      className="relative bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] overflow-hidden border-b border-[#00296b]/10 dark:border-white/10 select-none transition-colors duration-300"
       onKeyDown={onKeyDown}
       tabIndex={0}
       onMouseEnter={() => setHovered(true)}
