@@ -33,14 +33,14 @@ services:
       start_period: 15s
 
   # -------------------------------------------------------------
-  # 2. MediaBird Magazine Web Frontend (Port 3001)
+  # 2. MediaBird Magazine Frontend (Port 3001)
   # -------------------------------------------------------------
-  web:
+  mediabird:
     build:
       context: .
       dockerfile: Dockerfile
-      target: web
-    container_name: mediabird-web
+      target: mediabird
+    container_name: mediabird
     restart: unless-stopped
     ports:
       - "3001:3001"

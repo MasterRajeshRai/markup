@@ -18,12 +18,12 @@ const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
 const rootDir = process.cwd();
 
 // Source snapshots
-const webSnapPath = path.join(rootDir, 'apps/web/src/data/articles-snapshot.json');
+const webSnapPath = path.join(rootDir, 'apps/mediabird/src/data/articles-snapshot.json');
 const adminSnapPath = path.join(rootDir, 'apps/admin/src/data/articles-snapshot.json');
-const pagesTsPath = path.join(rootDir, 'apps/web/src/data/pages.ts');
+const pagesTsPath = path.join(rootDir, 'apps/mediabird/src/data/pages.ts');
 
 if (!fs.existsSync(webSnapPath)) {
-  console.error('[Backup Error] apps/web snapshot file not found:', webSnapPath);
+  console.error('[Backup Error] apps/mediabird snapshot file not found:', webSnapPath);
   process.exit(1);
 }
 
@@ -39,7 +39,7 @@ const targetDirs = [
   path.join(rootDir, 'backups', 'archive'),
   path.join(rootDir, 'backups', 'content-golden'),
   path.join(rootDir, 'data', 'golden-backup'),
-  path.join(rootDir, 'apps/web/src/data/golden'),
+  path.join(rootDir, 'apps/mediabird/src/data/golden'),
   path.join(rootDir, 'apps/admin/src/data/golden')
 ];
 
@@ -59,7 +59,7 @@ const goldenTargets = [
   path.join(rootDir, 'backups', 'content-golden', 'articles-snapshot.golden.json'),
   path.join(rootDir, 'backups', 'golden-snapshot.json'),
   path.join(rootDir, 'data', 'golden-backup', 'articles-snapshot.golden.json'),
-  path.join(rootDir, 'apps/web/src/data/golden', 'articles-snapshot.golden.json'),
+  path.join(rootDir, 'apps/mediabird/src/data/golden', 'articles-snapshot.golden.json'),
   path.join(rootDir, 'apps/admin/src/data/golden', 'articles-snapshot.golden.json')
 ];
 
@@ -72,7 +72,7 @@ if (pagesTs) {
   const pagesTargets = [
     path.join(rootDir, 'backups', 'content-golden', 'pages.golden.ts'),
     path.join(rootDir, 'data', 'golden-backup', 'pages.golden.ts'),
-    path.join(rootDir, 'apps/web/src/data/golden', 'pages.golden.ts'),
+    path.join(rootDir, 'apps/mediabird/src/data/golden', 'pages.golden.ts'),
     path.join(rootDir, 'apps/admin/src/data/golden', 'pages.golden.ts')
   ];
   for (const pt of pagesTargets) {

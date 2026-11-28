@@ -1,7 +1,7 @@
 {
   "products": [
     {
-      "id": "prod_1795894136707_ha9e",
+      "id": "prod_1795899162192_71yl",
       "asin": "B0TESTASIN99",
       "marketplace": "IN",
       "title": "Celestial Starry Night Chiffon Gown",
@@ -11,9 +11,9 @@
       "price": 4299,
       "currency": "INR",
       "formattedPrice": "₹4,299.00",
-      "priceUpdatedAt": "2026-11-28T19:28:56.707Z",
+      "priceUpdatedAt": "2026-11-28T20:52:42.192Z",
       "availability": "IN_STOCK",
-      "availabilityUpdatedAt": "2026-11-28T19:28:56.707Z",
+      "availabilityUpdatedAt": "2026-11-28T20:52:42.192Z",
       "productUrl": "https://www.amazon.in/dp/B0TESTASIN99",
       "affiliateUrl": "https://www.amazon.in/dp/B0TESTASIN99?tag=mediabird-21",
       "primaryImageUrl": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80",
@@ -34,10 +34,10 @@
       "isExcluded": false,
       "totalImpressions": 0,
       "totalClicks": 0,
-      "totalTryOns": 3,
-      "lastSyncedAt": "2026-11-28T19:28:56.707Z",
-      "createdAt": "2026-11-28T19:28:56.707Z",
-      "updatedAt": "2026-11-28T19:28:56.707Z",
+      "totalTryOns": 1,
+      "lastSyncedAt": "2026-11-28T20:52:42.192Z",
+      "createdAt": "2026-11-28T20:52:42.192Z",
+      "updatedAt": "2026-11-28T20:52:42.192Z",
       "currentPrice": 4299,
       "category": "Evening Dresses",
       "color": "Midnight Blue"
@@ -86,7 +86,7 @@
       "requiresApproval": false,
       "isExcluded": false,
       "totalImpressions": 1420,
-      "totalClicks": 253,
+      "totalClicks": 254,
       "totalTryOns": 89,
       "lastSyncedAt": "2026-11-13T17:34:28.740Z",
       "createdAt": "2026-01-10T00:00:00.000Z",
@@ -873,6 +873,12 @@
   ],
   "syncLogs": [
     {
+      "id": "log_1795899161893_eah3",
+      "level": "INFO",
+      "message": "Creators API OAuth2 token renewed successfully for partner tag: mediabird-21",
+      "createdAt": "2026-11-28T20:52:41.893Z"
+    },
+    {
       "id": "log_1795894136408_rx2h",
       "level": "INFO",
       "message": "Creators API OAuth2 token renewed successfully for partner tag: mediabird-21",
@@ -1122,6 +1128,49 @@
     }
   ],
   "tryOnJobs": [
+    {
+      "id": "tryon_1795899162867_ba07",
+      "uploadId": "up_1795899162524_la6h",
+      "productId": "prod_1795899162192_71yl",
+      "provider": "mock",
+      "status": "COMPLETED",
+      "progress": 100,
+      "isSaved": false,
+      "isPublic": false,
+      "createdAt": "2026-11-28T20:52:42.867Z",
+      "resultImageUrl": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80",
+      "latencyMs": 150,
+      "generationCost": 0,
+      "completedAt": "2026-11-28T20:52:47.218Z"
+    },
+    {
+      "id": "tryon_1795899152713_7fyb",
+      "uploadId": "up_1795899152254_7bhp",
+      "productId": "prod_1795894136707_ha9e",
+      "provider": "mock",
+      "status": "COMPLETED",
+      "progress": 100,
+      "beforeImageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+      "isSaved": true,
+      "isPublic": false,
+      "createdAt": "2026-11-28T20:52:32.713Z",
+      "resultImageUrl": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80",
+      "completedAt": "2026-11-28T20:52:32.912Z"
+    },
+    {
+      "id": "tryon_1795899151194_85z3",
+      "uploadId": "up_1795899150684_t580",
+      "productId": "prod_1795894136707_ha9e",
+      "provider": "mock",
+      "status": "COMPLETED",
+      "progress": 100,
+      "beforeImageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb",
+      "isSaved": false,
+      "isPublic": false,
+      "createdAt": "2026-11-28T20:52:31.194Z",
+      "resultImageUrl": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80",
+      "completedAt": "2026-11-28T20:52:31.393Z"
+    },
     {
       "id": "tryon_1795894146772_mihz",
       "uploadId": "up_1795894146126_mwm4",
@@ -2606,6 +2655,16 @@
   ],
   "savedLooks": [
     {
+      "id": "look_1795899153551_zr3x",
+      "tryOnJobId": "tryon_1795899152713_7fyb",
+      "productId": "prod_1795894136707_ha9e",
+      "title": "Emerald Gala Fit",
+      "resultImageUrl": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80",
+      "beforeImageUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+      "isPublic": true,
+      "createdAt": "2026-11-28T20:52:33.551Z"
+    },
+    {
       "id": "look_1795894148312_ao7a",
       "tryOnJobId": "tryon_1795894146772_mihz",
       "productId": "prod_1795894136707_ha9e",
@@ -2877,6 +2936,41 @@
     }
   ],
   "uploads": [
+    {
+      "id": "up_1795899162524_la6h",
+      "storagePath": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+      "fileSize": 1048576,
+      "mimeType": "image/jpeg",
+      "exifStripped": true,
+      "moderationStatus": "APPROVED",
+      "createdAt": "2026-11-28T20:52:42.524Z"
+    },
+    {
+      "id": "up_1795899152254_7bhp",
+      "storagePath": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+      "signedUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+      "dataUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+      "fileSize": 1048576,
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1536,
+      "exifStripped": true,
+      "moderationStatus": "APPROVED",
+      "createdAt": "2026-11-28T20:52:32.254Z"
+    },
+    {
+      "id": "up_1795899150684_t580",
+      "storagePath": "https://images.unsplash.com/photo-1534528741775-53994a69daeb",
+      "signedUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb",
+      "dataUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb",
+      "fileSize": 1048576,
+      "mimeType": "image/jpeg",
+      "width": 1024,
+      "height": 1536,
+      "exifStripped": true,
+      "moderationStatus": "APPROVED",
+      "createdAt": "2026-11-28T20:52:30.684Z"
+    },
     {
       "id": "up_1795894146126_mwm4",
       "storagePath": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
@@ -4055,10 +4149,10 @@
       "timeoutMs": 30000,
       "maxRetries": 3,
       "costPerGeneration": 0,
-      "totalGenerations": 118,
+      "totalGenerations": 120,
       "totalCostUsd": 0,
       "healthStatus": "HEALTHY",
-      "lastCheckedAt": "2026-11-28T19:29:01.737Z"
+      "lastCheckedAt": "2026-11-28T20:52:47.397Z"
     },
     {
       "id": "prov_fashn",
@@ -4122,6 +4216,15 @@
     }
   ],
   "affiliateClicks": [
+    {
+      "id": "clk_1795899167561_g865",
+      "productId": "prod_dress_01",
+      "asin": "B09W2XYZ01",
+      "marketplace": "IN",
+      "partnerTag": "mediabird-21",
+      "source": "/fashion/dresses/emerald-evening-maxi-gown",
+      "createdAt": "2026-11-28T20:52:47.561Z"
+    },
     {
       "id": "clk_1795894141921_jax8",
       "productId": "prod_dress_01",
@@ -4464,5 +4567,5 @@
     }
   ],
   "favourites": [],
-  "lastUpdated": "2026-11-28T19:29:08.312Z"
+  "lastUpdated": "2026-11-28T20:52:47.561Z"
 }

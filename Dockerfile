@@ -14,7 +14,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages/core/package.json ./packages/core/
 COPY packages/database/package.json ./packages/database/
 COPY apps/admin/package.json ./apps/admin/
-COPY apps/web/package.json ./apps/web/
+COPY apps/mediabird/package.json ./apps/mediabird/
 
 # Install full workspace dependencies
 RUN pnpm install --frozen-lockfile
@@ -46,10 +46,10 @@ FROM builder-base AS builder-admin
 RUN pnpm --filter @headless/admin build
 
 # -------------------------------------------------------------
-# 4. Web Builder
+# 4. MediaBird Frontend Builder
 # -------------------------------------------------------------
-FROM builder-base AS builder-web
-RUN pnpm --filter @headless/web build
+FROM builder-base AS builder-mediabird
+RUN pnpm --filter @headless/mediabird build
 
 # -------------------------------------------------------------
 # 5. Production Runner - Admin CMS (Port 3000)
@@ -75,9 +75,9 @@ EXPOSE 3000
 CMD ["pnpm", "--filter", "@headless/admin", "start"]
 
 # -------------------------------------------------------------
-# 6. Production Runner - Web Frontend (Port 3001)
+# 6. Production Runner - MediaBird Magazine (Port 3001)
 # -------------------------------------------------------------
-FROM base AS web
+FROM base AS mediabird
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -89,11 +89,14 @@ RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
 # Copy runtime files
-COPY --from=builder-web /app ./
+COPY --from=builder-mediabird /app ./
 
 RUN chown -R nextjs:nodejs /app
 
 USER nextjs
 EXPOSE 3001
 
-CMD ["pnpm", "--filter", "@headless/web", "start"]
+CMD ["pnpm", "--filter", "@headless/mediabird", "start"]
+
+# Alias for backwards compatibility
+FROM mediabird AS web

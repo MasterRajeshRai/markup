@@ -38,11 +38,11 @@ else
     echo "    [WARN] Admin CMS container health check pending"
 fi
 
-echo "[+] Checking MediaBird Web Frontend health..."
+echo "[+] Checking MediaBird Frontend (mediabird) health..."
 if curl -fsSL http://127.0.0.1:3001/api/health > /dev/null 2>&1; then
-    echo "    [OK] Web Frontend container is healthy on port 3001"
+    echo "    [OK] MediaBird container is healthy on port 3001"
 else
-    echo "    [WARN] Web Frontend container health check pending"
+    echo "    [WARN] MediaBird container health check pending"
 fi
 
 # 6. Show active container status

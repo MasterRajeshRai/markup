@@ -10,7 +10,7 @@ const path = require('path');
 console.log('>>> [Verify] Running Content Integrity & Verification Suite...');
 
 const rootDir = process.cwd();
-const webSnapPath = path.join(rootDir, 'apps/web/src/data/articles-snapshot.json');
+const webSnapPath = path.join(rootDir, 'apps/mediabird/src/data/articles-snapshot.json');
 const adminSnapPath = path.join(rootDir, 'apps/admin/src/data/articles-snapshot.json');
 
 function verifySnapshot(filePath, name) {
@@ -68,7 +68,7 @@ function verifySnapshot(filePath, name) {
   return true;
 }
 
-const webOk = verifySnapshot(webSnapPath, 'apps/web');
+const webOk = verifySnapshot(webSnapPath, 'apps/mediabird');
 const adminOk = verifySnapshot(adminSnapPath, 'apps/admin');
 
 if (!webOk || !adminOk) {

@@ -16,7 +16,7 @@ const goldenCandidates = [
   path.join(rootDir, 'data', 'golden-backup', 'articles-snapshot.golden.json'),
   path.join(rootDir, 'backups', 'content-golden', 'articles-snapshot.golden.json'),
   path.join(rootDir, 'backups', 'golden-snapshot.json'),
-  path.join(rootDir, 'apps/web/src/data/golden', 'articles-snapshot.golden.json')
+  path.join(rootDir, 'apps/mediabird/src/data/golden', 'articles-snapshot.golden.json')
 ];
 
 let goldenRaw = null;
@@ -38,7 +38,7 @@ console.log(`[Restore] Golden backup verified: ${parsed.articles?.length || 0} a
 
 // Target files to restore
 const restoreTargets = [
-  path.join(rootDir, 'apps/web/src/data/articles-snapshot.json'),
+  path.join(rootDir, 'apps/mediabird/src/data/articles-snapshot.json'),
   path.join(rootDir, 'apps/admin/src/data/articles-snapshot.json')
 ];
 
@@ -58,7 +58,7 @@ const goldenPagesCandidates = [
 for (const gp of goldenPagesCandidates) {
   if (fs.existsSync(gp)) {
     const rawPages = fs.readFileSync(gp, 'utf8');
-    const targetPages = path.join(rootDir, 'apps/web/src/data/pages.ts');
+    const targetPages = path.join(rootDir, 'apps/mediabird/src/data/pages.ts');
     fs.writeFileSync(targetPages, rawPages, 'utf8');
     console.log(`[Restore] Successfully restored pages -> ${targetPages}`);
     break;

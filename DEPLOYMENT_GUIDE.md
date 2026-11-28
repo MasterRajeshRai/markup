@@ -9,7 +9,7 @@ This guide provides the complete, step-by-step instructions to deploy **MediaBir
 - **Host Website Directory**: `/opt/mediabird/`
 - **Docker Services**:
   - `mediabird-admin`: Markup CMS Admin & Delivery API (`http://127.0.0.1:3000`)
-  - `mediabird-web`: MediaBird Magazine Next.js Frontend (`http://127.0.0.1:3001`)
+  - `mediabird`: MediaBird Magazine Next.js Frontend (`http://127.0.0.1:3001`)
 - **Nginx Reverse Proxy**:
   - `mediabirdmag.com` & `www.mediabirdmag.com` &rarr; `http://127.0.0.1:3001`
   - `admin.mediabirdmag.com` &rarr; `http://127.0.0.1:3000`

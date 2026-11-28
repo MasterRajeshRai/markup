@@ -7,7 +7,7 @@ function hash(content) {
 }
 
 console.log('=== Step 1: Ensure snapshots have clean formatted content ===');
-const pagesTs = fs.readFileSync('apps/web/src/data/pages.ts', 'utf8');
+const pagesTs = fs.readFileSync('apps/mediabird/src/data/pages.ts', 'utf8');
 const privMarker = "'privacy-policy':";
 const privStart = pagesTs.indexOf(privMarker);
 if (privStart === -1) {
@@ -35,7 +35,7 @@ function updateSnap(filePath) {
   return snap;
 }
 
-const snapWeb = updateSnap('apps/web/src/data/articles-snapshot.json');
+const snapWeb = updateSnap('apps/mediabird/src/data/articles-snapshot.json');
 const snapAdmin = updateSnap('apps/admin/src/data/articles-snapshot.json');
 
 console.log('=== Step 2: Create Golden Backup Directories ===');
@@ -43,7 +43,7 @@ const dirs = [
   'data/golden-backup',
   'backups',
   'backups/content-golden',
-  'apps/web/src/data/golden',
+  'apps/mediabird/src/data/golden',
   'apps/admin/src/data/golden'
 ];
 
@@ -63,7 +63,7 @@ const goldenTargets = [
   'data/golden-backup/articles-snapshot.golden.json',
   'backups/content-golden/articles-snapshot.golden.json',
   'backups/golden-snapshot.json',
-  'apps/web/src/data/golden/articles-snapshot.golden.json',
+  'apps/mediabird/src/data/golden/articles-snapshot.golden.json',
   'apps/admin/src/data/golden/articles-snapshot.golden.json'
 ];
 
@@ -76,7 +76,7 @@ goldenTargets.forEach(target => {
 const pagesTargets = [
   'data/golden-backup/pages.golden.ts',
   'backups/content-golden/pages.golden.ts',
-  'apps/web/src/data/golden/pages.golden.ts',
+  'apps/mediabird/src/data/golden/pages.golden.ts',
   'apps/admin/src/data/golden/pages.golden.ts'
 ];
 
@@ -106,7 +106,7 @@ fs.writeFileSync('backups/content-golden/manifest.json', JSON.stringify(manifest
 console.log('Wrote manifest:', manifest);
 
 console.log('=== Step 5: Verification Check ===');
-const verifyWeb = JSON.parse(fs.readFileSync('apps/web/src/data/golden/articles-snapshot.golden.json', 'utf8'));
+const verifyWeb = JSON.parse(fs.readFileSync('apps/mediabird/src/data/golden/articles-snapshot.golden.json', 'utf8'));
 if (verifyWeb.articles.length !== 611 || verifyWeb.pages.length !== 17) {
   throw new Error(`Verification failed! articles: ${verifyWeb.articles.length}, pages: ${verifyWeb.pages.length}`);
 }

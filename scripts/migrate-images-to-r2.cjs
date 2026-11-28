@@ -26,7 +26,7 @@ const http = require('http');
 // Configuration
 const STAGING_DIR = path.resolve(process.cwd(), 'uploads/r2-staging');
 const ADMIN_SNAPSHOT_PATH = path.resolve(process.cwd(), 'apps/admin/src/data/articles-snapshot.json');
-const WEB_SNAPSHOT_PATH = path.resolve(process.cwd(), 'apps/web/src/data/articles-snapshot.json');
+const WEB_SNAPSHOT_PATH = path.resolve(process.cwd(), 'apps/mediabird/src/data/articles-snapshot.json');
 const CONCURRENCY = 12;
 
 // Command line arguments

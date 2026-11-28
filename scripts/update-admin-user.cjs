@@ -38,8 +38,8 @@ adminAuthService = adminAuthService.replace(
 fs.writeFileSync(adminAuthServicePath, adminAuthService, 'utf8');
 console.log('Updated apps/admin/src/lib/auth-service.ts');
 
-// 2. apps/web/src/lib/auth-service.ts
-const webAuthServicePath = path.resolve('apps/web/src/lib/auth-service.ts');
+// 2. apps/mediabird/src/lib/auth-service.ts
+const webAuthServicePath = path.resolve('apps/mediabird/src/lib/auth-service.ts');
 let webAuthService = fs.readFileSync(webAuthServicePath, 'utf8');
 
 webAuthService = webAuthService.replace(
@@ -58,7 +58,7 @@ webAuthService = webAuthService.replace(
 );
 
 fs.writeFileSync(webAuthServicePath, webAuthService, 'utf8');
-console.log('Updated apps/web/src/lib/auth-service.ts');
+console.log('Updated apps/mediabird/src/lib/auth-service.ts');
 
 // 3. apps/admin/src/app/login/page.tsx
 const loginPagePath = path.resolve('apps/admin/src/app/login/page.tsx');
@@ -137,7 +137,7 @@ if (fs.existsSync(siteSettingsPath)) {
 }
 
 // 8. apps/admin/src/lib/settings-store.ts & apps/web/src/lib/settings-store.ts
-['apps/admin/src/lib/settings-store.ts', 'apps/web/src/lib/settings-store.ts'].forEach(p => {
+['apps/admin/src/lib/settings-store.ts', 'apps/mediabird/src/lib/settings-store.ts'].forEach(p => {
   const full = path.resolve(p);
   if (fs.existsSync(full)) {
     let content = fs.readFileSync(full, 'utf8');
