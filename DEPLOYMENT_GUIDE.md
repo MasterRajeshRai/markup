@@ -9,9 +9,9 @@ This guide provides the complete, step-by-step instructions to deploy **MediaBir
 - **Host Website Directory**: `/opt/mediabird/`
 - **Docker Services**:
   - `mediabird-admin`: Markup CMS Admin & Delivery API (`http://127.0.0.1:3002`)
-  - `mediabird`: MediaBird Magazine Next.js Frontend (`http://127.0.0.1:3001`)
+  - `mediabird`: MediaBird Magazine Next.js Frontend (`http://127.0.0.1:3003`)
 - **Nginx Reverse Proxy**:
-  - `mediabirdmag.com` & `www.mediabirdmag.com` &rarr; `http://127.0.0.1:3001`
+  - `mediabirdmag.com` & `www.mediabirdmag.com` &rarr; `http://127.0.0.1:3003`
   - `admin.mediabirdmag.com` &rarr; `http://127.0.0.1:3002`
 - **SSL**: Automatic Let's Encrypt certificates managed via `certbot --nginx`.
 - **Media Asset Storage**: Cloudflare R2 bucket `mediabird-media` served through custom domain `media.mediabirdmag.com`.
@@ -115,7 +115,7 @@ docker compose ps
 
 # Check local health endpoints
 curl -I http://127.0.0.1:3002/api/health
-curl -I http://127.0.0.1:3001/api/health
+curl -I http://127.0.0.1:3003/api/health
 ```
 
 ---

@@ -39,8 +39,8 @@ else
 fi
 
 echo "[+] Checking MediaBird Frontend (mediabird) health..."
-if curl -fsSL http://127.0.0.1:3001/api/health > /dev/null 2>&1; then
-    echo "    [OK] MediaBird container is healthy on port 3001"
+if curl -fsSL http://127.0.0.1:3003/api/health > /dev/null 2>&1; then
+    echo "    [OK] MediaBird container is healthy on port 3003"
 else
     echo "    [WARN] MediaBird container health check pending"
 fi
