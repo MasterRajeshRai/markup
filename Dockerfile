@@ -9,10 +9,11 @@ RUN corepack enable && corepack prepare pnpm@11.17.0 --activate
 FROM base AS dependencies
 WORKDIR /app
 
-# Copy dependency manifests
+# Copy dependency manifests & Prisma schema
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages/core/package.json ./packages/core/
 COPY packages/database/package.json ./packages/database/
+COPY packages/database/prisma ./packages/database/prisma
 COPY apps/admin/package.json ./apps/admin/
 COPY apps/mediabird/package.json ./apps/mediabird/
 
@@ -20,7 +21,6 @@ COPY apps/mediabird/package.json ./apps/mediabird/
 RUN pnpm install
 
 # Generate Prisma Client
-COPY packages/database/prisma ./packages/database/prisma
 RUN pnpm --filter @headless/database build
 
 # -------------------------------------------------------------
