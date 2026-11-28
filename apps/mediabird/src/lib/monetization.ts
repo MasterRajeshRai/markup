@@ -10,6 +10,7 @@ export const ADSENSE_CONFIG = {
     articleInContent2: '8102934103',
     articleSidebar: '8102934104',
     categoryInFeed: '8102934105',
+    categoryBottom: '8102934107',
     footerAbove: '8102934106',
   },
 };
