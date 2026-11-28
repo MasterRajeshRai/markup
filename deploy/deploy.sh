@@ -32,8 +32,8 @@ sleep 10
 
 # 5. Verify Health endpoints
 echo "[+] Checking Admin CMS health..."
-if curl -fsSL http://127.0.0.1:3000/api/health > /dev/null 2>&1 || curl -fsSL http://127.0.0.1:3000/api/v1/health > /dev/null 2>&1; then
-    echo "    [OK] Admin CMS container is healthy on port 3000"
+if curl -fsSL http://127.0.0.1:3002/api/health > /dev/null 2>&1 || curl -fsSL http://127.0.0.1:3002/api/v1/health > /dev/null 2>&1; then
+    echo "    [OK] Admin CMS container is healthy on port 3002"
 else
     echo "    [WARN] Admin CMS container health check pending"
 fi

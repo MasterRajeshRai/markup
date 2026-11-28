@@ -1,6 +1,6 @@
 services:
   # -------------------------------------------------------------
-  # 1. Admin CMS & Delivery API Service (Port 3000)
+  # 1. Admin CMS & Delivery API Service (Port 3002)
   # -------------------------------------------------------------
   admin:
     build:
@@ -10,7 +10,7 @@ services:
     container_name: mediabird-admin
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${ADMIN_PORT:-3002}:3000"
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -43,7 +43,7 @@ services:
     container_name: mediabird
     restart: unless-stopped
     ports:
-      - "3001:3001"
+      - "${WEB_PORT:-3001}:3001"
     environment:
       - NODE_ENV=production
       - PORT=3001
