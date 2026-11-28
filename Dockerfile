@@ -17,7 +17,7 @@ COPY apps/admin/package.json ./apps/admin/
 COPY apps/mediabird/package.json ./apps/mediabird/
 
 # Install full workspace dependencies
-RUN pnpm install --frozen-lockfile
+RUN pnpm install
 
 # Generate Prisma Client
 COPY packages/database/prisma ./packages/database/prisma
