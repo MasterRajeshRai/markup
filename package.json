@@ -1,0 +1,27 @@
+{
+  "name": "corecis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified Multi-Tenant Monorepo with Markup CMS & MediaBird Magazine",
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @headless/admin --filter @headless/web dev",
+    "dev:admin": "pnpm --filter @headless/admin dev",
+    "dev:web": "pnpm --filter @headless/web dev",
+    "build": "pnpm --filter @headless/admin build && pnpm --filter @headless/web build",
+    "build:admin": "pnpm --filter @headless/admin build",
+    "build:web": "pnpm --filter @headless/web build",
+    "start": "pnpm --parallel --filter @headless/admin --filter @headless/web start",
+    "start:admin": "pnpm --filter @headless/admin start",
+    "start:web": "pnpm --filter @headless/web start",
+    "test": "pnpm --filter @headless/core test && pnpm --filter @headless/admin test && pnpm --filter @headless/web test",
+    "backup:content": "node scripts/backup-content.cjs",
+    "restore:content": "node scripts/restore-content.cjs",
+    "verify:content": "node scripts/verify-content.cjs"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4",
+    "typescript": "^5.7.3"
+  }
+}

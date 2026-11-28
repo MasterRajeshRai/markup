@@ -1,0 +1,94 @@
+{
+  "form_contact": [
+    {
+      "id": "sub_1793110243910",
+      "formId": "form_contact",
+      "data": {
+        "fullName": "Dr. Alistair Finch",
+        "workEmail": "afinch@heritagearchive.uk",
+        "department": "Editorial & Story Tip / Lead",
+        "company": "Heritage Archive Trust",
+        "phone": "+44 20 7946 0912",
+        "message": "We have discovered unpublished manuscripts from 1924 that correspond directly with your Slow Journalism essay series.",
+        "ticketNumber": "MB-2026-18514",
+        "source": "MediaBird Web Contact Desk (/contact)"
+      },
+      "status": "NEW",
+      "ipAddress": "::1",
+      "userAgent": "node",
+      "referrer": "",
+      "createdAt": "2026-10-27T14:10:43.910Z"
+    },
+    {
+      "id": "sub_1",
+      "formId": "form_contact",
+      "data": {
+        "fullName": "David K. Vance",
+        "workEmail": "dvance@cloudscale.net",
+        "department": "Editorial & Story Tip / Lead",
+        "company": "CloudScale Infrastructure",
+        "phone": "+1 415-555-0182",
+        "message": "Looking to submit an investigative piece on data center energy consumption and green tech infrastructure.",
+        "ticketNumber": "MB-2026-92814"
+      },
+      "status": "NEW",
+      "ipAddress": "192.0.2.45",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+      "referrer": "https://google.com/search?q=best+slow+journalism+magazines",
+      "createdAt": "2026-10-27T13:34:05.667Z"
+    },
+    {
+      "id": "sub_2",
+      "formId": "form_contact",
+      "data": {
+        "fullName": "Evelyn Reed",
+        "workEmail": "ereed@fintechventures.io",
+        "department": "Advertising & Brand Partnerships",
+        "company": "Fintech Ventures Global",
+        "phone": "+1 212-555-0199",
+        "message": "Interested in sponsoring the Odyssey series and quarterly print edition insert.",
+        "ticketNumber": "MB-2026-64103"
+      },
+      "status": "NEW",
+      "ipAddress": "198.51.100.12",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      "referrer": "https://news.ycombinator.com",
+      "createdAt": "2026-10-27T12:09:05.669Z"
+    },
+    {
+      "id": "sub_3",
+      "formId": "form_contact",
+      "data": {
+        "fullName": "Tyler Henderson",
+        "workEmail": "tyler@growthflow.co",
+        "department": "General Reader Inquiry",
+        "company": "GrowthFlow",
+        "phone": "",
+        "message": "Admiring your essay series on cultural preservation. How can community reading clubs order bulk copies?",
+        "ticketNumber": "MB-2026-38291"
+      },
+      "status": "REVIEWED",
+      "ipAddress": "203.0.113.88",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_1)",
+      "referrer": "https://mediabirdmag.com/culture",
+      "createdAt": "2026-10-26T20:09:05.669Z"
+    }
+  ],
+  "form_guest_submission": [
+    {
+      "id": "sub_g_1",
+      "formId": "form_guest_submission",
+      "data": {
+        "name": "Clara Oswald",
+        "email": "clara@oxfordlit.org",
+        "topic": "The Lost Art of Marginalia in the Digital Age",
+        "notes": "An 1,800-word reported essay surveying rare book curators and digital archivists."
+      },
+      "status": "NEW",
+      "ipAddress": "198.51.100.99",
+      "userAgent": "Mozilla/5.0",
+      "referrer": "https://mediabirdmag.com/guest-submissions",
+      "createdAt": "2026-10-27T12:39:05.669Z"
+    }
+  ]
+}

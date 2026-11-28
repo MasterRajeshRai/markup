@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Next.js build outputs
+.next/
+out/
+
+# Turborepo cache
+.turbo/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Build & Test outputs
+dist/
+build/
+coverage/
+
+# Environment files and secrets (never commit secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+*.pem
+*.key
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Temporary dumps, tests & scrapers
+scratch/
+.archive_legacy_src/
+*.log
+cookies.txt
+*.tmp
+content_admin.html
+frontend_home.html
+test_before.png
+test_result.jpg
+
+# Media staging download cache (R2 bucket is production source; manifest.json is preserved)
+uploads/r2-staging/uploads/

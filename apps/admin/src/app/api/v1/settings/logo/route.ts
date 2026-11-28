@@ -1,0 +1,229 @@
+import { NextRequest, NextResponse } from 'next/server';
+import fs from 'node:fs';
+import path from 'node:path';
+import { updateMockSiteState, getMockSiteState } from '@/lib/settings-store';
+import { resolveSiteContext } from '@/lib/site-context';
+import { prisma, SettingCategory, Prisma } from '@headless/database';
+
+export const dynamic = 'force-dynamic';
+
+const ALLOWED_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif']);
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+export async function GET() {
+  try {
+    const state = getMockSiteState();
+    const logoUrl = state.branding?.logoUrl || (state.settings?.site_logo as string) || '';
+    return NextResponse.json({
+      success: true,
+      data: { logoUrl },
+      logoUrl,
+    });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message || 'Failed to fetch logo' }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const formData = await req.formData();
+    const file = (formData.get('file') || formData.get('logo')) as File | null;
+
+    if (!file) {
+      return NextResponse.json({ error: 'No logo file provided in request.' }, { status: 400 });
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: 'Logo file exceeds the 10MB maximum size limit.' },
+        { status: 400 }
+      );
+    }
+
+    const originalName = file.name || 'logo.png';
+    const ext = path.extname(originalName).toLowerCase() || '.png';
+
+    if (!ALLOWED_EXTENSIONS.has(ext)) {
+      return NextResponse.json(
+        { error: `Unsupported image format (${ext}). Please upload PNG, JPG, WebP, SVG, or GIF.` },
+        { status: 400 }
+      );
+    }
+
+    const timestamp = Date.now();
+    const fileName = `site-logo-${timestamp}${ext}`;
+    const canonicalName = `site-logo${ext}`;
+    const publicUrl = `/uploads/branding/${fileName}`;
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Determine monorepo root reliably
+    let repoRoot = process.cwd();
+    if (fs.existsSync(path.join(repoRoot, '..', '..', 'pnpm-workspace.yaml'))) {
+      repoRoot = path.resolve(repoRoot, '..', '..');
+    } else if (fs.existsSync(path.join(repoRoot, '..', 'pnpm-workspace.yaml'))) {
+      repoRoot = path.resolve(repoRoot, '..');
+    }
+
+    // Target storage directories across monorepo workspaces so both apps serve it locally
+    const targetDirs = [
+      path.join(repoRoot, 'apps', 'admin', 'public', 'uploads', 'branding'),
+      path.join(repoRoot, 'apps', 'web', 'public', 'uploads', 'branding'),
+      path.join(repoRoot, 'public', 'uploads', 'branding'),
+      path.join(process.cwd(), 'public', 'uploads', 'branding'),
+    ];
+
+    for (const dir of targetDirs) {
+      try {
+        if (!fs.existsSync(dir)) {
+          fs.mkdirSync(dir, { recursive: true });
+        }
+        // Write timestamped file (cache-busting)
+        fs.writeFileSync(path.join(dir, fileName), buffer);
+        // Write canonical copy
+        fs.writeFileSync(path.join(dir, canonicalName), buffer);
+      } catch (writeErr) {
+        console.warn(`[LogoUpload] Could not write to ${dir}:`, writeErr);
+      }
+    }
+
+    // Update in-memory and disk settings store
+    updateMockSiteState({
+      branding: {
+        logoUrl: publicUrl,
+      },
+      settings: {
+        site_logo: publicUrl,
+      },
+    });
+
+    // Mirror to shared data directories if accessible
+    const candidateDataPaths = [
+      path.join(repoRoot, 'data', 'site-settings.json'),
+      path.join(repoRoot, 'apps', 'admin', 'src', 'data', 'site-settings.json'),
+      path.join(process.cwd(), 'src', 'data', 'site-settings.json'),
+      path.join(process.cwd(), 'data', 'site-settings.json'),
+    ];
+    for (const p of candidateDataPaths) {
+      try {
+        if (fs.existsSync(p)) {
+          const raw = fs.readFileSync(p, 'utf8');
+          const parsed = JSON.parse(raw);
+          parsed.branding = parsed.branding || {};
+          parsed.branding.logoUrl = publicUrl;
+          parsed.settings = parsed.settings || {};
+          parsed.settings.site_logo = publicUrl;
+          parsed.updatedAt = new Date().toISOString();
+          fs.writeFileSync(p, JSON.stringify(parsed, null, 2), 'utf8');
+        }
+      } catch {}
+    }
+
+    // Persist to database if available
+    try {
+      const site = await resolveSiteContext(req);
+      const activeSiteId = site?.id || 'site_default_01';
+
+      await prisma.site.update({
+        where: { id: activeSiteId },
+        data: {
+          branding: {
+            logoUrl: publicUrl,
+          } as Prisma.InputJsonValue,
+        },
+      }).catch(() => {});
+
+      await prisma.setting.upsert({
+        where: { siteId_key: { siteId: activeSiteId, key: 'site_logo' } },
+        update: { value: publicUrl },
+        create: {
+          siteId: activeSiteId,
+          key: 'site_logo',
+          value: publicUrl,
+          category: SettingCategory.GENERAL,
+          isPublic: true,
+        },
+      }).catch(() => {});
+    } catch {
+      // Database optional
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: 'Site logo uploaded and activated successfully.',
+      logoUrl: publicUrl,
+      filename: fileName,
+    });
+  } catch (err: any) {
+    console.error('[LogoUpload] Error:', err);
+    return NextResponse.json(
+      { error: err.message || 'Failed to upload site logo.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    updateMockSiteState({
+      branding: {
+        logoUrl: '',
+      },
+      settings: {
+        site_logo: '',
+      },
+    });
+
+    // Mirror to shared data directories
+    let repoRoot = process.cwd();
+    if (fs.existsSync(path.join(repoRoot, '..', '..', 'pnpm-workspace.yaml'))) {
+      repoRoot = path.resolve(repoRoot, '..', '..');
+    } else if (fs.existsSync(path.join(repoRoot, '..', 'pnpm-workspace.yaml'))) {
+      repoRoot = path.resolve(repoRoot, '..');
+    }
+
+    const candidateDataPaths = [
+      path.join(repoRoot, 'data', 'site-settings.json'),
+      path.join(repoRoot, 'apps', 'admin', 'src', 'data', 'site-settings.json'),
+      path.join(process.cwd(), 'src', 'data', 'site-settings.json'),
+      path.join(process.cwd(), 'data', 'site-settings.json'),
+    ];
+    for (const p of candidateDataPaths) {
+      try {
+        if (fs.existsSync(p)) {
+          const raw = fs.readFileSync(p, 'utf8');
+          const parsed = JSON.parse(raw);
+          if (parsed.branding) parsed.branding.logoUrl = '';
+          if (parsed.settings) parsed.settings.site_logo = '';
+          parsed.updatedAt = new Date().toISOString();
+          fs.writeFileSync(p, JSON.stringify(parsed, null, 2), 'utf8');
+        }
+      } catch {}
+    }
+
+    try {
+      const site = await resolveSiteContext(req);
+      const activeSiteId = site?.id || 'site_default_01';
+
+      await prisma.setting.upsert({
+        where: { siteId_key: { siteId: activeSiteId, key: 'site_logo' } },
+        update: { value: '' },
+        create: {
+          siteId: activeSiteId,
+          key: 'site_logo',
+          value: '',
+          category: SettingCategory.GENERAL,
+          isPublic: true,
+        },
+      }).catch(() => {});
+    } catch {}
+
+    return NextResponse.json({
+      success: true,
+      message: 'Site logo removed. Reverted to text masthead.',
+      logoUrl: '',
+    });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message || 'Failed to delete logo.' }, { status: 500 });
+  }
+}

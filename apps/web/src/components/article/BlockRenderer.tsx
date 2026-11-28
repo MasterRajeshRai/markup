@@ -1,0 +1,399 @@
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Quote } from 'lucide-react';
+import { CmsBlock } from '@/types';
+import { sanitizeEditorialHtml } from '@/lib/utils';
+import { AdUnit } from '@/components/monetization/AdUnit';
+import { ADSENSE_CONFIG } from '@/lib/monetization';
+import { ArticleFaqAccordion } from './ArticleFaqAccordion';
+
+interface BlockRendererProps {
+  blocks?: CmsBlock[];
+  fallbackHtml?: string;
+  categorySlug?: string;
+  theme?: 'light' | 'dark';
+}
+
+interface ExtractedFaqData {
+  items: Array<{ question: string; answer: string }>;
+  beforeHtml: string;
+  afterHtml: string;
+}
+
+/**
+ * Extracts and parses embedded WordPress / RankMath FAQ accordion blocks
+ * into structured items for interactive accordion rendering.
+ */
+function extractFaqsFromHtml(html: string): ExtractedFaqData | null {
+  const faqIdx = html.indexOf('rank-math-faq');
+  if (faqIdx === -1) return null;
+
+  const startIdx = html.lastIndexOf('<div', faqIdx);
+  if (startIdx === -1) return null;
+
+  const itemMatches = [
+    ...html.matchAll(
+      /<div[^>]*class=["'][^"']*rank-math-list-item[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<\/div>/gi
+    ),
+  ];
+  if (!itemMatches || itemMatches.length === 0) return null;
+
+  const items: Array<{ question: string; answer: string }> = [];
+  for (const m of itemMatches) {
+    const chunk = m[1];
+    const qMatch = chunk.match(
+      /<(?:h\d|p)[^>]*class=["'][^"']*rank-math-question[^"']*["'][^>]*>([\s\S]*?)<\/(?:h\d|p)>/i
+    );
+    const aMatch = chunk.match(
+      /<div[^>]*class=["'][^"']*rank-math-answer[^"']*["'][^>]*>([\s\S]*)$/i
+    );
+    if (qMatch && aMatch) {
+      const cleanTitle = qMatch[1].replace(/<[^>]*>/g, '').trim();
+      const answerHtml = aMatch[1].trim();
+      if (cleanTitle) {
+        items.push({ question: cleanTitle, answer: answerHtml });
+      }
+    }
+  }
+
+  if (items.length === 0) return null;
+
+  const lastMatch = itemMatches[itemMatches.length - 1];
+  const lastEnd = lastMatch.index + lastMatch[0].length;
+  let endIdx = lastEnd;
+  const afterLast = html.substring(lastEnd, lastEnd + 100);
+  const closingMatch = afterLast.match(/^\s*<\/div>\s*<\/div>/i);
+  if (closingMatch) {
+    endIdx = lastEnd + closingMatch[0].length;
+  }
+
+  let beforeHtml = html.substring(0, startIdx).trim();
+  // Strip trailing FAQ heading immediately before the accordion if present to prevent heading duplication
+  beforeHtml = beforeHtml.replace(
+    /<h[1-6][^>]*>\s*(?:Frequently Asked Questions|FAQs?|Frequently Asked Question|Common Questions)[\s\S]*?<\/h[1-6]>\s*$/i,
+    ''
+  );
+  const afterHtml = html.substring(endIdx);
+
+  return { items, beforeHtml, afterHtml };
+}
+
+const proseClasses = `prose max-w-none leading-relaxed font-sans text-[17px] sm:text-[18px] space-y-4
+  text-stone-800 dark:text-slate-200
+  [&_#ez-toc-container]:hidden [&_.toc_container]:hidden [&_.wp-block-table-of-contents]:hidden
+  [&>p]:text-[17px] sm:[&>p]:text-[18px] [&>p]:leading-[1.8] [&>p]:mb-5 [&>p]:text-stone-700 dark:[&>p]:text-slate-300
+  [&>h1]:font-sans [&>h1]:text-2xl [&>h1]:sm:text-3xl [&>h1]:lg:text-4xl [&>h1]:font-extrabold [&>h1]:text-stone-900 dark:[&>h1]:text-white [&>h1]:mt-8 [&>h1]:mb-3 [&>h1]:leading-tight
+  [&>h2]:font-sans [&>h2]:text-[22px] [&>h2]:sm:text-[24px] [&>h2]:lg:text-[26px] [&>h2]:font-bold [&>h2]:text-stone-900 dark:[&>h2]:text-white [&>h2]:mt-9 [&>h2]:mb-3.5 [&>h2]:pt-5 [&>h2]:border-t [&>h2]:border-stone-100 dark:[&>h2]:border-slate-800/80 [&>h2]:leading-snug
+  [&>h3]:font-sans [&>h3]:text-[18px] [&>h3]:sm:text-[19px] [&>h3]:lg:text-[20px] [&>h3]:font-bold [&>h3]:text-stone-900 dark:[&>h3]:text-white [&>h3]:mt-7 [&>h3]:mb-2.5 [&>h3]:leading-snug
+  [&>h4]:font-sans [&>h4]:text-[16px] [&>h4]:sm:text-[17px] [&>h4]:font-semibold [&>h4]:text-stone-900 dark:[&>h4]:text-slate-200 [&>h4]:mt-6 [&>h4]:mb-2 [&>h4]:leading-snug
+  [&>blockquote]:border-l-4 [&>blockquote]:border-editorial-crimson [&>blockquote]:pl-5 [&>blockquote]:italic [&>blockquote]:font-sans [&>blockquote]:text-stone-800 dark:[&>blockquote]:text-slate-200 [&>blockquote]:bg-stone-50 dark:[&>blockquote]:bg-slate-900/50 [&>blockquote]:py-3 [&>blockquote]:rounded-r-lg [&>blockquote]:my-6 [&>blockquote]:text-[18px] sm:[&>blockquote]:text-[19px] [&>blockquote]:leading-relaxed
+  [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ul]:my-5 [&>ul]:text-[17px] sm:[&>ul]:text-[18px] [&>ul]:text-stone-700 dark:[&>ul]:text-slate-300 [&>ul]:leading-[1.75]
+  [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>ol]:my-5 [&>ol]:text-[17px] sm:[&>ol]:text-[18px] [&>ol]:text-stone-700 dark:[&>ol]:text-slate-300 [&>ol]:leading-[1.75]
+  [&>figure]:my-8 [&>figure_img]:rounded-xl [&>figure_img]:w-full [&>figure_img]:h-auto [&>figure_img]:border [&>figure_img]:border-stone-200 dark:[&>figure_img]:border-slate-800
+  [&>figcaption]:text-xs [&>figcaption]:text-stone-500 dark:[&>figcaption]:text-slate-400 [&>figcaption]:mt-2.5 [&>figcaption]:text-center [&>figcaption]:italic
+  [&>table]:w-full [&>table]:border-collapse [&>table]:my-6 [&>table_th]:border-b [&>table_th]:border-stone-300 dark:[&>table_th]:border-slate-700 [&>table_th]:text-stone-900 dark:[&>table_th]:text-white [&>table_th]:p-2.5 [&>table_th]:text-[15px] [&>table_td]:border-b [&>table_td]:border-stone-200 dark:[&>table_td]:border-slate-800 [&>table_td]:text-stone-700 dark:[&>table_td]:text-slate-300 [&>table_td]:p-2.5 [&>table_td]:text-[15px]
+  [&>a]:text-editorial-crimson dark:[&>a]:text-red-400 [&>a]:underline [&>a]:underline-offset-2 [&>a:hover]:text-red-800 dark:[&>a:hover]:text-red-300
+  [&>pre]:bg-stone-900 dark:[&>pre]:bg-slate-950 [&>pre]:border [&>pre]:border-stone-800 dark:[&>pre]:border-slate-800 [&>pre]:text-stone-100 dark:[&>pre]:text-slate-200 [&>pre]:rounded-xl [&>pre]:p-4 [&>code]:text-editorial-crimson dark:[&>code]:text-red-300 [&>code]:bg-stone-100 dark:[&>code]:bg-slate-800/80 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded`;
+
+export function BlockRenderer({
+  blocks,
+  fallbackHtml,
+  categorySlug,
+}: BlockRendererProps) {
+  if (!blocks || blocks.length === 0) {
+    if (fallbackHtml) {
+      const cleanFallback = sanitizeEditorialHtml(fallbackHtml);
+      const faqData = extractFaqsFromHtml(cleanFallback);
+      if (faqData && faqData.items.length > 0) {
+        return (
+          <div className="editorial-content space-y-6 font-sans leading-relaxed text-[17px] sm:text-[18px] text-stone-800 dark:text-slate-200 transition-colors">
+            {faqData.beforeHtml && (
+              <div
+                className={proseClasses}
+                dangerouslySetInnerHTML={{ __html: faqData.beforeHtml }}
+              />
+            )}
+            <ArticleFaqAccordion items={faqData.items} />
+            {faqData.afterHtml && (
+              <div
+                className={proseClasses}
+                dangerouslySetInnerHTML={{ __html: faqData.afterHtml }}
+              />
+            )}
+          </div>
+        );
+      }
+      return (
+        <div
+          className={proseClasses}
+          dangerouslySetInnerHTML={{ __html: cleanFallback }}
+        />
+      );
+    }
+    return null;
+  }
+
+  return (
+    <div className="editorial-content space-y-6 font-sans leading-relaxed text-[17px] sm:text-[18px] text-stone-800 dark:text-slate-200 transition-colors [&_#ez-toc-container]:hidden [&_.toc_container]:hidden [&_.wp-block-table-of-contents]:hidden">
+      {blocks.map((block, index) => {
+        const key = block.id || `blk_${index}`;
+
+        switch (block.type) {
+          // 1. RICH HTML BLOCK (Migrated WordPress Content or Visual Rich Text)
+          case 'html':
+          case 'richtext': {
+            const rawHtml = block.data?.html || block.data?.text || '';
+            const cleanHtml = sanitizeEditorialHtml(rawHtml);
+            const faqData = extractFaqsFromHtml(cleanHtml);
+
+            // If HTML contains an embedded FAQ section, render it with the interactive accordion
+            if (faqData && faqData.items.length > 0) {
+              const hasText =
+                (faqData.beforeHtml && faqData.beforeHtml.trim().length > 0) ||
+                (faqData.afterHtml && faqData.afterHtml.trim().length > 0);
+
+              // Permanent protection: if parser ever fails to find boundaries on a large document, never swallow text
+              if (!hasText && cleanHtml.length > 500) {
+                return (
+                  <React.Fragment key={key}>
+                    <div
+                      className={proseClasses}
+                      dangerouslySetInnerHTML={{ __html: cleanHtml }}
+                    />
+                    <ArticleFaqAccordion items={faqData.items} />
+                  </React.Fragment>
+                );
+              }
+
+              return (
+                <React.Fragment key={key}>
+                  {faqData.beforeHtml && (
+                    <div
+                      className={proseClasses}
+                      dangerouslySetInnerHTML={{ __html: faqData.beforeHtml }}
+                    />
+                  )}
+
+                  <ArticleFaqAccordion items={faqData.items} />
+
+                  {faqData.afterHtml && (
+                    <div
+                      className={proseClasses}
+                      dangerouslySetInnerHTML={{ __html: faqData.afterHtml }}
+                    />
+                  )}
+
+                  {/* Mid-content AdSense placement after main HTML */}
+                  {index === 0 && (
+                    <AdUnit
+                      slotId={ADSENSE_CONFIG.slots.articleInContent1}
+                      minHeight="280px"
+                      label="Editorial Advertisement"
+                    />
+                  )}
+                </React.Fragment>
+              );
+            }
+
+            return (
+              <React.Fragment key={key}>
+                <div
+                  className={proseClasses}
+                  dangerouslySetInnerHTML={{ __html: cleanHtml }}
+                />
+
+                {/* Mid-content AdSense placement after main HTML */}
+                {index === 0 && (
+                  <AdUnit
+                    slotId={ADSENSE_CONFIG.slots.articleInContent1}
+                    minHeight="280px"
+                    label="Editorial Advertisement"
+                  />
+                )}
+              </React.Fragment>
+            );
+          }
+
+          // 2. PARAGRAPH BLOCK
+          case 'paragraph': {
+            return (
+              <p key={key} className="text-stone-800 dark:text-slate-300 leading-[1.8] text-[17px] sm:text-[18px] mb-5">
+                {block.data?.text}
+              </p>
+            );
+          }
+
+          // 3. HEADING BLOCK
+          case 'heading': {
+            const level = block.data?.level || 2;
+            const text = block.data?.text || '';
+            const headingId = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+            if (level === 1) {
+              return (
+                <h1 id={headingId} key={key} className="font-sans text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900 dark:text-white mt-8 mb-3 leading-tight">
+                  {text}
+                </h1>
+              );
+            }
+            if (level === 3) {
+              return (
+                <h3 id={headingId} key={key} className="font-sans text-[18px] sm:text-[19px] lg:text-[20px] font-bold text-stone-900 dark:text-white mt-7 mb-2.5 leading-snug">
+                  {text}
+                </h3>
+              );
+            }
+            if (level === 4) {
+              return (
+                <h4 id={headingId} key={key} className="font-sans text-[16px] sm:text-[17px] font-semibold text-stone-900 dark:text-slate-200 mt-6 mb-2 leading-snug">
+                  {text}
+                </h4>
+              );
+            }
+            return (
+              <h2 id={headingId} key={key} className="font-sans text-[22px] sm:text-[24px] lg:text-[26px] font-bold text-stone-900 dark:text-white mt-9 mb-3.5 pt-5 border-t border-stone-100 dark:border-slate-800/80 leading-snug">
+                {text}
+              </h2>
+            );
+          }
+
+          // 4. BLOCKQUOTE / PULLQUOTE
+          case 'quote': {
+            return (
+              <blockquote
+                key={key}
+                className="my-7 border-l-4 border-editorial-crimson bg-stone-50/80 dark:bg-slate-900/60 p-5 sm:p-6 rounded-r-lg border-y border-r border-stone-200/50 dark:border-slate-800/60"
+              >
+                <Quote className="w-5 h-5 text-editorial-crimson/50 dark:text-red-400/60 mb-2" />
+                <p className="font-sans text-xl sm:text-2xl italic text-stone-900 dark:text-slate-100 leading-snug">
+                  “{block.data?.quote || block.data?.text}”
+                </p>
+                {(block.data?.author || block.data?.role) && (
+                  <footer className="mt-3 text-sm font-sans text-stone-500 dark:text-slate-400 font-medium">
+                    — {block.data.author}
+                    {block.data.role && `, ${block.data.role}`}
+                  </footer>
+                )}
+              </blockquote>
+            );
+          }
+
+          // 5. CODE & PREFORMATTED BLOCKS
+          case 'code':
+          case 'pre': {
+            const codeContent = block.data?.code || block.data?.text || '';
+            return (
+              <pre
+                key={key}
+                className="my-6 p-4 rounded-xl bg-stone-900 dark:bg-slate-950 text-stone-100 dark:text-slate-200 font-mono text-sm leading-relaxed overflow-x-auto border border-stone-800 dark:border-slate-800"
+              >
+                <code>{codeContent}</code>
+              </pre>
+            );
+          }
+
+          // 6. LIST BLOCK
+          case 'list': {
+            const rawItems = Array.isArray(block.data?.items) ? block.data.items : [];
+            const listItems = rawItems.map((item: any) =>
+              typeof item === 'string' ? item : item?.text || item?.title || ''
+            );
+            if (block.data?.ordered) {
+              return (
+                <ol key={key} className="list-decimal pl-6 space-y-2 my-5 text-stone-800 dark:text-slate-300 leading-[1.75] font-sans text-[17px] sm:text-[18px]">
+                  {listItems.map((item: string, i: number) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ol>
+              );
+            }
+            return (
+              <ul key={key} className="list-disc pl-6 space-y-2 my-5 text-stone-800 dark:text-slate-300 leading-[1.75] font-sans text-[17px] sm:text-[18px]">
+                {listItems.map((item: string, i: number) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            );
+          }
+
+          // 7. IMAGE BLOCK
+          case 'image': {
+            const url = block.data?.url || block.data?.src;
+            if (!url) return null;
+
+            return (
+              <figure key={key} className="my-8">
+                <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-slate-900/60 border border-stone-200/80 dark:border-slate-800/80">
+                  <Image
+                    src={url}
+                    alt={block.data?.alt || 'Editorial media'}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 800px"
+                    className="object-cover"
+                  />
+                </div>
+                {block.data?.caption && (
+                  <figcaption className="text-xs text-stone-500 dark:text-slate-400 text-center mt-2.5 italic font-sans">
+                    {block.data.caption}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          }
+
+          // 8. ACCORDION / FAQ BLOCK
+          case 'accordion': {
+            const rawItems = block.data?.items || [];
+            const items = Array.isArray(rawItems)
+              ? rawItems.map((item: any) => ({
+                  question: item.title || item.question || '',
+                  answer: item.content || item.answer || '',
+                }))
+              : [];
+            if (items.length === 0) return null;
+
+            return (
+              <ArticleFaqAccordion
+                key={key}
+                items={items}
+                title={block.data?.title || 'Frequently Asked Questions'}
+              />
+            );
+          }
+
+          // 9. CALL TO ACTION / BUYING GUIDE BANNER
+          case 'cta': {
+            return (
+              <div
+                key={key}
+                className="my-10 p-8 rounded-2xl bg-stone-900 dark:bg-slate-900/90 border border-stone-800 dark:border-slate-800 text-white text-center space-y-4"
+              >
+                <h4 className="font-sans text-xl sm:text-2xl font-bold">
+                  {block.data?.title || 'Explore More Slow Stories'}
+                </h4>
+                <p className="font-sans text-sm text-stone-300 max-w-md mx-auto leading-relaxed">
+                  {block.data?.description || 'Deep reporting across culture, arts, science, and public interest.'}
+                </p>
+                {block.data?.buttonText && block.data?.buttonUrl && (
+                  <div>
+                    <Link
+                      href={block.data.buttonUrl}
+                      className="inline-block px-6 py-2.5 bg-editorial-crimson hover:bg-red-800 text-white font-sans text-xs uppercase font-bold tracking-wider rounded-lg transition-colors"
+                    >
+                      {block.data.buttonText}
+                    </Link>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          // DEFAULT / UNKNOWN BLOCK
+          default:
+            return null;
+        }
+      })}
+    </div>
+  );
+}

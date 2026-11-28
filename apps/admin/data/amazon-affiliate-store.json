@@ -1,0 +1,24 @@
+{
+  "config": {
+    "partnerTag": "mediabird-21",
+    "marketplace": "IN",
+    "secondaryMarketplace": "US",
+    "apiStatus": "CONNECTED",
+    "lastSyncAt": "2026-11-13T21:57:47.068Z",
+    "autoSyncEnabled": true,
+    "syncFrequencyHours": 6,
+    "autoPriceUpdate": true,
+    "autoPublish": true,
+    "maxProductsPerRun": 50,
+    "complianceDisclaimer": "As an Amazon Associate, Media Bird Magazine earns from qualifying purchases. Product prices, ratings, and availability are accurate as of the date/time indicated and are subject to change without notice."
+  },
+  "metrics": {
+    "totalImpressions": 14820,
+    "totalClicks": 1144,
+    "totalConversions": 84,
+    "estimatedRevenue": 42850,
+    "lastUpdated": "2026-11-28T13:22:49.616Z"
+  },
+  "products": [],
+  "syncJobs": []
+}

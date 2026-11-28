@@ -1,0 +1,74 @@
+services:
+  # -------------------------------------------------------------
+  # 1. Admin CMS & Delivery API Service (Port 3000)
+  # -------------------------------------------------------------
+  admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: admin
+    container_name: mediabird-admin
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - PREVIEW_SECRET=preview-secret
+      - CMS_SITE_SLUG=mediabird
+      - CMS_API_KEY=cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99
+    volumes:
+      # Persistent content store state and golden backups
+      - ./data:/app/data
+      # Persistent uploaded media assets
+      - ./uploads:/app/uploads
+    networks:
+      - mediabird-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # -------------------------------------------------------------
+  # 2. MediaBird Magazine Web Frontend (Port 3001)
+  # -------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    container_name: mediabird-web
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - HOSTNAME=0.0.0.0
+      - CMS_BASE_URL=http://admin:3000/api/v1
+      - CMS_SITE_SLUG=mediabird
+      - CMS_API_KEY=cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99
+      - NEXT_PUBLIC_SITE_URL=https://www.mediabirdmag.com
+    depends_on:
+      admin:
+        condition: service_started
+    volumes:
+      # Persistent content store state and golden backups for offline resilience
+      - ./data:/app/data
+      # Persistent uploaded media assets
+      - ./uploads:/app/uploads
+    networks:
+      - mediabird-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3001/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  mediabird-network:
+    driver: bridge

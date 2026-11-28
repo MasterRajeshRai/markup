@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0-golden",
+  "createdAt": "2026-11-28T18:28:22.462Z",
+  "sha256": "97d11444c8951f9181d842590e975dd590c6a322a46647a9fdac3f423e39fc9d",
+  "articlesCount": 611,
+  "pagesCount": 17,
+  "categoriesCount": 7,
+  "verifiedSlugs": {
+    "legal": [
+      "privacy-policy",
+      "terms-of-use",
+      "disclaimer",
+      "comment-policy"
+    ],
+    "editorial": [
+      "about",
+      "contact",
+      "guest-post"
+    ],
+    "keyArticles": [
+      "8th-pay-commission-2026"
+    ]
+  },
+  "imageCdn": "https://media.mediabirdmag.com/uploads/"
+}
