@@ -4,6 +4,7 @@ import Script from 'next/script';
 import './globals.css';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { BelowNavLeaderboard } from '@/components/monetization/BelowNavLeaderboard';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 import { getMockSiteState } from '@/lib/settings-store';
@@ -209,6 +210,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col font-sans bg-white dark:bg-[#070b14] text-stone-900 dark:text-slate-100 antialiased selection:bg-editorial-crimson selection:text-white transition-colors duration-200">
         <ThemeProvider>
           <Header initialLogoUrl={logoUrl} initialAiFashionEnabled={aiFashionEnabled} />
+          <BelowNavLeaderboard />
           <main className="flex-1">{children}</main>
           <Footer initialLogoUrl={logoUrl} initialAiFashionEnabled={aiFashionEnabled} />
         </ThemeProvider>

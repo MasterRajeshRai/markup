@@ -5,6 +5,7 @@ export const ADSENSE_CONFIG = {
   hostId: process.env.NEXT_PUBLIC_ADSENSE_HOST_ID || 'ca-host-pub-2644536267352236',
   fundingChoicesUrl: 'https://fundingchoicesmessages.google.com/i/pub-5273119900162802?ers=1',
   slots: {
+    belowNav: process.env.NEXT_PUBLIC_ADSENSE_SLOT_BELOW_NAV || '9702501842',
     homeLeadAfter: '8102934101',
     articleInContent1: '8102934102',
     articleInContent2: '8102934103',
