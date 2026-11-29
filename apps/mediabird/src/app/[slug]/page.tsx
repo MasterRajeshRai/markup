@@ -186,20 +186,19 @@ export default async function DynamicSlugPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
         />
 
-        {/* 1. TOP HEADER HERO CARD (MATCHING ATTACHED SCREENSHOT) */}
-        <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 lg:p-10 mb-8 sm:mb-10 shadow-sm dark:shadow-xl relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
+        {/* 1. TOP HEADER HERO CARD (MINIMAL & BALANCED EDITORIAL MASTHEAD) */}
+        <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/80 dark:border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-7 lg:py-6 lg:px-8 mb-6 sm:mb-8 shadow-xs dark:shadow-md relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
           {/* Subtle atmospheric ambient glow */}
-          <div className="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 bg-editorial-crimson/5 dark:bg-editorial-crimson/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/3 -mb-20 w-80 h-40 bg-stone-200/40 dark:bg-indigo-950/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 bg-editorial-crimson/5 dark:bg-editorial-crimson/10 rounded-full blur-3xl pointer-events-none" />
 
           {/* 1.1 Breadcrumb Navigation */}
           <nav
-            className="flex items-center space-x-2 text-xs font-sans text-stone-500 dark:text-slate-400 mb-6 flex-wrap gap-y-1 relative z-10"
+            className="flex items-center space-x-1.5 sm:space-x-2 text-xs font-sans text-stone-500 dark:text-slate-400 mb-3 sm:mb-3.5 flex-wrap gap-y-1 relative z-10"
             aria-label="Breadcrumb"
           >
             <Link
               href="/"
-              className="flex items-center space-x-1.5 text-stone-500 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+              className="flex items-center space-x-1 text-stone-500 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white transition-colors"
             >
               <HomeIcon className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
               <span>Home</span>
@@ -212,76 +211,77 @@ export default async function DynamicSlugPage({
               {categoryName}
             </Link>
             <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0" />
-            <span className="text-stone-700 dark:text-slate-300 font-medium line-clamp-1 max-w-xs sm:max-w-md lg:max-w-xl">
+            <span className="text-stone-700 dark:text-slate-300 font-medium line-clamp-1 max-w-xs sm:max-w-md lg:max-w-xl text-[11px] sm:text-xs">
               {article.title}
             </span>
           </nav>
 
           {/* 1.2 Topic & Format Badges */}
-          <div className="flex flex-wrap items-center gap-2.5 mb-5 relative z-10">
+          <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-3.5 relative z-10">
             <Link
               href={`/category/${categorySlug}`}
-              className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-stone-100 dark:bg-slate-800/90 border border-stone-200 dark:border-slate-700/80 text-xs font-sans font-bold text-stone-700 dark:text-slate-200 hover:border-editorial-crimson hover:text-editorial-crimson dark:hover:text-red-400 transition-colors shadow-xs"
+              className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800/90 border border-stone-200 dark:border-slate-700/80 text-[11px] font-sans font-bold text-stone-700 dark:text-slate-200 hover:border-editorial-crimson hover:text-editorial-crimson dark:hover:text-red-400 transition-colors shadow-2xs"
             >
-              <Hash className="w-3 h-3 text-editorial-crimson" />
+              <Hash className="w-2.5 h-2.5 text-editorial-crimson" />
               <span>{categoryName}</span>
             </Link>
 
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-stone-100/70 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-700/50 text-xs font-sans font-semibold text-stone-600 dark:text-slate-300 shadow-xs">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-stone-100/70 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-700/50 text-[11px] font-sans font-medium text-stone-600 dark:text-slate-300 shadow-2xs">
               {readTime > 6 ? 'Deep Dive Analysis' : 'Step-by-Step Guide'}
             </span>
           </div>
 
-          {/* 1.3 Headline (H1) */}
-          <h1 className="font-sans text-2xl sm:text-3xl lg:text-4xl xl:text-[40px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.22] mb-4 relative z-10">
-            {article.title}
-          </h1>
+          {/* 1.3 Headline (H1) & 1.4 Subtitle / Lead Excerpt (Aligned in unified width) */}
+          <div className="w-full relative z-10 space-y-2 sm:space-y-2.5 mb-4 sm:mb-5">
+            <h1 className="font-sans text-2xl sm:text-3xl lg:text-[34px] xl:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.22] m-0">
+              {article.title}
+            </h1>
 
-          {/* 1.4 Subtitle / Lead Excerpt */}
-          {article.data?.summary && (
-            <p className="font-sans text-base sm:text-lg text-stone-600 dark:text-slate-300 leading-relaxed max-w-4xl mb-7 relative z-10">
-              {article.data.summary}
-            </p>
-          )}
+            {article.data?.summary && (
+              <p className="font-sans text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed m-0 text-pretty">
+                {article.data.summary}
+              </p>
+            )}
+          </div>
 
           {/* 1.5 Horizontal Meta Box (Author Avatar, Name, Role, Date, Read Time, Comments) */}
-          <div className="bg-stone-50/90 dark:bg-[#131c30]/90 border border-stone-200/80 dark:border-slate-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-4 relative z-10 shadow-xs dark:shadow-inner transition-colors">
+          <div className="bg-stone-50/80 dark:bg-[#131c30]/75 border border-stone-200/70 dark:border-slate-700/50 rounded-xl p-3 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-3 relative z-10 shadow-2xs dark:shadow-inner transition-colors">
             {/* Left: Author Profile */}
-            <div className="flex items-center space-x-3.5">
+            <div className="flex items-center space-x-2.5 sm:space-x-3">
               {article.author?.avatarUrl ? (
-                <div className="relative w-11 h-11 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shadow-xs shrink-0">
+                <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shadow-2xs shrink-0">
                   <Image
                     src={article.author.avatarUrl}
                     alt={authorName}
                     fill
-                    sizes="44px"
+                    sizes="40px"
                     className="object-cover"
                   />
                 </div>
               ) : (
-                <div className="w-11 h-11 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-sm shadow-xs shrink-0 select-none">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-xs sm:text-sm shadow-2xs shrink-0 select-none">
                   {authorInitials}
                 </div>
               )}
               <div>
-                <h4 className="font-sans font-bold text-stone-900 dark:text-white text-sm sm:text-base leading-tight">
+                <h4 className="font-sans font-bold text-stone-900 dark:text-white text-xs sm:text-sm leading-tight">
                   {authorName}
                 </h4>
-                <p className="font-sans text-xs text-stone-500 dark:text-slate-400 leading-tight mt-0.5">
+                <p className="font-sans text-[11px] text-stone-500 dark:text-slate-400 leading-tight mt-0.5">
                   {authorRole}
                 </p>
               </div>
             </div>
 
             {/* Right: Meta Indicators */}
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-sans text-stone-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[11px] sm:text-xs font-sans text-stone-500 dark:text-slate-400">
               <div className="flex items-center space-x-1.5">
-                <Calendar className="w-4 h-4 text-stone-400 dark:text-slate-400" />
+                <Calendar className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                 <time dateTime={article.publishedAt}>Published: {publishedDate}</time>
               </div>
               <span className="text-stone-300 dark:text-slate-700 hidden sm:inline">•</span>
               <div className="flex items-center space-x-1.5">
-                <Clock className="w-4 h-4 text-stone-400 dark:text-slate-400" />
+                <Clock className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                 <span>{readTime} min read</span>
               </div>
               <span className="text-stone-300 dark:text-slate-700 hidden sm:inline">•</span>
@@ -289,7 +289,7 @@ export default async function DynamicSlugPage({
                 href="#discussion"
                 className="flex items-center space-x-1.5 hover:text-stone-900 dark:hover:text-white transition-colors"
               >
-                <MessageSquare className="w-4 h-4 text-stone-400 dark:text-slate-400" />
+                <MessageSquare className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                 <span>0 Comments</span>
               </a>
             </div>
