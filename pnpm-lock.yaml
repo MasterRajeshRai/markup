@@ -17,6 +17,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@aws-sdk/client-s3':
+        specifier: ^3.1141.0
+        version: 3.1151.0
       '@headless/core':
         specifier: workspace:*
         version: link:../../packages/core

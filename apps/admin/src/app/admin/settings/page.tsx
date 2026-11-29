@@ -538,7 +538,11 @@ export default function SettingsPage() {
                               src={logoUrl}
                               alt="Frontend Site Logo"
                               className="h-full w-full object-contain p-1.5"
-                              onError={() => setUploadError('Failed to display logo preview from URL')}
+                              onLoad={() => setUploadError(null)}
+                              onError={() => {
+                                console.warn(`[LogoPreview] Image failed to render from URL: ${logoUrl}`);
+                                setUploadError(`Failed to display logo preview from URL: ${logoUrl}`);
+                              }}
                             />
                           ) : (
                             <div className="flex flex-col items-center justify-center text-muted-foreground/60">
@@ -596,6 +600,7 @@ export default function SettingsPage() {
                         <Input
                           value={logoUrl}
                           onChange={(e) => {
+                            setUploadError(null);
                             setLogoUrl(e.target.value);
                             broadcastBranding(siteName, e.target.value, faviconUrl);
                           }}

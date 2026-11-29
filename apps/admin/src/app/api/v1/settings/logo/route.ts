@@ -4,6 +4,7 @@ import path from 'node:path';
 import { updateMockSiteState, getMockSiteState } from '@/lib/settings-store';
 import { resolveSiteContext } from '@/lib/site-context';
 import { prisma, SettingCategory, Prisma } from '@headless/database';
+import { CloudflareR2Storage } from '@headless/core/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
     const timestamp = Date.now();
     const fileName = `site-logo-${timestamp}${ext}`;
     const canonicalName = `site-logo${ext}`;
-    const publicUrl = `/uploads/branding/${fileName}`;
+    const localPublicUrl = `/uploads/branding/${fileName}`;
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
@@ -65,12 +66,15 @@ export async function POST(req: NextRequest) {
       repoRoot = path.resolve(repoRoot, '..');
     }
 
-    // Target storage directories across monorepo workspaces so both apps serve it locally
+    // Target storage directories across monorepo workspaces and Docker volumes
     const targetDirs = [
+      path.join(repoRoot, 'uploads', 'branding'),
+      path.join(process.cwd(), 'uploads', 'branding'),
       path.join(repoRoot, 'apps', 'admin', 'public', 'uploads', 'branding'),
-      path.join(repoRoot, 'apps', 'web', 'public', 'uploads', 'branding'),
+      path.join(repoRoot, 'apps', 'mediabird', 'public', 'uploads', 'branding'),
       path.join(repoRoot, 'public', 'uploads', 'branding'),
       path.join(process.cwd(), 'public', 'uploads', 'branding'),
+      path.join('/app', 'uploads', 'branding'),
     ];
 
     for (const dir of targetDirs) {
@@ -83,8 +87,25 @@ export async function POST(req: NextRequest) {
         // Write canonical copy
         fs.writeFileSync(path.join(dir, canonicalName), buffer);
       } catch (writeErr) {
-        console.warn(`[LogoUpload] Could not write to ${dir}:`, writeErr);
+        // Silently skip read-only or non-existent directories in container environments
       }
+    }
+
+    // Upload directly to Cloudflare R2 when credentials are present
+    let publicUrl = localPublicUrl;
+    try {
+      const r2 = new CloudflareR2Storage();
+      if (!r2.isMockMode()) {
+        const r2Key = `branding/${fileName}`;
+        const uploadResult = await r2.upload(buffer, r2Key, file.type || 'image/png');
+        if (uploadResult && uploadResult.publicUrl) {
+          publicUrl = uploadResult.publicUrl;
+        }
+        // Also upload canonical key to R2 for persistent CDN reference
+        await r2.upload(buffer, `branding/${canonicalName}`, file.type || 'image/png').catch(() => {});
+      }
+    } catch (r2Err) {
+      console.warn('[LogoUpload] Cloudflare R2 upload warning (falling back to persistent local storage):', r2Err);
     }
 
     // Update in-memory and disk settings store

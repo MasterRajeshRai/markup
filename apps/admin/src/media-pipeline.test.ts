@@ -316,4 +316,22 @@ describe('Media Library — Auto-Crop → JPEG → WebP → Cloudflare R2 Pipeli
     // 6. Cleanup
     await prisma.media.delete({ where: { id: media.id } });
   });
+
+  test('Uploads Route: successfully serves branding logo with image/png and CORS headers', async () => {
+    const { GET: serveUpload } = await import('./app/uploads/[...path]/route');
+    const { NextRequest } = await import('next/server');
+    const req = new NextRequest('http://localhost:3000/uploads/branding/site-logo.png');
+    const res = await serveUpload(req, { params: Promise.resolve({ path: ['branding', 'site-logo.png'] }) });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/png');
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+  });
+
+  test('Uploads Route: rejects path traversal attempts with 400 Bad Request', async () => {
+    const { GET: serveUpload } = await import('./app/uploads/[...path]/route');
+    const { NextRequest } = await import('next/server');
+    const req = new NextRequest('http://localhost:3000/uploads/../secret.txt');
+    const res = await serveUpload(req, { params: Promise.resolve({ path: ['..', 'secret.txt'] }) });
+    assert.equal(res.status, 400);
+  });
 });

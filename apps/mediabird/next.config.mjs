@@ -95,6 +95,10 @@ const nextConfig = {
         destination: '/:slug',
       },
       {
+        source: '/uploads/:path*',
+        destination: `${(process.env.CMS_BASE_URL || 'http://localhost:3000/api/v1').replace(/\/api\/v1\/?$/, '')}/uploads/:path*`,
+      },
+      {
         source: '/api/v1/:path*',
         destination: `${process.env.CMS_BASE_URL || 'http://localhost:3000/api/v1'}/:path*`,
       },

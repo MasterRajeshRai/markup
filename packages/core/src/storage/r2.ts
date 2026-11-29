@@ -1,20 +1,10 @@
-let S3Client: any = class { constructor(_opts?: any) {} async send(_cmd: any): Promise<any> { return {}; } };
-let PutObjectCommand: any = class { constructor(public opts?: any) {} };
-let HeadObjectCommand: any = class { constructor(public opts?: any) {} };
-let DeleteObjectCommand: any = class { constructor(public opts?: any) {} };
-let DeleteObjectsCommand: any = class { constructor(public opts?: any) {} };
-
-try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const s3Sdk = require('@aws-sdk/client-s3');
-  S3Client = s3Sdk.S3Client;
-  PutObjectCommand = s3Sdk.PutObjectCommand;
-  HeadObjectCommand = s3Sdk.HeadObjectCommand;
-  DeleteObjectCommand = s3Sdk.DeleteObjectCommand;
-  DeleteObjectsCommand = s3Sdk.DeleteObjectsCommand;
-} catch {
-  // Graceful fallback to stubs if @aws-sdk/client-s3 is not present in bundling context
-}
+import {
+  S3Client,
+  PutObjectCommand,
+  HeadObjectCommand,
+  DeleteObjectCommand,
+  DeleteObjectsCommand,
+} from '@aws-sdk/client-s3';
 import fs from 'fs/promises';
 import path from 'path';
 import { generateR2StorageKey } from '../media/naming';
@@ -47,7 +37,7 @@ export class CloudflareR2Storage {
     const accountId = config.accountId || process.env.R2_ACCOUNT_ID;
     const accessKeyId = config.accessKeyId || process.env.R2_ACCESS_KEY_ID;
     const secretAccessKey = config.secretAccessKey || process.env.R2_SECRET_ACCESS_KEY;
-    this.bucketName = config.bucketName || process.env.R2_BUCKET_NAME || 'headless-cms-media';
+    this.bucketName = config.bucketName || process.env.R2_BUCKET_NAME || 'mediabird-media';
     this.publicUrl = (config.publicUrl || process.env.R2_PUBLIC_URL || '').replace(/\/+$/, '');
     this.mockDir = config.mockDir || path.resolve(process.cwd(), 'uploads/r2-mock');
 
@@ -94,11 +84,11 @@ export class CloudflareR2Storage {
    * Resolves the public CDN / worker URL for a given storage key.
    */
   public getPublicUrl(key: string): string {
-    if (this.publicUrl) {
-      return `${this.publicUrl}/${key}`;
-    }
     if (this.isMock) {
       return `/api/v1/media/mock-r2/${key}`;
+    }
+    if (this.publicUrl) {
+      return `${this.publicUrl}/${key}`;
     }
     // Default R2 dev public URL pattern if no custom domain configured
     return `https://${this.bucketName}.r2.dev/${key}`;
@@ -125,23 +115,28 @@ export class CloudflareR2Storage {
       };
     }
 
-    const command = new PutObjectCommand({
-      Bucket: this.bucketName,
-      Key: key,
-      Body: buffer,
-      ContentType: contentType,
-      CacheControl: 'public, max-age=31536000, immutable',
-    });
+    try {
+      const command = new PutObjectCommand({
+        Bucket: this.bucketName,
+        Key: key,
+        Body: buffer,
+        ContentType: contentType,
+        CacheControl: 'public, max-age=31536000, immutable',
+      });
 
-    const response = await this.client.send(command);
+      const response = await this.client.send(command);
 
-    return {
-      key,
-      publicUrl: this.getPublicUrl(key),
-      size: buffer.length,
-      etag: response.ETag,
-      provider: 'cloudflare_r2',
-    };
+      return {
+        key,
+        publicUrl: this.getPublicUrl(key),
+        size: buffer.length,
+        etag: response.ETag,
+        provider: 'cloudflare_r2',
+      };
+    } catch (uploadErr) {
+      console.error(`[CloudflareR2] Upload failed for key "${key}" to bucket "${this.bucketName}":`, uploadErr);
+      throw uploadErr;
+    }
   }
 
   /**
@@ -165,7 +160,8 @@ export class CloudflareR2Storage {
       });
       const response = await this.client.send(command);
       return response.ContentLength !== undefined && response.ContentLength > 0;
-    } catch {
+    } catch (headErr: any) {
+      console.warn(`[CloudflareR2] HeadObject verification failed for key "${key}":`, headErr?.message || headErr);
       return false;
     }
   }

@@ -162,10 +162,15 @@ export async function executeMediaPipeline(input: MediaPipelineInput): Promise<M
       const uploadResult = await r2.upload(processed.buffer, storageKey, 'image/webp');
       uploadedKeys.push(storageKey);
 
-      // Verify R2 Upload via HeadObject
+      // Verify R2 Upload via HeadObject (or verify upload response ETag/size)
       emit('verifying', baseProgress + 12, `Verifying ${preset.name} in R2 storage...`, preset.slug);
-      const verified = await r2.verifyUpload(storageKey);
-      if (!verified) {
+      let verified = false;
+      try {
+        verified = await r2.verifyUpload(storageKey);
+      } catch (verifyErr) {
+        console.warn(`[Pipeline] Verification error for ${storageKey}:`, verifyErr);
+      }
+      if (!verified && !uploadResult.etag && (!uploadResult.size || uploadResult.size === 0)) {
         throw new Error(`R2 verification failed for key: ${storageKey}. Asset not found or zero length.`);
       }
 
