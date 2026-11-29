@@ -120,6 +120,27 @@ export function sanitizeEditorialHtml(rawHtml: string): string {
     '/uploads/'
   );
 
+  // Wrap wp-block-table figures in a responsive, styled editorial-table-wrapper
+  clean = clean.replace(
+    /<figure\b([^>]*class=["'][^"']*\bwp-block-table\b[^"']*["'][^>]*)>\s*(<table[\s\S]*?<\/table>)\s*(?:<figcaption[\s\S]*?<\/figcaption>)?\s*<\/figure>/gi,
+    (match, figureAttrs, tableHtml) => {
+      const figcaptionMatch = match.match(/<figcaption[\s\S]*?<\/figcaption>/i);
+      const caption = figcaptionMatch ? figcaptionMatch[0] : '';
+      return `<div class="editorial-table-wrapper">${tableHtml}</div>${caption}`;
+    }
+  );
+
+  // Wrap any naked <table> elements that are not already inside an editorial-table-wrapper
+  clean = clean.replace(
+    /(?:<div[^>]*class=["'][^"']*editorial-table-wrapper[^"']*["'][^>]*>\s*)?<table\b([^>]*)>([\s\S]*?)<\/table>/gi,
+    (match, attrs, inner) => {
+      if (match.startsWith('<div')) {
+        return match; // Already wrapped
+      }
+      return `<div class="editorial-table-wrapper"><table${attrs}>${inner}</table></div>`;
+    }
+  );
+
   return clean;
 }
 

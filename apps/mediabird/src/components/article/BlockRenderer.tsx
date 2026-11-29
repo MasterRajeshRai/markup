@@ -93,8 +93,26 @@ const proseClasses = `prose max-w-none leading-relaxed font-sans text-[17px] sm:
   [&_figure]:my-8 [&_figure]:mx-auto [&_figure]:max-w-full
   [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:border [&_img]:border-stone-200/80 dark:[&_img]:border-slate-800/80 [&_img]:my-4 [&_img]:mx-auto [&_img]:shadow-xs
   [&_figcaption]:text-xs [&_figcaption]:text-stone-500 dark:[&_figcaption]:text-slate-400 [&_figcaption]:mt-2 [&_figcaption]:text-center [&_figcaption]:italic [&_figcaption]:font-sans
-  [&>table]:w-full [&>table]:border-collapse [&>table]:my-6 [&>table_th]:border-b [&>table_th]:border-stone-300 dark:[&>table_th]:border-slate-700 [&>table_th]:text-stone-900 dark:[&>table_th]:text-white [&>table_th]:p-2.5 [&>table_th]:text-[15px] [&>table_td]:border-b [&>table_td]:border-stone-200 dark:[&>table_td]:border-slate-800 [&>table_td]:text-stone-700 dark:[&>table_td]:text-slate-300 [&>table_td]:p-2.5 [&>table_td]:text-[15px]
-  [&>a]:text-editorial-crimson dark:[&>a]:text-red-400 [&>a]:underline [&>a]:underline-offset-2 [&>a:hover]:text-red-800 dark:[&>a:hover]:text-red-300
+  [&_.editorial-table-wrapper]:my-8 [&_.editorial-table-wrapper]:overflow-x-auto [&_.editorial-table-wrapper]:rounded-2xl [&_.editorial-table-wrapper]:border [&_.editorial-table-wrapper]:border-stone-200/90 dark:[&_.editorial-table-wrapper]:border-slate-800/80 [&_.editorial-table-wrapper]:shadow-xs dark:[&_.editorial-table-wrapper]:shadow-md [&_.editorial-table-wrapper]:bg-white dark:[&_.editorial-table-wrapper]:bg-[#0c1322]
+  [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:m-0
+  [&_thead]:bg-stone-50 dark:[&_thead]:bg-slate-900/90 [&_thead]:border-b-2 [&_thead]:border-stone-200 dark:[&_thead]:border-slate-800
+  [&_thead_tr]:border-t-[3.5px] [&_thead_tr]:border-editorial-crimson dark:[&_thead_tr]:border-red-500
+  [&_th]:px-4 [&_th]:py-3.5 [&_th]:sm:px-5 [&_th]:sm:py-4 [&_th]:text-xs [&_th]:sm:text-[13px] [&_th]:font-sans [&_th]:font-bold [&_th]:tracking-wider [&_th]:text-stone-900 dark:[&_th]:text-white [&_th]:uppercase
+  [&_tbody_tr]:border-b [&_tbody_tr]:border-stone-200/60 dark:[&_tbody_tr]:border-slate-800/60 [&_tbody_tr]:transition-colors [&_tbody_tr]:duration-150
+  [&_tbody_tr:nth-child(even)]:bg-stone-50/50 dark:[&_tbody_tr:nth-child(even)]:bg-slate-900/30
+  [&_tbody_tr:hover]:bg-editorial-crimson/[0.04] dark:[&_tbody_tr:hover]:bg-red-950/20
+  [&_tbody_tr:last-child]:border-b-0
+  [&_td]:px-4 [&_td]:py-3.5 [&_td]:sm:px-5 [&_td]:sm:py-4 [&_td]:text-[14.5px] [&_td]:sm:text-[15.5px] [&_td]:font-sans [&_td]:text-stone-700 dark:[&_td]:text-slate-300 [&_td]:leading-relaxed
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:text-editorial-crimson dark:[&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:text-red-400
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:font-semibold
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:underline
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:decoration-editorial-crimson/35 dark:[&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:decoration-red-400/40
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:underline-offset-[3.5px]
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:decoration-[1.5px]
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:transition-all [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#'])]:duration-200
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#']):hover]:text-red-800 dark:[&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#']):hover]:text-red-300
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#']):hover]:decoration-editorial-crimson dark:[&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#']):hover]:decoration-red-400
+  [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#']):hover]:decoration-[2px]
   [&>pre]:bg-stone-900 dark:[&>pre]:bg-slate-950 [&>pre]:border [&>pre]:border-stone-800 dark:[&>pre]:border-slate-800 [&>pre]:text-stone-100 dark:[&>pre]:text-slate-200 [&>pre]:rounded-xl [&>pre]:p-4 [&>code]:text-editorial-crimson dark:[&>code]:text-red-300 [&>code]:bg-stone-100 dark:[&>code]:bg-slate-800/80 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded`;
 
 export function BlockRenderer({
