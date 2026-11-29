@@ -570,7 +570,10 @@ export default function MediaLibraryPage() {
     setIsInspectorOpen(false);
     setSelectedAsset(null);
     setDeleteAssetTarget(null);
+    setMedia((prev) => prev.filter((m) => m.id !== id));
+    setTotalCount((c) => Math.max(0, c - 1));
     fetchMedia();
+    fetchFolders();
   };
 
   // Bulk Delete
@@ -583,10 +586,13 @@ export default function MediaLibraryPage() {
     for (const id of Array.from(selectedIds)) {
       await fetch(`/api/v1/media/${id}?force=true`, { method: 'DELETE' });
     }
+    setMedia((prev) => prev.filter((m) => !selectedIds.has(m.id)));
+    setTotalCount((c) => Math.max(0, c - selectedIds.size));
     setSelectedIds(new Set());
     setBulkMode(false);
     setBulkDeleteConfirmOpen(false);
     fetchMedia();
+    fetchFolders();
   };
 
   // Save metadata & Image SEO fields

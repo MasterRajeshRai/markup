@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     response.cookies.set('cms_session', result.token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: req.nextUrl.protocol === 'https:',
       sameSite: 'lax',
       path: '/',
       expires: result.expiresAt,
