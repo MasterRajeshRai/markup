@@ -13,14 +13,19 @@ export interface FooterProps {
 export function Footer({ initialLogoUrl, initialAiFashionEnabled }: FooterProps = {}) {
   const currentYear = new Date().getFullYear();
   const siteState = getMockSiteState();
-  const logoUrl = initialLogoUrl || siteState.branding?.logoUrl || (siteState.settings?.site_logo as string) || '';
+  let logoUrl = initialLogoUrl || siteState.branding?.logoUrl || (siteState.settings?.site_logo as string) || '';
   const aiFashionEnabled =
     initialAiFashionEnabled !== undefined
       ? initialAiFashionEnabled
       : Boolean(siteState.settings?.ai_fashion_enabled);
 
-  const [footerFallback, setFooterFallback] = React.useState('');
-  const [footerImgError, setFooterImgError] = React.useState(false);
+  // If logo points to unmapped media.mediabirdmag.com, use the live API uploads endpoint
+  if (logoUrl.includes('media.mediabirdmag.com')) {
+    const filename = logoUrl.split('/').pop();
+    if (filename) {
+      logoUrl = `https://api.mediabirdmag.com/uploads/branding/${filename}`;
+    }
+  }
 
   return (
     <footer className="bg-[#1C1917] text-stone-300 border-t border-stone-800/80" style={{ backgroundColor: '#1C1917' }}>
@@ -30,18 +35,10 @@ export function Footer({ initialLogoUrl, initialAiFashionEnabled }: FooterProps 
           {/* Brand Column */}
           <div className="lg:col-span-3 space-y-4">
             <Link href="/" className="inline-flex items-center space-x-2.5 group" aria-label="Media Bird Magazine Homepage">
-              {logoUrl && !footerImgError ? (
+              {logoUrl ? (
                 <img
-                  src={footerFallback || logoUrl}
+                  src={logoUrl}
                   alt="Media Bird Magazine"
-                  onError={() => {
-                    if (!footerFallback && logoUrl.includes('media.mediabirdmag.com')) {
-                      const filename = logoUrl.split('/').pop();
-                      setFooterFallback(`https://api.mediabirdmag.com/uploads/branding/${filename}`);
-                    } else {
-                      setFooterImgError(true);
-                    }
-                  }}
                   className="h-10 sm:h-12 w-auto max-w-[220px] object-contain brightness-105"
                 />
               ) : (

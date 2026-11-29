@@ -14,9 +14,17 @@ export interface HeaderProps {
   initialAiFashionEnabled?: boolean;
 }
 
+function normalizeLogoUrl(url: string): string {
+  if (!url) return '';
+  if (url.includes('media.mediabirdmag.com')) {
+    const filename = url.split('/').pop();
+    if (filename) return `https://api.mediabirdmag.com/uploads/branding/${filename}`;
+  }
+  return url;
+}
+
 export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }: HeaderProps = {}) {
-  const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
-  const [logoFallback, setLogoFallback] = useState('');
+  const [logoUrl, setLogoUrl] = useState(normalizeLogoUrl(initialLogoUrl));
   const [imageError, setImageError] = useState(false);
   const [aiFashionEnabled, setAiFashionEnabled] = useState(initialAiFashionEnabled);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -25,7 +33,6 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
   const pathname = usePathname();
 
   useEffect(() => {
-    setLogoFallback('');
     setImageError(false);
   }, [logoUrl]);
 
@@ -34,7 +41,7 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) return;
-        const foundLogo = data.site?.branding?.logoUrl || data.settings?.site_logo || '';
+        const foundLogo = normalizeLogoUrl(data.site?.branding?.logoUrl || data.settings?.site_logo || '');
         setLogoUrl(foundLogo);
         setImageError(false);
         if (data.settings?.ai_fashion_enabled !== undefined) {
@@ -46,9 +53,9 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
     const handleSettingsUpdated = (e: any) => {
       setImageError(false);
       if (e.detail?.branding?.logoUrl !== undefined) {
-        setLogoUrl(e.detail.branding.logoUrl);
+        setLogoUrl(normalizeLogoUrl(e.detail.branding.logoUrl));
       } else if (e.detail?.logoUrl !== undefined) {
-        setLogoUrl(e.detail.logoUrl);
+        setLogoUrl(normalizeLogoUrl(e.detail.logoUrl));
       }
       if (e.detail?.settings?.ai_fashion_enabled !== undefined) {
         setAiFashionEnabled(Boolean(e.detail.settings.ai_fashion_enabled));
@@ -70,16 +77,9 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
               <Link href="/" className="flex items-center space-x-2.5 group" aria-label="Media Bird Magazine Homepage">
                 {logoUrl && !imageError ? (
                   <img
-                    src={logoFallback || logoUrl}
+                    src={logoUrl}
                     alt="Media Bird Magazine"
-                    onError={() => {
-                      if (!logoFallback && logoUrl.includes('media.mediabirdmag.com')) {
-                        const filename = logoUrl.split('/').pop();
-                        setLogoFallback(`https://api.mediabirdmag.com/uploads/branding/${filename}`);
-                      } else {
-                        setImageError(true);
-                      }
-                    }}
+                    onError={() => setImageError(true)}
                     className="h-9 sm:h-[42px] w-auto max-w-[220px] object-contain transition-transform group-hover:scale-[1.02]"
                   />
                 ) : (

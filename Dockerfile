@@ -37,6 +37,7 @@ COPY --from=dependencies /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY . .
 
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
 # -------------------------------------------------------------
