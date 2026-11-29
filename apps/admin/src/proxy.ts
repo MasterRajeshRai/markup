@@ -139,13 +139,13 @@ export async function proxy(req: NextRequest) {
         return devResponse;
       }
 
-      const loginUrl = new URL('/login', req.url);
+      const loginUrl = new URL('/app', req.url);
       loginUrl.searchParams.set('from', pathname);
       return NextResponse.redirect(loginUrl);
     }
   }
 
-  if (pathname === '/login') {
+  if (pathname === '/login' || pathname === '/app') {
     if (hasSession) {
       return NextResponse.redirect(new URL('/admin', req.url));
     }

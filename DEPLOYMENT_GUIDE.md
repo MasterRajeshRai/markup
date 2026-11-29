@@ -12,7 +12,7 @@ This guide provides the complete, step-by-step instructions to deploy **MediaBir
   - `mediabird`: MediaBird Magazine Next.js Frontend (`http://127.0.0.1:3003`)
 - **Nginx Reverse Proxy**:
   - `mediabirdmag.com` & `www.mediabirdmag.com` &rarr; `http://127.0.0.1:3003`
-  - `admin.mediabirdmag.com` &rarr; `http://127.0.0.1:3002`
+  - `api.mediabirdmag.com` (and legacy `admin.mediabirdmag.com`) &rarr; `http://127.0.0.1:3002`
 - **SSL**: Automatic Let's Encrypt certificates managed via `certbot --nginx`.
 - **Media Asset Storage**: Cloudflare R2 bucket `mediabird-media` served through custom domain `media.mediabirdmag.com`.
 
@@ -148,7 +148,7 @@ sudo systemctl reload nginx
 Run Certbot to automatically issue SSL certificates and configure HTTPS redirects:
 
 ```bash
-sudo certbot --nginx -d mediabirdmag.com -d www.mediabirdmag.com -d admin.mediabirdmag.com
+sudo certbot --nginx -d mediabirdmag.com -d www.mediabirdmag.com -d api.mediabirdmag.com -d admin.mediabirdmag.com
 ```
 
 - When prompted:
@@ -168,9 +168,9 @@ sudo certbot renew --dry-run
 
 ## 8. Default Administrator Login
 
-Navigate to your CMS login panel at `https://admin.mediabirdmag.com/login`:
+Navigate to your CMS login panel at `https://api.mediabirdmag.com/app`:
 
-- **Admin URL**: `https://admin.mediabirdmag.com/login`
+- **Admin URL**: `https://api.mediabirdmag.com/app`
 - **Email**: `mediabirdmag@gmail.com`
 - **Password**: `W3lc0m32M3d1aB1rd@999988`
 

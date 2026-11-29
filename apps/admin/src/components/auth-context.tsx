@@ -344,7 +344,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Ignore network error during logout
     }
     setUser(null);
-    router.push('/login');
+    router.push('/app');
     router.refresh();
   }, [router]);
 

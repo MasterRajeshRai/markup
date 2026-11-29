@@ -20,6 +20,15 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/login',
+        destination: '/app',
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
