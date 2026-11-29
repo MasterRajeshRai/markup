@@ -120,6 +120,10 @@ export function sanitizeEditorialHtml(rawHtml: string): string {
     '/uploads/'
   );
 
+  // Strip legacy WordPress srcset and sizes attributes so browsers don't request non-existent resized thumbnails
+  clean = clean.replace(/\s+srcset=(["'])[\s\S]*?\1/gi, '');
+  clean = clean.replace(/\s+sizes=(["'])[\s\S]*?\1/gi, '');
+
   // Wrap wp-block-table figures in a responsive, styled editorial-table-wrapper
   clean = clean.replace(
     /<figure\b([^>]*class=["'][^"']*\bwp-block-table\b[^"']*["'][^>]*)>\s*(<table[\s\S]*?<\/table>)\s*(?:<figcaption[\s\S]*?<\/figcaption>)?\s*<\/figure>/gi,

@@ -35,6 +35,31 @@ function safePathSegments(segments: string[]): string[] | null {
   return cleaned;
 }
 
+function getCandidateFilenames(filename: string): { candidates: string[]; basePrefix?: string } {
+  const candidates: string[] = [filename];
+  const ext = path.extname(filename);
+  const nameWithoutExt = path.basename(filename, ext);
+
+  const dimMatch = nameWithoutExt.match(/^(.*?)(?:-\d+x\d+)$/);
+  let basePrefix: string | undefined;
+
+  if (dimMatch && dimMatch[1]) {
+    basePrefix = dimMatch[1];
+    candidates.push(dimMatch[1] + ext);
+    const numMatch = dimMatch[1].match(/^(.*?)(?:-\d+)$/);
+    if (numMatch && numMatch[1]) {
+      candidates.push(numMatch[1] + ext);
+    }
+  } else {
+    const numMatch = nameWithoutExt.match(/^(.*?)(?:-\d+)$/);
+    if (numMatch && numMatch[1]) {
+      candidates.push(numMatch[1] + ext);
+    }
+  }
+
+  return { candidates: Array.from(new Set(candidates)), basePrefix };
+}
+
 function generateSvgPlaceholder(filename: string): string {
   const cleanName = filename.replace(/[^a-zA-Z0-9_\-\. ]/g, '');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
@@ -63,7 +88,10 @@ export async function GET(
       return new NextResponse('Invalid or forbidden path', { status: 400, headers: CORS_HEADERS });
     }
 
-    const relPath = safeSegments.join(path.sep);
+    const requestedFilename = safeSegments[safeSegments.length - 1];
+    const dirSegments = safeSegments.slice(0, -1);
+    const { candidates: filenameCandidates, basePrefix } = getCandidateFilenames(requestedFilename);
+    const ext = path.extname(requestedFilename).toLowerCase();
 
     // Monorepo root resolution
     let repoRoot = process.cwd();
@@ -73,46 +101,74 @@ export async function GET(
       repoRoot = path.resolve(repoRoot, '..');
     }
 
-    // Candidate locations across local staging, root uploads, public directories, and Docker mounts
-    const candidates = [
-      path.resolve(repoRoot, 'uploads', relPath),
-      path.resolve(repoRoot, 'uploads', 'r2-staging', 'uploads', relPath),
-      path.resolve(process.cwd(), 'uploads', relPath),
-      path.resolve(process.cwd(), 'uploads', 'r2-staging', 'uploads', relPath),
-      path.resolve(process.cwd(), 'public', 'uploads', relPath),
-      path.resolve(repoRoot, 'public', 'uploads', relPath),
-      path.resolve(repoRoot, 'apps', 'mediabird', 'public', 'uploads', relPath),
-      path.resolve(repoRoot, 'apps', 'admin', 'public', 'uploads', relPath),
-      path.resolve('/app', 'uploads', relPath),
+    // Candidate base directories
+    const baseDirs = [
+      path.resolve(repoRoot, 'uploads'),
+      path.resolve(repoRoot, 'uploads', 'r2-staging', 'uploads'),
+      path.resolve(process.cwd(), 'uploads'),
+      path.resolve(process.cwd(), 'uploads', 'r2-staging', 'uploads'),
+      path.resolve(process.cwd(), 'public', 'uploads'),
+      path.resolve(repoRoot, 'public', 'uploads'),
+      path.resolve(repoRoot, 'apps', 'mediabird', 'public', 'uploads'),
+      path.resolve(repoRoot, 'apps', 'admin', 'public', 'uploads'),
+      path.resolve('/app', 'uploads'),
     ];
 
-    for (const candidate of candidates) {
-      try {
-        if (fs.existsSync(candidate)) {
-          const stat = fs.statSync(candidate);
-          if (stat.isFile() && stat.size > 0) {
-            const buffer = await fsp.readFile(candidate);
-            const ext = path.extname(candidate).toLowerCase();
-            const contentType = MIME_MAP[ext] || 'application/octet-stream';
+    // 1. Check local disk for candidate filenames
+    for (const baseDir of baseDirs) {
+      const targetDir = path.resolve(baseDir, ...dirSegments);
+      if (!fs.existsSync(targetDir)) continue;
 
-            return new NextResponse(buffer, {
-              status: 200,
-              headers: {
-                ...CORS_HEADERS,
-                'Content-Type': contentType,
-                'Content-Length': stat.size.toString(),
-                'Cache-Control': 'public, max-age=31536000, immutable',
-                'X-Content-Type-Options': 'nosniff',
-              },
-            });
+      for (const candFilename of filenameCandidates) {
+        const filePath = path.join(targetDir, candFilename);
+        try {
+          if (fs.existsSync(filePath)) {
+            const stat = fs.statSync(filePath);
+            if (stat.isFile() && stat.size > 0) {
+              const buffer = await fsp.readFile(filePath);
+              const fileExt = path.extname(filePath).toLowerCase();
+              return new NextResponse(buffer, {
+                status: 200,
+                headers: {
+                  ...CORS_HEADERS,
+                  'Content-Type': MIME_MAP[fileExt] || 'application/octet-stream',
+                  'Content-Length': stat.size.toString(),
+                  'Cache-Control': 'public, max-age=31536000, immutable',
+                  'X-Content-Type-Options': 'nosniff',
+                },
+              });
+            }
           }
-        }
-      } catch {
-        // Continue checking candidates
+        } catch {}
+      }
+
+      // If exact candidates not found, try sibling files with matching base prefix in same directory
+      if (basePrefix) {
+        try {
+          const files = fs.readdirSync(targetDir);
+          const sibling = files.find(f => f.startsWith(basePrefix) && f.endsWith(ext));
+          if (sibling) {
+            const siblingPath = path.join(targetDir, sibling);
+            const stat = fs.statSync(siblingPath);
+            if (stat.isFile() && stat.size > 0) {
+              const buffer = await fsp.readFile(siblingPath);
+              return new NextResponse(buffer, {
+                status: 200,
+                headers: {
+                  ...CORS_HEADERS,
+                  'Content-Type': MIME_MAP[ext] || 'application/octet-stream',
+                  'Content-Length': stat.size.toString(),
+                  'Cache-Control': 'public, max-age=31536000, immutable',
+                  'X-Content-Type-Options': 'nosniff',
+                },
+              });
+            }
+          }
+        } catch {}
       }
     }
 
-    // Attempt streaming from Cloudflare R2 if configured
+    // 2. Attempt streaming from Cloudflare R2 if configured
     const accountId = process.env.R2_ACCOUNT_ID || '4b0ed46149eec6ca1ca6fed6b81f0959';
     const accessKeyId = process.env.R2_ACCESS_KEY_ID || '4a4d5a7eb043135685b8ece1c893c699';
     const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || '7dfdc9b08a3e7f6283f242ee24afdee6dfd143a0aa390df99087ce68b2a2f8ae';
@@ -120,67 +176,121 @@ export async function GET(
 
     if (accountId && accessKeyId && secretAccessKey) {
       try {
-        const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3');
+        const { S3Client, GetObjectCommand, ListObjectsV2Command } = await import('@aws-sdk/client-s3');
 
         const client = new S3Client({
           region: 'auto',
           endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
           credentials: { accessKeyId, secretAccessKey },
+          forcePathStyle: true,
         });
 
-        // Keys might be stored as `uploads/2026/08/...` or `2026/08/...`
-        const candidateKeys = [
-          `uploads/${safeSegments.join('/')}`,
-          safeSegments.join('/'),
-        ];
+        const dirKey = dirSegments.join('/');
 
-        for (const key of candidateKeys) {
-          try {
-            const r2Res = await client.send(new GetObjectCommand({
-              Bucket: bucketName,
-              Key: key,
-            }));
+        // Helper to stream R2 response Body to buffer
+        const streamToBuffer = async (stream: any): Promise<Buffer> => {
+          const chunks: Buffer[] = [];
+          for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+          return Buffer.concat(chunks);
+        };
 
-            if (r2Res.Body) {
-              const streamToBuffer = async (stream: any): Promise<Buffer> => {
-                const chunks: Buffer[] = [];
-                for await (const chunk of stream) chunks.push(Buffer.from(chunk));
-                return Buffer.concat(chunks);
-              };
+        // Try direct candidate filenames
+        for (const candFilename of filenameCandidates) {
+          const keys = [
+            `uploads/${dirKey ? dirKey + '/' : ''}${candFilename}`,
+            `${dirKey ? dirKey + '/' : ''}${candFilename}`,
+          ];
 
-              const buffer = await streamToBuffer(r2Res.Body);
-              const ext = path.extname(safeSegments[safeSegments.length - 1] || '').toLowerCase();
-              const contentType = r2Res.ContentType || MIME_MAP[ext] || 'application/octet-stream';
+          for (const key of keys) {
+            try {
+              const r2Res = await client.send(new GetObjectCommand({
+                Bucket: bucketName,
+                Key: key,
+              }));
 
-              // Cache to local disk asynchronously for instant future requests
-              const targetDiskPath = path.resolve(repoRoot, 'uploads', relPath);
-              fsp.mkdir(path.dirname(targetDiskPath), { recursive: true })
-                .then(() => fsp.writeFile(targetDiskPath, buffer))
-                .catch(() => {});
+              if (r2Res.Body) {
+                const buffer = await streamToBuffer(r2Res.Body);
+                const fileExt = path.extname(candFilename).toLowerCase();
+                const contentType = r2Res.ContentType || MIME_MAP[fileExt] || 'application/octet-stream';
 
-              return new NextResponse(buffer, {
-                status: 200,
-                headers: {
-                  ...CORS_HEADERS,
-                  'Content-Type': contentType,
-                  'Content-Length': buffer.length.toString(),
-                  'Cache-Control': 'public, max-age=31536000, immutable',
-                  'X-Content-Type-Options': 'nosniff',
-                },
-              });
-            }
-          } catch {
-            // Try next candidate key
+                // Cache to local disk asynchronously for instant future requests
+                const targetDiskPath = path.resolve(repoRoot, 'uploads', ...dirSegments, requestedFilename);
+                fsp.mkdir(path.dirname(targetDiskPath), { recursive: true })
+                  .then(() => fsp.writeFile(targetDiskPath, buffer))
+                  .catch(() => {});
+
+                return new NextResponse(buffer, {
+                  status: 200,
+                  headers: {
+                    ...CORS_HEADERS,
+                    'Content-Type': contentType,
+                    'Content-Length': buffer.length.toString(),
+                    'Cache-Control': 'public, max-age=31536000, immutable',
+                    'X-Content-Type-Options': 'nosniff',
+                  },
+                });
+              }
+            } catch {}
           }
         }
-      } catch {
-        // Fall through to placeholder
+
+        // If exact candidate keys not found in R2, try prefix search for sibling sizes (e.g. -1024x576)
+        if (basePrefix) {
+          const prefixKeys = [
+            `uploads/${dirKey ? dirKey + '/' : ''}${basePrefix}`,
+            `${dirKey ? dirKey + '/' : ''}${basePrefix}`,
+          ];
+
+          for (const prefixKey of prefixKeys) {
+            try {
+              const listRes = await client.send(new ListObjectsV2Command({
+                Bucket: bucketName,
+                Prefix: prefixKey,
+                MaxKeys: 3,
+              }));
+
+              if (listRes.Contents && listRes.Contents.length > 0) {
+                const matchingKey = listRes.Contents[0].Key;
+                if (matchingKey) {
+                  const r2Res = await client.send(new GetObjectCommand({
+                    Bucket: bucketName,
+                    Key: matchingKey,
+                  }));
+
+                  if (r2Res.Body) {
+                    const buffer = await streamToBuffer(r2Res.Body);
+                    const fileExt = path.extname(matchingKey).toLowerCase();
+                    const contentType = r2Res.ContentType || MIME_MAP[fileExt] || 'application/octet-stream';
+
+                    // Cache to local disk asynchronously for instant future requests
+                    const targetDiskPath = path.resolve(repoRoot, 'uploads', ...dirSegments, requestedFilename);
+                    fsp.mkdir(path.dirname(targetDiskPath), { recursive: true })
+                      .then(() => fsp.writeFile(targetDiskPath, buffer))
+                      .catch(() => {});
+
+                    return new NextResponse(buffer, {
+                      status: 200,
+                      headers: {
+                        ...CORS_HEADERS,
+                        'Content-Type': contentType,
+                        'Content-Length': buffer.length.toString(),
+                        'Cache-Control': 'public, max-age=31536000, immutable',
+                        'X-Content-Type-Options': 'nosniff',
+                      },
+                    });
+                  }
+                }
+              }
+            } catch {}
+          }
+        }
+      } catch (r2Err) {
+        console.error('[UploadsServe R2] Exception:', r2Err);
       }
     }
 
-    // Fallback: Return clean SVG placeholder so the article page never shows a broken image
-    const filename = safeSegments[safeSegments.length - 1] || 'image.webp';
-    const placeholderSvg = generateSvgPlaceholder(filename);
+    // 3. Fallback: Return clean SVG placeholder so the page never renders a broken icon
+    const placeholderSvg = generateSvgPlaceholder(requestedFilename);
 
     return new NextResponse(placeholderSvg, {
       status: 200,
