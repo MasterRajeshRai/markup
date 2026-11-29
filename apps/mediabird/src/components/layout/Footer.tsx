@@ -8,13 +8,25 @@ import { BrandLogo } from './BrandLogo';
 
 export interface FooterProps {
   initialLogoUrl?: string;
+  initialFooterLogoUrl?: string;
   initialAiFashionEnabled?: boolean;
 }
 
-export function Footer({ initialLogoUrl, initialAiFashionEnabled }: FooterProps = {}) {
+export function Footer({
+  initialLogoUrl,
+  initialFooterLogoUrl,
+  initialAiFashionEnabled,
+}: FooterProps = {}) {
   const currentYear = new Date().getFullYear();
   const siteState = getMockSiteState();
-  let logoUrl = initialLogoUrl || siteState.branding?.logoUrl || (siteState.settings?.site_logo as string) || '';
+  const logoUrl =
+    initialFooterLogoUrl ||
+    siteState.branding?.footerLogoUrl ||
+    (siteState.settings?.site_footer_logo as string) ||
+    initialLogoUrl ||
+    siteState.branding?.logoUrl ||
+    (siteState.settings?.site_logo as string) ||
+    '';
   const aiFashionEnabled =
     initialAiFashionEnabled !== undefined
       ? initialAiFashionEnabled

@@ -11,14 +11,19 @@ export const dynamic = 'force-dynamic';
 const ALLOWED_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif']);
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const isFooter = req.nextUrl.searchParams.get('target') === 'footer';
     const state = getMockSiteState();
-    const logoUrl = state.branding?.logoUrl || (state.settings?.site_logo as string) || '';
+    const logoUrl = isFooter
+      ? state.branding?.footerLogoUrl || (state.settings?.site_footer_logo as string) || ''
+      : state.branding?.logoUrl || (state.settings?.site_logo as string) || '';
+
     return NextResponse.json({
       success: true,
-      data: { logoUrl },
+      data: { logoUrl, target: isFooter ? 'footer' : 'header' },
       logoUrl,
+      footerLogoUrl: state.branding?.footerLogoUrl || (state.settings?.site_footer_logo as string) || '',
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to fetch logo' }, { status: 500 });
@@ -29,6 +34,8 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const file = (formData.get('file') || formData.get('logo')) as File | null;
+    const target = (formData.get('target') || req.nextUrl.searchParams.get('target')) as string | null;
+    const isFooter = target === 'footer';
 
     if (!file) {
       return NextResponse.json({ error: 'No logo file provided in request.' }, { status: 400 });
@@ -52,8 +59,9 @@ export async function POST(req: NextRequest) {
     }
 
     const timestamp = Date.now();
-    const fileName = `site-logo-${timestamp}${ext}`;
-    const canonicalName = `site-logo${ext}`;
+    const prefix = isFooter ? 'site-footer-logo' : 'site-logo';
+    const fileName = `${prefix}-${timestamp}${ext}`;
+    const canonicalName = `${prefix}${ext}`;
     const localPublicUrl = `/uploads/branding/${fileName}`;
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -109,14 +117,25 @@ export async function POST(req: NextRequest) {
     }
 
     // Update in-memory and disk settings store
-    updateMockSiteState({
-      branding: {
-        logoUrl: publicUrl,
-      },
-      settings: {
-        site_logo: publicUrl,
-      },
-    });
+    if (isFooter) {
+      updateMockSiteState({
+        branding: {
+          footerLogoUrl: publicUrl,
+        },
+        settings: {
+          site_footer_logo: publicUrl,
+        },
+      });
+    } else {
+      updateMockSiteState({
+        branding: {
+          logoUrl: publicUrl,
+        },
+        settings: {
+          site_logo: publicUrl,
+        },
+      });
+    }
 
     // Mirror to shared data directories if accessible
     const candidateDataPaths = [
@@ -131,9 +150,14 @@ export async function POST(req: NextRequest) {
           const raw = fs.readFileSync(p, 'utf8');
           const parsed = JSON.parse(raw);
           parsed.branding = parsed.branding || {};
-          parsed.branding.logoUrl = publicUrl;
           parsed.settings = parsed.settings || {};
-          parsed.settings.site_logo = publicUrl;
+          if (isFooter) {
+            parsed.branding.footerLogoUrl = publicUrl;
+            parsed.settings.site_footer_logo = publicUrl;
+          } else {
+            parsed.branding.logoUrl = publicUrl;
+            parsed.settings.site_logo = publicUrl;
+          }
           parsed.updatedAt = new Date().toISOString();
           fs.writeFileSync(p, JSON.stringify(parsed, null, 2), 'utf8');
         }
@@ -144,22 +168,23 @@ export async function POST(req: NextRequest) {
     try {
       const site = await resolveSiteContext(req);
       const activeSiteId = site?.id || 'site_default_01';
+      const settingKey = isFooter ? 'site_footer_logo' : 'site_logo';
 
       await prisma.site.update({
         where: { id: activeSiteId },
         data: {
-          branding: {
-            logoUrl: publicUrl,
-          } as Prisma.InputJsonValue,
+          branding: (isFooter
+            ? { footerLogoUrl: publicUrl }
+            : { logoUrl: publicUrl }) as Prisma.InputJsonValue,
         },
       }).catch(() => {});
 
       await prisma.setting.upsert({
-        where: { siteId_key: { siteId: activeSiteId, key: 'site_logo' } },
+        where: { siteId_key: { siteId: activeSiteId, key: settingKey } },
         update: { value: publicUrl },
         create: {
           siteId: activeSiteId,
-          key: 'site_logo',
+          key: settingKey,
           value: publicUrl,
           category: SettingCategory.GENERAL,
           isPublic: true,
@@ -171,9 +196,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Site logo uploaded and activated successfully.',
+      message: isFooter
+        ? 'Footer logo uploaded and activated successfully.'
+        : 'Site logo uploaded and activated successfully.',
       logoUrl: publicUrl,
+      footerLogoUrl: isFooter ? publicUrl : undefined,
       filename: fileName,
+      target: isFooter ? 'footer' : 'header',
     });
   } catch (err: any) {
     console.error('[LogoUpload] Error:', err);
@@ -186,14 +215,27 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    updateMockSiteState({
-      branding: {
-        logoUrl: '',
-      },
-      settings: {
-        site_logo: '',
-      },
-    });
+    const isFooter = req.nextUrl.searchParams.get('target') === 'footer';
+
+    if (isFooter) {
+      updateMockSiteState({
+        branding: {
+          footerLogoUrl: '',
+        },
+        settings: {
+          site_footer_logo: '',
+        },
+      });
+    } else {
+      updateMockSiteState({
+        branding: {
+          logoUrl: '',
+        },
+        settings: {
+          site_logo: '',
+        },
+      });
+    }
 
     // Mirror to shared data directories
     let repoRoot = process.cwd();
@@ -214,8 +256,14 @@ export async function DELETE(req: NextRequest) {
         if (fs.existsSync(p)) {
           const raw = fs.readFileSync(p, 'utf8');
           const parsed = JSON.parse(raw);
-          if (parsed.branding) parsed.branding.logoUrl = '';
-          if (parsed.settings) parsed.settings.site_logo = '';
+          if (parsed.branding) {
+            if (isFooter) parsed.branding.footerLogoUrl = '';
+            else parsed.branding.logoUrl = '';
+          }
+          if (parsed.settings) {
+            if (isFooter) parsed.settings.site_footer_logo = '';
+            else parsed.settings.site_logo = '';
+          }
           parsed.updatedAt = new Date().toISOString();
           fs.writeFileSync(p, JSON.stringify(parsed, null, 2), 'utf8');
         }
@@ -225,13 +273,14 @@ export async function DELETE(req: NextRequest) {
     try {
       const site = await resolveSiteContext(req);
       const activeSiteId = site?.id || 'site_default_01';
+      const settingKey = isFooter ? 'site_footer_logo' : 'site_logo';
 
       await prisma.setting.upsert({
-        where: { siteId_key: { siteId: activeSiteId, key: 'site_logo' } },
+        where: { siteId_key: { siteId: activeSiteId, key: settingKey } },
         update: { value: '' },
         create: {
           siteId: activeSiteId,
-          key: 'site_logo',
+          key: settingKey,
           value: '',
           category: SettingCategory.GENERAL,
           isPublic: true,
@@ -241,8 +290,11 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Site logo removed. Reverted to text masthead.',
+      message: isFooter
+        ? 'Footer logo removed. Reverted to header logo or text fallback.'
+        : 'Site logo removed. Reverted to text masthead.',
       logoUrl: '',
+      target: isFooter ? 'footer' : 'header',
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to delete logo.' }, { status: 500 });

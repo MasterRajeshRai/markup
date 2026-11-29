@@ -4,6 +4,7 @@ import path from 'node:path';
 
 export interface SiteBranding {
   logoUrl?: string;
+  footerLogoUrl?: string;
   faviconUrl?: string;
   primaryColor?: string;
   accentColor?: string;
@@ -13,6 +14,7 @@ export interface SiteSettingsData {
   site_title: string;
   site_tagline: string;
   site_logo?: string;
+  site_footer_logo?: string;
   site_favicon?: string;
   meta_description: string;
   analytics_id: string;
@@ -135,6 +137,9 @@ export function updateMockSiteState(updates: {
     if (updates.branding.logoUrl !== undefined) {
       globalSiteStore.settings.site_logo = updates.branding.logoUrl;
     }
+    if (updates.branding.footerLogoUrl !== undefined) {
+      globalSiteStore.settings.site_footer_logo = updates.branding.footerLogoUrl;
+    }
     if (updates.branding.faviconUrl !== undefined) {
       globalSiteStore.settings.site_favicon = updates.branding.faviconUrl;
     }
@@ -147,6 +152,9 @@ export function updateMockSiteState(updates: {
     // Sync branding mirror
     if (typeof updates.settings.site_logo === 'string') {
       globalSiteStore.branding.logoUrl = updates.settings.site_logo;
+    }
+    if (typeof updates.settings.site_footer_logo === 'string') {
+      globalSiteStore.branding.footerLogoUrl = updates.settings.site_footer_logo;
     }
     if (typeof updates.settings.site_favicon === 'string') {
       globalSiteStore.branding.faviconUrl = updates.settings.site_favicon;

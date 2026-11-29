@@ -102,6 +102,10 @@ export default function RootLayout({
 }>) {
   const siteState = getMockSiteState();
   const logoUrl = siteState.branding?.logoUrl || (siteState.settings?.site_logo as string) || '';
+  const footerLogoUrl =
+    siteState.branding?.footerLogoUrl ||
+    (siteState.settings?.site_footer_logo as string) ||
+    logoUrl;
   const aiFashionEnabled = Boolean(siteState.settings?.ai_fashion_enabled);
 
   const jsonLdOrg = {
@@ -212,7 +216,7 @@ export default function RootLayout({
           <Header initialLogoUrl={logoUrl} initialAiFashionEnabled={aiFashionEnabled} />
           <BelowNavLeaderboard />
           <main className="flex-1">{children}</main>
-          <Footer initialLogoUrl={logoUrl} initialAiFashionEnabled={aiFashionEnabled} />
+          <Footer initialLogoUrl={logoUrl} initialFooterLogoUrl={footerLogoUrl} initialAiFashionEnabled={aiFashionEnabled} />
         </ThemeProvider>
       </body>
     </html>

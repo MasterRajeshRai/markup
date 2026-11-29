@@ -46,6 +46,9 @@ export async function GET(req: NextRequest) {
       if (formatted.site_logo && !resolvedBranding.logoUrl) {
         resolvedBranding.logoUrl = formatted.site_logo as string;
       }
+      if (formatted.site_footer_logo && !resolvedBranding.footerLogoUrl) {
+        resolvedBranding.footerLogoUrl = formatted.site_footer_logo as string;
+      }
       if (formatted.site_favicon && !resolvedBranding.faviconUrl) {
         resolvedBranding.faviconUrl = formatted.site_favicon as string;
       }
@@ -119,7 +122,7 @@ export async function PATCH(req: NextRequest) {
       const activeSiteId = site?.id || 'site_default_01';
 
       // Update site core fields in database if present
-      if (name || domain !== undefined || branding || settings?.site_logo) {
+      if (name || domain !== undefined || branding || settings?.site_logo || settings?.site_footer_logo) {
         const mergedBranding = {
           ...(typeof site?.branding === 'object' && site?.branding ? (site.branding as any) : {}),
           ...(branding || {}),
@@ -127,8 +130,14 @@ export async function PATCH(req: NextRequest) {
         if (settings?.site_logo && !mergedBranding.logoUrl) {
           mergedBranding.logoUrl = settings.site_logo;
         }
+        if (settings?.site_footer_logo && !mergedBranding.footerLogoUrl) {
+          mergedBranding.footerLogoUrl = settings.site_footer_logo;
+        }
         if (branding?.logoUrl) {
           mergedBranding.logoUrl = branding.logoUrl;
+        }
+        if (branding?.footerLogoUrl) {
+          mergedBranding.footerLogoUrl = branding.footerLogoUrl;
         }
         await prisma.site.update({
           where: { id: activeSiteId },

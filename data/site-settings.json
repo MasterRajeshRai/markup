@@ -7,6 +7,7 @@
   "isDefault": true,
   "branding": {
     "logoUrl": "https://media.mediabirdmag.com/branding/site-logo-1795953125942.png",
+    "footerLogoUrl": "",
     "faviconUrl": "",
     "primaryColor": "#3b82f6"
   },
@@ -14,6 +15,7 @@
     "site_title": "Media Bird Magazine",
     "site_tagline": "Telling It Slow, Saying It Right!",
     "site_logo": "https://media.mediabirdmag.com/branding/site-logo-1795953125942.png",
+    "site_footer_logo": "",
     "site_favicon": "",
     "meta_description": "Enterprise API-first headless content management system.",
     "analytics_id": "G-MARKUP2026",

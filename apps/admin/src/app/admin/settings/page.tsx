@@ -91,12 +91,18 @@ export default function SettingsPage() {
 
   // Logo upload state
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isUploadingFooterLogo, setIsUploadingFooterLogo] = useState(false);
   const [isUploadingFavicon, setIsUploadingFavicon] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [footerUploadError, setFooterUploadError] = useState<string | null>(null);
   const [previewFallback, setPreviewFallback] = useState(false);
+  const [footerPreviewFallback, setFooterPreviewFallback] = useState(false);
   const [previewTheme, setPreviewTheme] = useState<'crimson' | 'dark' | 'checker' | 'light'>('crimson');
+  const [footerPreviewTheme, setFooterPreviewTheme] = useState<'light' | 'dark' | 'checker'>('light');
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const footerLogoInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
+  const [footerLogoUrl, setFooterLogoUrl] = useState('');
 
   const effectiveLogoPreview = useMemo(() => {
     if (!logoUrl) return '';
@@ -112,6 +118,21 @@ export default function SettingsPage() {
     }
     return logoUrl;
   }, [logoUrl, previewFallback]);
+
+  const effectiveFooterLogoPreview = useMemo(() => {
+    if (!footerLogoUrl) return '';
+    if (footerPreviewFallback) {
+      if (footerLogoUrl.includes('/branding/')) {
+        const filename = footerLogoUrl.split('/branding/').pop();
+        return `/uploads/branding/${filename}`;
+      }
+      if (footerLogoUrl.includes('media.mediabirdmag.com')) {
+        const filename = footerLogoUrl.split('/').pop();
+        return `/uploads/branding/${filename}`;
+      }
+    }
+    return footerLogoUrl;
+  }, [footerLogoUrl, footerPreviewFallback]);
 
   // SEO & Analytics
   const [metaDesc, setMetaDesc] = useState('Enterprise API-first headless content management system.');
@@ -171,6 +192,7 @@ export default function SettingsPage() {
           if (data.site.domain) setDomain(data.site.domain);
           if (data.site.branding) {
             if (data.site.branding.logoUrl) setLogoUrl(data.site.branding.logoUrl);
+            if (data.site.branding.footerLogoUrl) setFooterLogoUrl(data.site.branding.footerLogoUrl);
             if (data.site.branding.faviconUrl) setFaviconUrl(data.site.branding.faviconUrl);
             if (data.site.branding.primaryColor) setPrimaryColor(data.site.branding.primaryColor);
           }
@@ -178,6 +200,7 @@ export default function SettingsPage() {
         if (data.settings) {
           if (data.settings.site_tagline) setSiteTagline(String(data.settings.site_tagline));
           if (data.settings.site_logo && !logoUrl) setLogoUrl(String(data.settings.site_logo));
+          if (data.settings.site_footer_logo && !footerLogoUrl) setFooterLogoUrl(String(data.settings.site_footer_logo));
           if (data.settings.site_favicon && !faviconUrl) setFaviconUrl(String(data.settings.site_favicon));
           if (data.settings.meta_description) setMetaDesc(String(data.settings.meta_description));
           if (data.settings.analytics_id) setAnalyticsId(String(data.settings.analytics_id));
@@ -197,8 +220,14 @@ export default function SettingsPage() {
   }, []);
 
   // Broadcast branding update to Sidebar and other components
-  const broadcastBranding = (name: string, logo: string, favicon: string) => {
-    const detail = { name, logoUrl: logo, faviconUrl: favicon, primaryColor };
+  const broadcastBranding = (name: string, logo: string, favicon: string, footerLogo?: string) => {
+    const detail = {
+      name,
+      logoUrl: logo,
+      footerLogoUrl: footerLogo !== undefined ? footerLogo : footerLogoUrl,
+      faviconUrl: favicon,
+      primaryColor,
+    };
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('cms-settings-updated', { detail }));
       localStorage.setItem('cms_site_branding', JSON.stringify(detail));
@@ -206,7 +235,12 @@ export default function SettingsPage() {
   };
 
   // Auto-persist branding immediately to backend
-  const autoSaveBranding = async (name: string, logo: string, favicon: string) => {
+  const autoSaveBranding = async (
+    name: string,
+    logo: string,
+    favicon: string,
+    footerLogo?: string
+  ) => {
     try {
       await fetch('/api/v1/settings', {
         method: 'PATCH',
@@ -216,12 +250,14 @@ export default function SettingsPage() {
           domain,
           branding: {
             logoUrl: logo,
+            footerLogoUrl: footerLogo !== undefined ? footerLogo : footerLogoUrl,
             faviconUrl: favicon,
             primaryColor,
           },
           settings: {
             site_title: name,
             site_logo: logo,
+            site_footer_logo: footerLogo !== undefined ? footerLogo : footerLogoUrl,
             site_favicon: favicon,
           },
         }),
@@ -271,7 +307,8 @@ export default function SettingsPage() {
       const uploadedUrl = data.logoUrl;
       if (uploadedUrl) {
         setLogoUrl(uploadedUrl);
-        broadcastBranding(siteName, uploadedUrl, faviconUrl);
+        broadcastBranding(siteName, uploadedUrl, faviconUrl, footerLogoUrl);
+        await autoSaveBranding(siteName, uploadedUrl, faviconUrl, footerLogoUrl);
         setSaved(true);
         setTimeout(() => setSaved(false), 3000);
       } else {
@@ -283,6 +320,49 @@ export default function SettingsPage() {
     } finally {
       setIsUploadingLogo(false);
       if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  // Handle Footer Logo Upload
+  const handleFooterLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingFooterLogo(true);
+    setFooterUploadError(null);
+    setFooterPreviewFallback(false);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('target', 'footer');
+
+      const res = await fetch('/api/v1/settings/logo', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to upload footer logo');
+      }
+
+      const uploadedUrl = data.footerLogoUrl || data.logoUrl;
+      if (uploadedUrl) {
+        setFooterLogoUrl(uploadedUrl);
+        broadcastBranding(siteName, logoUrl, faviconUrl, uploadedUrl);
+        await autoSaveBranding(siteName, logoUrl, faviconUrl, uploadedUrl);
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      } else {
+        throw new Error('No footer logo URL returned from server');
+      }
+    } catch (err: any) {
+      console.error('Footer logo upload error:', err);
+      setFooterUploadError(err.message || 'Footer logo upload failed');
+    } finally {
+      setIsUploadingFooterLogo(false);
+      if (footerLogoInputRef.current) footerLogoInputRef.current.value = '';
     }
   };
 
@@ -335,6 +415,7 @@ export default function SettingsPage() {
         domain,
         branding: {
           logoUrl,
+          footerLogoUrl,
           faviconUrl,
           primaryColor,
         },
@@ -342,6 +423,7 @@ export default function SettingsPage() {
           site_title: siteName,
           site_tagline: siteTagline,
           site_logo: logoUrl,
+          site_footer_logo: footerLogoUrl,
           site_favicon: faviconUrl,
           meta_description: metaDesc,
           analytics_id: analyticsId,
@@ -365,7 +447,7 @@ export default function SettingsPage() {
 
       if (res.ok) {
         setSaved(true);
-        broadcastBranding(siteName, logoUrl, faviconUrl);
+        broadcastBranding(siteName, logoUrl, faviconUrl, footerLogoUrl);
         setTimeout(() => setSaved(false), 3500);
       }
     } catch (err) {
@@ -453,6 +535,13 @@ export default function SettingsPage() {
           </div>
         )}
 
+        {footerUploadError && (
+          <div className="mb-4 flex items-center gap-2 p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium animate-in fade-in-50">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{footerUploadError}</span>
+          </div>
+        )}
+
         <form onSubmit={save}>
           <div className="bg-card border rounded-xl overflow-hidden shadow-2xs">
             {/* Section header */}
@@ -474,12 +563,19 @@ export default function SettingsPage() {
               })()}
             </div>
 
-            {/* Hidden File Inputs for Logo and Favicon */}
+            {/* Hidden File Inputs for Logo, Footer Logo, and Favicon */}
             <input
               type="file"
               ref={logoInputRef}
               accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"
               onChange={handleLogoUpload}
+              className="hidden"
+            />
+            <input
+              type="file"
+              ref={footerLogoInputRef}
+              accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"
+              onChange={handleFooterLogoUpload}
               className="hidden"
             />
             <input
@@ -542,10 +638,10 @@ export default function SettingsPage() {
                     />
                   </Field>
 
-                  {/* FRONTEND SITE LOGO (Managed from Backend) */}
+                  {/* FRONTEND HEADER LOGO */}
                   <Field
-                    label="Frontend Site Logo"
-                    hint="Upload or configure the logo image displayed on the frontend website (header & footer). The admin dashboard displays only the website name."
+                    label="Header Logo (Masthead)"
+                    hint="Upload or configure the logo image displayed on the top magazine masthead. Recommended: Light/white text or transparent SVG/PNG for optimal contrast on the crimson masthead."
                   >
                     <div className="space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -563,7 +659,7 @@ export default function SettingsPage() {
                             {effectiveLogoPreview ? (
                               <img
                                 src={effectiveLogoPreview}
-                                alt="Frontend Site Logo"
+                                alt="Header Site Logo"
                                 className="h-full w-full object-contain"
                                 onLoad={() => setUploadError(null)}
                                 onError={() => {
@@ -610,7 +706,7 @@ export default function SettingsPage() {
                                   : 'bg-muted hover:bg-muted/80 text-foreground'
                               )}
                             >
-                              Footer Dark
+                              Dark
                             </button>
                             <button
                               type="button"
@@ -651,7 +747,7 @@ export default function SettingsPage() {
                               className="text-xs gap-1.5 h-8 font-medium cursor-pointer"
                             >
                               <Upload className={cn('h-3.5 w-3.5', isUploadingLogo ? 'animate-spin' : '')} />
-                              <span>{isUploadingLogo ? 'Uploading...' : logoUrl ? 'Change Logo' : 'Upload Logo'}</span>
+                              <span>{isUploadingLogo ? 'Uploading...' : logoUrl ? 'Change Header Logo' : 'Upload Header Logo'}</span>
                             </Button>
 
                             {logoUrl && (
@@ -664,8 +760,8 @@ export default function SettingsPage() {
                                     await fetch('/api/v1/settings/logo', { method: 'DELETE' });
                                   } catch {}
                                   setLogoUrl('');
-                                  broadcastBranding(siteName, '', faviconUrl);
-                                  await autoSaveBranding(siteName, '', faviconUrl);
+                                  broadcastBranding(siteName, '', faviconUrl, footerLogoUrl);
+                                  await autoSaveBranding(siteName, '', faviconUrl, footerLogoUrl);
                                   setSaved(true);
                                   setTimeout(() => setSaved(false), 3000);
                                 }}
@@ -677,7 +773,7 @@ export default function SettingsPage() {
                             )}
 
                             <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">
-                              Live on Header & Footer
+                              Live on Header
                             </Badge>
                           </div>
 
@@ -713,7 +809,7 @@ export default function SettingsPage() {
                                       const serverUrl = `https://api.mediabirdmag.com/uploads/branding/${filename}`;
                                       setLogoUrl(serverUrl);
                                       setPreviewFallback(false);
-                                      broadcastBranding(siteName, serverUrl, faviconUrl);
+                                      broadcastBranding(siteName, serverUrl, faviconUrl, footerLogoUrl);
                                     }
                                   }}
                                   className="h-6 text-[11px] px-2 text-muted-foreground hover:text-foreground cursor-pointer"
@@ -731,7 +827,7 @@ export default function SettingsPage() {
                                       const cdnUrl = `https://media.mediabirdmag.com/branding/${filename}`;
                                       setLogoUrl(cdnUrl);
                                       setPreviewFallback(false);
-                                      broadcastBranding(siteName, cdnUrl, faviconUrl);
+                                      broadcastBranding(siteName, cdnUrl, faviconUrl, footerLogoUrl);
                                     }
                                   }}
                                   className="h-6 text-[11px] px-2 text-primary hover:text-primary/80 cursor-pointer"
@@ -774,16 +870,225 @@ export default function SettingsPage() {
 
                       {/* Direct Logo URL Option */}
                       <div className="space-y-1">
-                        <label className="text-[11px] font-medium text-muted-foreground">Or Direct URL / CDN Path for Frontend</label>
+                        <label className="text-[11px] font-medium text-muted-foreground">Or Direct URL / CDN Path for Header Logo</label>
                         <Input
                           value={logoUrl}
                           onChange={(e) => {
                             setUploadError(null);
                             setPreviewFallback(false);
                             setLogoUrl(e.target.value);
-                            broadcastBranding(siteName, e.target.value, faviconUrl);
+                            broadcastBranding(siteName, e.target.value, faviconUrl, footerLogoUrl);
+                            autoSaveBranding(siteName, e.target.value, faviconUrl, footerLogoUrl);
                           }}
                           placeholder="https://cdn.example.com/logo.svg or /uploads/..."
+                          className="h-8 text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+                  </Field>
+
+                  {/* FRONTEND FOOTER LOGO */}
+                  <Field
+                    label="Footer Logo"
+                    hint="Upload a dedicated logo for the site footer. Since the footer is white in light mode and dark slate in dark mode, this allows you to provide a logo with custom colors distinct from the crimson header."
+                  >
+                    <div className="space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                        {/* Footer Logo Preview Container with Background Switcher */}
+                        <div className="flex flex-col gap-1.5">
+                          <div
+                            className={cn(
+                              'h-16 w-64 sm:w-72 rounded-xl border border-dashed flex items-center justify-center overflow-hidden shrink-0 shadow-2xs relative transition-colors duration-200 p-2.5',
+                              footerPreviewTheme === 'light' && 'bg-white border-stone-200 text-stone-900',
+                              footerPreviewTheme === 'dark' && 'bg-[#070b14] border-slate-800 text-white',
+                              footerPreviewTheme === 'checker' && 'bg-[radial-gradient(#475569_1px,transparent_1px)] [background-size:10px_10px] bg-slate-900 border-slate-700 text-white'
+                            )}
+                          >
+                            {effectiveFooterLogoPreview ? (
+                              <img
+                                src={effectiveFooterLogoPreview}
+                                alt="Footer Site Logo"
+                                className="h-full w-full object-contain"
+                                onLoad={() => setFooterUploadError(null)}
+                                onError={() => {
+                                  if (!footerPreviewFallback && footerLogoUrl.includes('media.mediabirdmag.com')) {
+                                    setFooterPreviewFallback(true);
+                                    setFooterUploadError(null);
+                                  } else {
+                                    setFooterUploadError(`Failed to display footer logo preview from URL: ${effectiveFooterLogoPreview}`);
+                                  }
+                                }}
+                              />
+                            ) : (
+                              <div className="flex items-center gap-2 opacity-60">
+                                <ImageIcon className="h-5 w-5" />
+                                <span className="text-xs font-semibold tracking-wide">
+                                  {logoUrl ? 'Using Header Logo as fallback' : 'No footer logo uploaded'}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Preview Background Switcher Pills */}
+                          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                            <span className="text-[10px] uppercase font-semibold text-muted-foreground/70">Preview on:</span>
+                            <button
+                              type="button"
+                              onClick={() => setFooterPreviewTheme('light')}
+                              className={cn(
+                                'px-2 py-0.5 rounded text-[10px] font-medium transition-all cursor-pointer',
+                                footerPreviewTheme === 'light'
+                                  ? 'bg-card border border-border shadow-2xs font-semibold text-foreground ring-1 ring-primary/30'
+                                  : 'bg-muted hover:bg-muted/80 text-foreground'
+                              )}
+                            >
+                              Light Footer (White)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFooterPreviewTheme('dark')}
+                              className={cn(
+                                'px-2 py-0.5 rounded text-[10px] font-medium transition-all cursor-pointer',
+                                footerPreviewTheme === 'dark'
+                                  ? 'bg-[#070b14] text-white shadow-2xs font-semibold ring-1 ring-slate-700'
+                                  : 'bg-muted hover:bg-muted/80 text-foreground'
+                              )}
+                            >
+                              Dark Footer
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setFooterPreviewTheme('checker')}
+                              className={cn(
+                                'px-2 py-0.5 rounded text-[10px] font-medium transition-all cursor-pointer',
+                                footerPreviewTheme === 'checker'
+                                  ? 'bg-slate-800 text-white shadow-2xs font-semibold ring-1 ring-slate-600'
+                                  : 'bg-muted hover:bg-muted/80 text-foreground'
+                              )}
+                            >
+                              Checkerboard
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex flex-col gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={isUploadingFooterLogo}
+                              onClick={() => footerLogoInputRef.current?.click()}
+                              className="text-xs gap-1.5 h-8 font-medium cursor-pointer"
+                            >
+                              <Upload className={cn('h-3.5 w-3.5', isUploadingFooterLogo ? 'animate-spin' : '')} />
+                              <span>{isUploadingFooterLogo ? 'Uploading...' : footerLogoUrl ? 'Change Footer Logo' : 'Upload Footer Logo'}</span>
+                            </Button>
+
+                            {footerLogoUrl && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={async () => {
+                                  try {
+                                    await fetch('/api/v1/settings/logo?target=footer', { method: 'DELETE' });
+                                  } catch {}
+                                  setFooterLogoUrl('');
+                                  broadcastBranding(siteName, logoUrl, faviconUrl, '');
+                                  await autoSaveBranding(siteName, logoUrl, faviconUrl, '');
+                                  setSaved(true);
+                                  setTimeout(() => setSaved(false), 3000);
+                                }}
+                                className="text-xs text-destructive hover:bg-destructive/10 gap-1.5 h-8 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Remove</span>
+                              </Button>
+                            )}
+
+                            <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30">
+                              Live on Footer
+                            </Badge>
+                          </div>
+
+                          <p className="text-[11px] text-muted-foreground leading-normal max-w-sm">
+                            Recommended: High-resolution PNG or SVG with contrasting colors (e.g. dark text or crimson accent) suited for the white/dark footer background.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Storage & CDN Deployment Status for Footer Logo */}
+                      {footerLogoUrl && (
+                        <div className="p-3.5 rounded-xl border bg-muted/20 space-y-2">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                              <span className="text-xs font-semibold text-foreground">
+                                Footer Logo CDN Deployment
+                              </span>
+                              <Badge variant="secondary" className="text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                                Cloudflare R2 Active
+                              </Badge>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              {footerLogoUrl.includes('media.mediabirdmag.com') ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const filename = footerLogoUrl.split('/').pop();
+                                    if (filename) {
+                                      const serverUrl = `https://api.mediabirdmag.com/uploads/branding/${filename}`;
+                                      setFooterLogoUrl(serverUrl);
+                                      setFooterPreviewFallback(false);
+                                      broadcastBranding(siteName, logoUrl, faviconUrl, serverUrl);
+                                    }
+                                  }}
+                                  className="h-6 text-[11px] px-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                                >
+                                  Use Origin Server URL
+                                </Button>
+                              ) : footerLogoUrl.includes('/uploads/branding/') ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const filename = footerLogoUrl.split('/').pop();
+                                    if (filename) {
+                                      const cdnUrl = `https://media.mediabirdmag.com/branding/${filename}`;
+                                      setFooterLogoUrl(cdnUrl);
+                                      setFooterPreviewFallback(false);
+                                      broadcastBranding(siteName, logoUrl, faviconUrl, cdnUrl);
+                                    }
+                                  }}
+                                  className="h-6 text-[11px] px-2 text-primary hover:text-primary/80 cursor-pointer"
+                                >
+                                  Use Cloudflare CDN URL
+                                </Button>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Direct Footer Logo URL Option */}
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-medium text-muted-foreground">Or Direct URL / CDN Path for Footer Logo</label>
+                        <Input
+                          value={footerLogoUrl}
+                          onChange={(e) => {
+                            setFooterUploadError(null);
+                            setFooterPreviewFallback(false);
+                            setFooterLogoUrl(e.target.value);
+                            broadcastBranding(siteName, logoUrl, faviconUrl, e.target.value);
+                            autoSaveBranding(siteName, logoUrl, faviconUrl, e.target.value);
+                          }}
+                          placeholder="https://cdn.example.com/footer-logo.svg or /uploads/..."
                           className="h-8 text-xs font-mono"
                         />
                       </div>
