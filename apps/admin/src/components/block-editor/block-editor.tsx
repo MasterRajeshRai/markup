@@ -50,7 +50,9 @@ import {
   MoreVertical,
   CornerDownRight,
   HelpCircle,
+  Folder,
 } from 'lucide-react';
+import { MediaPickerModal } from '@/components/media-picker-modal';
 
 export type CodeThemeStyle = 'vscode' | 'terminal' | 'github' | 'dracula' | 'monokai';
 
@@ -484,6 +486,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
   const [copiedBlockId, setCopiedBlockId] = useState<string | null>(null);
+  const [mediaPickerBlockId, setMediaPickerBlockId] = useState<string | null>(null);
 
   // Close transform dropdown when clicking outside
   useEffect(() => {
@@ -1629,6 +1632,17 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                                 <span>{uploadingBlockId === block.id ? 'Uploading...' : block.data.url ? 'Change Image' : 'Upload Image'}</span>
                               </Button>
 
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setMediaPickerBlockId(block.id)}
+                                className="h-8 text-xs gap-1.5 cursor-pointer font-medium"
+                              >
+                                <Folder className="h-3.5 w-3.5 text-amber-500" />
+                                <span>Choose from Library</span>
+                              </Button>
+
                               {block.data.url ? (
                                 <Button
                                   type="button"
@@ -1907,6 +1921,23 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
         isOpen={isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         onSelectBlock={handleAddBlock}
+      />
+
+      {/* Media Picker Modal for In-Content Image Blocks */}
+      <MediaPickerModal
+        open={Boolean(mediaPickerBlockId)}
+        onOpenChange={(open) => !open && setMediaPickerBlockId(null)}
+        title="Select In-Article Image"
+        description="Choose from existing media assets or upload a new image to insert into this content block."
+        onSelect={(media) => {
+          if (mediaPickerBlockId) {
+            handleUpdateBlockData(mediaPickerBlockId, 'url', media.url);
+            if (media.altText) {
+              handleUpdateBlockData(mediaPickerBlockId, 'alt', media.altText);
+            }
+          }
+          setMediaPickerBlockId(null);
+        }}
       />
     </div>
   );

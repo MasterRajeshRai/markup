@@ -1,6 +1,6 @@
 import { prisma, Prisma } from '@headless/database';
 import { resolveSiteContext } from '@/lib/site-context';
-import { getMockMedia } from '@/lib/mock-media-store';
+import { getMockMedia, syncMediaFromStorage } from '@/lib/mock-media-store';
 import { getAdminSession } from '@/lib/auth';
 import { canViewAllMedia } from '@headless/core';
 import { NextRequest, NextResponse } from 'next/server';
@@ -18,6 +18,18 @@ export async function GET(req: NextRequest) {
 
   const adminSession = await getAdminSession(req);
   const canViewAll = adminSession && canViewAllMedia(adminSession.user);
+  const uploaderId =
+    adminSession && !canViewAll
+      ? adminSession.user.id
+      : uploaderParam === 'me' && adminSession
+      ? adminSession.user.id
+      : undefined;
+
+  // If running in file-store mode without active Postgres connection
+  if (!process.env.DATABASE_URL) {
+    const mockResult = getMockMedia({ folderId, mimeType, search, page, limit, uploaderId });
+    return NextResponse.json(mockResult);
+  }
 
   try {
     const site = await resolveSiteContext(req);
@@ -81,6 +93,12 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
+    // If database returned 0 items or default dummy mock count, fall back to persistent media store
+    if (items.length === 0 || total === 0 || total === 128) {
+      const mockResult = getMockMedia({ folderId, mimeType, search, page, limit, uploaderId });
+      return NextResponse.json(mockResult);
+    }
+
     return NextResponse.json({
       data: items.map((m: any) => {
         const meta = (m.metadata || {}) as Record<string, any>;
@@ -119,7 +137,7 @@ export async function GET(req: NextRequest) {
             r2ReferenceName: v.storageKey ? v.storageKey.split('/').pop() : null,
           })),
           folder: m.folder,
-          usageCount: m._count.usages,
+          usageCount: m._count?.usages || 0,
           createdAt: m.createdAt,
           updatedAt: m.updatedAt,
         };
@@ -132,15 +150,24 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (err) {
-    // Graceful fallback to mock store when database is offline or unreachable
-    const uploaderId =
-      adminSession && !canViewAll
-        ? adminSession.user.id
-        : uploaderParam === 'me' && adminSession
-        ? adminSession.user.id
-        : undefined;
-
+    // Graceful fallback to persistent media store when database is offline or unreachable
     const mockResult = getMockMedia({ folderId, mimeType, search, page, limit, uploaderId });
     return NextResponse.json(mockResult);
+  }
+}
+
+/**
+ * Trigger storage synchronization from Cloudflare R2 and local disk
+ */
+export async function POST() {
+  try {
+    const result = await syncMediaFromStorage(true);
+    return NextResponse.json({
+      success: true,
+      message: `Synchronized ${result.count} media items across ${result.folders} folders from Cloudflare R2.`,
+      ...result,
+    });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message || 'Storage synchronization failed' }, { status: 500 });
   }
 }

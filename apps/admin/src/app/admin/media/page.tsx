@@ -144,6 +144,13 @@ export default function MediaLibraryPage() {
   const { user, canViewAllMedia } = useAuth();
   const [scopeFilter, setScopeFilter] = useState<'all' | 'mine'>('all');
 
+  // Pagination & Storage Sync State
+  const [page, setPage] = useState(1);
+  const [limit] = useState(48);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [isSyncingR2, setIsSyncingR2] = useState(false);
+
   // WordPress-style Toolbar Controls
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [seoFilter, setSeoFilter] = useState<'all' | 'missing_alt' | 'needs_work' | 'good'>('all');
@@ -199,10 +206,12 @@ export default function MediaLibraryPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imagePreviewRef = useRef<HTMLDivElement>(null);
 
-  // Fetch Media Items
-  const fetchMedia = () => {
+  // Fetch Media Items with pagination & R2 sync
+  const fetchMedia = (targetPage = page) => {
     setLoading(true);
     const params = new URLSearchParams();
+    params.set('page', targetPage.toString());
+    params.set('limit', limit.toString());
     if (!canViewAllMedia || scopeFilter === 'mine') {
       params.set('uploader', 'me');
     }
@@ -224,10 +233,30 @@ export default function MediaLibraryPage() {
             }
           }
           setMedia(list);
+          const total = res.meta?.total ?? list.length;
+          setTotalCount(total);
+          setTotalPages(res.meta?.totalPages ?? Math.max(1, Math.ceil(total / limit)));
         }
         setLoading(false);
       })
       .catch(() => setLoading(false));
+  };
+
+  const handleSyncR2 = async () => {
+    try {
+      setIsSyncingR2(true);
+      const res = await fetch('/api/v1/media', { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        fetchFolders();
+        fetchMedia(1);
+        setPage(1);
+      }
+    } catch (err) {
+      console.error('[SyncR2] Error:', err);
+    } finally {
+      setIsSyncingR2(false);
+    }
   };
 
   const fetchFolders = () => {
@@ -290,8 +319,12 @@ export default function MediaLibraryPage() {
   }, []);
 
   useEffect(() => {
-    fetchMedia();
-  }, [selectedFolder, filterType]);
+    setPage(1);
+  }, [selectedFolder, filterType, scopeFilter]);
+
+  useEffect(() => {
+    fetchMedia(page);
+  }, [page, selectedFolder, filterType, scopeFilter]);
 
   // Filter media based on SEO filter and search
   const filteredMedia = useMemo(() => {
@@ -787,6 +820,18 @@ export default function MediaLibraryPage() {
             <Button
               size="sm"
               variant="outline"
+              disabled={isSyncingR2}
+              onClick={handleSyncR2}
+              title="Scan and synchronize all images from Cloudflare R2 bucket"
+              className="text-xs gap-1.5 h-8 cursor-pointer"
+            >
+              <RefreshCw className={cn('h-3.5 w-3.5 text-amber-500', isSyncingR2 && 'animate-spin')} />
+              <span>{isSyncingR2 ? 'Syncing R2...' : 'Sync Cloudflare R2'}</span>
+            </Button>
+
+            <Button
+              size="sm"
+              variant="outline"
               onClick={handleCleanupTempFiles}
               title="Clean orphaned temp uploads older than 60 minutes"
               className="text-xs gap-1.5 h-8 cursor-pointer hidden sm:flex"
@@ -832,7 +877,7 @@ export default function MediaLibraryPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card className="p-4 space-y-1">
             <div className="text-xs text-muted-foreground font-medium">Total Media Assets</div>
-            <div className="text-2xl font-bold text-foreground">{media.length}</div>
+            <div className="text-2xl font-bold text-foreground">{totalCount || media.length}</div>
             <div className="text-[11px] text-emerald-600 font-medium">Ready to insert into articles</div>
           </Card>
           <Card className="p-4 space-y-1">
@@ -1407,6 +1452,42 @@ export default function MediaLibraryPage() {
                   </table>
                 </div>
               </Card>
+            )}
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border">
+                <div className="text-xs text-muted-foreground">
+                  Showing <span className="font-medium text-foreground">{(page - 1) * limit + 1}</span> to{' '}
+                  <span className="font-medium text-foreground">{Math.min(page * limit, totalCount)}</span> of{' '}
+                  <span className="font-medium text-foreground">{totalCount}</span> assets
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page <= 1 || loading}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="h-8 gap-1 text-xs cursor-pointer"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>Previous</span>
+                  </Button>
+                  <div className="text-xs font-medium px-2.5 py-1 rounded bg-muted/60 border border-border">
+                    Page {page} of {totalPages}
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= totalPages || loading}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="h-8 gap-1 text-xs cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
             )}
           </div>
         </div>

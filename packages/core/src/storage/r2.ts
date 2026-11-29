@@ -49,6 +49,7 @@ export class CloudflareR2Storage {
           accessKeyId,
           secretAccessKey,
         },
+        forcePathStyle: true,
       });
       this.isMock = false;
     } else {

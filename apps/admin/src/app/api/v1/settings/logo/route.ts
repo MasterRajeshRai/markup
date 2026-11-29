@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'node:fs';
 import path from 'node:path';
 import { updateMockSiteState, getMockSiteState } from '@/lib/settings-store';
+import { addMockMedia } from '@/lib/mock-media-store';
 import { resolveSiteContext } from '@/lib/site-context';
 import { prisma, SettingCategory, Prisma } from '@headless/database';
 import { CloudflareR2Storage } from '@headless/core/server';
@@ -135,6 +136,33 @@ export async function POST(req: NextRequest) {
           site_logo: publicUrl,
         },
       });
+    }
+
+    // Register uploaded branding asset into the Media Library gallery
+    try {
+      addMockMedia({
+        id: `med_logo_${timestamp}`,
+        filename: fileName,
+        originalName: originalName || fileName,
+        seoName: prefix,
+        mimeType: file.type || (ext === '.png' ? 'image/png' : 'image/webp'),
+        size: file.size || buffer.length,
+        publicUrl,
+        storageDriver: 'cloudflare_r2',
+        storageBucket: 'mediabird-media',
+        storageKey: `branding/${fileName}`,
+        folderId: 'fld_branding',
+        folder: { id: 'fld_branding', name: 'Branding & Logos', slug: 'branding' },
+        altText: isFooter ? 'Site Footer Logo' : 'Site Logo',
+        title: isFooter ? 'Site Footer Logo' : 'Site Logo',
+        usageCount: 1,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        variants: [],
+        mediaVariants: [],
+      });
+    } catch (mediaErr) {
+      console.warn('[LogoUpload] Non-fatal media store registration warning:', mediaErr);
     }
 
     // Mirror to shared data directories if accessible

@@ -34,6 +34,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CalendarPicker } from '@/components/ui/calendar-picker';
 import { cn } from '@/lib/utils';
+import { MediaPickerModal } from '@/components/media-picker-modal';
 
 export interface ArticleAuthor {
   id: string;
@@ -238,6 +239,7 @@ export function ArticleDetailsSidebar({
   const [customImageUrl, setCustomImageUrl] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
 
   const handleSetFeaturedImage = (url: string) => {
     onUpdateFieldsData({ ...fieldsData, featured_image: url });
@@ -613,6 +615,13 @@ export function ArticleDetailsSidebar({
                 <div className="flex justify-between items-center text-[9.5px] text-muted-foreground">
                   <button
                     type="button"
+                    onClick={() => setIsMediaPickerOpen(true)}
+                    className="text-primary hover:underline cursor-pointer font-medium"
+                  >
+                    Choose from Library
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setShowUrlInput((v) => !v)}
                     className="text-primary hover:underline cursor-pointer font-medium"
                   >
@@ -655,6 +664,18 @@ export function ArticleDetailsSidebar({
                     </span>
                   </div>
                 </label>
+
+                {/* Choose from Media Library Button */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsMediaPickerOpen(true)}
+                  className="w-full text-xs gap-1.5 h-8 font-medium cursor-pointer"
+                >
+                  <Folder className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Choose from Media Library</span>
+                </Button>
 
                 {/* Direct URL Toggle */}
                 <div className="flex items-center justify-between text-[10.5px]">
@@ -1068,6 +1089,21 @@ export function ArticleDetailsSidebar({
           </div>
         )}
       </div>
+
+      <MediaPickerModal
+        open={isMediaPickerOpen}
+        onOpenChange={setIsMediaPickerOpen}
+        title="Select Featured Image from Media Library"
+        description="Choose from existing uploaded assets or upload a new image for this article."
+        onSelect={(media) => {
+          onUpdateFieldsData({
+            ...fieldsData,
+            featured_image: media.url,
+            featured_image_alt: media.altText || fieldsData.featured_image_alt || '',
+          });
+          setIsMediaPickerOpen(false);
+        }}
+      />
     </div>
   );
 }

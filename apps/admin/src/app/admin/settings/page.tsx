@@ -10,8 +10,9 @@ import {
   Globe, BarChart3, Download, Upload, Save, CheckCircle2,
   ChevronRight, Settings, Palette, Bell, Shield, Database,
   Image as ImageIcon, Trash2, ExternalLink, RefreshCw, AlertCircle,
-  Sparkles, Check,
+  Sparkles, Check, Folder,
 } from 'lucide-react';
+import { MediaPickerModal } from '@/components/media-picker-modal';
 
 type Section = 'general' | 'seo' | 'notifications' | 'security' | 'migration';
 
@@ -93,6 +94,8 @@ export default function SettingsPage() {
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isUploadingFooterLogo, setIsUploadingFooterLogo] = useState(false);
   const [isUploadingFavicon, setIsUploadingFavicon] = useState(false);
+  const [isHeaderLogoPickerOpen, setIsHeaderLogoPickerOpen] = useState(false);
+  const [isFooterLogoPickerOpen, setIsFooterLogoPickerOpen] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [footerUploadError, setFooterUploadError] = useState<string | null>(null);
   const [previewFallback, setPreviewFallback] = useState(false);
@@ -750,6 +753,17 @@ export default function SettingsPage() {
                               <span>{isUploadingLogo ? 'Uploading...' : logoUrl ? 'Change Header Logo' : 'Upload Header Logo'}</span>
                             </Button>
 
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setIsHeaderLogoPickerOpen(true)}
+                              className="text-xs gap-1.5 h-8 font-medium cursor-pointer"
+                            >
+                              <Folder className="h-3.5 w-3.5 text-amber-500" />
+                              <span>Choose from Library</span>
+                            </Button>
+
                             {logoUrl && (
                               <Button
                                 type="button"
@@ -984,6 +998,17 @@ export default function SettingsPage() {
                             >
                               <Upload className={cn('h-3.5 w-3.5', isUploadingFooterLogo ? 'animate-spin' : '')} />
                               <span>{isUploadingFooterLogo ? 'Uploading...' : footerLogoUrl ? 'Change Footer Logo' : 'Upload Footer Logo'}</span>
+                            </Button>
+
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setIsFooterLogoPickerOpen(true)}
+                              className="text-xs gap-1.5 h-8 font-medium cursor-pointer"
+                            >
+                              <Folder className="h-3.5 w-3.5 text-amber-500" />
+                              <span>Choose from Library</span>
                             </Button>
 
                             {footerLogoUrl && (
@@ -1407,6 +1432,43 @@ export default function SettingsPage() {
             )}
           </div>
         </form>
+
+        {/* Media Library Selection Dialogs for Header and Footer Logos */}
+        <MediaPickerModal
+          open={isHeaderLogoPickerOpen}
+          onOpenChange={setIsHeaderLogoPickerOpen}
+          title="Select Header Logo from Media Library"
+          description="Choose an existing logo asset or upload a new one to use in the crimson masthead."
+          filterFolder="fld_branding"
+          onSelect={async (media) => {
+            setUploadError(null);
+            setPreviewFallback(false);
+            setLogoUrl(media.url);
+            broadcastBranding(siteName, media.url, faviconUrl, footerLogoUrl);
+            await autoSaveBranding(siteName, media.url, faviconUrl, footerLogoUrl);
+            setIsHeaderLogoPickerOpen(false);
+            setSaved(true);
+            setTimeout(() => setSaved(false), 3000);
+          }}
+        />
+
+        <MediaPickerModal
+          open={isFooterLogoPickerOpen}
+          onOpenChange={setIsFooterLogoPickerOpen}
+          title="Select Footer Logo from Media Library"
+          description="Choose a dedicated footer logo asset with suitable colors for light and dark backgrounds."
+          filterFolder="fld_branding"
+          onSelect={async (media) => {
+            setFooterUploadError(null);
+            setFooterPreviewFallback(false);
+            setFooterLogoUrl(media.url);
+            broadcastBranding(siteName, logoUrl, faviconUrl, media.url);
+            await autoSaveBranding(siteName, logoUrl, faviconUrl, media.url);
+            setIsFooterLogoPickerOpen(false);
+            setSaved(true);
+            setTimeout(() => setSaved(false), 3000);
+          }}
+        />
       </div>
     </div>
   );

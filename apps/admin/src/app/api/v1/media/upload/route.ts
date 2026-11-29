@@ -321,6 +321,13 @@ export async function POST(req: NextRequest) {
                 originalHeight: pipelineResult.originalHeight,
               },
             });
+
+            // Ensure media is synchronized with persistent media store
+            addMockMedia({
+              ...createdMedia,
+              variants: pipelineResult.variants,
+              mediaVariants: pipelineResult.variants,
+            });
           } catch (dbErr) {
             // Offline fallback: save to mock store
             createdMedia = {
