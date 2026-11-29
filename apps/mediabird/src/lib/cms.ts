@@ -299,17 +299,29 @@ export async function getArticleBySlug(slug: string, previewToken?: string): Pro
  * Retrieve all categories
  */
 export async function getCategories(): Promise<CmsCategory[]> {
-  const cmsTax = await fetchFromCms<{ data: any[] }>('/taxonomies');
-  if (cmsTax?.data && Array.isArray(cmsTax.data)) {
-    const catGroup = cmsTax.data.find((t) => t.slug === 'categories');
-    if (catGroup?.terms) {
-      return catGroup.terms.map((term: any) => ({
-        id: term.id,
-        name: term.name,
-        slug: term.slug,
-        count: term._count?.entries || 0,
-      }));
+  try {
+    const cmsTax = await fetchFromCms<{ data: any[] }>('/taxonomies');
+    if (cmsTax?.data && Array.isArray(cmsTax.data)) {
+      const catGroup = cmsTax.data.find((t) => t.slug === 'categories');
+      if (catGroup?.terms && catGroup.terms.length > 0) {
+        const cmsCategories = catGroup.terms.map((term: any) => ({
+          id: term.id,
+          name: term.name,
+          slug: term.slug,
+          count: term._count?.entries || 0,
+        }));
+        // Merge with EDITORIAL_CATEGORIES to ensure all core categories exist
+        const merged = [...cmsCategories];
+        for (const editCat of EDITORIAL_CATEGORIES) {
+          if (!merged.some((m) => m.slug.toLowerCase() === editCat.slug.toLowerCase())) {
+            merged.push(editCat);
+          }
+        }
+        return merged;
+      }
     }
+  } catch (err) {
+    console.warn('[getCategories] Fallback to EDITORIAL_CATEGORIES:', err);
   }
 
   return EDITORIAL_CATEGORIES;

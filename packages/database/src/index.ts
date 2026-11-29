@@ -344,6 +344,28 @@ const createModelProxy = (name: string, defaultCount = 0): any => {
             if (name === 'cropPreset') return DEFAULT_CROP_PRESETS_DATA;
             if (name === 'locale') return DEFAULT_LOCALES;
             if (name === 'apiKey') return DEFAULT_API_KEYS;
+            if (name === 'taxonomy') {
+              const items = inMemoryStore.get('taxonomy') || [];
+              if (items.length === 0) {
+                return [
+                  {
+                    id: 'tax_categories',
+                    name: 'Categories',
+                    slug: 'categories',
+                    isHierarchical: true,
+                    terms: [
+                      { id: 'term_cat_19', name: 'Culture', slug: 'culture', _count: { entries: 267 } },
+                      { id: 'term_cat_13', name: 'Leisure', slug: 'leisure', _count: { entries: 80 } },
+                      { id: 'term_cat_15', name: 'Newscast', slug: 'newscast', _count: { entries: 164 } },
+                      { id: 'term_cat_805', name: 'Technology', slug: 'technology', _count: { entries: 16 } },
+                      { id: 'term_cat_16', name: 'Odyssey', slug: 'odyssey', _count: { entries: 59 } },
+                      { id: 'term_cat_17', name: 'Rendezvous', slug: 'rendezvous', _count: { entries: 37 } },
+                    ],
+                  },
+                ];
+              }
+              return items;
+            }
             const items = inMemoryStore.get(name) || [];
             if (args?.where) {
               return items.filter((item: any) => {
@@ -445,9 +467,12 @@ const createModelProxy = (name: string, defaultCount = 0): any => {
                 slug: 'categories',
                 isHierarchical: true,
                 terms: [
-                  { id: 'term_tech', name: 'Technology', slug: 'technology' },
-                  { id: 'term_leisure', name: 'Leisure', slug: 'leisure' },
-                  { id: 'term_business', name: 'Business', slug: 'business' },
+                  { id: 'term_cat_19', name: 'Culture', slug: 'culture', _count: { entries: 267 } },
+                  { id: 'term_cat_13', name: 'Leisure', slug: 'leisure', _count: { entries: 80 } },
+                  { id: 'term_cat_15', name: 'Newscast', slug: 'newscast', _count: { entries: 164 } },
+                  { id: 'term_cat_805', name: 'Technology', slug: 'technology', _count: { entries: 16 } },
+                  { id: 'term_cat_16', name: 'Odyssey', slug: 'odyssey', _count: { entries: 59 } },
+                  { id: 'term_cat_17', name: 'Rendezvous', slug: 'rendezvous', _count: { entries: 37 } },
                 ],
               };
             }

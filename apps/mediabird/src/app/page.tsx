@@ -5,6 +5,7 @@ import {
   getCategories,
   getEditorsPicks,
 } from '@/lib/cms';
+import { EDITORIAL_CATEGORIES } from '@/data/categories';
 import { EditorialHero } from '@/components/home/EditorialHero';
 import { EditorsCornerstone } from '@/components/home/EditorsCornerstone';
 import { CategorySection } from '@/components/home/CategorySection';
@@ -14,6 +15,16 @@ import { ADSENSE_CONFIG } from '@/lib/monetization';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+// The 6 core magazine editorial sections to display on the homepage
+const CORE_HOMEPAGE_SECTIONS = [
+  { slug: 'culture', layout: 'culture' },
+  { slug: 'leisure', layout: 'leisure' },
+  { slug: 'newscast', layout: 'newscast' },
+  { slug: 'technology', layout: 'technology' },
+  { slug: 'odyssey', layout: 'odyssey' },
+  { slug: 'rendezvous', layout: 'rendezvous' },
+];
 
 export default async function HomePage() {
   // Fetch initial collections in parallel
@@ -31,13 +42,25 @@ export default async function HomePage() {
 
   // Fetch Category Stories in parallel for all core categories
   const categoryEntries = await Promise.all(
-    categories.map(async (cat) => {
+    CORE_HOMEPAGE_SECTIONS.map(async ({ slug, layout }) => {
       const { data: catStories, meta } = await getArticles({
-        category: cat.slug,
+        category: slug,
         limit: 5,
       });
+
+      const catMeta =
+        categories.find((c) => c.slug?.toLowerCase() === slug.toLowerCase()) ||
+        EDITORIAL_CATEGORIES.find((c) => c.slug?.toLowerCase() === slug.toLowerCase()) || {
+          id: `term_cat_${slug}`,
+          name: slug.charAt(0).toUpperCase() + slug.slice(1),
+          slug,
+          count: catStories.length,
+        };
+
       return {
-        slug: cat.slug,
+        slug,
+        layout,
+        category: catMeta,
         articles: catStories,
         total: meta?.total || catStories.length,
       };
@@ -46,13 +69,10 @@ export default async function HomePage() {
 
   const categoryStoriesMap: Record<
     string,
-    { articles: any[]; total: number }
+    { category: any; articles: any[]; total: number; layout: string }
   > = {};
   for (const entry of categoryEntries) {
-    categoryStoriesMap[entry.slug] = {
-      articles: entry.articles,
-      total: entry.total,
-    };
+    categoryStoriesMap[entry.slug] = entry;
   }
 
   return (
@@ -82,67 +102,21 @@ export default async function HomePage() {
 
         {/* 4. MAIN EDITORIAL CONTENT GRID WITH TRIM STICKY ADSENSE SIDEBAR */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_350px] gap-8 lg:gap-10 my-10">
-          {/* 4.1 THE 5 REDESIGNED CATEGORY SECTIONS (Culture, Leisure, Newscast, Odyssey, Rendezvous) */}
+          {/* 4.1 THE 6 REDESIGNED CATEGORY SECTIONS (Culture, Leisure, Newscast, Technology, Odyssey, Rendezvous) */}
           <div className="min-w-0 w-full space-y-16 self-start">
-            {/* 4.1.1 Culture */}
-            {categoryStoriesMap['culture'] && (
-              <CategorySection
-                category={categories.find((c) => c.slug === 'culture')!}
-                articles={categoryStoriesMap['culture'].articles}
-                totalArticles={categoryStoriesMap['culture'].total}
-                layout="culture"
-              />
-            )}
-
-            {/* 4.1.2 Leisure */}
-            {categoryStoriesMap['leisure'] && (
-              <CategorySection
-                category={categories.find((c) => c.slug === 'leisure')!}
-                articles={categoryStoriesMap['leisure'].articles}
-                totalArticles={categoryStoriesMap['leisure'].total}
-                layout="leisure"
-              />
-            )}
-
-            {/* 4.1.3 Newscast */}
-            {categoryStoriesMap['newscast'] && (
-              <CategorySection
-                category={categories.find((c) => c.slug === 'newscast')!}
-                articles={categoryStoriesMap['newscast'].articles}
-                totalArticles={categoryStoriesMap['newscast'].total}
-                layout="newscast"
-              />
-            )}
-
-            {/* 4.1.4 Technology */}
-            {categoryStoriesMap['technology'] && (
-              <CategorySection
-                category={categories.find((c) => c.slug === 'technology') || { id: 'term_cat_805', name: 'Technology', slug: 'technology', description: 'Smartphones, AI & Breakthrough Computing', count: 64 }}
-                articles={categoryStoriesMap['technology'].articles}
-                totalArticles={categoryStoriesMap['technology'].total}
-                layout="technology"
-              />
-            )}
-
-            {/* 4.1.5 Odyssey */}
-            {categoryStoriesMap['odyssey'] && (
-              <CategorySection
-                category={categories.find((c) => c.slug === 'odyssey')!}
-                articles={categoryStoriesMap['odyssey'].articles}
-                totalArticles={categoryStoriesMap['odyssey'].total}
-                layout="odyssey"
-              />
-            )}
-
-            {/* 4.1.6 Rendezvous */}
-            {categoryStoriesMap['rendezvous'] && (
-              <CategorySection
-                category={categories.find((c) => c.slug === 'rendezvous')!}
-                articles={categoryStoriesMap['rendezvous'].articles}
-                totalArticles={categoryStoriesMap['rendezvous'].total}
-                layout="rendezvous"
-              />
-            )}
+            {CORE_HOMEPAGE_SECTIONS.map(({ slug, layout }) => {
+              const entry = categoryStoriesMap[slug];
+              if (!entry || !entry.articles || entry.articles.length === 0) return null;
+              return (
+                <CategorySection
+                  key={slug}
+                  category={entry.category}
+                  articles={entry.articles}
+                  totalArticles={entry.total}
+                  layout={layout}
+                />
+              );
+            })}
           </div>
 
           {/* 4.2 STICKY SIDEBAR FOR GOOGLE ADSENSE & EDITORIAL WIDGETS */}
