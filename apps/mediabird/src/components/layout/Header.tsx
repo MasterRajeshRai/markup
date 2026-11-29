@@ -16,12 +16,18 @@ export interface HeaderProps {
 
 export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }: HeaderProps = {}) {
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
+  const [logoFallback, setLogoFallback] = useState('');
   const [imageError, setImageError] = useState(false);
   const [aiFashionEnabled, setAiFashionEnabled] = useState(initialAiFashionEnabled);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [newsletterModalOpen, setNewsletterModalOpen] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setLogoFallback('');
+    setImageError(false);
+  }, [logoUrl]);
 
   useEffect(() => {
     fetch('/api/v1/settings')
@@ -64,9 +70,16 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
               <Link href="/" className="flex items-center space-x-2.5 group" aria-label="Media Bird Magazine Homepage">
                 {logoUrl && !imageError ? (
                   <img
-                    src={logoUrl}
+                    src={logoFallback || logoUrl}
                     alt="Media Bird Magazine"
-                    onError={() => setImageError(true)}
+                    onError={() => {
+                      if (!logoFallback && logoUrl.includes('media.mediabirdmag.com')) {
+                        const filename = logoUrl.split('/').pop();
+                        setLogoFallback(`https://api.mediabirdmag.com/uploads/branding/${filename}`);
+                      } else {
+                        setImageError(true);
+                      }
+                    }}
                     className="h-9 sm:h-[42px] w-auto max-w-[220px] object-contain transition-transform group-hover:scale-[1.02]"
                   />
                 ) : (

@@ -93,8 +93,24 @@ export default function SettingsPage() {
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isUploadingFavicon, setIsUploadingFavicon] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [previewFallback, setPreviewFallback] = useState(false);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
+
+  const effectiveLogoPreview = useMemo(() => {
+    if (!logoUrl) return '';
+    if (previewFallback) {
+      if (logoUrl.includes('/branding/')) {
+        const filename = logoUrl.split('/branding/').pop();
+        return `/uploads/branding/${filename}`;
+      }
+      if (logoUrl.includes('media.mediabirdmag.com')) {
+        const filename = logoUrl.split('/').pop();
+        return `/uploads/branding/${filename}`;
+      }
+    }
+    return logoUrl;
+  }, [logoUrl, previewFallback]);
 
   // SEO & Analytics
   const [metaDesc, setMetaDesc] = useState('Enterprise API-first headless content management system.');
@@ -235,6 +251,7 @@ export default function SettingsPage() {
 
     setIsUploadingLogo(true);
     setUploadError(null);
+    setPreviewFallback(false);
 
     try {
       const formData = new FormData();
@@ -533,15 +550,21 @@ export default function SettingsPage() {
                       <div className="flex flex-wrap items-center gap-4">
                         {/* Logo Preview Container */}
                         <div className="h-14 w-28 rounded-xl border border-dashed border-border bg-muted/40 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs relative group">
-                          {logoUrl ? (
+                          {effectiveLogoPreview ? (
                             <img
-                              src={logoUrl}
+                              src={effectiveLogoPreview}
                               alt="Frontend Site Logo"
                               className="h-full w-full object-contain p-1.5"
                               onLoad={() => setUploadError(null)}
                               onError={() => {
-                                console.warn(`[LogoPreview] Image failed to render from URL: ${logoUrl}`);
-                                setUploadError(`Failed to display logo preview from URL: ${logoUrl}`);
+                                if (!previewFallback && logoUrl.includes('media.mediabirdmag.com')) {
+                                  console.warn(`[LogoPreview] media.mediabirdmag.com not resolving, switching to local storage preview`);
+                                  setPreviewFallback(true);
+                                  setUploadError(null);
+                                } else {
+                                  console.warn(`[LogoPreview] Image failed to render from URL: ${effectiveLogoPreview}`);
+                                  setUploadError(`Failed to display logo preview from URL: ${effectiveLogoPreview}`);
+                                }
                               }}
                             />
                           ) : (
@@ -594,6 +617,12 @@ export default function SettingsPage() {
                         </div>
                       </div>
 
+                      {previewFallback && (
+                        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
+                          <span>ℹ️ <strong>Previewing via server storage.</strong> The logo file was uploaded and saved. To serve directly from Cloudflare CDN (<code>media.mediabirdmag.com</code>), connect <code>media.mediabirdmag.com</code> as a Custom Domain in your Cloudflare R2 bucket settings.</span>
+                        </div>
+                      )}
+
                       {/* Direct Logo URL Option */}
                       <div className="space-y-1">
                         <label className="text-[11px] font-medium text-muted-foreground">Or Direct URL / CDN Path for Frontend</label>
@@ -601,6 +630,7 @@ export default function SettingsPage() {
                           value={logoUrl}
                           onChange={(e) => {
                             setUploadError(null);
+                            setPreviewFallback(false);
                             setLogoUrl(e.target.value);
                             broadcastBranding(siteName, e.target.value, faviconUrl);
                           }}
