@@ -35,13 +35,13 @@ function LoginPage() {
   // Mode: 'login' | 'forgot' | 'reset' | 'mfa'
   const initialMode = searchParams.get('mode') === 'reset' ? 'reset' : 'login';
   const initialToken = searchParams.get('token') || '';
-  const initialEmail = searchParams.get('email') || 'mediabirdmag@gmail.com';
+  const initialEmail = searchParams.get('email') || '';
   const redirectPath = searchParams.get('from') || searchParams.get('redirect') || '/admin';
 
   const [mode, setMode] = useState<'login' | 'forgot' | 'reset' | 'mfa'>(initialMode);
   const [email, setEmail] = useState(initialEmail);
-  const [password, setPassword] = useState('W3lc0m32M3d1aB1rd@999988');
-  const [rememberMe, setRememberMe] = useState(true);
+  const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockActive, setCapsLockActive] = useState(false);
 
@@ -53,7 +53,6 @@ function LoginPage() {
   const [resetToken, setResetToken] = useState(initialToken);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [demoResetUrl, setDemoResetUrl] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -180,10 +179,7 @@ function LoginPage() {
         return;
       }
 
-      setSuccessMessage(data.message || 'Password reset instructions have been sent.');
-      if (data.demoResetUrl) {
-        setDemoResetUrl(data.demoResetUrl);
-      }
+      setSuccessMessage(data.message || 'Password reset instructions have been sent to your email.');
     } catch {
       setError('Unable to contact password recovery gateway.');
       setLoading(false);
@@ -232,15 +228,6 @@ function LoginPage() {
       setError('Error updating password.');
       setLoading(false);
     }
-  };
-
-  // Quick Seed Role Switcher
-  const setPresetUser = (presetEmail: string) => {
-    setEmail(presetEmail);
-    if (presetEmail === 'mediabirdmag@gmail.com' || presetEmail === 'admin@headless.io') setPassword('W3lc0m32M3d1aB1rd@999988');
-    if (presetEmail === 'editor@headless.io') setPassword('EditorPass123!');
-    if (presetEmail === 'author@headless.io') setPassword('AuthorPass123!');
-    if (presetEmail === 'reviewer@headless.io') setPassword('ReviewerPass123!');
   };
 
   // Password strength calculation
@@ -301,7 +288,7 @@ function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="mediabirdmag@gmail.com"
+                  placeholder="name@domain.com"
                   className="w-full px-3.5 py-2 text-sm bg-slate-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                 />
               </div>
@@ -385,46 +372,6 @@ function LoginPage() {
                   </>
                 )}
               </button>
-
-              {/* Quick Preset Role Switcher */}
-              <div className="pt-3 border-t border-slate-800/80 space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
-                  <span>Fast Login Seed Accounts:</span>
-                  <span className="text-[10px] text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-800/50">
-                    Offline Resilient
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setPresetUser('mediabirdmag@gmail.com')}
-                    className="flex items-center gap-1.5 p-2 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 rounded-lg text-left transition-colors"
-                  >
-                    <span className="text-amber-400 font-semibold">Super Admin</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPresetUser('editor@headless.io')}
-                    className="flex items-center gap-1.5 p-2 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 rounded-lg text-left transition-colors"
-                  >
-                    <span className="text-blue-400 font-semibold">Chief Editor</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPresetUser('author@headless.io')}
-                    className="flex items-center gap-1.5 p-2 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 rounded-lg text-left transition-colors"
-                  >
-                    <span className="text-purple-400 font-semibold">Staff Author</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPresetUser('reviewer@headless.io')}
-                    className="flex items-center gap-1.5 p-2 bg-slate-950/80 hover:bg-slate-800 border border-slate-800 rounded-lg text-left transition-colors"
-                  >
-                    <span className="text-emerald-400 font-semibold">Fact Checker</span>
-                  </button>
-                </div>
-              </div>
             </form>
           )}
 
@@ -507,7 +454,7 @@ function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="mediabirdmag@gmail.com"
+                  placeholder="name@domain.com"
                   className="w-full px-3.5 py-2 text-sm bg-slate-950 border border-slate-800 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                 />
               </div>
@@ -519,23 +466,6 @@ function LoginPage() {
               >
                 {loading ? 'Sending Recovery Link...' : 'Send Password Reset Link'}
               </button>
-
-              {demoResetUrl && (
-                <div className="p-3 bg-slate-950 rounded-lg border border-amber-500/30 space-y-1.5">
-                  <span className="text-[11px] font-semibold text-amber-400">Demo Instant Reset Link:</span>
-                  <a
-                    href={demoResetUrl}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setMode('reset');
-                      setResetToken(new URL(demoResetUrl).searchParams.get('token') || '');
-                    }}
-                    className="block text-xs font-mono text-blue-400 hover:underline truncate"
-                  >
-                    Click to Open Password Reset Screen
-                  </a>
-                </div>
-              )}
 
               <button
                 type="button"
