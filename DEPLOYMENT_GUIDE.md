@@ -87,14 +87,21 @@ NEXT_PUBLIC_SITE_URL=https://www.mediabirdmag.com
 CMS_BASE_URL=http://admin:3000/api/v1
 CMS_SITE_SLUG=mediabird
 CMS_API_KEY=cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99
-PREVIEW_SECRET=W3lc0m32M3d1aB1rd@999988_preview
+PREVIEW_SECRET=your_preview_secret_token
 
 # Cloudflare R2 Media Storage
 R2_BUCKET_NAME=mediabird-media
 R2_CUSTOM_DOMAIN=media.mediabirdmag.com
-R2_ENDPOINT=https://4b0ed46149eec6ca1ca6fed6b81f0959.r2.cloudflarestorage.com
-R2_ACCESS_KEY_ID=4a4d5a7eb043135685b8ece1c893c699
-R2_SECRET_ACCESS_KEY=7dfdc9b08a3e7f6283f242ee24afdee6dfd143a0aa390df99087ce68b2a2f8ae
+R2_ENDPOINT=https://<your_account_id>.r2.cloudflarestorage.com
+R2_ACCESS_KEY_ID=your_cloudflare_r2_access_key_id
+R2_SECRET_ACCESS_KEY=your_cloudflare_r2_secret_access_key
+
+# PostgreSQL Database
+DB_USER=postgres
+DB_PASSWORD=your_secure_postgres_password
+DB_NAME=mediabird
+DB_PORT=5432
+DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}?schema=public
 ```
 
 ---
@@ -172,7 +179,7 @@ Navigate to your CMS login panel at `https://api.mediabirdmag.com/app`:
 
 - **Admin URL**: `https://api.mediabirdmag.com/app`
 - **Email**: `mediabirdmag@gmail.com`
-- **Password**: `W3lc0m32M3d1aB1rd@999988`
+- **Password**: Configured in `.env` via `ADMIN_INITIAL_PASSWORD` (or set during initial deployment)
 
 ---
 

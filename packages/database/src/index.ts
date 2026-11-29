@@ -587,7 +587,9 @@ const createModelProxy = (name: string, defaultCount = 0): any => {
   );
 };
 
-export class PrismaClient {
+import { PrismaClient as RealPrismaClient } from '@prisma/client';
+
+export class MockPrismaClient {
   [key: string]: any;
   contentEntry: any = createModelProxy('contentEntry', 611);
   contentType: any = createModelProxy('contentType', 5);
@@ -634,29 +636,85 @@ export class PrismaClient {
   $executeRaw = async (): Promise<number> => 0;
 }
 
-const globalForPrisma = globalThis as unknown as { prisma: any };
-export const prisma: any = globalForPrisma.prisma || new Proxy(new PrismaClient(), {
-  get(target: any, prop: string) {
-    if (prop in target) return target[prop];
-    target[prop] = createModelProxy(prop, 0);
-    return target[prop];
+const globalForPrisma = globalThis as unknown as {
+  prisma: any;
+  realPrismaClient: RealPrismaClient | undefined;
+  mockPrismaClient: MockPrismaClient | undefined;
+};
+
+export function getMockPrismaClient(): MockPrismaClient {
+  if (!globalForPrisma.mockPrismaClient) {
+    globalForPrisma.mockPrismaClient = new MockPrismaClient();
+  }
+  return globalForPrisma.mockPrismaClient;
+}
+
+export function getDatabaseClient(): any {
+  if (process.env.DATABASE_URL) {
+    if (!globalForPrisma.realPrismaClient) {
+      try {
+        globalForPrisma.realPrismaClient = new RealPrismaClient({
+          log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+        });
+        console.log('🔌 [Headless Database] Connected to PostgreSQL via Prisma Client');
+      } catch (err) {
+        console.warn('⚠️ [Headless Database] Failed to initialize real PrismaClient, using fallback store:', err);
+        return getMockPrismaClient();
+      }
+    }
+    return globalForPrisma.realPrismaClient;
+  }
+  return getMockPrismaClient();
+}
+
+export class PrismaClient {
+  [key: string]: any;
+  constructor(options?: any) {
+    if (process.env.DATABASE_URL) {
+      try {
+        return new RealPrismaClient(options);
+      } catch {
+        return getMockPrismaClient();
+      }
+    }
+    return getMockPrismaClient();
+  }
+}
+
+export const prisma: any = globalForPrisma.prisma || new Proxy({}, {
+  get(_target: any, prop: string | symbol) {
+    if (prop === 'then') return undefined;
+
+    const client = getDatabaseClient();
+
+    if (typeof prop === 'string' && prop in client) {
+      const val = client[prop];
+      if (typeof val === 'function') {
+        return val.bind(client);
+      }
+      return val;
+    }
+
+    if (typeof prop === 'symbol') {
+      return (client as any)[prop];
+    }
+
+    const mock = getMockPrismaClient();
+    if (typeof prop === 'string' && prop in mock) {
+      const val = (mock as any)[prop];
+      if (typeof val === 'function') {
+        return val.bind(mock);
+      }
+      return val;
+    }
+
+    return createModelProxy(String(prop), 0);
   }
 });
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
-export namespace Prisma {
-  export type InputJsonValue = any;
-  export type NullableJsonNullValueInput = any;
-  export type ContentEntryWhereInput = any;
-  export type MediaWhereInput = any;
-  export type ContentRevisionWhereInput = any;
-  export type SettingWhereInput = any;
-  export type UserWhereInput = any;
-  export type WebhookWhereInput = any;
-  export type TaxonomyWhereInput = any;
-  export type TaxonomyTermWhereInput = any;
-  export type ContentTypeWhereInput = any;
-  export type AuditLogWhereInput = any;
-  export type RedirectWhereInput = any;
-  export type ApiKeyWhereInput = any;
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
 }
+
+export { RealPrismaClient };
+export { Prisma } from '@prisma/client';

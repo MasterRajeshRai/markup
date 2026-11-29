@@ -1,5 +1,29 @@
 services:
   # -------------------------------------------------------------
+  # 0. PostgreSQL Database Service (Port 5432)
+  # -------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: mediabird-db
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-mediabird}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks:
+      - mediabird-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-mediabird}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # -------------------------------------------------------------
   # 1. Admin CMS & Delivery API Service (Port 3002)
   # -------------------------------------------------------------
   admin:
@@ -9,6 +33,7 @@ services:
       target: admin
     container_name: mediabird-admin
     restart: unless-stopped
+    command: ["/bin/sh", "/app/scripts/start-admin.sh"]
     ports:
       - "${ADMIN_PORT:-3002}:3000"
     environment:
@@ -18,12 +43,17 @@ services:
       - PREVIEW_SECRET=preview-secret
       - CMS_SITE_SLUG=mediabird
       - CMS_API_KEY=cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99
+      # PostgreSQL Database Connection
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-mediabird}?schema=public
       # Cloudflare R2 Global Media Storage
       - R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
       - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
       - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
       - R2_BUCKET_NAME=${R2_BUCKET_NAME:-mediabird-media}
       - R2_PUBLIC_URL=${R2_PUBLIC_URL:-https://media.mediabirdmag.com}
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       # Persistent content store state and golden backups
       - ./data:/app/data

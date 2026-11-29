@@ -67,12 +67,13 @@ RUN addgroup --system --gid 1001 nodejs && \
 # Copy runtime files
 COPY --from=builder-admin /app ./
 
-RUN chown -R nextjs:nodejs /app
+RUN chmod +x /app/scripts/*.sh 2>/dev/null || true && \
+    chown -R nextjs:nodejs /app
 
 USER nextjs
 EXPOSE 3000
 
-CMD ["pnpm", "--filter", "@headless/admin", "start"]
+CMD ["/bin/sh", "/app/scripts/start-admin.sh"]
 
 # -------------------------------------------------------------
 # 6. Production Runner - MediaBird Magazine (Port 3001)

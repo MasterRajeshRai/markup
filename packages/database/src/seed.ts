@@ -1,6 +1,9 @@
+import fs from 'fs';
+import path from 'path';
 import { PrismaClient, EntryStatus, ApiKeyRole, ApiKeyEnvironment, SettingCategory } from '@prisma/client';
 import {
   hashPassword,
+  hashStringSha256,
   generateApiKey,
   PERMISSIONS,
   DEFAULT_ROLES,
@@ -66,7 +69,7 @@ async function main() {
 
   // 3. Seed Users
   console.log('  -> Seeding default administrative & editorial users...');
-  const defaultPasswordHash = await hashPassword('W3lc0m32M3d1aB1rd@999988');
+  const defaultPasswordHash = await hashPassword(process.env.ADMIN_INITIAL_PASSWORD || 'ChangeMeImmediately123!');
 
   const usersData = [
     {
@@ -157,6 +160,9 @@ async function main() {
       },
     });
     userMap.set(u.email, user.id);
+    if ((u as any).id) {
+      userMap.set((u as any).id, user.id);
+    }
 
     const role = await prisma.role.findUnique({ where: { slug: u.roleSlug } });
     if (role) {
@@ -176,29 +182,385 @@ async function main() {
     }
   }
 
-  const adminUserId = userMap.get('admin@headless.io')!;
+  const adminUserId = userMap.get('admin@headless.io') || userMap.get('mediabirdmag@gmail.com')!;
 
-  // 4. Seed Default Site
-  console.log('  -> Seeding default site & locales...');
-  const site = await prisma.site.upsert({
+  // Common function to setup site content types, taxonomies, workflows, crop presets
+  async function setupSiteBase(site: any) {
+    // Seed Locales
+    const locales = [
+      { code: 'en-US', name: 'English (US)', isDefault: true },
+      { code: 'es-ES', name: 'Español (ES)', isDefault: false },
+      { code: 'fr-FR', name: 'Français (FR)', isDefault: false },
+    ];
+    for (const loc of locales) {
+      await prisma.locale.upsert({
+        where: { siteId_code: { siteId: site.id, code: loc.code } },
+        update: { name: loc.name, isDefault: loc.isDefault },
+        create: { siteId: site.id, code: loc.code, name: loc.name, isDefault: loc.isDefault },
+      });
+    }
+
+    // Content Types
+    const pageType = await prisma.contentType.upsert({
+      where: { siteId_slug: { siteId: site.id, slug: 'pages' } },
+      update: { name: 'Pages', description: 'Dynamic visual landing and content pages' },
+      create: {
+        siteId: site.id,
+        name: 'Pages',
+        slug: 'pages',
+        description: 'Dynamic visual landing and content pages',
+        icon: 'Layout',
+        isSingle: false,
+        isPublishable: true,
+        hasDrafts: true,
+        hasRevisions: true,
+        seoConfig: { defaultRobots: 'index, follow' },
+      },
+    });
+
+    const pageFields = [
+      { name: 'Summary Excerpt', apiId: 'excerpt', type: 'longtext', isRequired: false, order: 1 },
+      { name: 'Template Style', apiId: 'template', type: 'select', isRequired: false, order: 2, options: { options: ['default', 'landing', 'full-width', 'minimal'] } },
+      { name: 'Featured Banner Image', apiId: 'featured_image', type: 'media', isRequired: false, order: 3 },
+    ];
+
+    for (const f of pageFields) {
+      await prisma.contentField.upsert({
+        where: { contentTypeId_apiId: { contentTypeId: pageType.id, apiId: f.apiId } },
+        update: f,
+        create: { contentTypeId: pageType.id, ...f },
+      });
+    }
+
+    const articleType = await prisma.contentType.upsert({
+      where: { siteId_slug: { siteId: site.id, slug: 'articles' } },
+      update: { name: 'Articles', description: 'News, blog posts, and technical articles' },
+      create: {
+        siteId: site.id,
+        name: 'Articles',
+        slug: 'articles',
+        description: 'News, blog posts, and technical articles',
+        icon: 'BookOpen',
+        isSingle: false,
+        isPublishable: true,
+        hasDrafts: true,
+        hasRevisions: true,
+      },
+    });
+
+    const articleFields = [
+      { name: 'Summary', apiId: 'summary', type: 'longtext', isRequired: true, order: 1 },
+      { name: 'Author Byline', apiId: 'byline', type: 'text', isRequired: false, order: 2 },
+      { name: 'Read Time (Minutes)', apiId: 'read_time', type: 'number', isRequired: false, order: 3 },
+      { name: 'Is Featured Story', apiId: 'is_featured', type: 'boolean', isRequired: false, order: 4 },
+      { name: 'Primary Category', apiId: 'category', type: 'text', isRequired: false, order: 5 },
+    ];
+
+    for (const f of articleFields) {
+      await prisma.contentField.upsert({
+        where: { contentTypeId_apiId: { contentTypeId: articleType.id, apiId: f.apiId } },
+        update: f,
+        create: { contentTypeId: articleType.id, ...f },
+      });
+    }
+
+    const categoryTax = await prisma.taxonomy.upsert({
+      where: { siteId_slug: { siteId: site.id, slug: 'categories' } },
+      update: { name: 'Categories', isHierarchical: true },
+      create: {
+        siteId: site.id,
+        name: 'Categories',
+        slug: 'categories',
+        description: 'Main editorial topics and classifications',
+        isHierarchical: true,
+        appliesTo: ['articles', 'pages'],
+      },
+    });
+
+    const defaultWorkflow = await prisma.workflow.upsert({
+      where: { siteId_slug: { siteId: site.id, slug: 'editorial-workflow' } },
+      update: { name: 'Standard Editorial Workflow' },
+      create: {
+        siteId: site.id,
+        name: 'Standard Editorial Workflow',
+        slug: 'editorial-workflow',
+        description: 'Standard 4-tier editorial workflow for high-governance publishing',
+        isDefault: true,
+        contentTypeIds: [pageType.id, articleType.id],
+      },
+    });
+
+    const states = [
+      { name: 'Draft', slug: 'draft', color: '#64748b', isInitial: true, isPublished: false, order: 1 },
+      { name: 'In Review', slug: 'in_review', color: '#f59e0b', isInitial: false, isPublished: false, order: 2 },
+      { name: 'Approved', slug: 'approved', color: '#3b82f6', isInitial: false, isPublished: false, order: 3 },
+      { name: 'Published', slug: 'published', color: '#10b981', isInitial: false, isPublished: true, order: 4 },
+      { name: 'Archived', slug: 'archived', color: '#ef4444', isInitial: false, isArchived: true, order: 5 },
+    ];
+
+    for (const st of states) {
+      await prisma.workflowState.upsert({
+        where: { workflowId_slug: { workflowId: defaultWorkflow.id, slug: st.slug } },
+        update: st,
+        create: { workflowId: defaultWorkflow.id, ...st },
+      });
+    }
+
+    const defaultPresets = [
+      { name: 'Thumbnail', slug: 'thumbnail', width: 300, height: 300, fit: 'cover', isDefault: true },
+      { name: 'Card', slug: 'card', width: 600, height: 400, fit: 'cover', isDefault: true },
+      { name: 'Medium', slug: 'medium', width: 1200, height: 800, fit: 'cover', isDefault: true },
+      { name: 'Hero', slug: 'hero', width: 1920, height: 1080, fit: 'cover', isDefault: true },
+      { name: 'Social', slug: 'social', width: 1200, height: 630, fit: 'cover', isDefault: false },
+      { name: 'Square', slug: 'square', width: 800, height: 800, fit: 'cover', isDefault: false },
+      { name: 'Portrait', slug: 'portrait', width: 800, height: 1200, fit: 'cover', isDefault: false },
+      { name: 'Landscape', slug: 'landscape', width: 1600, height: 900, fit: 'cover', isDefault: false },
+    ];
+
+    for (const preset of defaultPresets) {
+      await prisma.cropPreset.upsert({
+        where: { siteId_slug: { siteId: site.id, slug: preset.slug } },
+        update: preset,
+        create: { siteId: site.id, ...preset },
+      });
+    }
+
+    return { pageType, articleType, categoryTax };
+  }
+
+  // 4. Seed MediaBird Magazine Site (Primary Production Site)
+  console.log('  -> Seeding MediaBird Magazine primary site...');
+  const mediabirdSite = await prisma.site.upsert({
+    where: { slug: 'mediabird' },
+    update: {
+      name: 'MediaBird Magazine',
+      domain: 'www.mediabirdmag.com',
+      defaultLocale: 'en-US',
+      isDefault: true,
+      branding: {
+        logoText: 'MediaBird Magazine',
+        primaryColor: '#e11d48',
+        accentColor: '#f43f5e',
+      },
+      settings: {
+        siteUrl: 'https://www.mediabirdmag.com',
+        adminUrl: 'https://api.mediabirdmag.com/app',
+        mediaUrl: 'https://media.mediabirdmag.com',
+        timezone: 'Asia/Kolkata',
+        dateFormat: 'MMMM D, YYYY',
+      },
+    },
+    create: {
+      name: 'MediaBird Magazine',
+      slug: 'mediabird',
+      domain: 'www.mediabirdmag.com',
+      defaultLocale: 'en-US',
+      isDefault: true,
+      branding: {
+        logoText: 'MediaBird Magazine',
+        primaryColor: '#e11d48',
+        accentColor: '#f43f5e',
+      },
+      settings: {
+        siteUrl: 'https://www.mediabirdmag.com',
+        adminUrl: 'https://api.mediabirdmag.com/app',
+        mediaUrl: 'https://media.mediabirdmag.com',
+        timezone: 'Asia/Kolkata',
+        dateFormat: 'MMMM D, YYYY',
+      },
+    },
+  });
+
+  const mbModels = await setupSiteBase(mediabirdSite);
+
+  // Seed MediaBird API Key (Production Delivery Key)
+  const mbApiKeyRaw = 'cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99';
+  const mbApiKeyHash = hashStringSha256(mbApiKeyRaw);
+  await prisma.apiKey.upsert({
+    where: { keyHash: mbApiKeyHash },
+    update: {
+      siteId: mediabirdSite.id,
+      role: ApiKeyRole.READ_ONLY,
+      isActive: true,
+    },
+    create: {
+      siteId: mediabirdSite.id,
+      name: 'MediaBird Production Delivery Key',
+      keyPrefix: 'cms_live_caadf19c',
+      keyHash: mbApiKeyHash,
+      role: ApiKeyRole.READ_ONLY,
+      scopes: ['content:read', 'media:read', 'navigation:read', 'taxonomies:read'],
+      environment: ApiKeyEnvironment.PRODUCTION,
+      createdById: adminUserId,
+    },
+  });
+
+  // Seed MediaBird Settings
+  const mbSettings = [
+    { key: 'site_title', value: 'MediaBird Magazine', category: SettingCategory.GENERAL, isPublic: true },
+    { key: 'site_tagline', value: 'Voices, Culture, and Modern Perspective', category: SettingCategory.GENERAL, isPublic: true },
+    { key: 'meta_description', value: 'MediaBird Magazine delivers long-form stories, investigative pieces, and reviews.', category: SettingCategory.SEO, isPublic: true },
+    { key: 'media_storage', value: 'cloudflare_r2', category: SettingCategory.MEDIA, isPublic: true },
+    { key: 'r2_public_url', value: 'https://media.mediabirdmag.com', category: SettingCategory.MEDIA, isPublic: true },
+  ];
+  for (const s of mbSettings) {
+    await prisma.setting.upsert({
+      where: { siteId_key: { siteId: mediabirdSite.id, key: s.key } },
+      update: { value: s.value, category: s.category, isPublic: s.isPublic },
+      create: { siteId: mediabirdSite.id, key: s.key, value: s.value, category: s.category, isPublic: s.isPublic },
+    });
+  }
+
+  // 5. Seed Snapshot Data for MediaBird (611 Articles + 17 Pages)
+  const snapshotCandidates = [
+    path.resolve(__dirname, '../../../apps/admin/src/data/articles-snapshot.json'),
+    path.resolve(process.cwd(), 'apps/admin/src/data/articles-snapshot.json'),
+    path.resolve(process.cwd(), 'data/articles-snapshot.json'),
+  ];
+  const snapshotPath = snapshotCandidates.find((p) => fs.existsSync(p));
+
+  if (snapshotPath) {
+    console.log(`  -> Loading articles snapshot from ${snapshotPath}...`);
+    try {
+      const bundle = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
+
+      // 5A. Categories
+      const termMap = new Map<string, string>();
+      if (Array.isArray(bundle.categories)) {
+        console.log(`  -> Seeding ${bundle.categories.length} categories for MediaBird...`);
+        for (const cat of bundle.categories) {
+          const term = await prisma.taxonomyTerm.upsert({
+            where: { taxonomyId_slug: { taxonomyId: mbModels.categoryTax.id, slug: cat.slug } },
+            update: { name: cat.name },
+            create: { taxonomyId: mbModels.categoryTax.id, name: cat.name, slug: cat.slug },
+          });
+          termMap.set(cat.slug, term.id);
+        }
+      }
+
+      // 5B. Institutional Pages (17 pages)
+      if (Array.isArray(bundle.pages)) {
+        console.log(`  -> Importing ${bundle.pages.length} institutional pages into PostgreSQL...`);
+        for (const pg of bundle.pages) {
+          await prisma.contentEntry.upsert({
+            where: {
+              siteId_contentTypeId_slug_locale: {
+                siteId: mediabirdSite.id,
+                contentTypeId: mbModels.pageType.id,
+                slug: pg.slug,
+                locale: 'en-US',
+              },
+            },
+            update: {
+              title: pg.title,
+              status: EntryStatus.PUBLISHED,
+              data: { content: pg.content },
+              blocks: [{ type: 'html', data: { html: pg.content } }],
+              seo: { title: pg.title },
+              publishedAt: pg.date ? new Date(pg.date) : new Date(),
+            },
+            create: {
+              siteId: mediabirdSite.id,
+              contentTypeId: mbModels.pageType.id,
+              slug: pg.slug,
+              title: pg.title,
+              locale: 'en-US',
+              status: EntryStatus.PUBLISHED,
+              authorId: adminUserId,
+              data: { content: pg.content },
+              blocks: [{ type: 'html', data: { html: pg.content } }],
+              seo: { title: pg.title },
+              publishedAt: pg.date ? new Date(pg.date) : new Date(),
+            },
+          });
+        }
+      }
+
+      // 5C. Articles (611 articles)
+      if (Array.isArray(bundle.articles)) {
+        console.log(`  -> Importing ${bundle.articles.length} articles into PostgreSQL...`);
+        const chunkSize = 50;
+        for (let i = 0; i < bundle.articles.length; i += chunkSize) {
+          const chunk = bundle.articles.slice(i, i + chunkSize);
+          for (const art of chunk) {
+            const authorId = (art.authorId && userMap.has(art.authorId)) ? userMap.get(art.authorId)! : adminUserId;
+            const entry = await prisma.contentEntry.upsert({
+              where: {
+                siteId_contentTypeId_slug_locale: {
+                  siteId: mediabirdSite.id,
+                  contentTypeId: mbModels.articleType.id,
+                  slug: art.slug,
+                  locale: art.locale || 'en-US',
+                },
+              },
+              update: {
+                title: art.title,
+                status: EntryStatus.PUBLISHED,
+                data: art.data || {},
+                blocks: art.blocks || [],
+                seo: art.seo || {},
+                publishedAt: art.publishedAt ? new Date(art.publishedAt) : new Date(),
+              },
+              create: {
+                siteId: mediabirdSite.id,
+                contentTypeId: mbModels.articleType.id,
+                slug: art.slug,
+                title: art.title,
+                locale: art.locale || 'en-US',
+                status: EntryStatus.PUBLISHED,
+                authorId,
+                data: art.data || {},
+                blocks: art.blocks || [],
+                seo: art.seo || {},
+                publishedAt: art.publishedAt ? new Date(art.publishedAt) : new Date(),
+              },
+            });
+
+            // Connect taxonomy term if available
+            if (Array.isArray(art.taxonomies) && art.taxonomies.length > 0) {
+              const termSlug = art.taxonomies[0].slug;
+              const termId = termMap.get(termSlug);
+              if (termId) {
+                await prisma.entryTaxonomyTerm.upsert({
+                  where: {
+                    entryId_termId: {
+                      entryId: entry.id,
+                      termId,
+                    },
+                  },
+                  update: {},
+                  create: {
+                    entryId: entry.id,
+                    termId,
+                  },
+                });
+              }
+            }
+          }
+          console.log(`    ✓ Progress: ${Math.min(i + chunkSize, bundle.articles.length)} / ${bundle.articles.length} articles imported...`);
+        }
+      }
+    } catch (err: any) {
+      console.warn('⚠️ Error while importing snapshot data:', err.message);
+    }
+  }
+
+  // 6. Seed Acme Portal (Secondary Demo / Test Site)
+  console.log('  -> Seeding Acme Portal test & verification site...');
+  const acmeSite = await prisma.site.upsert({
     where: { slug: 'acme-portal' },
     update: {
       name: 'Acme Digital Portal',
       domain: 'localhost:3000',
       defaultLocale: 'en-US',
-      isDefault: true,
-      branding: {
-        logoText: 'ACME CMS',
-        primaryColor: '#2563eb',
-        accentColor: '#10b981',
-      },
+      isDefault: false,
     },
     create: {
       name: 'Acme Digital Portal',
       slug: 'acme-portal',
       domain: 'localhost:3000',
       defaultLocale: 'en-US',
-      isDefault: true,
+      isDefault: false,
       branding: {
         logoText: 'ACME CMS',
         primaryColor: '#2563eb',
@@ -211,564 +573,39 @@ async function main() {
     },
   });
 
-  // Seed Locales
-  const locales = [
-    { code: 'en-US', name: 'English (US)', isDefault: true },
-    { code: 'es-ES', name: 'Español (ES)', isDefault: false },
-    { code: 'fr-FR', name: 'Français (FR)', isDefault: false },
-  ];
-  for (const loc of locales) {
-    await prisma.locale.upsert({
-      where: { siteId_code: { siteId: site.id, code: loc.code } },
-      update: { name: loc.name, isDefault: loc.isDefault },
-      create: { siteId: site.id, code: loc.code, name: loc.name, isDefault: loc.isDefault },
-    });
-  }
+  const acmeModels = await setupSiteBase(acmeSite);
 
-  // 5. Seed Content Types
-  console.log('  -> Seeding content types and dynamic field schemas...');
-  // 5A. Pages
-  const pageType = await prisma.contentType.upsert({
-    where: { siteId_slug: { siteId: site.id, slug: 'pages' } },
-    update: { name: 'Pages', description: 'Dynamic visual landing and content pages' },
-    create: {
-      siteId: site.id,
-      name: 'Pages',
-      slug: 'pages',
-      description: 'Dynamic visual landing and content pages',
-      icon: 'Layout',
-      isSingle: false,
-      isPublishable: true,
-      hasDrafts: true,
-      hasRevisions: true,
-      seoConfig: { defaultRobots: 'index, follow' },
-    },
-  });
-
-  const pageFields = [
-    { name: 'Summary Excerpt', apiId: 'excerpt', type: 'longtext', isRequired: false, order: 1 },
-    { name: 'Template Style', apiId: 'template', type: 'select', isRequired: false, order: 2, options: { options: ['default', 'landing', 'full-width', 'minimal'] } },
-    { name: 'Featured Banner Image', apiId: 'featured_image', type: 'media', isRequired: false, order: 3 },
-  ];
-
-  for (const f of pageFields) {
-    await prisma.contentField.upsert({
-      where: { contentTypeId_apiId: { contentTypeId: pageType.id, apiId: f.apiId } },
-      update: f,
-      create: { contentTypeId: pageType.id, ...f },
-    });
-  }
-
-  // 5B. Articles (Blog)
-  const articleType = await prisma.contentType.upsert({
-    where: { siteId_slug: { siteId: site.id, slug: 'articles' } },
-    update: { name: 'Articles', description: 'News, blog posts, and technical articles' },
-    create: {
-      siteId: site.id,
-      name: 'Articles',
-      slug: 'articles',
-      description: 'News, blog posts, and technical articles',
-      icon: 'BookOpen',
-      isSingle: false,
-      isPublishable: true,
-      hasDrafts: true,
-      hasRevisions: true,
-    },
-  });
-
-  const articleFields = [
-    { name: 'Summary', apiId: 'summary', type: 'longtext', isRequired: true, order: 1 },
-    { name: 'Author Byline', apiId: 'byline', type: 'text', isRequired: false, order: 2 },
-    { name: 'Read Time (Minutes)', apiId: 'read_time', type: 'number', isRequired: false, order: 3 },
-    { name: 'Is Featured Story', apiId: 'is_featured', type: 'boolean', isRequired: false, order: 4 },
-  ];
-
-  for (const f of articleFields) {
-    await prisma.contentField.upsert({
-      where: { contentTypeId_apiId: { contentTypeId: articleType.id, apiId: f.apiId } },
-      update: f,
-      create: { contentTypeId: articleType.id, ...f },
-    });
-  }
-
-  // 5C. Products
-  const productType = await prisma.contentType.upsert({
-    where: { siteId_slug: { siteId: site.id, slug: 'products' } },
-    update: { name: 'Products', description: 'E-commerce and SaaS product catalogue' },
-    create: {
-      siteId: site.id,
-      name: 'Products',
-      slug: 'products',
-      description: 'E-commerce and SaaS product catalogue',
-      icon: 'Package',
-      isSingle: false,
-      isPublishable: true,
-      hasDrafts: true,
-      hasRevisions: true,
-    },
-  });
-
-  const productFields = [
-    { name: 'Price USD', apiId: 'price', type: 'decimal', isRequired: true, order: 1 },
-    { name: 'SKU Identifier', apiId: 'sku', type: 'text', isRequired: true, order: 2 },
-    { name: 'Stock Count', apiId: 'stock', type: 'number', isRequired: false, order: 3 },
-    { name: 'Product Tier', apiId: 'tier', type: 'select', isRequired: false, order: 4, options: { options: ['starter', 'pro', 'enterprise'] } },
-  ];
-
-  for (const f of productFields) {
-    await prisma.contentField.upsert({
-      where: { contentTypeId_apiId: { contentTypeId: productType.id, apiId: f.apiId } },
-      update: f,
-      create: { contentTypeId: productType.id, ...f },
-    });
-  }
-
-  // 5D. FAQs
-  const faqType = await prisma.contentType.upsert({
-    where: { siteId_slug: { siteId: site.id, slug: 'faqs' } },
-    update: { name: 'FAQs', description: 'Frequently asked questions knowledgebase' },
-    create: {
-      siteId: site.id,
-      name: 'FAQs',
-      slug: 'faqs',
-      icon: 'HelpCircle',
-      isSingle: false,
-      isPublishable: true,
-      hasDrafts: true,
-      hasRevisions: false,
-    },
-  });
-
-  const faqFields = [
-    { name: 'Question', apiId: 'question', type: 'text', isRequired: true, order: 1 },
-    { name: 'Answer', apiId: 'answer', type: 'richtext', isRequired: true, order: 2 },
-    { name: 'Category', apiId: 'category', type: 'text', isRequired: false, order: 3 },
-    { name: 'Display Order', apiId: 'display_order', type: 'number', isRequired: false, order: 4 },
-  ];
-
-  for (const f of faqFields) {
-    await prisma.contentField.upsert({
-      where: { contentTypeId_apiId: { contentTypeId: faqType.id, apiId: f.apiId } },
-      update: f,
-      create: { contentTypeId: faqType.id, ...f },
-    });
-  }
-
-  // 6. Seed Taxonomies & Terms
-  console.log('  -> Seeding taxonomies and terms...');
-  const categoryTax = await prisma.taxonomy.upsert({
-    where: { siteId_slug: { siteId: site.id, slug: 'categories' } },
-    update: { name: 'Categories', isHierarchical: true },
-    create: {
-      siteId: site.id,
-      name: 'Categories',
-      slug: 'categories',
-      description: 'Main editorial topics and classifications',
-      isHierarchical: true,
-      appliesTo: ['articles', 'pages', 'products'],
-    },
-  });
-
-  const terms = [
+  // Acme demo articles
+  const demoTerms = [
     { name: 'Architecture', slug: 'architecture' },
     { name: 'Engineering', slug: 'engineering' },
     { name: 'Product Guides', slug: 'product-guides' },
     { name: 'Cloud & API', slug: 'cloud-api' },
   ];
 
-  const termMap = new Map<string, string>();
-  for (const t of terms) {
-    const term = await prisma.taxonomyTerm.upsert({
-      where: { taxonomyId_slug: { taxonomyId: categoryTax.id, slug: t.slug } },
+  for (const t of demoTerms) {
+    await prisma.taxonomyTerm.upsert({
+      where: { taxonomyId_slug: { taxonomyId: acmeModels.categoryTax.id, slug: t.slug } },
       update: { name: t.name },
-      create: { taxonomyId: categoryTax.id, name: t.name, slug: t.slug },
+      create: { taxonomyId: acmeModels.categoryTax.id, name: t.name, slug: t.slug },
     });
-    termMap.set(t.slug, term.id);
   }
 
-  // 7. Seed Content Entries with Visual Blocks
-  console.log('  -> Seeding content entries with rich nested block configurations...');
-  
-  // 7A. Homepage
-  const homeBlocks = [
-    {
-      id: 'blk_hero_1',
-      type: 'hero',
-      data: {
-        badge: 'Enterprise Headless Platform',
-        title: 'Universal Content Operating System',
-        subtitle: 'Powering web apps, mobile apps, digital kiosks, and commerce with unparalleled API performance and visual block editing.',
-        primaryCta: { label: 'Explore API Docs', url: '/api-docs' },
-        secondaryCta: { label: 'View Reference Demo', url: '/articles' },
-      },
-    },
-    {
-      id: 'blk_cards_1',
-      type: 'cards',
-      data: {
-        columns: 3,
-        items: [
-          {
-            title: 'API-First & Headless',
-            description: 'Ultra-fast REST & GraphQL-ready delivery with deep population controls, ETags, and edge caching.',
-            icon: 'Zap',
-          },
-          {
-            title: 'Visual Block Composer',
-            description: '25+ enterprise blocks with nested columns, accordions, heroes, cards, and custom components.',
-            icon: 'Layout',
-          },
-          {
-            title: 'Multi-Tenant & Multi-Site',
-            description: 'Manage multiple domains, locales, and digital products from a single unified control plane.',
-            icon: 'Globe',
-          },
-        ],
-      },
-    },
-    {
-      id: 'blk_quote_1',
-      type: 'quote',
-      data: {
-        quote: 'Decoupling our frontend experience gave our product team the velocity to deploy digital experiences 10x faster.',
-        author: 'Sarah Chen',
-        role: 'VP of Platform Engineering',
-      },
-    },
-    {
-      id: 'blk_accordion_1',
-      type: 'accordion',
-      data: {
-        items: [
-          {
-            title: 'Can this CMS power multiple websites simultaneously?',
-            content: 'Yes! The multi-site architecture allows managing unlimited independent domains, locales, and content models from one central installation.',
-          },
-          {
-            title: 'Is content protected by revisions and workflows?',
-            content: 'Every change is versioned with full JSON snapshotting, visual diffing, and configurable approval workflows.',
-          },
-        ],
-      },
-    },
-    {
-      id: 'blk_cta_1',
-      type: 'cta',
-      data: {
-        title: 'Ready to build your next digital platform?',
-        description: 'Connect your favorite frontend framework — Next.js, Nuxt, Remix, Astro, or Flutter.',
-        buttonText: 'Get Started with API',
-        buttonUrl: '/api/v1/content',
-      },
-    },
-  ];
-
-  await prisma.contentEntry.upsert({
-    where: {
-      siteId_contentTypeId_slug_locale: {
-        siteId: site.id,
-        contentTypeId: pageType.id,
-        slug: 'home',
-        locale: 'en-US',
-      },
-    },
-    update: {
-      title: 'Home — Acme Enterprise Platform',
-      status: EntryStatus.PUBLISHED,
-      publishedAt: new Date(),
-      blocks: homeBlocks,
-      seo: {
-        title: 'Markup Headless CMS | Acme Platform',
-        description: 'Enterprise API-first headless content management system.',
-        ogTitle: 'Acme Markup Headless CMS',
-        robots: 'index, follow',
-      },
-    },
-    create: {
-      siteId: site.id,
-      contentTypeId: pageType.id,
-      slug: 'home',
-      title: 'Home — Acme Enterprise Platform',
-      status: EntryStatus.PUBLISHED,
-      publishedAt: new Date(),
-      authorId: adminUserId,
-      locale: 'en-US',
-      data: {
-        excerpt: 'The central landing page for Acme digital experiences.',
-        template: 'landing',
-      },
-      blocks: homeBlocks,
-      seo: {
-        title: 'Markup Headless CMS | Acme Platform',
-        description: 'Enterprise API-first headless content management system.',
-        ogTitle: 'Acme Markup Headless CMS',
-        robots: 'index, follow',
-      },
-    },
-  });
-
-  // 7B. Articles
-  const articlesSeed = [
-    {
-      slug: 'getting-started-with-headless-architecture',
-      title: 'Getting Started with Modern Headless Architecture',
-      summary: 'Learn why modern engineering teams are decoupling content management from rendering layers to achieve unmatched scalability and developer velocity.',
-      termSlug: 'architecture',
-      blocks: [
-        {
-          id: 'blk_p1',
-          type: 'paragraph',
-          data: {
-            text: 'Headless CMS platforms represent a foundational shift in how digital experiences are constructed. By decoupling the presentation layer from content authoring, engineering teams gain absolute freedom to select optimal technologies.',
-          },
-        },
-        {
-          id: 'blk_heading_1',
-          type: 'heading',
-          data: { text: 'Key Architectural Benefits', level: 2 },
-        },
-        {
-          id: 'blk_list_1',
-          type: 'list',
-          data: {
-            ordered: false,
-            items: [
-              'Omnichannel content distribution across Web, iOS, Android, and PWAs',
-              'Enterprise-grade security by eliminating traditional monolithic attack vectors',
-              'Sub-millisecond content delivery via global edge CDNs and HTTP caching',
-            ],
-          },
-        },
-      ],
-    },
-    {
-      slug: 'mastering-visual-block-composition',
-      title: 'Mastering Visual Block Composition in Enterprise CMS',
-      summary: 'Explore how modular, component-driven block editors empower non-technical marketing teams while guaranteeing design system compliance.',
-      termSlug: 'engineering',
-      blocks: [
-        {
-          id: 'blk_p1',
-          type: 'paragraph',
-          data: {
-            text: 'Fixed templates restrict creativity, while open WYSIWYG editors destroy brand consistency. Visual block composition bridges the gap by offering atomic, validated components.',
-          },
-        },
-      ],
-    },
-    {
-      slug: 'multi-site-and-localization-at-scale',
-      title: 'Multi-Site and Global Localization at Enterprise Scale',
-      summary: 'Managing hundreds of digital properties across dozens of languages requires unified content models and intelligent translation fallback chains.',
-      termSlug: 'cloud-api',
-      blocks: [
-        {
-          id: 'blk_p1',
-          type: 'paragraph',
-          data: {
-            text: 'Global enterprises cannot afford fragmented CMS silos. A unified platform guarantees consistent governance, centralized media assets, and streamlined RBAC across all worldwide brands.',
-          },
-        },
-      ],
-    },
-  ];
-
-  for (const art of articlesSeed) {
-    const entry = await prisma.contentEntry.upsert({
-      where: {
-        siteId_contentTypeId_slug_locale: {
-          siteId: site.id,
-          contentTypeId: articleType.id,
-          slug: art.slug,
-          locale: 'en-US',
-        },
-      },
-      update: {
-        title: art.title,
-        status: EntryStatus.PUBLISHED,
-        publishedAt: new Date(),
-        data: {
-          summary: art.summary,
-          byline: 'Acme Editorial Team',
-          read_time: 5,
-          is_featured: true,
-        },
-        blocks: art.blocks,
-      },
-      create: {
-        siteId: site.id,
-        contentTypeId: articleType.id,
-        slug: art.slug,
-        title: art.title,
-        status: EntryStatus.PUBLISHED,
-        publishedAt: new Date(),
-        authorId: adminUserId,
-        locale: 'en-US',
-        data: {
-          summary: art.summary,
-          byline: 'Acme Editorial Team',
-          read_time: 5,
-          is_featured: true,
-        },
-        blocks: art.blocks,
-        seo: {
-          title: `${art.title} | Acme Insights`,
-          description: art.summary,
-          robots: 'index, follow',
-        },
-      },
-    });
-
-    const termId = termMap.get(art.termSlug);
-    if (termId) {
-      await prisma.entryTaxonomyTerm.upsert({
-        where: { entryId_termId: { entryId: entry.id, termId } },
-        update: {},
-        create: { entryId: entry.id, termId },
-      });
-    }
-  }
-
-  // 8. Seed Navigation Menus
-  console.log('  -> Seeding navigation menus and hierarchy...');
-  const headerMenu = await prisma.menu.upsert({
-    where: { siteId_slug: { siteId: site.id, slug: 'main-navigation' } },
-    update: { name: 'Main Navigation', location: 'header' },
-    create: {
-      siteId: site.id,
-      name: 'Main Navigation',
-      slug: 'main-navigation',
-      description: 'Primary header navigation for desktop and mobile',
-      location: 'header',
-    },
-  });
-
-  const menuItems = [
-    { title: 'Home', url: '/', order: 1 },
-    { title: 'Articles', url: '/articles', order: 2 },
-    { title: 'Products', url: '/products', order: 3 },
-    { title: 'Documentation', url: '/docs', order: 4 },
-  ];
-
-  for (const item of menuItems) {
-    const existing = await prisma.menuItem.findFirst({
-      where: { menuId: headerMenu.id, title: item.title },
-    });
-    if (!existing) {
-      await prisma.menuItem.create({
-        data: {
-          menuId: headerMenu.id,
-          title: item.title,
-          url: item.url,
-          order: item.order,
-          isActive: true,
-        },
-      });
-    }
-  }
-
-  // 9. Seed Redirects
-  console.log('  -> Seeding URL redirects...');
-  await prisma.redirect.upsert({
-    where: { siteId_sourceUrl: { siteId: site.id, sourceUrl: '/legacy-home' } },
-    update: { destinationUrl: '/', statusCode: 301 },
-    create: {
-      siteId: site.id,
-      sourceUrl: '/legacy-home',
-      destinationUrl: '/',
-      statusCode: 301,
-      notes: 'Migrated from legacy frontend',
-      createdById: adminUserId,
-    },
-  });
-
-  // 10. Seed API Keys
-  console.log('  -> Seeding live API keys...');
-  const deliveryKey = generateApiKey('PRODUCTION');
+  const demoDeliveryKey = generateApiKey('PRODUCTION');
   await prisma.apiKey.upsert({
-    where: { keyHash: deliveryKey.keyHash },
+    where: { keyHash: demoDeliveryKey.keyHash },
     update: {},
     create: {
-      siteId: site.id,
+      siteId: acmeSite.id,
       name: 'Public Content Delivery API Key',
-      keyPrefix: deliveryKey.keyPrefix,
-      keyHash: deliveryKey.keyHash,
+      keyPrefix: demoDeliveryKey.keyPrefix,
+      keyHash: demoDeliveryKey.keyHash,
       role: ApiKeyRole.READ_ONLY,
       scopes: ['content:read', 'media:read', 'navigation:read', 'taxonomies:read'],
       environment: ApiKeyEnvironment.PRODUCTION,
       createdById: adminUserId,
     },
   });
-  console.log(`  🔑 Public Content Delivery Key: ${deliveryKey.secretKey}`);
-
-  // 11. Seed Central Settings
-  console.log('  -> Seeding central site settings...');
-  const settingsData = [
-    { key: 'site_title', value: 'Acme Digital Platform', category: SettingCategory.GENERAL, isPublic: true },
-    { key: 'site_tagline', value: 'The Universal Content Platform', category: SettingCategory.GENERAL, isPublic: true },
-    { key: 'meta_description', value: 'Enterprise grade headless content management system.', category: SettingCategory.SEO, isPublic: true },
-    { key: 'analytics_id', value: 'G-ACME123456', category: SettingCategory.CODE_INJECTION, isPublic: true },
-  ];
-
-  for (const s of settingsData) {
-    await prisma.setting.upsert({
-      where: { siteId_key: { siteId: site.id, key: s.key } },
-      update: { value: s.value, category: s.category, isPublic: s.isPublic },
-      create: { siteId: site.id, key: s.key, value: s.value, category: s.category, isPublic: s.isPublic },
-    });
-  }
-
-  // 12. Seed Workflows
-  console.log('  -> Seeding editorial workflows & state machines...');
-  const defaultWorkflow = await prisma.workflow.upsert({
-    where: { siteId_slug: { siteId: site.id, slug: 'editorial-workflow' } },
-    update: { name: 'Standard Editorial Workflow' },
-    create: {
-      siteId: site.id,
-      name: 'Standard Editorial Workflow',
-      slug: 'editorial-workflow',
-      description: 'Standard 4-tier editorial workflow for high-governance publishing',
-      isDefault: true,
-      contentTypeIds: [pageType.id, articleType.id, productType.id],
-    },
-  });
-
-  const states = [
-    { name: 'Draft', slug: 'draft', color: '#64748b', isInitial: true, isPublished: false, order: 1 },
-    { name: 'In Review', slug: 'in_review', color: '#f59e0b', isInitial: false, isPublished: false, order: 2 },
-    { name: 'Approved', slug: 'approved', color: '#3b82f6', isInitial: false, isPublished: false, order: 3 },
-    { name: 'Published', slug: 'published', color: '#10b981', isInitial: false, isPublished: true, order: 4 },
-    { name: 'Archived', slug: 'archived', color: '#ef4444', isInitial: false, isArchived: true, order: 5 },
-  ];
-
-  for (const st of states) {
-    await prisma.workflowState.upsert({
-      where: { workflowId_slug: { workflowId: defaultWorkflow.id, slug: st.slug } },
-      update: st,
-      create: { workflowId: defaultWorkflow.id, ...st },
-    });
-  }
-
-  // 13. Seed Default Crop Presets
-  console.log('  -> Seeding responsive crop presets...');
-  const defaultPresets = [
-    { name: 'Thumbnail', slug: 'thumbnail', width: 300, height: 300, fit: 'cover', isDefault: true },
-    { name: 'Card', slug: 'card', width: 600, height: 400, fit: 'cover', isDefault: true },
-    { name: 'Medium', slug: 'medium', width: 1200, height: 800, fit: 'cover', isDefault: true },
-    { name: 'Hero', slug: 'hero', width: 1920, height: 1080, fit: 'cover', isDefault: true },
-    { name: 'Social', slug: 'social', width: 1200, height: 630, fit: 'cover', isDefault: false },
-    { name: 'Square', slug: 'square', width: 800, height: 800, fit: 'cover', isDefault: false },
-    { name: 'Portrait', slug: 'portrait', width: 800, height: 1200, fit: 'cover', isDefault: false },
-    { name: 'Landscape', slug: 'landscape', width: 1600, height: 900, fit: 'cover', isDefault: false },
-  ];
-
-  for (const preset of defaultPresets) {
-    await prisma.cropPreset.upsert({
-      where: { siteId_slug: { siteId: site.id, slug: preset.slug } },
-      update: preset,
-      create: { siteId: site.id, ...preset },
-    });
-  }
 
   console.log('✅ Enterprise Headless CMS database successfully seeded!');
 }
