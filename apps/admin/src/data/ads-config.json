@@ -369,9 +369,74 @@
       "targetUrl": "/subscribe",
       "customFallbackHtml": "<div class=\"p-5 border rounded-xl bg-amber-500/10 text-center space-y-2\"><h4 class=\"font-serif font-bold text-base\">MediaBird Archival Folio</h4><p class=\"text-xs text-muted-foreground\">Slipcase edition with letterpress title plates, Smyth-sewn binding, and heavy cotton rag paper.</p><a href=\"/subscribe\" class=\"inline-block px-4 py-1.5 bg-amber-600 text-white rounded text-xs font-semibold\">Reserve Volume</a></div>",
       "notes": "Limited edition archival slipcase house promotion"
+    },
+    {
+      "id": "ad_category_grid_list_break",
+      "name": "Category Grid-List Divider (970x250 / Multi-Size)",
+      "slotId": "8102934105",
+      "placement": "category_grid_list_break",
+      "format": "responsive",
+      "deviceTargeting": "all",
+      "isActive": true,
+      "priority": 10,
+      "impressions30d": 145000,
+      "clicks30d": 2450,
+      "ctr": 1.69,
+      "earnings30d": 464,
+      "cpmFloor": 3.2,
+      "notes": "Responsive multi-size divider between grid and archive list on category & archive pages"
     }
   ],
   "placements": [
+    {
+      "id": "plc_below_nav_leaderboard",
+      "name": "Below Navigation Multi-Size Leaderboard",
+      "key": "below_nav_leaderboard",
+      "description": "High-impact multi-size billboard/leaderboard unit positioned immediately below the primary header navigation across all site pages.",
+      "location": "Global Site Header (Below Navigation)",
+      "dimensions": "970x250 (Default) / 970x90 / 728x90",
+      "status": "ACTIVE",
+      "totalImpressions": 156000,
+      "fillRate": 99.2,
+      "earnings30d": 485,
+      "waterfall": [
+        {
+          "id": "tier_below_nav_adsense",
+          "name": "Google AdSense Premium Billboard (970x250)",
+          "type": "adsense",
+          "adUnitId": "ad_adsense_billboard_970",
+          "provider": "Google AdSense",
+          "slotOrCode": "9702501842",
+          "cpmFloor": 5,
+          "timeoutMs": 600,
+          "condition": "always",
+          "isActive": true
+        },
+        {
+          "id": "tier_below_nav_leaderboard_fallback",
+          "name": "Top Header Leaderboard (728x90)",
+          "type": "adsense",
+          "adUnitId": "ad_header_leaderboard",
+          "provider": "Google AdSense",
+          "slotOrCode": "1092837461",
+          "cpmFloor": 3.5,
+          "timeoutMs": 400,
+          "condition": "on_no_fill",
+          "isActive": true
+        },
+        {
+          "id": "tier_below_nav_house",
+          "name": "MediaBird Print Magazine House Ad",
+          "type": "house_ad",
+          "provider": "MediaBird In-House Publishing",
+          "slotOrCode": "Subscribe to quarterly print dispatch with archival bookplate.",
+          "targetUrl": "/subscribe",
+          "timeoutMs": 200,
+          "condition": "on_timeout",
+          "isActive": true
+        }
+      ]
+    },
     {
       "id": "plc_header_leaderboard",
       "name": "Top Header Leaderboard (Global)",
@@ -647,6 +712,56 @@
           "targetUrl": "/app",
           "timeoutMs": 200,
           "condition": "on_no_fill",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "id": "plc_category_grid_list_break",
+      "name": "Category Grid-List Divider Leaderboard",
+      "key": "category_grid_list_break",
+      "description": "Premier responsive multi-size billboard placed seamlessly between the featured grid and chronological archive list on category & archive pages.",
+      "location": "Category & Archive Pages (Between Grid and List Sections)",
+      "dimensions": "970x250 / 970x90 / 728x90 / Responsive Fluid",
+      "status": "ACTIVE",
+      "totalImpressions": 189200,
+      "fillRate": 98.9,
+      "earnings30d": 592.5,
+      "waterfall": [
+        {
+          "id": "tier_cat_break_adsense",
+          "name": "Category In-Feed Responsive Unit",
+          "type": "adsense",
+          "adUnitId": "ad_category_grid_list_break",
+          "provider": "Google AdSense",
+          "slotOrCode": "8102934105",
+          "cpmFloor": 4.2,
+          "timeoutMs": 600,
+          "condition": "always",
+          "isActive": true
+        },
+        {
+          "id": "tier_cat_break_sponsor",
+          "name": "Direct Brand Sponsor: Datadog Cloud Observability",
+          "type": "direct_sponsor",
+          "adUnitId": "ad_datadog_sponsor",
+          "provider": "Datadog Partner Network",
+          "slotOrCode": "Modern monitoring and security for cloud-scale applications.",
+          "targetUrl": "https://datadoghq.com",
+          "cpmFloor": 9.5,
+          "timeoutMs": 400,
+          "condition": "on_no_fill",
+          "isActive": true
+        },
+        {
+          "id": "tier_cat_break_house",
+          "name": "MediaBird Audio Stories Podcast Teaser",
+          "type": "house_ad",
+          "provider": "MediaBird Audio",
+          "slotOrCode": "Listen to narrated versions of our investigative deep-dives on Apple Podcasts.",
+          "targetUrl": "/podcasts",
+          "timeoutMs": 200,
+          "condition": "on_timeout",
           "isActive": true
         }
       ]
