@@ -618,8 +618,21 @@ export default function SettingsPage() {
                       </div>
 
                       {previewFallback && (
-                        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
-                          <span>ℹ️ <strong>Previewing via server storage.</strong> The logo file was uploaded and saved. To serve directly from Cloudflare CDN (<code>media.mediabirdmag.com</code>), connect <code>media.mediabirdmag.com</code> as a Custom Domain in your Cloudflare R2 bucket settings.</span>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
+                          <span>ℹ️ <strong>Previewing via server storage fallback.</strong> The logo was uploaded and is live on both server and Cloudflare R2. If your browser or ISP router is still refreshing its local DNS cache for <code>media.mediabirdmag.com</code>, this fallback ensures your site never has broken branding.</span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setPreviewFallback(false);
+                              setUploadError(null);
+                            }}
+                            className="shrink-0 text-xs h-7 px-2.5 font-medium border-amber-500/30 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                          >
+                            <RefreshCw className="h-3 w-3 mr-1" />
+                            <span>Retry CDN URL</span>
+                          </Button>
                         </div>
                       )}
 
