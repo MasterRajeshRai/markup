@@ -94,6 +94,7 @@ export default function SettingsPage() {
   const [isUploadingFavicon, setIsUploadingFavicon] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewFallback, setPreviewFallback] = useState(false);
+  const [previewTheme, setPreviewTheme] = useState<'crimson' | 'dark' | 'checker' | 'light'>('crimson');
   const logoInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
 
@@ -546,93 +547,228 @@ export default function SettingsPage() {
                     label="Frontend Site Logo"
                     hint="Upload or configure the logo image displayed on the frontend website (header & footer). The admin dashboard displays only the website name."
                   >
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center gap-4">
-                        {/* Logo Preview Container */}
-                        <div className="h-14 w-28 rounded-xl border border-dashed border-border bg-muted/40 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs relative group">
-                          {effectiveLogoPreview ? (
-                            <img
-                              src={effectiveLogoPreview}
-                              alt="Frontend Site Logo"
-                              className="h-full w-full object-contain p-1.5"
-                              onLoad={() => setUploadError(null)}
-                              onError={() => {
-                                if (!previewFallback && logoUrl.includes('media.mediabirdmag.com')) {
-                                  console.warn(`[LogoPreview] media.mediabirdmag.com not resolving, switching to local storage preview`);
-                                  setPreviewFallback(true);
-                                  setUploadError(null);
-                                } else {
-                                  console.warn(`[LogoPreview] Image failed to render from URL: ${effectiveLogoPreview}`);
-                                  setUploadError(`Failed to display logo preview from URL: ${effectiveLogoPreview}`);
-                                }
-                              }}
-                            />
-                          ) : (
-                            <div className="flex flex-col items-center justify-center text-muted-foreground/60">
-                              <ImageIcon className="h-5 w-5 mb-0.5" />
-                              <span className="text-[10px] font-bold uppercase">{siteName?.charAt(0) || 'M'}</span>
-                            </div>
-                          )}
+                    <div className="space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                        {/* Logo Preview Container with Background Switcher */}
+                        <div className="flex flex-col gap-1.5">
+                          <div
+                            className={cn(
+                              'h-16 w-64 sm:w-72 rounded-xl border border-dashed flex items-center justify-center overflow-hidden shrink-0 shadow-2xs relative transition-colors duration-200 p-2.5',
+                              previewTheme === 'crimson' && 'bg-[#931b1c] border-red-900 text-white',
+                              previewTheme === 'dark' && 'bg-[#1C1917] border-stone-800 text-white',
+                              previewTheme === 'checker' && 'bg-[radial-gradient(#475569_1px,transparent_1px)] [background-size:10px_10px] bg-slate-900 border-slate-700 text-white',
+                              previewTheme === 'light' && 'bg-slate-100 border-border text-foreground'
+                            )}
+                          >
+                            {effectiveLogoPreview ? (
+                              <img
+                                src={effectiveLogoPreview}
+                                alt="Frontend Site Logo"
+                                className="h-full w-full object-contain"
+                                onLoad={() => setUploadError(null)}
+                                onError={() => {
+                                  if (!previewFallback && logoUrl.includes('media.mediabirdmag.com')) {
+                                    console.warn(`[LogoPreview] media.mediabirdmag.com not resolving locally, switching to server storage preview`);
+                                    setPreviewFallback(true);
+                                    setUploadError(null);
+                                  } else {
+                                    console.warn(`[LogoPreview] Image failed to render from URL: ${effectiveLogoPreview}`);
+                                    setUploadError(`Failed to display logo preview from URL: ${effectiveLogoPreview}`);
+                                  }
+                                }}
+                              />
+                            ) : (
+                              <div className="flex items-center gap-2 opacity-60">
+                                <ImageIcon className="h-5 w-5" />
+                                <span className="text-xs font-semibold tracking-wide">No logo uploaded</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Preview Background Switcher Pills */}
+                          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                            <span className="text-[10px] uppercase font-semibold text-muted-foreground/70">Preview on:</span>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewTheme('crimson')}
+                              className={cn(
+                                'px-2 py-0.5 rounded text-[10px] font-medium transition-all cursor-pointer',
+                                previewTheme === 'crimson'
+                                  ? 'bg-[#931b1c] text-white shadow-2xs font-semibold ring-1 ring-[#931b1c]'
+                                  : 'bg-muted hover:bg-muted/80 text-foreground'
+                              )}
+                            >
+                              Header Red
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewTheme('dark')}
+                              className={cn(
+                                'px-2 py-0.5 rounded text-[10px] font-medium transition-all cursor-pointer',
+                                previewTheme === 'dark'
+                                  ? 'bg-[#1C1917] text-white shadow-2xs font-semibold ring-1 ring-stone-700'
+                                  : 'bg-muted hover:bg-muted/80 text-foreground'
+                              )}
+                            >
+                              Footer Dark
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewTheme('checker')}
+                              className={cn(
+                                'px-2 py-0.5 rounded text-[10px] font-medium transition-all cursor-pointer',
+                                previewTheme === 'checker'
+                                  ? 'bg-slate-800 text-white shadow-2xs font-semibold ring-1 ring-slate-600'
+                                  : 'bg-muted hover:bg-muted/80 text-foreground'
+                              )}
+                            >
+                              Checkerboard
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewTheme('light')}
+                              className={cn(
+                                'px-2 py-0.5 rounded text-[10px] font-medium transition-all cursor-pointer',
+                                previewTheme === 'light'
+                                  ? 'bg-card border border-border shadow-2xs font-semibold text-foreground ring-1 ring-primary/30'
+                                  : 'bg-muted hover:bg-muted/80 text-foreground'
+                              )}
+                            >
+                              Light
+                            </button>
+                          </div>
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isUploadingLogo}
-                            onClick={() => logoInputRef.current?.click()}
-                            className="text-xs gap-1.5 h-8 font-medium cursor-pointer"
-                          >
-                            <Upload className={cn('h-3.5 w-3.5', isUploadingLogo ? 'animate-spin' : '')} />
-                            <span>{isUploadingLogo ? 'Uploading...' : logoUrl ? 'Change Logo' : 'Upload Logo'}</span>
-                          </Button>
-
-                          {logoUrl && (
+                        <div className="flex flex-col gap-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
                             <Button
                               type="button"
-                              variant="ghost"
+                              variant="outline"
                               size="sm"
-                              onClick={async () => {
-                                try {
-                                  await fetch('/api/v1/settings/logo', { method: 'DELETE' });
-                                } catch {}
-                                setLogoUrl('');
-                                broadcastBranding(siteName, '', faviconUrl);
-                                await autoSaveBranding(siteName, '', faviconUrl);
-                                setSaved(true);
-                                setTimeout(() => setSaved(false), 3000);
-                              }}
-                              className="text-xs text-destructive hover:bg-destructive/10 gap-1.5 h-8 cursor-pointer"
+                              disabled={isUploadingLogo}
+                              onClick={() => logoInputRef.current?.click()}
+                              className="text-xs gap-1.5 h-8 font-medium cursor-pointer"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              <span>Remove</span>
+                              <Upload className={cn('h-3.5 w-3.5', isUploadingLogo ? 'animate-spin' : '')} />
+                              <span>{isUploadingLogo ? 'Uploading...' : logoUrl ? 'Change Logo' : 'Upload Logo'}</span>
                             </Button>
-                          )}
 
-                          <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">
-                            Frontend Header & Footer
-                          </Badge>
+                            {logoUrl && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={async () => {
+                                  try {
+                                    await fetch('/api/v1/settings/logo', { method: 'DELETE' });
+                                  } catch {}
+                                  setLogoUrl('');
+                                  broadcastBranding(siteName, '', faviconUrl);
+                                  await autoSaveBranding(siteName, '', faviconUrl);
+                                  setSaved(true);
+                                  setTimeout(() => setSaved(false), 3000);
+                                }}
+                                className="text-xs text-destructive hover:bg-destructive/10 gap-1.5 h-8 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span>Remove</span>
+                              </Button>
+                            )}
+
+                            <Badge variant="outline" className="text-[10px] bg-primary/5 text-primary border-primary/20">
+                              Live on Header & Footer
+                            </Badge>
+                          </div>
+
+                          <p className="text-[11px] text-muted-foreground leading-normal max-w-sm">
+                            Recommended: Transparent PNG or SVG with white or light text, 600×120px, for optimal display on the magazine&apos;s crimson masthead.
+                          </p>
                         </div>
                       </div>
 
-                      {previewFallback && (
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
-                          <span>ℹ️ <strong>Previewing via server storage fallback.</strong> The logo was uploaded and is live on both server and Cloudflare R2. If your browser or ISP router is still refreshing its local DNS cache for <code>media.mediabirdmag.com</code>, this fallback ensures your site never has broken branding.</span>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setPreviewFallback(false);
-                              setUploadError(null);
-                            }}
-                            className="shrink-0 text-xs h-7 px-2.5 font-medium border-amber-500/30 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 cursor-pointer"
-                          >
-                            <RefreshCw className="h-3 w-3 mr-1" />
-                            <span>Retry CDN URL</span>
-                          </Button>
+                      {/* Storage & CDN Deployment Status */}
+                      {logoUrl && (
+                        <div className="p-3.5 rounded-xl border bg-muted/20 space-y-2">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                              <span className="text-xs font-semibold text-foreground">
+                                Storage & CDN Deployment
+                              </span>
+                              <Badge variant="secondary" className="text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                                Cloudflare R2 Active
+                              </Badge>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              {logoUrl.includes('media.mediabirdmag.com') ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const filename = logoUrl.split('/').pop();
+                                    if (filename) {
+                                      const serverUrl = `https://api.mediabirdmag.com/uploads/branding/${filename}`;
+                                      setLogoUrl(serverUrl);
+                                      setPreviewFallback(false);
+                                      broadcastBranding(siteName, serverUrl, faviconUrl);
+                                    }
+                                  }}
+                                  className="h-6 text-[11px] px-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                                >
+                                  Use Origin Server URL
+                                </Button>
+                              ) : logoUrl.includes('/uploads/branding/') ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    const filename = logoUrl.split('/').pop();
+                                    if (filename) {
+                                      const cdnUrl = `https://media.mediabirdmag.com/branding/${filename}`;
+                                      setLogoUrl(cdnUrl);
+                                      setPreviewFallback(false);
+                                      broadcastBranding(siteName, cdnUrl, faviconUrl);
+                                    }
+                                  }}
+                                  className="h-6 text-[11px] px-2 text-primary hover:text-primary/80 cursor-pointer"
+                                >
+                                  Use Cloudflare CDN URL
+                                </Button>
+                              ) : null}
+
+                              {previewFallback && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setPreviewFallback(false);
+                                    setUploadError(null);
+                                  }}
+                                  className="h-6 text-[11px] px-2 font-medium cursor-pointer"
+                                >
+                                  <RefreshCw className="h-3 w-3 mr-1" />
+                                  Retry CDN Preview
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+
+                          <p className="text-[11px] text-muted-foreground leading-relaxed">
+                            {previewFallback ? (
+                              <span>
+                                ℹ️ <strong>Previewing via server storage fallback.</strong> Your logo is deployed to Cloudflare R2 and synced to origin storage. If your local router/ISP DNS is still refreshing its local cache for <code>media.mediabirdmag.com</code>, the origin server fallback guarantees no broken images anywhere.
+                              </span>
+                            ) : (
+                              <span>
+                                Serving directly from global Cloudflare R2 CDN (<code>media.mediabirdmag.com</code>) with automated origin server fallback for uninterrupted delivery worldwide.
+                              </span>
+                            )}
+                          </p>
                         </div>
                       )}
 

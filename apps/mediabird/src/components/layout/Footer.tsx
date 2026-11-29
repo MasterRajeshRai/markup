@@ -4,6 +4,7 @@ import { EDITORIAL_CATEGORIES } from '@/data/categories';
 import { AFFILIATE_DISCLOSURE } from '@/lib/monetization';
 import { FooterNewsletter } from './FooterNewsletter';
 import { getMockSiteState } from '@/lib/settings-store';
+import { BrandLogo } from './BrandLogo';
 
 export interface FooterProps {
   initialLogoUrl?: string;
@@ -19,14 +20,6 @@ export function Footer({ initialLogoUrl, initialAiFashionEnabled }: FooterProps 
       ? initialAiFashionEnabled
       : Boolean(siteState.settings?.ai_fashion_enabled);
 
-  // If logo points to unmapped media.mediabirdmag.com, use the live API uploads endpoint
-  if (logoUrl.includes('media.mediabirdmag.com')) {
-    const filename = logoUrl.split('/').pop();
-    if (filename) {
-      logoUrl = `https://api.mediabirdmag.com/uploads/branding/${filename}`;
-    }
-  }
-
   return (
     <footer className="bg-[#1C1917] text-stone-300 border-t border-stone-800/80" style={{ backgroundColor: '#1C1917' }}>
       {/* Upper Footer: Brand, Categories, Newsroom, Legal & Newsletter */}
@@ -35,27 +28,26 @@ export function Footer({ initialLogoUrl, initialAiFashionEnabled }: FooterProps 
           {/* Brand Column */}
           <div className="lg:col-span-3 space-y-4">
             <Link href="/" className="inline-flex items-center space-x-2.5 group" aria-label="Media Bird Magazine Homepage">
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt="Media Bird Magazine"
-                  className="h-10 sm:h-12 w-auto max-w-[220px] object-contain brightness-105"
-                />
-              ) : (
-                <>
-                  <span className="font-sans italic font-extrabold text-3xl sm:text-4xl text-white tracking-tighter leading-none select-none">
-                    MB
-                  </span>
-                  <div className="flex flex-col -space-y-0.5">
-                    <span className="font-sans font-extrabold text-xl sm:text-2xl tracking-tight text-white leading-tight">
-                      Mediabird
+              <BrandLogo
+                initialUrl={logoUrl}
+                alt="Media Bird Magazine"
+                className="h-10 sm:h-12 w-auto max-w-[220px] object-contain brightness-105"
+                fallbackText={
+                  <>
+                    <span className="font-sans italic font-extrabold text-3xl sm:text-4xl text-white tracking-tighter leading-none select-none">
+                      MB
                     </span>
-                    <span className="font-sans text-[8px] sm:text-[9px] tracking-[0.3em] uppercase font-bold text-red-400">
-                      MAGAZINE
-                    </span>
-                  </div>
-                </>
-              )}
+                    <div className="flex flex-col -space-y-0.5">
+                      <span className="font-sans font-extrabold text-xl sm:text-2xl tracking-tight text-white leading-tight">
+                        Mediabird
+                      </span>
+                      <span className="font-sans text-[8px] sm:text-[9px] tracking-[0.3em] uppercase font-bold text-red-400">
+                        MAGAZINE
+                      </span>
+                    </div>
+                  </>
+                }
+              />
             </Link>
 
             <p className="font-sans italic text-base text-stone-300 max-w-sm">

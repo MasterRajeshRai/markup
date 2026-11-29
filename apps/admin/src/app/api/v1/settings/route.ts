@@ -39,6 +39,17 @@ export async function GET(req: NextRequest) {
         formatted[s.key] = s.value;
       }
 
+      const resolvedBranding: Record<string, any> = {
+        ...mockState.branding,
+        ...(typeof site?.branding === 'object' && site?.branding ? (site.branding as any) : {}),
+      };
+      if (formatted.site_logo && !resolvedBranding.logoUrl) {
+        resolvedBranding.logoUrl = formatted.site_logo as string;
+      }
+      if (formatted.site_favicon && !resolvedBranding.faviconUrl) {
+        resolvedBranding.faviconUrl = formatted.site_favicon as string;
+      }
+
       return NextResponse.json({
         site: {
           id: site?.id || mockState.id,
@@ -46,9 +57,9 @@ export async function GET(req: NextRequest) {
           slug: site?.slug || mockState.slug,
           domain: site?.domain || mockState.domain,
           defaultLocale: site?.defaultLocale || mockState.defaultLocale,
-          branding: site?.branding || mockState.branding,
+          branding: resolvedBranding,
         },
-        branding: site?.branding || mockState.branding,
+        branding: resolvedBranding,
         settings: formatted,
       });
     } catch {
@@ -108,13 +119,23 @@ export async function PATCH(req: NextRequest) {
       const activeSiteId = site?.id || 'site_default_01';
 
       // Update site core fields in database if present
-      if (name || domain !== undefined || branding) {
+      if (name || domain !== undefined || branding || settings?.site_logo) {
+        const mergedBranding = {
+          ...(typeof site?.branding === 'object' && site?.branding ? (site.branding as any) : {}),
+          ...(branding || {}),
+        };
+        if (settings?.site_logo && !mergedBranding.logoUrl) {
+          mergedBranding.logoUrl = settings.site_logo;
+        }
+        if (branding?.logoUrl) {
+          mergedBranding.logoUrl = branding.logoUrl;
+        }
         await prisma.site.update({
           where: { id: activeSiteId },
           data: {
             name: name || site?.name || updatedMock.name,
             domain: domain !== undefined ? domain : site?.domain || updatedMock.domain,
-            branding: branding ? (branding as Prisma.InputJsonValue) : (site?.branding as any) || undefined,
+            branding: mergedBranding as Prisma.InputJsonValue,
           },
         }).catch(() => {});
       }

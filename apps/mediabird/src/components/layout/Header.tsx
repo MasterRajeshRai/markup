@@ -8,24 +8,15 @@ import { EDITORIAL_CATEGORIES } from '@/data/categories';
 import { SearchModal } from '@/components/layout/SearchModal';
 import { NewsletterModal } from '@/components/layout/NewsletterModal';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 
 export interface HeaderProps {
   initialLogoUrl?: string;
   initialAiFashionEnabled?: boolean;
 }
 
-function normalizeLogoUrl(url: string): string {
-  if (!url) return '';
-  if (url.includes('media.mediabirdmag.com')) {
-    const filename = url.split('/').pop();
-    if (filename) return `https://api.mediabirdmag.com/uploads/branding/${filename}`;
-  }
-  return url;
-}
-
 export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }: HeaderProps = {}) {
-  const [logoUrl, setLogoUrl] = useState(normalizeLogoUrl(initialLogoUrl));
-  const [imageError, setImageError] = useState(false);
+  const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
   const [aiFashionEnabled, setAiFashionEnabled] = useState(initialAiFashionEnabled);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
@@ -33,17 +24,12 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
   const pathname = usePathname();
 
   useEffect(() => {
-    setImageError(false);
-  }, [logoUrl]);
-
-  useEffect(() => {
     fetch('/api/v1/settings')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) return;
-        const foundLogo = normalizeLogoUrl(data.site?.branding?.logoUrl || data.settings?.site_logo || '');
-        setLogoUrl(foundLogo);
-        setImageError(false);
+        const foundLogo = data.site?.branding?.logoUrl || data.settings?.site_logo || '';
+        if (foundLogo) setLogoUrl(foundLogo);
         if (data.settings?.ai_fashion_enabled !== undefined) {
           setAiFashionEnabled(Boolean(data.settings.ai_fashion_enabled));
         }
@@ -51,11 +37,10 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
       .catch(() => {});
 
     const handleSettingsUpdated = (e: any) => {
-      setImageError(false);
       if (e.detail?.branding?.logoUrl !== undefined) {
-        setLogoUrl(normalizeLogoUrl(e.detail.branding.logoUrl));
+        setLogoUrl(e.detail.branding.logoUrl);
       } else if (e.detail?.logoUrl !== undefined) {
-        setLogoUrl(normalizeLogoUrl(e.detail.logoUrl));
+        setLogoUrl(e.detail.logoUrl);
       }
       if (e.detail?.settings?.ai_fashion_enabled !== undefined) {
         setAiFashionEnabled(Boolean(e.detail.settings.ai_fashion_enabled));
@@ -75,28 +60,26 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
             {/* Logo & Identity matching reference */}
             <div className="flex items-center space-x-3">
               <Link href="/" className="flex items-center space-x-2.5 group" aria-label="Media Bird Magazine Homepage">
-                {logoUrl && !imageError ? (
-                  <img
-                    src={logoUrl}
-                    alt="Media Bird Magazine"
-                    onError={() => setImageError(true)}
-                    className="h-9 sm:h-[42px] w-auto max-w-[220px] object-contain transition-transform group-hover:scale-[1.02]"
-                  />
-                ) : (
-                  <>
-                    <span className="font-sans italic font-extrabold text-2xl sm:text-3xl text-white tracking-tighter leading-none select-none">
-                      MB
-                    </span>
-                    <div className="flex flex-col -space-y-0.5">
-                      <span className="font-sans font-extrabold text-lg sm:text-xl tracking-tight text-white leading-tight">
-                        Mediabird
+                <BrandLogo
+                  initialUrl={logoUrl}
+                  alt="Media Bird Magazine"
+                  className="h-9 sm:h-[42px] w-auto max-w-[220px] object-contain transition-transform group-hover:scale-[1.02]"
+                  fallbackText={
+                    <>
+                      <span className="font-sans italic font-extrabold text-2xl sm:text-3xl text-white tracking-tighter leading-none select-none">
+                        MB
                       </span>
-                      <span className="font-sans text-[7.5px] sm:text-[8px] tracking-[0.3em] uppercase font-bold text-white/90">
-                        MAGAZINE
-                      </span>
-                    </div>
-                  </>
-                )}
+                      <div className="flex flex-col -space-y-0.5">
+                        <span className="font-sans font-extrabold text-lg sm:text-xl tracking-tight text-white leading-tight">
+                          Mediabird
+                        </span>
+                        <span className="font-sans text-[7.5px] sm:text-[8px] tracking-[0.3em] uppercase font-bold text-white/90">
+                          MAGAZINE
+                        </span>
+                      </div>
+                    </>
+                  }
+                />
               </Link>
             </div>
 
