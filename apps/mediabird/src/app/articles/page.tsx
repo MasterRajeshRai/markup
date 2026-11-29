@@ -14,6 +14,7 @@ import {
 import { getArticles, getCategories } from '@/lib/cms';
 import { ArticleCard } from '@/components/article/ArticleCard';
 import { ArticleArchiveRow } from '@/components/article/ArticleArchiveRow';
+import { SinglePostSidebar } from '@/components/article/SinglePostSidebar';
 import { EDITORIAL_CATEGORIES } from '@/data/categories';
 import { AdUnit } from '@/components/monetization/AdUnit';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
@@ -78,6 +79,14 @@ export default async function ArticlesArchivePage({
 
   const categories = await getCategories();
 
+  // Fetch popular/trending articles for the single-post sidebar
+  const { data: popularArticles } = await getArticles({
+    category: activeCategory || undefined,
+    limit: 6,
+    sortBy: 'publishedAt',
+    sortOrder: 'desc',
+  });
+
   const isFiltered = Boolean(activeCategory || searchQuery);
   // On page 1 (unfiltered): 1 lead + 3 grid cards = 4 grid stories, remaining = list stories
   // When filtered or on page 2+: first 3 = grid stories, remaining = list stories
@@ -85,6 +94,11 @@ export default async function ArticlesArchivePage({
   const leadStory = currentPage === 1 && !isFiltered && articles.length > 0 ? articles[0] : null;
   const secondaryGridStories = leadStory ? articles.slice(1, gridCount) : articles.slice(0, gridCount);
   const listStories = articles.slice(gridCount);
+
+  // Filter out the primary lead story from sidebar recommendations to prevent duplicates
+  const sidebarArticles = (popularArticles || [])
+    .filter((a) => a.id !== leadStory?.id)
+    .slice(0, 5);
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
@@ -243,30 +257,43 @@ export default async function ArticlesArchivePage({
             </div>
           </section>
 
-          {/* 6. SECTION 3: CHRONOLOGICAL ARCHIVE (LIST VIEW) */}
-          {listStories.length > 0 && (
-            <section className="mb-12">
-              <div className="flex items-center justify-between mb-5 sm:mb-6 pb-2.5 border-b border-stone-200/70 dark:border-slate-800/80">
-                <div className="flex items-center space-x-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-stone-700 dark:bg-slate-400" />
-                  <h2 className="font-sans text-xs sm:text-sm font-extrabold uppercase tracking-[0.18em] text-stone-900 dark:text-white flex items-center space-x-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-stone-500 dark:text-slate-400 inline mr-1" />
-                    <span>Chronological Archive &amp; Deep Reads</span>
-                  </h2>
-                </div>
-                <span className="text-[11px] font-sans font-medium text-stone-400 dark:text-slate-500">
-                  List View ({listStories.length} Stories)
-                </span>
+          {/* 6. SECTION 3: CHRONOLOGICAL ARCHIVE (LIST VIEW + SAME SINGLE-POST SIDEBAR) */}
+          <section className="mb-12">
+            <div className="flex items-center justify-between mb-5 sm:mb-6 pb-2.5 border-b border-stone-200/70 dark:border-slate-800/80">
+              <div className="flex items-center space-x-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-stone-700 dark:bg-slate-400" />
+                <h2 className="font-sans text-xs sm:text-sm font-extrabold uppercase tracking-[0.18em] text-stone-900 dark:text-white flex items-center space-x-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-stone-500 dark:text-slate-400 inline mr-1" />
+                  <span>Chronological Archive &amp; Deep Reads</span>
+                </h2>
+              </div>
+              <span className="text-[11px] font-sans font-medium text-stone-400 dark:text-slate-500">
+                List View ({listStories.length} Stories)
+              </span>
+            </div>
+
+            {/* 2-Column Grid: Main List Stream + 320px Single Post Sidebar */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 items-start">
+              {/* Left Column: Rich List Rows */}
+              <div className="min-w-0 space-y-4 sm:space-y-5">
+                {listStories.length > 0 ? (
+                  listStories.map((story) => (
+                    <ArticleArchiveRow key={story.id} article={story} />
+                  ))
+                ) : (
+                  <p className="text-sm font-sans text-stone-500 dark:text-slate-400 py-6">
+                    Showing all featured stories in the showcase above.
+                  </p>
+                )}
               </div>
 
-              {/* Rich Editorial List Rows */}
-              <div className="space-y-4 sm:space-y-5">
-                {listStories.map((story) => (
-                  <ArticleArchiveRow key={story.id} article={story} />
-                ))}
-              </div>
-            </section>
-          )}
+              {/* Right Column: Same Sidebar as Single Post (Trending + Sticky 300x600 Ad) */}
+              <SinglePostSidebar
+                title={activeCategory ? `More in ${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}` : 'Editor’s Recommendations'}
+                articles={sidebarArticles}
+              />
+            </div>
+          </section>
         </>
       ) : (
         <div className="text-center py-20 px-4 rounded-3xl border border-dashed border-stone-300 dark:border-slate-800 bg-stone-50/50 dark:bg-slate-900/30">
