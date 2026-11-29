@@ -1,13 +1,11 @@
 services:
   # -------------------------------------------------------------
-  # 0. PostgreSQL Database Service (Port 5432)
+  # 0. PostgreSQL Database Service (Internal Docker Network)
   # -------------------------------------------------------------
   db:
     image: postgres:16-alpine
     container_name: mediabird-db
     restart: unless-stopped
-    ports:
-      - "${DB_PORT:-5433}:5432"
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
