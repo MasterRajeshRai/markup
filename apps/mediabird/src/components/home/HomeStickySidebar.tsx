@@ -70,6 +70,7 @@ export function HomeStickySidebar({ trendingArticles = [] }: HomeStickySidebarPr
       <div className="sticky top-24 z-20 space-y-6">
         <div className="bg-white dark:bg-[#0e1626] border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-2.5 sm:p-3 shadow-xs dark:shadow-none transition-colors flex flex-col items-center justify-center">
           <AdUnit
+            placementKey="home_sidebar_sticky"
             slotId={ADSENSE_CONFIG.slots.footerAbove}
             width={300}
             height={600}

@@ -87,6 +87,7 @@ export default async function HomePage() {
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center">
           <AdUnit
+            placementKey="home_lead_after"
             slotId={ADSENSE_CONFIG.slots.homeLeadAfter}
             width={970}
             height={250}

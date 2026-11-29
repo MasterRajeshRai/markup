@@ -12,13 +12,15 @@ import {
   Hash,
   Loader2,
   ArrowDown,
+  MessageSquare,
 } from 'lucide-react';
 import { CmsArticle } from '@/types';
-import { formatDate, calculateReadingTime } from '@/lib/utils';
+import { formatDate, calculateReadingTime, cleanExcerpt } from '@/lib/utils';
 import { BlockRenderer } from './BlockRenderer';
 import { ArticleOutline } from './ArticleOutline';
 import { ExecutiveSummary } from './ExecutiveSummary';
 import { ArticleDiscussionSection } from './ArticleDiscussionSection';
+import { SinglePostSidebar } from './SinglePostSidebar';
 import { AdUnit } from '@/components/monetization/AdUnit';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 
@@ -157,15 +159,17 @@ export function AutoLoadNextArticle({
             .join('')
             .toUpperCase() || 'MB';
 
+        const cleanSummary = cleanExcerpt(art.data?.summary || art.seo?.description);
+
         return (
           <article
             key={art.id || art.slug}
             data-stream-slug={art.slug}
             data-stream-title={art.title}
-            className="w-full max-w-[1440px] mx-auto pt-12 sm:pt-16 border-t-4 border-editorial-crimson/30 dark:border-editorial-crimson/40"
+            className="w-full max-w-[1440px] mx-auto pt-10 sm:pt-14 border-t-4 border-editorial-crimson/30 dark:border-editorial-crimson/40"
           >
             {/* Stream Eyebrow Indicator */}
-            <div className="flex items-center justify-between pb-6 mb-6 border-b border-stone-200/80 dark:border-slate-800/80">
+            <div className="flex items-center justify-between pb-4 mb-4 sm:mb-5 border-b border-stone-200/80 dark:border-slate-800/80">
               <div className="flex items-center space-x-2 text-xs font-sans font-extrabold uppercase tracking-widest text-editorial-crimson dark:text-red-400">
                 <Sparkles className="w-4 h-4" />
                 <span>Next Story</span>
@@ -180,94 +184,121 @@ export function AutoLoadNextArticle({
               </Link>
             </div>
 
-            {/* 1. TOP HEADER HERO CARD (MATCHING DEFAULT POST) */}
-            <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 lg:p-10 mb-8 sm:mb-10 shadow-sm dark:shadow-xl relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
-              {/* Atmospheric ambient glow */}
-              <div className="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 bg-editorial-crimson/5 dark:bg-editorial-crimson/10 rounded-full blur-3xl pointer-events-none" />
+            {/* 1. TOP HEADER HERO CARD (MINIMAL, COMPACT EDITORIAL MASTHEAD) */}
+            <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/80 dark:border-slate-800/80 rounded-xl sm:rounded-2xl p-3.5 sm:p-4.5 lg:p-5 mb-5 sm:mb-6 shadow-xs relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
+              {/* Subtle atmospheric ambient glow */}
+              <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-editorial-crimson/5 dark:bg-editorial-crimson/10 rounded-full blur-3xl pointer-events-none" />
 
-              {/* Breadcrumb Navigation */}
-              <nav
-                className="flex items-center space-x-2 text-xs font-sans text-stone-500 dark:text-slate-400 mb-6 flex-wrap gap-y-1 relative z-10"
-                aria-label="Breadcrumb"
-              >
-                <Link
-                  href="/"
-                  className="flex items-center space-x-1.5 text-stone-500 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+              {/* 1.1 Top Row: Breadcrumbs & Badges in Single Unified Compact Line */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 mb-2 sm:mb-2.5 pb-2 border-b border-stone-100 dark:border-slate-800/60 relative z-10">
+                {/* Breadcrumb Navigation */}
+                <nav
+                  className="flex items-center space-x-1 sm:space-x-1.5 text-[11px] sm:text-xs font-sans text-stone-500 dark:text-slate-400 min-w-0"
+                  aria-label="Breadcrumb"
                 >
-                  <HomeIcon className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
-                  <span>Home</span>
-                </Link>
-                <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0" />
-                <Link
-                  href={`/category/${artCatSlug}`}
-                  className="text-stone-500 hover:text-editorial-crimson dark:text-slate-400 dark:hover:text-red-400 transition-colors uppercase font-semibold tracking-wider text-[11px]"
-                >
-                  {artCatName}
-                </Link>
-                <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0" />
-                <span className="text-stone-700 dark:text-slate-300 font-medium line-clamp-1 max-w-xs sm:max-w-md lg:max-w-xl">
-                  {art.title}
-                </span>
-              </nav>
+                  <Link
+                    href="/"
+                    className="flex items-center space-x-1 text-stone-500 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white transition-colors shrink-0"
+                  >
+                    <HomeIcon className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
+                    <span>Home</span>
+                  </Link>
+                  <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0" />
+                  <Link
+                    href={`/category/${artCatSlug}`}
+                    className="text-editorial-crimson dark:text-red-400 hover:underline uppercase font-bold tracking-wider text-[10.5px] sm:text-[11px] shrink-0"
+                  >
+                    {artCatName}
+                  </Link>
+                  <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0 hidden md:inline" />
+                  <span className="text-stone-600 dark:text-slate-300 font-medium truncate max-w-[200px] lg:max-w-md hidden md:inline">
+                    {art.title}
+                  </span>
+                </nav>
 
-              {/* Topic & Format Badges */}
-              <div className="flex flex-wrap items-center gap-2.5 mb-5 relative z-10">
-                <Link
-                  href={`/category/${artCatSlug}`}
-                  className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-stone-100 dark:bg-slate-800/90 border border-stone-200 dark:border-slate-700/80 text-xs font-sans font-bold text-stone-700 dark:text-slate-200 hover:border-editorial-crimson hover:text-editorial-crimson dark:hover:text-red-400 transition-colors shadow-xs"
-                >
-                  <Hash className="w-3 h-3 text-editorial-crimson" />
-                  <span>{artCatName}</span>
-                </Link>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-stone-100/70 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-700/50 text-xs font-sans font-semibold text-stone-600 dark:text-slate-300 shadow-xs">
-                  {readTime > 6 ? 'Deep Dive Analysis' : 'Step-by-Step Guide'}
-                </span>
+                {/* Topic & Format Badges */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Link
+                    href={`/category/${artCatSlug}`}
+                    className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700/80 text-[10px] font-sans font-bold text-stone-700 dark:text-slate-200 hover:border-editorial-crimson hover:text-editorial-crimson transition-colors"
+                  >
+                    <Hash className="w-2.5 h-2.5 text-editorial-crimson" />
+                    <span>{artCatName}</span>
+                  </Link>
+
+                  <span className="inline-flex items-center px-2 py-0.5 rounded bg-stone-50 dark:bg-slate-800/60 border border-stone-200/60 dark:border-slate-700/60 text-[10px] font-sans font-medium text-stone-600 dark:text-slate-300">
+                    {readTime > 6 ? 'Deep Dive Analysis' : 'Step-by-Step Guide'}
+                  </span>
+                </div>
               </div>
 
-              {/* Headline */}
-              <h1 className="font-sans text-2xl sm:text-3xl lg:text-4xl xl:text-[40px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.22] mb-4 relative z-10">
-                {art.title}
-              </h1>
+              {/* 1.2 Headline (H1) & Lead Excerpt (Aligned in unified width and vertical rhythm) */}
+              <div className="w-full relative z-10 space-y-2 mb-3 sm:mb-3.5">
+                <h1 className="font-sans text-xl sm:text-2xl lg:text-[26px] xl:text-[28px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.24] m-0">
+                  {art.title}
+                </h1>
 
-              {/* Subtitle / Lead Excerpt */}
-              {art.data?.summary && (
-                <p className="font-sans text-base sm:text-lg text-stone-600 dark:text-slate-300 leading-relaxed max-w-4xl mb-7 relative z-10">
-                  {art.data.summary}
-                </p>
-              )}
+                {cleanSummary && (
+                  <p className="font-sans text-[13.5px] sm:text-[14.5px] text-stone-600 dark:text-slate-300 leading-relaxed m-0 w-full font-normal text-pretty">
+                    {cleanSummary}
+                  </p>
+                )}
+              </div>
 
-              {/* Author Meta Box */}
-              <div className="bg-stone-50/90 dark:bg-[#131c30]/90 border border-stone-200/80 dark:border-slate-700/60 rounded-2xl p-4 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-4 relative z-10 shadow-xs dark:shadow-inner transition-colors">
-                <div className="flex items-center space-x-3.5">
-                  <div className="w-11 h-11 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-sm shadow-xs shrink-0 select-none">
-                    {authorInitials}
-                  </div>
-                  <div>
-                    <h4 className="font-sans font-bold text-stone-900 dark:text-white text-sm sm:text-base leading-tight">
+              {/* 1.3 Horizontal Author Meta Box (Minimal, Sleek Rounded Container Matching Screenshot) */}
+              <div className="bg-stone-50/80 dark:bg-slate-800/40 border border-stone-200/60 dark:border-slate-800/70 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2.5 relative z-10 transition-colors">
+                {/* Left: Author Profile */}
+                <div className="flex items-center space-x-2.5">
+                  {art.author?.avatarUrl ? (
+                    <div className="relative w-8 h-8 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shrink-0">
+                      <Image
+                        src={art.author.avatarUrl}
+                        alt={authorName}
+                        fill
+                        sizes="32px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-stone-900 dark:bg-stone-950 text-editorial-crimson dark:text-red-400 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-xs shrink-0 select-none shadow-xs">
+                      {authorInitials}
+                    </div>
+                  )}
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:space-x-2">
+                    <h4 className="font-sans font-bold text-stone-900 dark:text-white text-xs leading-tight">
                       {authorName}
                     </h4>
-                    <p className="font-sans text-xs text-stone-500 dark:text-slate-400 leading-tight mt-0.5">
+                    <p className="font-sans text-[11px] text-stone-500 dark:text-slate-400 leading-tight">
                       {authorRole}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-sans text-stone-500 dark:text-slate-400">
-                  <div className="flex items-center space-x-1.5">
-                    <Calendar className="w-4 h-4 text-stone-400 dark:text-slate-400" />
+                {/* Right: Meta Indicators */}
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-[11px] font-sans text-stone-500 dark:text-slate-400">
+                  <div className="flex items-center space-x-1">
+                    <Calendar className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                     <time dateTime={art.publishedAt}>Published: {publishedDate}</time>
                   </div>
-                  <span>•</span>
-                  <div className="flex items-center space-x-1.5">
-                    <Clock className="w-4 h-4 text-stone-400 dark:text-slate-400" />
+                  <span className="text-stone-300 dark:text-slate-700 hidden sm:inline">•</span>
+                  <div className="flex items-center space-x-1">
+                    <Clock className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                     <span>{readTime} min read</span>
                   </div>
+                  <span className="text-stone-300 dark:text-slate-700 hidden sm:inline">•</span>
+                  <a
+                    href="#discussion"
+                    className="flex items-center space-x-1 hover:text-editorial-crimson dark:hover:text-red-400 transition-colors"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
+                    <span>0 Comments</span>
+                  </a>
                 </div>
               </div>
             </header>
 
-            {/* 2. EXACT 3-COLUMN MAIN CONTENT GRID */}
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[250px_minmax(0,1fr)_340px] gap-8 xl:gap-9 w-full">
+            {/* 2. EXACT 3-COLUMN MAIN CONTENT GRID (270px Left Sidebar, 320px Right Sidebar) */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[270px_minmax(0,1fr)_320px] gap-7 xl:gap-8 w-full">
               {/* 2.1 LEFT COLUMN: STICKY OUTLINE & SOCIAL SHARE */}
               <aside className="hidden xl:block xl:order-1 w-full">
                 <div className="sticky top-24 z-20">
@@ -321,6 +352,7 @@ export function AutoLoadNextArticle({
                     <AdUnit
                       key={`ad-stream-incontent-${art.slug}`}
                       slotId={ADSENSE_CONFIG.slots.articleInContent1}
+                      placementKey="article_in_content_1"
                       minHeight="280px"
                       label={`Advertisement • Story #${artIdx + 2}`}
                     />
@@ -331,6 +363,7 @@ export function AutoLoadNextArticle({
                     <AdUnit
                       key={`ad-stream-bottom-${art.slug}`}
                       slotId={ADSENSE_CONFIG.slots.articleInContent2}
+                      placementKey="article_in_content_2"
                       minHeight="280px"
                       label="Sponsored Content"
                     />
@@ -360,50 +393,11 @@ export function AutoLoadNextArticle({
               </div>
 
               {/* 2.3 RIGHT COLUMN: "MORE LIKE THIS" & STICKY 300x600 AD */}
-              <aside className="order-2 xl:order-3 w-full space-y-6">
-                {/* Card: MORE LIKE THIS */}
-                {relatedArticles && relatedArticles.length > 0 && (
-                  <div className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm dark:shadow-lg space-y-4 transition-colors">
-                    <div className="flex items-center space-x-2.5 pb-3 border-b border-stone-200/80 dark:border-slate-800/80">
-                      <span className="w-1.5 h-4 bg-editorial-crimson rounded-full shrink-0" />
-                      <h3 className="font-sans text-xs uppercase tracking-wider font-extrabold text-stone-800 dark:text-slate-300">
-                        More Like This
-                      </h3>
-                    </div>
-
-                    <div className="divide-y divide-stone-200/80 dark:divide-slate-800/80">
-                      {relatedArticles.map((rel: any) => (
-                        <article key={rel.id || rel.slug} className="py-3 first:pt-1 last:pb-1 group">
-                          <div className="flex items-center space-x-2 text-[10px] font-sans text-stone-400 dark:text-slate-500 mb-1">
-                            <span className="text-editorial-crimson dark:text-red-400 uppercase font-bold tracking-wider">
-                              {rel.data?.category || artCatName}
-                            </span>
-                            <span>•</span>
-                            <span>{rel.data?.read_time || 4} min read</span>
-                          </div>
-                          <h4 className="font-sans text-sm font-bold text-stone-800 dark:text-slate-200 group-hover:text-editorial-crimson dark:group-hover:text-red-400 transition-colors line-clamp-2 leading-snug">
-                            <Link href={`/${rel.slug}`}>{rel.title}</Link>
-                          </h4>
-                        </article>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Sticky 300 × 600 px Half-Page AdSense Billboard for this post */}
-                <div className="sticky top-24 z-20 space-y-4">
-                  <div className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-4 shadow-sm dark:shadow-lg text-center transition-colors">
-                    <AdUnit
-                      key={`ad-stream-sidebar-${art.slug}`}
-                      slotId={ADSENSE_CONFIG.slots.articleSidebar}
-                      width={300}
-                      height={600}
-                      className="my-0 w-full"
-                      label={`Advertisement • Story #${artIdx + 2} (300 × 600)`}
-                    />
-                  </div>
-                </div>
-              </aside>
+              <SinglePostSidebar
+                title="More Like This"
+                articles={relatedArticles}
+                className="order-2 xl:order-3"
+              />
             </div>
           </article>
         );

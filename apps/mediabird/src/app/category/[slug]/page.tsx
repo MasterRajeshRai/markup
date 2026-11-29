@@ -212,6 +212,7 @@ export default async function CategoryArchivePage({
           >
             <div className="max-w-[1440px] mx-auto px-2 sm:px-4 flex flex-col items-center justify-center">
               <AdUnit
+                placementKey="category_grid_list_break"
                 slotId={ADSENSE_CONFIG.slots.categoryGridListBreak}
                 width={970}
                 height={250}

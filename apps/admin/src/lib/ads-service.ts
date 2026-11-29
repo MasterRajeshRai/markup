@@ -133,11 +133,7 @@ function getAdsConfigFilePath(): string {
   return candidates[0];
 }
 
-let hasLoadedAdsFromDisk = false;
-
 function loadAdsFromDisk(): void {
-  if (hasLoadedAdsFromDisk) return;
-  hasLoadedAdsFromDisk = true;
   try {
     const filePath = getAdsConfigFilePath();
     if (fs.existsSync(filePath)) {

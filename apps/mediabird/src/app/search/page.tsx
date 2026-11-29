@@ -118,6 +118,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       {/* In-Feed Advertisement */}
       <AdUnit
         slotId={ADSENSE_CONFIG.slots.categoryInFeed}
+        placementKey="category_in_feed"
         minHeight="140px"
         className="my-10"
         label="Editorial Advertisement"

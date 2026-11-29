@@ -56,6 +56,7 @@ export function SinglePostSidebar({
         <div className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-2.5 sm:p-3 shadow-sm dark:shadow-lg text-center transition-colors flex flex-col items-center justify-center">
           <AdUnit
             slotId={ADSENSE_CONFIG.slots.articleSidebar}
+            placementKey="article_sidebar"
             width={300}
             height={600}
             className="my-0 w-full"

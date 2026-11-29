@@ -316,6 +316,7 @@ export function CategorySection({
         <div className="pt-6">
           <div className="bg-stone-50/70 dark:bg-[#0e1626]/80 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-4 shadow-2xs dark:shadow-none transition-colors">
             <AdUnit
+              placementKey="home_section_break"
               slotId={adSlotId || ADSENSE_CONFIG.slots.categoryInFeed}
               className="my-0 w-full"
               label={`Editorial In-Feed Advertisement • ${category.name}`}

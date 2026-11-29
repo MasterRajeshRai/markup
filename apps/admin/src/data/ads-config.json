@@ -399,6 +399,18 @@
       "totalImpressions": 156000,
       "fillRate": 99.2,
       "earnings30d": 485,
+      "targetPages": {
+        "home": false,
+        "article": true,
+        "category": true,
+        "archive": true,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      },
       "waterfall": [
         {
           "id": "tier_below_nav_adsense",
@@ -413,7 +425,7 @@
           "isActive": true
         },
         {
-          "id": "tier_below_nav_leaderboard_fallback",
+          "id": "tier_below_nav_fallback",
           "name": "Top Header Leaderboard (728x90)",
           "type": "adsense",
           "adUnitId": "ad_header_leaderboard",
@@ -423,31 +435,8 @@
           "timeoutMs": 400,
           "condition": "on_no_fill",
           "isActive": true
-        },
-        {
-          "id": "tier_below_nav_house",
-          "name": "MediaBird Print Magazine House Ad",
-          "type": "house_ad",
-          "provider": "MediaBird In-House Publishing",
-          "slotOrCode": "Subscribe to quarterly print dispatch with archival bookplate.",
-          "targetUrl": "/subscribe",
-          "timeoutMs": 200,
-          "condition": "on_timeout",
-          "isActive": true
         }
-      ],
-      "targetPages": {
-        "home": false,
-        "article": true,
-        "category": true,
-        "archive": true,
-        "other": false
-      },
-      "devices": {
-        "desktop": true,
-        "tablet": true,
-        "mobile": true
-      }
+      ]
     },
     {
       "id": "plc_header_leaderboard",
@@ -460,67 +449,6 @@
       "totalImpressions": 142800,
       "fillRate": 99.4,
       "earnings30d": 428.5,
-      "waterfall": [
-        {
-          "id": "tier_main_ad_in_article_p5_1793131782744",
-          "name": "In-Article Mid-Content Unit (Post Paragraph 5)",
-          "type": "adsense",
-          "adUnitId": "ad_in_article_p5",
-          "provider": "Google AdSense",
-          "slotOrCode": "8392019481",
-          "cpmFloor": 4,
-          "timeoutMs": 650,
-          "condition": "always",
-          "isActive": true
-        },
-        {
-          "id": "tier_h2",
-          "name": "Direct Brand Sponsor: CloudScale",
-          "type": "direct_sponsor",
-          "provider": "CloudScale Infrastructure Direct",
-          "slotOrCode": "<a href=\"https://cloudscale.net\"><img src=\"/ads/cloudscale-728.png\" alt=\"CloudScale\" /></a>",
-          "targetUrl": "https://cloudscale.net",
-          "cpmFloor": 8,
-          "timeoutMs": 400,
-          "condition": "on_no_fill",
-          "isActive": true
-        },
-        {
-          "id": "tier_h3",
-          "name": "MediaBird Print Magazine House Ad",
-          "type": "house_ad",
-          "provider": "MediaBird In-House Publishing",
-          "slotOrCode": "Subscribe to quarterly print dispatch with archival bookplate.",
-          "targetUrl": "/subscribe",
-          "timeoutMs": 200,
-          "condition": "on_timeout",
-          "isActive": true
-        },
-        {
-          "id": "tier_fb_ad_in_article_p2_1793131790340_3",
-          "name": "In-Article Native Unit (Post Paragraph 2)",
-          "type": "adsense",
-          "adUnitId": "ad_in_article_p2",
-          "provider": "Google AdSense",
-          "slotOrCode": "4920194820",
-          "cpmFloor": 2.5,
-          "timeoutMs": 800,
-          "condition": "on_no_fill",
-          "isActive": true
-        },
-        {
-          "id": "tier_1793132157479",
-          "name": "In-Article Native Unit (Post Paragraph 2) (Fallback)",
-          "type": "adsense",
-          "adUnitId": "ad_in_article_p2",
-          "provider": "Google AdSense",
-          "slotOrCode": "4920194820",
-          "cpmFloor": 2.5,
-          "timeoutMs": 650,
-          "condition": "on_no_fill",
-          "isActive": true
-        }
-      ],
       "targetPages": {
         "home": true,
         "article": true,
@@ -532,54 +460,46 @@
         "desktop": true,
         "tablet": true,
         "mobile": false
-      }
-    },
-    {
-      "id": "plc_home_section_breaks",
-      "name": "Homepage Section Breaks (Culture, Newscast, Rendezvous)",
-      "key": "home_section_break",
-      "description": "Native horizontal divider ad units inserted between homepage editorial verticals.",
-      "location": "Homepage Feed (Inter-Section Dividers)",
-      "dimensions": "Responsive In-Feed Fluid",
-      "status": "ACTIVE",
-      "totalImpressions": 215300,
-      "fillRate": 98.7,
-      "earnings30d": 684.2,
+      },
       "waterfall": [
         {
-          "id": "tier_hb1",
-          "name": "Primary In-Feed Native Unit",
+          "id": "tier_h1",
+          "name": "Google AdSense Leaderboard (728x90)",
           "type": "adsense",
-          "provider": "Google AdSense Native",
-          "slotOrCode": "3940192841",
-          "cpmFloor": 3.8,
-          "timeoutMs": 600,
+          "adUnitId": "ad_header_leaderboard",
+          "provider": "Google AdSense",
+          "slotOrCode": "1092837461",
+          "cpmFloor": 4.5,
+          "timeoutMs": 650,
           "condition": "always",
           "isActive": true
         },
         {
-          "id": "tier_hb2",
-          "name": "Heritage Archive Trust Sponsor Unit",
+          "id": "tier_h2",
+          "name": "Direct Brand Sponsor: CloudScale",
           "type": "direct_sponsor",
-          "provider": "Heritage Archive Trust",
-          "slotOrCode": "Preserving 100 years of literary marginalia and slow reportage.",
-          "targetUrl": "https://heritagearchive.uk",
+          "adUnitId": "ad_cloudscale_sponsor",
+          "provider": "CloudScale Infrastructure Direct",
+          "slotOrCode": "<a href=\"https://cloudscale.net\"><img src=\"/ads/cloudscale-728.png\" alt=\"CloudScale\" /></a>",
+          "targetUrl": "https://cloudscale.net",
+          "cpmFloor": 8,
           "timeoutMs": 400,
           "condition": "on_no_fill",
           "isActive": true
-        },
-        {
-          "id": "tier_hb3",
-          "name": "MediaBird Newsletter Dispatch Club",
-          "type": "house_ad",
-          "provider": "MediaBird Editorial",
-          "slotOrCode": "Join 45,000 thoughtful readers receiving our Saturday morning essay dispatch.",
-          "targetUrl": "/contact",
-          "timeoutMs": 200,
-          "condition": "on_timeout",
-          "isActive": true
         }
-      ],
+      ]
+    },
+    {
+      "id": "plc_home_lead_after",
+      "name": "Homepage Lead Grid Bottom Leaderboard",
+      "key": "home_lead_after",
+      "description": "High-visibility transition leaderboard placed immediately below the 5-story editorial lead grid on the homepage.",
+      "location": "Homepage Masthead (After Hero Grid Section)",
+      "dimensions": "728x90 / 970x90 / Fluid",
+      "status": "ACTIVE",
+      "totalImpressions": 98400,
+      "fillRate": 99.1,
+      "earnings30d": 312,
       "targetPages": {
         "home": true,
         "article": false,
@@ -591,107 +511,36 @@
         "desktop": true,
         "tablet": true,
         "mobile": true
-      }
-    },
-    {
-      "id": "plc_article_mid1",
-      "name": "In-Article Primary Break (Post Paragraph 2)",
-      "key": "article_in_content_1",
-      "description": "High-visibility native unit placed right after paragraph 2 of long-form articles.",
-      "location": "Article Body (Post P2)",
-      "dimensions": "Responsive Fluid Native",
-      "status": "ACTIVE",
-      "totalImpressions": 285400,
-      "fillRate": 99.1,
-      "earnings30d": 894.2,
-      "waterfall": [
-        {
-          "id": "tier_a1",
-          "name": "AdSense In-Article Slot",
-          "type": "adsense",
-          "adUnitId": "ad_in_article_p2",
-          "provider": "Google AdSense",
-          "slotOrCode": "4920194820",
-          "cpmFloor": 5.2,
-          "timeoutMs": 600,
-          "condition": "always",
-          "isActive": true
-        },
-        {
-          "id": "tier_a2",
-          "name": "Curated Affiliate Bookshelf (Bookshop.org)",
-          "type": "affiliate",
-          "provider": "Bookshop.org Partner Program",
-          "slotOrCode": "Support independent bookstores with curated slow reading recommendations.",
-          "targetUrl": "https://bookshop.org",
-          "timeoutMs": 350,
-          "condition": "on_no_fill",
-          "isActive": true
-        },
-        {
-          "id": "tier_a3",
-          "name": "MediaBird Audio Stories Podcast Teaser",
-          "type": "house_ad",
-          "provider": "MediaBird Audio",
-          "slotOrCode": "Listen to narrated versions of our investigative deep-dives on Apple Podcasts.",
-          "targetUrl": "/podcasts",
-          "timeoutMs": 200,
-          "condition": "on_adblock",
-          "isActive": true
-        }
-      ],
-      "targetPages": {
-        "home": false,
-        "article": true,
-        "category": false,
-        "archive": false,
-        "other": false
       },
-      "devices": {
-        "desktop": true,
-        "tablet": true,
-        "mobile": true
-      }
-    },
-    {
-      "id": "plc_article_mid2",
-      "name": "In-Article Mid-Content #2 (Post Paragraph 5)",
-      "key": "article_in_content_2",
-      "description": "Secondary engagement slot placed midway through long-read articles (1,200+ words).",
-      "location": "Article Body (Post P5)",
-      "dimensions": "Responsive Fluid Native",
-      "status": "ACTIVE",
-      "totalImpressions": 198200,
-      "fillRate": 97.9,
-      "earnings30d": 594.6,
       "waterfall": [
         {
-          "id": "tier_a2_1",
-          "name": "AdSense Secondary Native Slot",
+          "id": "tier_hla_1",
+          "name": "Homepage Lead AdSense Leaderboard",
           "type": "adsense",
-          "adUnitId": "ad_in_article_p5",
+          "adUnitId": "ad_header_leaderboard",
           "provider": "Google AdSense",
-          "slotOrCode": "8392019481",
+          "slotOrCode": "8102934101",
           "cpmFloor": 4,
           "timeoutMs": 600,
           "condition": "always",
           "isActive": true
-        },
-        {
-          "id": "tier_a2_2",
-          "name": "Oxford Fellowship for Literary Nonfiction",
-          "type": "direct_sponsor",
-          "provider": "Oxford Writing Institute",
-          "slotOrCode": "Applications open for 2027 residential fellowship in narrative reporting.",
-          "targetUrl": "https://oxfordlit.org/fellowship",
-          "timeoutMs": 300,
-          "condition": "on_no_fill",
-          "isActive": true
         }
-      ],
+      ]
+    },
+    {
+      "id": "plc_home_section_breaks",
+      "name": "Homepage Category Section Breaks",
+      "key": "home_section_break",
+      "description": "Native responsive units seamlessly separating major editorial verticals (Culture, Newscast, Rendezvous, Leisure) on the homepage.",
+      "location": "Homepage Inter-Category Stream",
+      "dimensions": "Responsive Fluid Native",
+      "status": "ACTIVE",
+      "totalImpressions": 215400,
+      "fillRate": 98.7,
+      "earnings30d": 614.2,
       "targetPages": {
-        "home": false,
-        "article": true,
+        "home": true,
+        "article": false,
         "category": false,
         "archive": false,
         "other": false
@@ -700,44 +549,121 @@
         "desktop": true,
         "tablet": true,
         "mobile": true
-      }
-    },
-    {
-      "id": "plc_sidebar_sticky",
-      "name": "Sidebar Sticky Half-Page (300x600)",
-      "key": "sidebar_sticky",
-      "description": "High-impact sticky rail unit that accompanies readers as they scroll through long stories.",
-      "location": "Desktop Article Sidebar (Sticky)",
-      "dimensions": "300x600 Half-Page",
-      "status": "ACTIVE",
-      "totalImpressions": 94100,
-      "fillRate": 98.2,
-      "earnings30d": 312.8,
+      },
       "waterfall": [
         {
-          "id": "tier_s1",
-          "name": "Google AdSense 300x600 Half-Page",
+          "id": "tier_sb1",
+          "name": "Google AdSense In-Feed Native Stream Card",
           "type": "adsense",
-          "adUnitId": "ad_sidebar_sticky",
+          "adUnitId": "ad_adsense_native_feed",
           "provider": "Google AdSense",
-          "slotOrCode": "6192840192",
-          "cpmFloor": 6.5,
-          "timeoutMs": 750,
+          "slotOrCode": "4820193857",
+          "cpmFloor": 3.2,
+          "timeoutMs": 600,
           "condition": "always",
           "isActive": true
         },
         {
-          "id": "tier_s2",
-          "name": "Quarterly Print Anthology House Banner",
+          "id": "tier_sb2",
+          "name": "MediaBird Newsletter Dispatch Club House Ad",
           "type": "house_ad",
-          "provider": "MediaBird Publishing",
-          "slotOrCode": "<img src=\"/ads/anthology-300x600.png\" alt=\"MediaBird Anthology\" />",
-          "targetUrl": "/shop",
+          "adUnitId": "ad_newsletter_house",
+          "provider": "MediaBird In-House Publishing",
+          "slotOrCode": "Join 10,000+ readers receiving weekly long-form dispatches.",
+          "targetUrl": "/newsletter",
           "timeoutMs": 250,
-          "condition": "on_no_fill",
+          "condition": "on_timeout",
           "isActive": true
         }
-      ],
+      ]
+    },
+    {
+      "id": "plc_home_sidebar_sticky",
+      "name": "Homepage Sticky Sidebar Ad Unit",
+      "key": "home_sidebar_sticky",
+      "description": "Right-rail sidebar advertising unit positioned alongside trending stories on the homepage.",
+      "location": "Homepage Right Rail (Sticky Widget)",
+      "dimensions": "300x250 / 300x600",
+      "status": "ACTIVE",
+      "totalImpressions": 89000,
+      "fillRate": 99.3,
+      "earnings30d": 284,
+      "targetPages": {
+        "home": true,
+        "article": false,
+        "category": false,
+        "archive": false,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": false,
+        "mobile": false
+      },
+      "waterfall": [
+        {
+          "id": "tier_hss_1",
+          "name": "Google AdSense Medium Rectangle (300x250)",
+          "type": "adsense",
+          "adUnitId": "ad_adsense_rectangle_300",
+          "provider": "Google AdSense",
+          "slotOrCode": "3002509182",
+          "cpmFloor": 3.8,
+          "timeoutMs": 500,
+          "condition": "always",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "id": "plc_category_grid_list_break",
+      "name": "Category & Archive Grid-List Divider",
+      "key": "category_grid_list_break",
+      "description": "Prominent full-width divider leaderboard positioned between the top featured editorial grid and the chronological archive list on category pages.",
+      "location": "Category & Archive Index (Between Grid & List)",
+      "dimensions": "728x90 / 970x90 / 970x250",
+      "status": "ACTIVE",
+      "totalImpressions": 112000,
+      "fillRate": 99,
+      "earnings30d": 368,
+      "targetPages": {
+        "home": false,
+        "article": false,
+        "category": true,
+        "archive": true,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      },
+      "waterfall": [
+        {
+          "id": "tier_cglb_1",
+          "name": "Category Grid-List Divider (970x250 / Multi-Size)",
+          "type": "adsense",
+          "adUnitId": "ad_category_grid_list_break",
+          "provider": "Google AdSense",
+          "slotOrCode": "8102934105",
+          "cpmFloor": 4.2,
+          "timeoutMs": 600,
+          "condition": "always",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "id": "plc_sidebar_sticky",
+      "name": "Single Story & Category Sticky Half-Page",
+      "key": "article_sidebar",
+      "description": "Sticky 300x600 Half-Page high-CTR display unit anchored in the right sidebar across single story and category archive reading views.",
+      "location": "Article & Category/Archive Sticky 300x600 Sidebar",
+      "dimensions": "300x600 Half-Page / 300x250",
+      "status": "ACTIVE",
+      "totalImpressions": 94100,
+      "fillRate": 98.9,
+      "earnings30d": 312.8,
       "targetPages": {
         "home": false,
         "article": true,
@@ -749,44 +675,197 @@
         "desktop": true,
         "tablet": false,
         "mobile": false
-      }
-    },
-    {
-      "id": "plc_mobile_footer",
-      "name": "Mobile Sticky Footer Anchor (320x50)",
-      "key": "mobile_sticky_footer",
-      "description": "Fixed bottom anchor banner visible on smartphone screens.",
-      "location": "Mobile Viewport Bottom (Sticky Fixed)",
-      "dimensions": "320x50 Anchor",
-      "status": "ACTIVE",
-      "totalImpressions": 310500,
-      "fillRate": 99.6,
-      "earnings30d": 1042.4,
+      },
       "waterfall": [
         {
-          "id": "tier_m1",
-          "name": "AdSense Mobile Sticky Anchor",
+          "id": "tier_s1",
+          "name": "Sidebar Sticky Half-Page (300x600)",
           "type": "adsense",
-          "adUnitId": "ad_mobile_anchor",
+          "adUnitId": "ad_sidebar_sticky",
           "provider": "Google AdSense",
-          "slotOrCode": "3829104928",
-          "cpmFloor": 3.5,
+          "slotOrCode": "6192840192",
+          "cpmFloor": 4.8,
           "timeoutMs": 500,
           "condition": "always",
           "isActive": true
         },
         {
-          "id": "tier_m2",
-          "name": "MediaBird Mobile App Prompt",
+          "id": "tier_s2",
+          "name": "MediaBird Archival Linen-Bound Folio Slipcase",
           "type": "house_ad",
-          "provider": "MediaBird Digital",
-          "slotOrCode": "Install MediaBird Web App for distraction-free offline reading.",
-          "targetUrl": "/app",
-          "timeoutMs": 200,
-          "condition": "on_no_fill",
+          "adUnitId": "ad_archival_house",
+          "provider": "MediaBird In-House Publishing",
+          "slotOrCode": "Preserve print issues in custom buckram slipcases.",
+          "targetUrl": "/subscribe/folio",
+          "timeoutMs": 250,
+          "condition": "on_timeout",
           "isActive": true
         }
-      ],
+      ]
+    },
+    {
+      "id": "plc_article_mid1",
+      "name": "In-Article Flow Primary (Paragraph 2)",
+      "key": "article_in_content_1",
+      "description": "Native responsive unit injected after Paragraph 2 of the article content for maximum initial reading engagement.",
+      "location": "In-Article Reading Stream (Post Paragraph 2)",
+      "dimensions": "Responsive Fluid Native / 336x280",
+      "status": "ACTIVE",
+      "totalImpressions": 285400,
+      "fillRate": 99.5,
+      "earnings30d": 894.2,
+      "targetPages": {
+        "home": false,
+        "article": true,
+        "category": false,
+        "archive": false,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      },
+      "waterfall": [
+        {
+          "id": "tier_a1",
+          "name": "In-Article Native Unit (Post Paragraph 2)",
+          "type": "adsense",
+          "adUnitId": "ad_in_article_p2",
+          "provider": "Google AdSense",
+          "slotOrCode": "4920194820",
+          "cpmFloor": 5.2,
+          "timeoutMs": 650,
+          "condition": "always",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "id": "plc_article_mid2",
+      "name": "In-Article Mid-Content Secondary (Paragraph 5)",
+      "key": "article_in_content_2",
+      "description": "Native unit placed mid-essay around Paragraph 5, capturing deep engaged reading time.",
+      "location": "In-Article Reading Stream (Post Paragraph 5)",
+      "dimensions": "Responsive Fluid Native / 336x280",
+      "status": "ACTIVE",
+      "totalImpressions": 198200,
+      "fillRate": 99.1,
+      "earnings30d": 594.6,
+      "targetPages": {
+        "home": false,
+        "article": true,
+        "category": false,
+        "archive": false,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      },
+      "waterfall": [
+        {
+          "id": "tier_a2",
+          "name": "In-Article Mid-Content Unit (Post Paragraph 5)",
+          "type": "adsense",
+          "adUnitId": "ad_in_article_p5",
+          "provider": "Google AdSense",
+          "slotOrCode": "8392019481",
+          "cpmFloor": 4.6,
+          "timeoutMs": 650,
+          "condition": "always",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "id": "plc_category_in_feed",
+      "name": "Search & Archive Feed Stream Native",
+      "key": "category_in_feed",
+      "description": "In-feed native ad inserted into continuous article list results and search query discovery pages.",
+      "location": "Search Results & Tag Archives Feed",
+      "dimensions": "Responsive Fluid Native",
+      "status": "ACTIVE",
+      "totalImpressions": 74200,
+      "fillRate": 98.8,
+      "earnings30d": 226,
+      "targetPages": {
+        "home": false,
+        "article": false,
+        "category": true,
+        "archive": true,
+        "other": true
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      },
+      "waterfall": [
+        {
+          "id": "tier_cif_1",
+          "name": "In-Feed Native Stream Card",
+          "type": "adsense",
+          "adUnitId": "ad_adsense_native_feed",
+          "provider": "Google AdSense",
+          "slotOrCode": "8102934105",
+          "cpmFloor": 3.5,
+          "timeoutMs": 600,
+          "condition": "always",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "id": "plc_footer_above",
+      "name": "Pre-Footer Global Banner",
+      "key": "footer_above",
+      "description": "Full-width monetization banner placed above the global footer across all pages.",
+      "location": "Global Pre-Footer Section",
+      "dimensions": "728x90 / 970x250 / Fluid",
+      "status": "ACTIVE",
+      "totalImpressions": 165000,
+      "fillRate": 99.3,
+      "earnings30d": 495,
+      "targetPages": {
+        "home": true,
+        "article": true,
+        "category": true,
+        "archive": true,
+        "other": true
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      },
+      "waterfall": [
+        {
+          "id": "tier_fa_1",
+          "name": "Pre-Footer Global Leaderboard",
+          "type": "adsense",
+          "adUnitId": "ad_header_leaderboard",
+          "provider": "Google AdSense",
+          "slotOrCode": "8102934106",
+          "cpmFloor": 3.8,
+          "timeoutMs": 500,
+          "condition": "always",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "id": "plc_mobile_footer",
+      "name": "Mobile Sticky Bottom Anchor",
+      "key": "mobile_sticky_footer",
+      "description": "Persistent fixed 320x50 anchor bar pinned to the bottom of mobile screen viewports.",
+      "location": "Mobile Viewport Bottom (Sticky 320x50 Anchor Bar)",
+      "dimensions": "320x50 Mobile Leaderboard / 320x100",
+      "status": "ACTIVE",
+      "totalImpressions": 310500,
+      "fillRate": 99.8,
+      "earnings30d": 1042.4,
       "targetPages": {
         "home": true,
         "article": true,
@@ -798,69 +877,21 @@
         "desktop": false,
         "tablet": false,
         "mobile": true
-      }
-    },
-    {
-      "id": "plc_category_grid_list_break",
-      "name": "Category Grid-List Divider Leaderboard",
-      "key": "category_grid_list_break",
-      "description": "Premier responsive multi-size billboard placed seamlessly between the featured grid and chronological archive list on category & archive pages.",
-      "location": "Category & Archive Pages (Between Grid and List Sections)",
-      "dimensions": "970x250 / 970x90 / 728x90 / Responsive Fluid",
-      "status": "ACTIVE",
-      "totalImpressions": 189200,
-      "fillRate": 98.9,
-      "earnings30d": 592.5,
+      },
       "waterfall": [
         {
-          "id": "tier_cat_break_adsense",
-          "name": "Category In-Feed Responsive Unit",
+          "id": "tier_m1",
+          "name": "Mobile Sticky Bottom Anchor (320x50)",
           "type": "adsense",
-          "adUnitId": "ad_category_grid_list_break",
+          "adUnitId": "ad_mobile_anchor",
           "provider": "Google AdSense",
-          "slotOrCode": "8102934105",
-          "cpmFloor": 4.2,
-          "timeoutMs": 600,
+          "slotOrCode": "3829104928",
+          "cpmFloor": 3.8,
+          "timeoutMs": 500,
           "condition": "always",
           "isActive": true
-        },
-        {
-          "id": "tier_cat_break_sponsor",
-          "name": "Direct Brand Sponsor: Datadog Cloud Observability",
-          "type": "direct_sponsor",
-          "adUnitId": "ad_datadog_sponsor",
-          "provider": "Datadog Partner Network",
-          "slotOrCode": "Modern monitoring and security for cloud-scale applications.",
-          "targetUrl": "https://datadoghq.com",
-          "cpmFloor": 9.5,
-          "timeoutMs": 400,
-          "condition": "on_no_fill",
-          "isActive": true
-        },
-        {
-          "id": "tier_cat_break_house",
-          "name": "MediaBird Audio Stories Podcast Teaser",
-          "type": "house_ad",
-          "provider": "MediaBird Audio",
-          "slotOrCode": "Listen to narrated versions of our investigative deep-dives on Apple Podcasts.",
-          "targetUrl": "/podcasts",
-          "timeoutMs": 200,
-          "condition": "on_timeout",
-          "isActive": true
         }
-      ],
-      "targetPages": {
-        "home": false,
-        "article": false,
-        "category": true,
-        "archive": true,
-        "other": false
-      },
-      "devices": {
-        "desktop": true,
-        "tablet": true,
-        "mobile": true
-      }
+      ]
     }
   ],
   "adsTxt": "google.com, pub-7489201948271049, DIRECT, f08c47fec0942fa0\n# Authorized Resellers & Header Bidding Partners\nrubiconproject.com, 10293, RESELLER, 0bfd66d529a55803\nappnexus.com, 4920, RESELLER, f5ab79cb980f86d1\nopenx.com, 539201, RESELLER, 6a698e2ec38604c6\n"

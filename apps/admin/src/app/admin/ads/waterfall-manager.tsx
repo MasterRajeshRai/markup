@@ -1079,27 +1079,41 @@ export function AdPlacementsWaterfallView({
                       </td>
 
                       {/* Main Ad Unit */}
-                      <td className="py-3.5 px-4 min-w-[190px]">
-                        {plc.waterfall.length > 0 ? (
-                          <div>
-                            <div className="font-semibold text-foreground text-xs truncate max-w-[180px]">
-                              {plc.waterfall[0].name}
-                            </div>
-                            <div className="flex items-center gap-1.5 mt-0.5">
+                      <td className="py-3.5 px-4 min-w-[210px]">
+                        <div className="space-y-1">
+                          <select
+                            value={plc.waterfall[0]?.adUnitId || ''}
+                            onChange={(e) => {
+                              if (e.target.value) {
+                                handleSetMainAdUnit(plc.id, e.target.value);
+                              }
+                            }}
+                            className="w-full text-xs font-semibold h-7 rounded border border-border bg-background px-2 py-0.5 text-foreground hover:border-amber-500/60 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer max-w-[210px] truncate"
+                          >
+                            <option value="">-- Assign Ad Unit --</option>
+                            {adUnits.map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.name} ({u.format || u.placement})
+                              </option>
+                            ))}
+                          </select>
+
+                          {plc.waterfall.length > 0 ? (
+                            <div className="flex items-center gap-1.5 text-[10px]">
                               <Badge
                                 variant="outline"
-                                className="text-[9px] uppercase px-1.5 py-0 h-4 border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-500/10 font-bold"
+                                className="text-[9px] uppercase px-1 py-0 h-3.5 border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-500/10 font-bold"
                               >
                                 {plc.waterfall[0].type}
                               </Badge>
-                              <span className="text-[10px] font-mono text-muted-foreground">
-                                ${plc.waterfall[0].cpmFloor || 0} CPM
+                              <span className="font-mono text-muted-foreground truncate max-w-[130px]">
+                                Slot: {plc.waterfall[0].slotOrCode}
                               </span>
                             </div>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-amber-600 font-medium">No unit assigned</span>
-                        )}
+                          ) : (
+                            <span className="text-[10px] text-amber-600 font-medium">⚠️ No unit assigned</span>
+                          )}
+                        </div>
                       </td>
 
                       {/* Waterfall Chain Sequence */}

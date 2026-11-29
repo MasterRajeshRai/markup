@@ -116,3 +116,17 @@ export function sanitizeEditorialHtml(rawHtml: string): string {
 
   return clean;
 }
+
+/**
+ * Cleans editorial excerpts/summaries: removes truncation artifacts like '[...]',
+ * dangling trailing stop-words, and ensures proper terminal punctuation.
+ */
+export function cleanExcerpt(text?: string | null): string {
+  if (!text) return '';
+  let cleaned = text.replace(/\s*(\[\.\.\.\]|\.\.\.)\s*$/, '').trim();
+  cleaned = cleaned.replace(/\s+(The|and|or|with|a|an|in|on|at|to|for|of|by)\s*$/i, '').trim();
+  if (cleaned && !/[.!?]$/.test(cleaned)) {
+    cleaned += '.';
+  }
+  return cleaned;
+}

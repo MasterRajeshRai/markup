@@ -19,7 +19,7 @@ import {
   getPageBySlug,
   getRelatedArticles,
 } from '@/lib/cms';
-import { formatShortDate, formatDate, calculateReadingTime } from '@/lib/utils';
+import { formatShortDate, formatDate, calculateReadingTime, cleanExcerpt } from '@/lib/utils';
 import { BlockRenderer } from '@/components/article/BlockRenderer';
 import { InstitutionalPageView } from '@/components/institutional/InstitutionalPageView';
 import { ArticleOutline } from '@/components/article/ArticleOutline';
@@ -146,6 +146,7 @@ export default async function DynamicSlugPage({
   const relatedArticles = await getRelatedArticles(article, 5);
   const carouselArticles = await getRelatedArticles(article, 8);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mediabirdmag.com';
+  const cleanSummary = cleanExcerpt(article.data?.summary || article.seo?.description);
 
   // Relevant affiliate product based on category
   const affiliateProducts = CURATED_AFFILIATE_PRODUCTS[categorySlug.toLowerCase()] || [];
@@ -188,7 +189,7 @@ export default async function DynamicSlugPage({
         />
 
         {/* 1. TOP HEADER HERO CARD (MINIMAL, COMPACT EDITORIAL MASTHEAD) */}
-        <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/80 dark:border-slate-800/80 rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:px-6 lg:py-4.5 mb-5 sm:mb-6 shadow-xs relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
+        <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/80 dark:border-slate-800/80 rounded-xl sm:rounded-2xl p-3.5 sm:p-4.5 lg:p-5 mb-5 sm:mb-6 shadow-xs relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
           {/* Subtle atmospheric ambient glow */}
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-editorial-crimson/5 dark:bg-editorial-crimson/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -236,24 +237,24 @@ export default async function DynamicSlugPage({
           </div>
 
           {/* 1.2 Headline (H1) & Lead Excerpt (Aligned in unified width and vertical rhythm) */}
-          <div className="w-full relative z-10 space-y-2 mb-3.5 sm:mb-4">
-            <h1 className="font-sans text-xl sm:text-2xl lg:text-[28px] xl:text-[30px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.22] m-0">
+          <div className="w-full relative z-10 space-y-2 mb-3 sm:mb-3.5">
+            <h1 className="font-sans text-xl sm:text-2xl lg:text-[26px] xl:text-[28px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.24] m-0">
               {article.title}
             </h1>
 
-            {article.data?.summary && (
-              <p className="font-sans text-[14px] sm:text-[15px] text-stone-600 dark:text-slate-300 leading-relaxed m-0 max-w-4xl font-normal text-pretty">
-                {article.data.summary.replace(/\s*\[\.\.\.\]\s*$/, '').trim()}
+            {cleanSummary && (
+              <p className="font-sans text-[13.5px] sm:text-[14.5px] text-stone-600 dark:text-slate-300 leading-relaxed m-0 w-full font-normal text-pretty">
+                {cleanSummary}
               </p>
             )}
           </div>
 
-          {/* 1.3 Horizontal Meta Box (Author Avatar, Name, Role, Date, Read Time, Comments) */}
-          <div className="pt-2.5 sm:pt-3 border-t border-stone-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5 relative z-10 transition-colors">
+          {/* 1.3 Horizontal Author Meta Box (Minimal, Sleek Rounded Container Matching Screenshot) */}
+          <div className="bg-stone-50/80 dark:bg-slate-800/40 border border-stone-200/60 dark:border-slate-800/70 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2.5 relative z-10 transition-colors">
             {/* Left: Author Profile */}
             <div className="flex items-center space-x-2.5">
               {article.author?.avatarUrl ? (
-                <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shrink-0">
+                <div className="relative w-8 h-8 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shrink-0">
                   <Image
                     src={article.author.avatarUrl}
                     alt={authorName}
@@ -263,7 +264,7 @@ export default async function DynamicSlugPage({
                   />
                 </div>
               ) : (
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                <div className="w-8 h-8 rounded-full bg-stone-900 dark:bg-stone-950 text-editorial-crimson dark:text-red-400 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-xs shrink-0 select-none shadow-xs">
                   {authorInitials}
                 </div>
               )}
@@ -278,7 +279,7 @@ export default async function DynamicSlugPage({
             </div>
 
             {/* Right: Meta Indicators */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-sans text-stone-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-[11px] font-sans text-stone-500 dark:text-slate-400">
               <div className="flex items-center space-x-1">
                 <Calendar className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                 <time dateTime={article.publishedAt}>Published: {publishedDate}</time>
@@ -291,7 +292,7 @@ export default async function DynamicSlugPage({
               <span className="text-stone-300 dark:text-slate-700 hidden sm:inline">•</span>
               <a
                 href="#discussion"
-                className="flex items-center space-x-1 hover:text-stone-900 dark:hover:text-white transition-colors"
+                className="flex items-center space-x-1 hover:text-editorial-crimson dark:hover:text-red-400 transition-colors"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                 <span>0 Comments</span>
@@ -365,6 +366,7 @@ export default async function DynamicSlugPage({
               <div className="my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
                 <AdUnit
                   slotId={ADSENSE_CONFIG.slots.articleInContent2}
+                  placementKey="article_in_content_2"
                   minHeight="280px"
                   label="Advertisement"
                 />
