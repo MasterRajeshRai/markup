@@ -15,6 +15,20 @@ export interface WaterfallTier {
   isActive: boolean;
 }
 
+export interface PlacementTargetPages {
+  home: boolean;
+  article: boolean;
+  category: boolean;
+  archive: boolean;
+  other: boolean;
+}
+
+export interface PlacementTargetDevices {
+  desktop: boolean;
+  tablet: boolean;
+  mobile: boolean;
+}
+
 export interface AdPlacementItem {
   id: string;
   name: string;
@@ -23,6 +37,8 @@ export interface AdPlacementItem {
   location: string;
   dimensions: string;
   status: 'ACTIVE' | 'PAUSED';
+  targetPages?: PlacementTargetPages;
+  devices?: PlacementTargetDevices;
   waterfall: WaterfallTier[];
   totalImpressions: number;
   fillRate: number;
@@ -995,5 +1011,11 @@ export function addAdPlacement(placement: AdPlacementItem): AdPlacementItem {
 export function deleteAdPlacement(id: string): boolean {
   const initial = MOCK_AD_PLACEMENTS.length;
   MOCK_AD_PLACEMENTS = MOCK_AD_PLACEMENTS.filter((p) => p.id !== id);
+  persistAdsToDisk();
   return MOCK_AD_PLACEMENTS.length < initial;
+}
+
+export function getPlacementByKey(key: string): AdPlacementItem | undefined {
+  loadAdsFromDisk();
+  return MOCK_AD_PLACEMENTS.find((p) => p.key === key);
 }

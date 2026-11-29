@@ -742,6 +742,46 @@ export function AdPlacementsWaterfallView({
     onUpdatePlacements(updated);
   };
 
+  // ── Toggle Placement Target Page ──────────────────────────────────────────
+  const handleTogglePlacementPage = (
+    id: string,
+    page: 'home' | 'article' | 'category' | 'archive' | 'other'
+  ) => {
+    const updated = placements.map((p) => {
+      if (p.id !== id) return p;
+      const targetPages = {
+        home: p.key === 'below_nav_leaderboard' ? false : true,
+        article: true,
+        category: true,
+        archive: true,
+        other: false,
+        ...(p.targetPages || {}),
+      };
+      targetPages[page] = !targetPages[page];
+      return { ...p, targetPages };
+    });
+    onUpdatePlacements(updated);
+  };
+
+  // ── Toggle Placement Device Visibility ────────────────────────────────────
+  const handleTogglePlacementDevice = (
+    id: string,
+    device: 'desktop' | 'tablet' | 'mobile'
+  ) => {
+    const updated = placements.map((p) => {
+      if (p.id !== id) return p;
+      const devices = {
+        desktop: true,
+        tablet: true,
+        mobile: true,
+        ...(p.devices || {}),
+      };
+      devices[device] = !devices[device];
+      return { ...p, devices };
+    });
+    onUpdatePlacements(updated);
+  };
+
   // ── Delete Placement ──────────────────────────────────────────────────────
   const handleExecuteDeletePlacement = () => {
     if (!deletePlacementConfirm.placementId) return;
@@ -976,6 +1016,8 @@ export function AdPlacementsWaterfallView({
                   <th className="py-3 px-4">Location &amp; Dimensions</th>
                   <th className="py-3 px-4">Main Ad Unit (Tier 1)</th>
                   <th className="py-3 px-4">Waterfall Chain</th>
+                  <th className="py-3 px-4">Target Pages</th>
+                  <th className="py-3 px-4">Devices</th>
                   <th className="py-3 px-4 text-right">30d Performance</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
@@ -983,7 +1025,7 @@ export function AdPlacementsWaterfallView({
               <tbody className="divide-y divide-border/60">
                 {filteredPlacements.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-muted-foreground">
+                    <td colSpan={9} className="py-12 text-center text-muted-foreground">
                       No ad placements match your search filter.
                     </td>
                   </tr>
@@ -1077,6 +1119,114 @@ export function AdPlacementsWaterfallView({
                           {plc.waterfall.length > 3 && (
                             <span className="text-[10px] font-semibold text-blue-600">+{plc.waterfall.length - 3}</span>
                           )}
+                        </div>
+                      </td>
+
+                      {/* Target Pages */}
+                      <td className="py-3.5 px-4 min-w-[170px]">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlacementPage(plc.id, 'home')}
+                            title={`Home: ${plc.targetPages?.home !== false ? 'Enabled (Click to Disable)' : 'Disabled (Click to Enable)'}`}
+                            className={cn(
+                              'px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer',
+                              plc.targetPages?.home !== false
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
+                                : 'bg-muted text-muted-foreground/60 border border-border/50 line-through hover:bg-muted/80'
+                            )}
+                          >
+                            Home
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlacementPage(plc.id, 'article')}
+                            title={`Article: ${plc.targetPages?.article !== false ? 'Enabled (Click to Disable)' : 'Disabled (Click to Enable)'}`}
+                            className={cn(
+                              'px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer',
+                              plc.targetPages?.article !== false
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
+                                : 'bg-muted text-muted-foreground/60 border border-border/50 line-through hover:bg-muted/80'
+                            )}
+                          >
+                            Article
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlacementPage(plc.id, 'category')}
+                            title={`Category: ${plc.targetPages?.category !== false ? 'Enabled (Click to Disable)' : 'Disabled (Click to Enable)'}`}
+                            className={cn(
+                              'px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer',
+                              plc.targetPages?.category !== false
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
+                                : 'bg-muted text-muted-foreground/60 border border-border/50 line-through hover:bg-muted/80'
+                            )}
+                          >
+                            Cat
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlacementPage(plc.id, 'archive')}
+                            title={`Archive: ${plc.targetPages?.archive !== false ? 'Enabled (Click to Disable)' : 'Disabled (Click to Enable)'}`}
+                            className={cn(
+                              'px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer',
+                              plc.targetPages?.archive !== false
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25'
+                                : 'bg-muted text-muted-foreground/60 border border-border/50 line-through hover:bg-muted/80'
+                            )}
+                          >
+                            Archive
+                          </button>
+                        </div>
+                      </td>
+
+                      {/* Device Visibility */}
+                      <td className="py-3.5 px-4 min-w-[150px]">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlacementDevice(plc.id, 'desktop')}
+                            title={`Desktop (≥1024px): ${plc.devices?.desktop !== false ? 'Enabled' : 'Disabled'}`}
+                            className={cn(
+                              'px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer',
+                              plc.devices?.desktop !== false
+                                ? 'bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30 hover:bg-blue-500/25'
+                                : 'bg-muted text-muted-foreground/50 border border-border/50 line-through hover:bg-muted/80'
+                            )}
+                          >
+                            Desktop
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlacementDevice(plc.id, 'tablet')}
+                            title={`Tablet (768-1023px): ${plc.devices?.tablet !== false ? 'Enabled' : 'Disabled'}`}
+                            className={cn(
+                              'px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer',
+                              plc.devices?.tablet !== false
+                                ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/25'
+                                : 'bg-muted text-muted-foreground/50 border border-border/50 line-through hover:bg-muted/80'
+                            )}
+                          >
+                            Tablet
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePlacementDevice(plc.id, 'mobile')}
+                            title={`Mobile (<768px): ${plc.devices?.mobile !== false ? 'Enabled' : 'Disabled'}`}
+                            className={cn(
+                              'px-1.5 py-0.5 rounded text-[10px] font-semibold transition-colors cursor-pointer',
+                              plc.devices?.mobile !== false
+                                ? 'bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/30 hover:bg-purple-500/25'
+                                : 'bg-muted text-muted-foreground/50 border border-border/50 line-through hover:bg-muted/80'
+                            )}
+                          >
+                            Mobile
+                          </button>
                         </div>
                       </td>
 

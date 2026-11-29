@@ -852,6 +852,224 @@ function PlacementWaterfallContent() {
         </div>
       </div>
 
+      {/* ── Page Targeting & Device Visibility Controls ── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Page Targeting Card */}
+        <Card className="shadow-2xs">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <Target className="h-4 w-4 text-amber-600" />
+              <span>Page-Level Targeting Rules</span>
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Configure which sections and page types are permitted to display this ad placement.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 pt-0">
+            <div className="flex items-center justify-between py-1.5 border-b border-border/40">
+              <div className="space-y-0.5">
+                <Label className="text-xs font-semibold cursor-pointer">Homepage (/)</Label>
+                <p className="text-[11px] text-muted-foreground">
+                  {placement.key === 'below_nav_leaderboard' ? 'Disabled by default for clean masthead' : 'Display on the homepage'}
+                </p>
+              </div>
+              <Switch
+                checked={placement.targetPages?.home ?? (placement.key === 'below_nav_leaderboard' ? false : true)}
+                onCheckedChange={(val) => {
+                  const targetPages = {
+                    home: true,
+                    article: true,
+                    category: true,
+                    archive: true,
+                    other: false,
+                    ...(placement.targetPages || {}),
+                    home: val,
+                  };
+                  setPlacement({ ...placement, targetPages });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between py-1.5 border-b border-border/40">
+              <div className="space-y-0.5">
+                <Label className="text-xs font-semibold cursor-pointer">Article Detail Pages (/[slug])</Label>
+                <p className="text-[11px] text-muted-foreground">Single story editorial read views</p>
+              </div>
+              <Switch
+                checked={placement.targetPages?.article ?? true}
+                onCheckedChange={(val) => {
+                  const targetPages = {
+                    home: true,
+                    article: true,
+                    category: true,
+                    archive: true,
+                    other: false,
+                    ...(placement.targetPages || {}),
+                    article: val,
+                  };
+                  setPlacement({ ...placement, targetPages });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between py-1.5 border-b border-border/40">
+              <div className="space-y-0.5">
+                <Label className="text-xs font-semibold cursor-pointer">Category Feeds (/category/[slug])</Label>
+                <p className="text-[11px] text-muted-foreground">Category archive and curated feeds</p>
+              </div>
+              <Switch
+                checked={placement.targetPages?.category ?? true}
+                onCheckedChange={(val) => {
+                  const targetPages = {
+                    home: true,
+                    article: true,
+                    category: true,
+                    archive: true,
+                    other: false,
+                    ...(placement.targetPages || {}),
+                    category: val,
+                  };
+                  setPlacement({ ...placement, targetPages });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between py-1.5 border-b border-border/40">
+              <div className="space-y-0.5">
+                <Label className="text-xs font-semibold cursor-pointer">Archive Pages (/articles)</Label>
+                <p className="text-[11px] text-muted-foreground">Chronological and index directories</p>
+              </div>
+              <Switch
+                checked={placement.targetPages?.archive ?? true}
+                onCheckedChange={(val) => {
+                  const targetPages = {
+                    home: true,
+                    article: true,
+                    category: true,
+                    archive: true,
+                    other: false,
+                    ...(placement.targetPages || {}),
+                    archive: val,
+                  };
+                  setPlacement({ ...placement, targetPages });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between py-1.5">
+              <div className="space-y-0.5">
+                <Label className="text-xs font-semibold cursor-pointer">Other Pages (/about, /contact)</Label>
+                <p className="text-[11px] text-muted-foreground">Institutional and legal documentation</p>
+              </div>
+              <Switch
+                checked={placement.targetPages?.other ?? false}
+                onCheckedChange={(val) => {
+                  const targetPages = {
+                    home: true,
+                    article: true,
+                    category: true,
+                    archive: true,
+                    other: false,
+                    ...(placement.targetPages || {}),
+                    other: val,
+                  };
+                  setPlacement({ ...placement, targetPages });
+                }}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Device Visibility Card */}
+        <Card className="shadow-2xs">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <Sliders className="h-4 w-4 text-blue-600" />
+              <span>Device Screen Visibility Controls</span>
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Toggle ad slot rendering independently across Desktop, Tablet, and Mobile viewports.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-0">
+            <div className="flex items-center justify-between p-3 rounded-lg border bg-blue-500/[0.04] border-blue-500/20">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-foreground">Desktop Screens</span>
+                  <Badge variant="outline" className="text-[9px] font-mono border-blue-500/40 text-blue-600 bg-blue-500/10">
+                    &ge; 1024px
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-muted-foreground">Full widescreen and standard laptop viewports</p>
+              </div>
+              <Switch
+                checked={placement.devices?.desktop ?? true}
+                onCheckedChange={(val) => {
+                  const devices = {
+                    desktop: true,
+                    tablet: true,
+                    mobile: true,
+                    ...(placement.devices || {}),
+                    desktop: val,
+                  };
+                  setPlacement({ ...placement, devices });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-3 rounded-lg border bg-indigo-500/[0.04] border-indigo-500/20">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-foreground">Tablet Devices</span>
+                  <Badge variant="outline" className="text-[9px] font-mono border-indigo-500/40 text-indigo-600 bg-indigo-500/10">
+                    768px &ndash; 1023px
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-muted-foreground">iPads, Android tablets, and medium viewports</p>
+              </div>
+              <Switch
+                checked={placement.devices?.tablet ?? true}
+                onCheckedChange={(val) => {
+                  const devices = {
+                    desktop: true,
+                    tablet: true,
+                    mobile: true,
+                    ...(placement.devices || {}),
+                    tablet: val,
+                  };
+                  setPlacement({ ...placement, devices });
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-3 rounded-lg border bg-purple-500/[0.04] border-purple-500/20">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-foreground">Mobile Devices</span>
+                  <Badge variant="outline" className="text-[9px] font-mono border-purple-500/40 text-purple-600 bg-purple-500/10">
+                    &lt; 768px
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-muted-foreground">Smartphones, handheld, and compact vertical viewports</p>
+              </div>
+              <Switch
+                checked={placement.devices?.mobile ?? true}
+                onCheckedChange={(val) => {
+                  const devices = {
+                    desktop: true,
+                    tablet: true,
+                    mobile: true,
+                    ...(placement.devices || {}),
+                    mobile: val,
+                  };
+                  setPlacement({ ...placement, devices });
+                }}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* ── Visual Pipeline Banner (Auction Cascade Stepper) ── */}
       <div className="p-4 rounded-xl bg-card border space-y-3 shadow-2xs">
         <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">

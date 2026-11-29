@@ -187,16 +187,16 @@ export default async function DynamicSlugPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
         />
 
-        {/* 1. TOP HEADER HERO CARD (MINIMAL & ULTRA-COMPACT EDITORIAL MASTHEAD) */}
-        <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/80 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 lg:py-5 lg:px-6 mb-5 sm:mb-6 shadow-2xs dark:shadow-sm relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
+        {/* 1. TOP HEADER HERO CARD (MINIMAL, COMPACT EDITORIAL MASTHEAD) */}
+        <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/80 dark:border-slate-800/80 rounded-xl sm:rounded-2xl p-4 sm:p-5 lg:px-6 lg:py-4.5 mb-5 sm:mb-6 shadow-xs relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
           {/* Subtle atmospheric ambient glow */}
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-editorial-crimson/5 dark:bg-editorial-crimson/10 rounded-full blur-3xl pointer-events-none" />
 
-          {/* 1.1 Top Row: Breadcrumbs & Badges in Single Compact Line */}
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3 relative z-10">
+          {/* 1.1 Top Row: Breadcrumbs & Badges in Single Unified Compact Line */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 mb-2 sm:mb-2.5 pb-2 border-b border-stone-100 dark:border-slate-800/60 relative z-10">
             {/* Breadcrumb Navigation */}
             <nav
-              className="flex items-center space-x-1 sm:space-x-1.5 text-[11px] sm:text-xs font-sans text-stone-500 dark:text-slate-400 min-w-0 flex-wrap"
+              className="flex items-center space-x-1 sm:space-x-1.5 text-[11px] sm:text-xs font-sans text-stone-500 dark:text-slate-400 min-w-0"
               aria-label="Breadcrumb"
             >
               <Link
@@ -209,12 +209,12 @@ export default async function DynamicSlugPage({
               <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0" />
               <Link
                 href={`/category/${categorySlug}`}
-                className="text-stone-500 hover:text-editorial-crimson dark:text-slate-400 dark:hover:text-red-400 transition-colors uppercase font-semibold tracking-wider text-[10px] sm:text-[11px] shrink-0"
+                className="text-editorial-crimson dark:text-red-400 hover:underline uppercase font-bold tracking-wider text-[10.5px] sm:text-[11px] shrink-0"
               >
                 {categoryName}
               </Link>
-              <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0" />
-              <span className="text-stone-700 dark:text-slate-300 font-medium truncate max-w-[200px] sm:max-w-xs md:max-w-md">
+              <ChevronRight className="w-3 h-3 text-stone-300 dark:text-slate-600 shrink-0 hidden md:inline" />
+              <span className="text-stone-600 dark:text-slate-300 font-medium truncate max-w-[200px] lg:max-w-md hidden md:inline">
                 {article.title}
               </span>
             </nav>
@@ -223,37 +223,37 @@ export default async function DynamicSlugPage({
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 href={`/category/${categorySlug}`}
-                className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-stone-100 dark:bg-slate-800/90 border border-stone-200/80 dark:border-slate-700/80 text-[10.5px] font-sans font-bold text-stone-700 dark:text-slate-200 hover:border-editorial-crimson hover:text-editorial-crimson dark:hover:text-red-400 transition-colors"
+                className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700/80 text-[10px] font-sans font-bold text-stone-700 dark:text-slate-200 hover:border-editorial-crimson hover:text-editorial-crimson transition-colors"
               >
                 <Hash className="w-2.5 h-2.5 text-editorial-crimson" />
                 <span>{categoryName}</span>
               </Link>
 
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-stone-100/70 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-700/50 text-[10.5px] font-sans font-medium text-stone-600 dark:text-slate-300">
+              <span className="inline-flex items-center px-2 py-0.5 rounded bg-stone-50 dark:bg-slate-800/60 border border-stone-200/60 dark:border-slate-700/60 text-[10px] font-sans font-medium text-stone-600 dark:text-slate-300">
                 {readTime > 6 ? 'Deep Dive Analysis' : 'Step-by-Step Guide'}
               </span>
             </div>
           </div>
 
-          {/* 1.2 Headline (H1) & Lead Excerpt (Aligned in unified width) */}
-          <div className="w-full relative z-10 space-y-1.5 sm:space-y-2 mb-3.5 sm:mb-4">
-            <h1 className="font-sans text-xl sm:text-2xl lg:text-[28px] xl:text-[32px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.22] m-0">
+          {/* 1.2 Headline (H1) & Lead Excerpt (Aligned in unified width and vertical rhythm) */}
+          <div className="w-full relative z-10 space-y-2 mb-3.5 sm:mb-4">
+            <h1 className="font-sans text-xl sm:text-2xl lg:text-[28px] xl:text-[30px] font-extrabold tracking-tight text-stone-900 dark:text-white leading-[1.22] m-0">
               {article.title}
             </h1>
 
             {article.data?.summary && (
-              <p className="font-sans text-sm sm:text-[15px] text-stone-600 dark:text-slate-300 leading-normal m-0 text-pretty">
-                {article.data.summary}
+              <p className="font-sans text-[14px] sm:text-[15px] text-stone-600 dark:text-slate-300 leading-relaxed m-0 max-w-4xl font-normal text-pretty">
+                {article.data.summary.replace(/\s*\[\.\.\.\]\s*$/, '').trim()}
               </p>
             )}
           </div>
 
           {/* 1.3 Horizontal Meta Box (Author Avatar, Name, Role, Date, Read Time, Comments) */}
-          <div className="bg-stone-50/70 dark:bg-[#131c30]/60 border border-stone-200/60 dark:border-slate-800/80 rounded-lg p-2.5 sm:px-3.5 sm:py-2 flex flex-wrap items-center justify-between gap-2.5 relative z-10 transition-colors">
+          <div className="pt-2.5 sm:pt-3 border-t border-stone-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5 relative z-10 transition-colors">
             {/* Left: Author Profile */}
             <div className="flex items-center space-x-2.5">
               {article.author?.avatarUrl ? (
-                <div className="relative w-8 h-8 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shrink-0">
+                <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shrink-0">
                   <Image
                     src={article.author.avatarUrl}
                     alt={authorName}
@@ -263,22 +263,22 @@ export default async function DynamicSlugPage({
                   />
                 </div>
               ) : (
-                <div className="w-8 h-8 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 flex items-center justify-center font-bold text-xs shrink-0 select-none">
                   {authorInitials}
                 </div>
               )}
-              <div>
+              <div className="flex flex-col sm:flex-row sm:items-baseline sm:space-x-2">
                 <h4 className="font-sans font-bold text-stone-900 dark:text-white text-xs leading-tight">
                   {authorName}
                 </h4>
-                <p className="font-sans text-[10.5px] text-stone-500 dark:text-slate-400 leading-tight">
+                <p className="font-sans text-[11px] text-stone-500 dark:text-slate-400 leading-tight">
                   {authorRole}
                 </p>
               </div>
             </div>
 
             {/* Right: Meta Indicators */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-[11px] font-sans text-stone-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-sans text-stone-500 dark:text-slate-400">
               <div className="flex items-center space-x-1">
                 <Calendar className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400" />
                 <time dateTime={article.publishedAt}>Published: {publishedDate}</time>

@@ -435,7 +435,19 @@
           "condition": "on_timeout",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": false,
+        "article": true,
+        "category": true,
+        "archive": true,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      }
     },
     {
       "id": "plc_header_leaderboard",
@@ -508,7 +520,19 @@
           "condition": "on_no_fill",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": true,
+        "article": true,
+        "category": true,
+        "archive": true,
+        "other": true
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": false
+      }
     },
     {
       "id": "plc_home_section_breaks",
@@ -555,7 +579,19 @@
           "condition": "on_timeout",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": true,
+        "article": false,
+        "category": false,
+        "archive": false,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      }
     },
     {
       "id": "plc_article_mid1",
@@ -603,7 +639,19 @@
           "condition": "on_adblock",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": false,
+        "article": true,
+        "category": false,
+        "archive": false,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      }
     },
     {
       "id": "plc_article_mid2",
@@ -640,7 +688,19 @@
           "condition": "on_no_fill",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": false,
+        "article": true,
+        "category": false,
+        "archive": false,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      }
     },
     {
       "id": "plc_sidebar_sticky",
@@ -677,7 +737,19 @@
           "condition": "on_no_fill",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": false,
+        "article": true,
+        "category": true,
+        "archive": true,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": false,
+        "mobile": false
+      }
     },
     {
       "id": "plc_mobile_footer",
@@ -714,7 +786,19 @@
           "condition": "on_no_fill",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": true,
+        "article": true,
+        "category": true,
+        "archive": true,
+        "other": true
+      },
+      "devices": {
+        "desktop": false,
+        "tablet": false,
+        "mobile": true
+      }
     },
     {
       "id": "plc_category_grid_list_break",
@@ -764,7 +848,19 @@
           "condition": "on_timeout",
           "isActive": true
         }
-      ]
+      ],
+      "targetPages": {
+        "home": false,
+        "article": false,
+        "category": true,
+        "archive": true,
+        "other": false
+      },
+      "devices": {
+        "desktop": true,
+        "tablet": true,
+        "mobile": true
+      }
     }
   ],
   "adsTxt": "google.com, pub-7489201948271049, DIRECT, f08c47fec0942fa0\n# Authorized Resellers & Header Bidding Partners\nrubiconproject.com, 10293, RESELLER, 0bfd66d529a55803\nappnexus.com, 4920, RESELLER, f5ab79cb980f86d1\nopenx.com, 539201, RESELLER, 6a698e2ec38604c6\n"

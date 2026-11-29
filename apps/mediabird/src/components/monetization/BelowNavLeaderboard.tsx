@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 
 export type BelowNavAdSize = '970x250' | '970x90' | '728x90' | 'auto';
@@ -11,14 +12,34 @@ interface BelowNavLeaderboardProps {
   defaultSize?: BelowNavAdSize;
 }
 
+function getDeviceClasses(devices?: { desktop?: boolean; tablet?: boolean; mobile?: boolean }) {
+  if (!devices) return '';
+  const { desktop = true, tablet = true, mobile = true } = devices;
+  if (!desktop && !tablet && !mobile) return 'hidden';
+  if (desktop && tablet && mobile) return '';
+  if (desktop && !tablet && !mobile) return 'hidden lg:block';
+  if (!desktop && tablet && !mobile) return 'hidden md:block lg:hidden';
+  if (!desktop && !tablet && mobile) return 'md:hidden';
+  if (desktop && tablet && !mobile) return 'hidden md:block';
+  if (!desktop && tablet && mobile) return 'lg:hidden';
+  if (desktop && !tablet && mobile) return 'md:max-lg:hidden';
+  return '';
+}
+
 export function BelowNavLeaderboard({
   slotId = ADSENSE_CONFIG.slots.belowNav,
   className = '',
   defaultSize = '970x250',
 }: BelowNavLeaderboardProps) {
+  const pathname = usePathname();
   const [selectedSize, setSelectedSize] = useState<BelowNavAdSize>(defaultSize);
   const [isClient, setIsClient] = useState(false);
   const [isDev, setIsDev] = useState(false);
+  const [placementConfig, setPlacementConfig] = useState<{
+    status?: string;
+    targetPages?: { home: boolean; article: boolean; category: boolean; archive: boolean; other: boolean };
+    devices?: { desktop: boolean; tablet: boolean; mobile: boolean };
+  } | null>(null);
   const adRef = useRef<HTMLDivElement>(null);
   const isPushed = useRef(false);
 
@@ -28,6 +49,17 @@ export function BelowNavLeaderboard({
       process.env.NODE_ENV !== 'production' ||
       (typeof window !== 'undefined' && window.location.hostname === 'localhost')
     );
+
+    // Fetch placement targeting rules from API
+    fetch('/api/v1/ads')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.placements) {
+          const found = data.placements.find((p: any) => p.key === 'below_nav_leaderboard');
+          if (found) setPlacementConfig(found);
+        }
+      })
+      .catch(() => {});
 
     // Push ad request if in browser and window.adsbygoogle is available
     if (typeof window !== 'undefined' && !isPushed.current && slotId) {
@@ -40,6 +72,29 @@ export function BelowNavLeaderboard({
       }
     }
   }, [slotId]);
+
+  // Page targeting logic: Don't show below navigation ad on home page by default
+  const isHome = pathname === '/' || pathname === '';
+  const isCategory = pathname?.startsWith('/category/');
+  const isArchive = pathname === '/articles' || pathname?.startsWith('/articles/');
+  const isArticle = pathname ? !isHome && !isCategory && !isArchive && !pathname.startsWith('/admin') : false;
+
+  const targetPages = placementConfig?.targetPages ?? {
+    home: false, // Default: Hidden on home page
+    article: true,
+    category: true,
+    archive: true,
+    other: false,
+  };
+
+  // If placement is paused, or not allowed on this page, suppress rendering
+  if (placementConfig?.status === 'PAUSED') return null;
+  if (isHome && !targetPages.home) return null;
+  if (isArticle && !targetPages.article) return null;
+  if (isCategory && !targetPages.category) return null;
+  if (isArchive && !targetPages.archive) return null;
+
+  const deviceClasses = getDeviceClasses(placementConfig?.devices);
 
   // Dimension mapping for multi-size slot
   const getDimensions = (size: BelowNavAdSize) => {
@@ -81,7 +136,7 @@ export function BelowNavLeaderboard({
   return (
     <aside
       aria-label="Header Advertisement"
-      className={`w-full bg-[#fcfbfa] dark:bg-[#070c18] border-b border-stone-200/70 dark:border-slate-800/80 py-2.5 sm:py-3.5 transition-colors ${className}`}
+      className={`w-full bg-[#fcfbfa] dark:bg-[#070c18] border-b border-stone-200/70 dark:border-slate-800/80 py-2.5 sm:py-3.5 transition-colors ${deviceClasses} ${className}`}
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center">
         {/* Policy-compliant, clean advertisement label & size specification */}
