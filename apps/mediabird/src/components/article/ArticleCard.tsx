@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Clock, User } from 'lucide-react';
 import { CmsArticle } from '@/types';
-import { formatShortDate } from '@/lib/utils';
+import { formatShortDate, normalizeImageUrl } from '@/lib/utils';
 
 interface ArticleCardProps {
   article: CmsArticle;
@@ -25,7 +25,7 @@ export function ArticleCard({
     article.data?.category_slug || article.taxonomies?.[0]?.slug || 'culture';
   const readTime = article.data?.read_time || 4;
   const publishedDate = formatShortDate(article.publishedAt || article.createdAt);
-  const imageUrl = article.data?.featured_image;
+  const imageUrl = normalizeImageUrl(article.data?.featured_image);
   const imageAlt = article.data?.featured_image_alt || article.title;
   const summary = article.data?.summary || '';
 

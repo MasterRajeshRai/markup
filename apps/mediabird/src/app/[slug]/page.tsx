@@ -73,7 +73,8 @@ export async function generateMetadata({
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mediabirdmag.com';
-  const ogImage = article.data?.featured_image || 'https://www.mediabirdmag.com/wp-content/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png';
+  const rawOgImage = article.data?.featured_image || 'https://www.mediabirdmag.com/wp-content/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png';
+  const ogImage = rawOgImage.startsWith('/') ? `${siteUrl}${rawOgImage}` : rawOgImage;
   const description = article.data?.summary || article.seo?.description || article.title;
 
   return {
@@ -147,6 +148,8 @@ export default async function DynamicSlugPage({
   const carouselArticles = await getRelatedArticles(article, 8);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mediabirdmag.com';
   const cleanSummary = cleanExcerpt(article.data?.summary || article.seo?.description);
+  const rawCoverImage = article.data?.featured_image || 'https://www.mediabirdmag.com/wp-content/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png';
+  const schemaImage = rawCoverImage.startsWith('/') ? `${siteUrl}${rawCoverImage}` : rawCoverImage;
 
   // Relevant affiliate product based on category
   const affiliateProducts = CURATED_AFFILIATE_PRODUCTS[categorySlug.toLowerCase()] || [];
@@ -160,7 +163,7 @@ export default async function DynamicSlugPage({
       '@id': `${siteUrl}/${article.slug}/`,
     },
     headline: article.title,
-    image: [article.data?.featured_image || 'https://www.mediabirdmag.com/wp-content/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png'],
+    image: [schemaImage],
     datePublished: article.publishedAt,
     dateModified: article.updatedAt || article.publishedAt,
     author: {

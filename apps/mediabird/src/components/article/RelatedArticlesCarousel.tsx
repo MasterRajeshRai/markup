@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Clock, Sparkles, ArrowRight } from 'lucide-react';
 import { CmsArticle } from '@/types';
-import { formatShortDate } from '@/lib/utils';
+import { formatShortDate, normalizeImageUrl } from '@/lib/utils';
 
 interface RelatedArticlesCarouselProps {
   articles: CmsArticle[];
@@ -96,7 +96,7 @@ export function RelatedArticlesCarousel({
               >
                 {art.data?.featured_image ? (
                   <Image
-                    src={art.data.featured_image}
+                    src={normalizeImageUrl(art.data.featured_image)}
                     alt={art.data.featured_image_alt || art.title}
                     fill
                     sizes="(max-width: 768px) 280px, 350px"

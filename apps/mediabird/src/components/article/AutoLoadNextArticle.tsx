@@ -15,7 +15,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { CmsArticle } from '@/types';
-import { formatDate, calculateReadingTime, cleanExcerpt } from '@/lib/utils';
+import { formatDate, calculateReadingTime, cleanExcerpt, normalizeImageUrl } from '@/lib/utils';
 import { BlockRenderer } from './BlockRenderer';
 import { ArticleOutline } from './ArticleOutline';
 import { ExecutiveSummary } from './ExecutiveSummary';
@@ -318,7 +318,7 @@ export function AutoLoadNextArticle({
                   <figure className="mb-8">
                     <div className="relative aspect-[16/9] sm:aspect-[21/10] w-full rounded-2xl overflow-hidden shadow-sm dark:shadow-xl border border-stone-200/80 dark:border-slate-800/80 bg-stone-100 dark:bg-slate-900">
                       <Image
-                        src={art.data.featured_image}
+                        src={normalizeImageUrl(art.data.featured_image)}
                         alt={art.data.featured_image_alt || art.title}
                         fill
                         sizes="(max-width: 1200px) 100vw, 850px"

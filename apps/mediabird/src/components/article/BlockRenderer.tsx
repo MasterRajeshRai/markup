@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Quote } from 'lucide-react';
 import { CmsBlock } from '@/types';
-import { sanitizeEditorialHtml } from '@/lib/utils';
+import { sanitizeEditorialHtml, normalizeImageUrl } from '@/lib/utils';
 import { AdUnit } from '@/components/monetization/AdUnit';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 import { ArticleFaqAccordion } from './ArticleFaqAccordion';
@@ -90,8 +90,9 @@ const proseClasses = `prose max-w-none leading-relaxed font-sans text-[17px] sm:
   [&>blockquote]:border-l-4 [&>blockquote]:border-editorial-crimson [&>blockquote]:pl-5 [&>blockquote]:italic [&>blockquote]:font-sans [&>blockquote]:text-stone-800 dark:[&>blockquote]:text-slate-200 [&>blockquote]:bg-stone-50 dark:[&>blockquote]:bg-slate-900/50 [&>blockquote]:py-3 [&>blockquote]:rounded-r-lg [&>blockquote]:my-6 [&>blockquote]:text-[18px] sm:[&>blockquote]:text-[19px] [&>blockquote]:leading-relaxed
   [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ul]:my-5 [&>ul]:text-[17px] sm:[&>ul]:text-[18px] [&>ul]:text-stone-700 dark:[&>ul]:text-slate-300 [&>ul]:leading-[1.75]
   [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>ol]:my-5 [&>ol]:text-[17px] sm:[&>ol]:text-[18px] [&>ol]:text-stone-700 dark:[&>ol]:text-slate-300 [&>ol]:leading-[1.75]
-  [&>figure]:my-8 [&>figure_img]:rounded-xl [&>figure_img]:w-full [&>figure_img]:h-auto [&>figure_img]:border [&>figure_img]:border-stone-200 dark:[&>figure_img]:border-slate-800
-  [&>figcaption]:text-xs [&>figcaption]:text-stone-500 dark:[&>figcaption]:text-slate-400 [&>figcaption]:mt-2.5 [&>figcaption]:text-center [&>figcaption]:italic
+  [&_figure]:my-8 [&_figure]:mx-auto [&_figure]:max-w-full
+  [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:border [&_img]:border-stone-200/80 dark:[&_img]:border-slate-800/80 [&_img]:my-4 [&_img]:mx-auto [&_img]:shadow-xs
+  [&_figcaption]:text-xs [&_figcaption]:text-stone-500 dark:[&_figcaption]:text-slate-400 [&_figcaption]:mt-2 [&_figcaption]:text-center [&_figcaption]:italic [&_figcaption]:font-sans
   [&>table]:w-full [&>table]:border-collapse [&>table]:my-6 [&>table_th]:border-b [&>table_th]:border-stone-300 dark:[&>table_th]:border-slate-700 [&>table_th]:text-stone-900 dark:[&>table_th]:text-white [&>table_th]:p-2.5 [&>table_th]:text-[15px] [&>table_td]:border-b [&>table_td]:border-stone-200 dark:[&>table_td]:border-slate-800 [&>table_td]:text-stone-700 dark:[&>table_td]:text-slate-300 [&>table_td]:p-2.5 [&>table_td]:text-[15px]
   [&>a]:text-editorial-crimson dark:[&>a]:text-red-400 [&>a]:underline [&>a]:underline-offset-2 [&>a:hover]:text-red-800 dark:[&>a:hover]:text-red-300
   [&>pre]:bg-stone-900 dark:[&>pre]:bg-slate-950 [&>pre]:border [&>pre]:border-stone-800 dark:[&>pre]:border-slate-800 [&>pre]:text-stone-100 dark:[&>pre]:text-slate-200 [&>pre]:rounded-xl [&>pre]:p-4 [&>code]:text-editorial-crimson dark:[&>code]:text-red-300 [&>code]:bg-stone-100 dark:[&>code]:bg-slate-800/80 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded`;
@@ -321,8 +322,9 @@ export function BlockRenderer({
 
           // 7. IMAGE BLOCK
           case 'image': {
-            const url = block.data?.url || block.data?.src;
-            if (!url) return null;
+            const rawUrl = block.data?.url || block.data?.src;
+            if (!rawUrl) return null;
+            const url = normalizeImageUrl(rawUrl);
 
             return (
               <figure key={key} className="my-8">

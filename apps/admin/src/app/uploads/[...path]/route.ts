@@ -58,6 +58,8 @@ export async function GET(
     const candidates = [
       path.resolve(process.cwd(), 'uploads', relPath),
       path.resolve(repoRoot, 'uploads', relPath),
+      path.resolve(repoRoot, 'uploads', 'r2-staging', 'uploads', relPath),
+      path.resolve(process.cwd(), 'uploads', 'r2-staging', 'uploads', relPath),
       path.resolve(process.cwd(), 'public', 'uploads', relPath),
       path.resolve(repoRoot, 'apps', 'admin', 'public', 'uploads', relPath),
       path.resolve(repoRoot, 'apps', 'mediabird', 'public', 'uploads', relPath),
@@ -91,11 +93,58 @@ export async function GET(
       }
     }
 
-    // If not on local disk, check if Cloudflare R2 CDN custom domain is active and redirect
-    const r2PublicUrl = (process.env.R2_PUBLIC_URL || '').replace(/\/+$/, '');
-    if (r2PublicUrl && !r2PublicUrl.includes('localhost')) {
-      const r2Target = `${r2PublicUrl}/uploads/${safeSegments.join('/')}`;
-      return NextResponse.redirect(r2Target, { status: 307, headers: CORS_HEADERS });
+    // Attempt streaming from Cloudflare R2 if configured
+    const accountId = process.env.R2_ACCOUNT_ID || '4b0ed46149eec6ca1ca6fed6b81f0959';
+    const accessKeyId = process.env.R2_ACCESS_KEY_ID || '4a4d5a7eb043135685b8ece1c893c699';
+    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || '7dfdc9b08a3e7f6283f242ee24afdee6dfd143a0aa390df99087ce68b2a2f8ae';
+    const bucketName = process.env.R2_BUCKET_NAME || 'mediabird-media';
+
+    if (accountId && accessKeyId && secretAccessKey) {
+      try {
+        const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3');
+        const client = new S3Client({
+          region: 'auto',
+          endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+          credentials: { accessKeyId, secretAccessKey },
+        });
+
+        const candidateKeys = [
+          `uploads/${safeSegments.join('/')}`,
+          safeSegments.join('/'),
+        ];
+
+        for (const key of candidateKeys) {
+          try {
+            const r2Res = await client.send(new GetObjectCommand({
+              Bucket: bucketName,
+              Key: key,
+            }));
+
+            if (r2Res.Body) {
+              const streamToBuffer = async (stream: any): Promise<Buffer> => {
+                const chunks: Buffer[] = [];
+                for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+                return Buffer.concat(chunks);
+              };
+
+              const buffer = await streamToBuffer(r2Res.Body);
+              const ext = path.extname(safeSegments[safeSegments.length - 1] || '').toLowerCase();
+              const contentType = r2Res.ContentType || MIME_MAP[ext] || 'application/octet-stream';
+
+              return new NextResponse(buffer, {
+                status: 200,
+                headers: {
+                  ...CORS_HEADERS,
+                  'Content-Type': contentType,
+                  'Content-Length': buffer.length.toString(),
+                  'Cache-Control': 'public, max-age=31536000, immutable',
+                  'X-Content-Type-Options': 'nosniff',
+                },
+              });
+            }
+          } catch {}
+        }
+      } catch {}
     }
 
     return new NextResponse('Asset Not Found', { status: 404, headers: CORS_HEADERS });

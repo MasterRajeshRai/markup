@@ -114,7 +114,24 @@ export function sanitizeEditorialHtml(rawHtml: string): string {
   // Strip inline font-family styles so content strictly inherits sans-serif
   clean = clean.replace(/font-family\s*:\s*[^;"]+;?/gi, '');
 
+  // Normalize legacy and unmapped CDN image URLs in src and srcset to resilient /uploads/ endpoint
+  clean = clean.replace(
+    /https?:\/\/(?:media\.|www\.)?mediabirdmag\.com\/(?:wp-content\/)?uploads\//gi,
+    '/uploads/'
+  );
+
   return clean;
+}
+
+/**
+ * Normalizes legacy WordPress or unmapped CDN image URLs to resilient /uploads/ paths.
+ */
+export function normalizeImageUrl(url?: string | null): string {
+  if (!url || typeof url !== 'string') return '';
+  return url.replace(
+    /https?:\/\/(?:media\.|www\.)?mediabirdmag\.com\/(?:wp-content\/)?uploads\//gi,
+    '/uploads/'
+  );
 }
 
 /**

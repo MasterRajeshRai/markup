@@ -52,6 +52,7 @@ test_result.jpg
 
 # Media staging download cache (R2 bucket is production source; manifest.json is preserved)
 uploads/r2-staging/uploads/
+uploads/20*/
 
 # PostgreSQL persistent database directory
 data/postgres/

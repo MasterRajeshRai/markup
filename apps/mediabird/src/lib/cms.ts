@@ -9,7 +9,7 @@ import { INSTITUTIONAL_PAGES } from '@/data/pages';
 import articlesSnapshot from '@/data/articles-snapshot.json';
 import goldenSnapshot from '@/data/golden/articles-snapshot.golden.json';
 import { getDeletedOrTrashedIds } from '@/lib/mock-content-store';
-import { sanitizeEditorialHtml } from '@/lib/utils';
+import { sanitizeEditorialHtml, normalizeImageUrl } from '@/lib/utils';
 import { isImmuneSlug } from '@headless/core';
 
 const CMS_BASE_URL = process.env.CMS_BASE_URL || 'http://localhost:3000/api/v1';
@@ -110,7 +110,7 @@ export async function getArticles(options: GetArticlesOptions = {}): Promise<Cms
 
   if (cmsResponse && Array.isArray(cmsResponse.data) && cmsResponse.data.length > 0) {
     return {
-      data: cmsResponse.data,
+      data: cmsResponse.data.map(sanitizeArticle),
       meta: cmsResponse.meta || {
         total: cmsResponse.data.length,
         page,
@@ -188,7 +188,7 @@ export async function getArticles(options: GetArticlesOptions = {}): Promise<Cms
   const paginated = filtered.slice(startIndex, startIndex + limit);
 
   return {
-    data: paginated,
+    data: paginated.map(sanitizeArticle),
     meta: {
       total,
       page,
@@ -203,13 +203,30 @@ export async function getArticles(options: GetArticlesOptions = {}): Promise<Cms
 function sanitizeArticle(article: CmsArticle): CmsArticle {
   if (!article) return article;
 
+  const data = article.data ? { ...article.data } : {};
+  if (data.featured_image) {
+    data.featured_image = normalizeImageUrl(data.featured_image);
+  }
+  if (data.og_image) {
+    data.og_image = normalizeImageUrl(data.og_image);
+  }
+  if (data.content && typeof data.content === 'string') {
+    data.content = sanitizeEditorialHtml(data.content);
+  }
+  if (data.body && typeof data.body === 'string') {
+    data.body = sanitizeEditorialHtml(data.body);
+  }
+  if (data.html && typeof data.html === 'string') {
+    data.html = sanitizeEditorialHtml(data.html);
+  }
+
   let blocks = article.blocks;
   // If blocks array is empty or undefined, recover content from data or fields
   if (!blocks || blocks.length === 0) {
     const raw =
-      (article.data as any)?.content ||
-      (article.data as any)?.body ||
-      (article.data as any)?.html ||
+      data.content ||
+      data.body ||
+      data.html ||
       (article as any).contentHtml ||
       (article as any).content;
     if (raw && typeof raw === 'string' && raw.trim().length > 0) {
@@ -217,29 +234,42 @@ function sanitizeArticle(article: CmsArticle): CmsArticle {
         {
           id: `blk_recovered_${article.slug || 'content'}`,
           type: 'html',
-          data: { html: raw },
+          data: { html: sanitizeEditorialHtml(raw) },
         },
       ];
     }
   }
 
-  if (!blocks) return article;
+  const sanitizedBlocks = blocks
+    ? blocks.map((b) => {
+        if (b.type === 'html' || b.type === 'richtext') {
+          const rawHtml = b.data?.html || b.data?.text || '';
+          return {
+            ...b,
+            data: {
+              ...b.data,
+              html: sanitizeEditorialHtml(rawHtml),
+            },
+          };
+        }
+        if (b.type === 'image') {
+          return {
+            ...b,
+            data: {
+              ...b.data,
+              url: normalizeImageUrl(b.data?.url || b.data?.src),
+              src: normalizeImageUrl(b.data?.src || b.data?.url),
+            },
+          };
+        }
+        return b;
+      })
+    : [];
 
   return {
     ...article,
-    blocks: blocks.map((b) => {
-      if (b.type === 'html' || b.type === 'richtext') {
-        const rawHtml = b.data?.html || b.data?.text || '';
-        return {
-          ...b,
-          data: {
-            ...b.data,
-            html: sanitizeEditorialHtml(rawHtml),
-          },
-        };
-      }
-      return b;
-    }),
+    data,
+    blocks: sanitizedBlocks,
   };
 }
 
