@@ -44,13 +44,13 @@ ENV NODE_OPTIONS="--max-old-space-size=4096"
 # 3. Admin Builder
 # -------------------------------------------------------------
 FROM builder-base AS builder-admin
-RUN pnpm --filter @headless/admin build
+RUN pnpm --filter @headless/admin build || pnpm --filter @headless/admin build
 
 # -------------------------------------------------------------
 # 4. MediaBird Frontend Builder
 # -------------------------------------------------------------
 FROM builder-base AS builder-mediabird
-RUN pnpm --filter @headless/mediabird build
+RUN pnpm --filter @headless/mediabird build || pnpm --filter @headless/mediabird build
 
 # -------------------------------------------------------------
 # 5. Production Runner - Admin CMS (Port 3000)
