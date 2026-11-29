@@ -299,8 +299,8 @@ export default async function DynamicSlugPage({
           </div>
         </header>
 
-        {/* 2. 3-COLUMN MAIN CONTENT GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[250px_minmax(0,1fr)_340px] gap-8 xl:gap-9 w-full">
+        {/* 2. 3-COLUMN MAIN CONTENT GRID (270px Left Sidebar, 320px Right Sidebar) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[270px_minmax(0,1fr)_320px] gap-7 xl:gap-8 w-full">
           {/* 2.1 LEFT COLUMN: STICKY "ON THIS PAGE" OUTLINE & SOCIAL SHARE */}
           <aside className="hidden xl:block xl:order-1 w-full">
             <div className="sticky top-24 z-20">
@@ -409,8 +409,8 @@ export default async function DynamicSlugPage({
           <aside className="order-2 xl:order-3 w-full space-y-6">
             {/* Card: MORE LIKE THIS */}
             {relatedArticles.length > 0 && (
-              <div className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-5 shadow-sm dark:shadow-lg space-y-4 transition-colors">
-                <div className="flex items-center space-x-2.5 pb-3 border-b border-stone-200/80 dark:border-slate-800/80">
+              <div className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-4 sm:p-4.5 shadow-sm dark:shadow-lg space-y-3.5 transition-colors">
+                <div className="flex items-center space-x-2.5 pb-2.5 border-b border-stone-200/80 dark:border-slate-800/80">
                   <span className="w-1.5 h-4 bg-editorial-crimson rounded-full shrink-0" />
                   <h3 className="font-sans text-xs uppercase tracking-wider font-extrabold text-stone-800 dark:text-slate-300">
                     More Like This
@@ -419,7 +419,7 @@ export default async function DynamicSlugPage({
 
                 <div className="divide-y divide-stone-200/80 dark:divide-slate-800/80">
                   {relatedArticles.map((art) => (
-                    <article key={art.id} className="py-3 first:pt-1 last:pb-1 group">
+                    <article key={art.id} className="py-2.5 first:pt-1 last:pb-1 group">
                       <div className="flex items-center space-x-2 text-[10px] font-sans text-stone-400 dark:text-slate-500 mb-1">
                         <span className="text-editorial-crimson dark:text-red-400 uppercase font-bold tracking-wider">
                           {art.data?.category || categoryName}
@@ -438,7 +438,7 @@ export default async function DynamicSlugPage({
 
             {/* Sticky 300 × 600 px Half-Page AdSense Billboard */}
             <div className="sticky top-24 z-20 space-y-4">
-              <div className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-4 shadow-sm dark:shadow-lg text-center transition-colors">
+              <div className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-2.5 sm:p-3 shadow-sm dark:shadow-lg text-center transition-colors flex flex-col items-center justify-center">
                 <AdUnit
                   slotId={ADSENSE_CONFIG.slots.articleSidebar}
                   width={300}

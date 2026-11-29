@@ -32,7 +32,7 @@ export function HomeStickySidebar({ trendingArticles = [] }: HomeStickySidebarPr
       <AmazonAffiliateSidebarWidget />
 
       {/* 2. CHANNELS & TOPIC PILLARS EXPLORER */}
-      <div className="bg-white dark:bg-[#0e1626] border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs dark:shadow-none transition-colors">
+      <div className="bg-white dark:bg-[#0e1626] border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-4 sm:p-4.5 shadow-xs dark:shadow-none transition-colors">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-100 dark:border-slate-800/80">
           <div className="flex items-center space-x-2.5">
             <span className="w-1.5 h-5 bg-editorial-crimson rounded-full shrink-0" />
@@ -68,7 +68,7 @@ export function HomeStickySidebar({ trendingArticles = [] }: HomeStickySidebarPr
 
       {/* 3. STICKY GOOGLE ADSENSE 300 × 600 PX HALF-PAGE BILLBOARD */}
       <div className="sticky top-24 z-20 space-y-6">
-        <div className="bg-white dark:bg-[#0e1626] border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-4 shadow-xs dark:shadow-none transition-colors">
+        <div className="bg-white dark:bg-[#0e1626] border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-2.5 sm:p-3 shadow-xs dark:shadow-none transition-colors flex flex-col items-center justify-center">
           <AdUnit
             slotId={ADSENSE_CONFIG.slots.footerAbove}
             width={300}

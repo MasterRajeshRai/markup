@@ -100,8 +100,8 @@ export default async function HomePage() {
         {/* 3. EDITOR'S CORNERSTONE (Trending Now 4-Card Widescreen Carousel) */}
         <EditorsCornerstone articles={cornerstoneArticles} />
 
-        {/* 4. MAIN EDITORIAL CONTENT GRID WITH TRIM STICKY ADSENSE SIDEBAR */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] xl:grid-cols-[1fr_350px] gap-8 lg:gap-10 my-10">
+        {/* 4. MAIN EDITORIAL CONTENT GRID WITH TRIM STICKY ADSENSE SIDEBAR (320px / 330px Right Sidebar) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_330px] gap-7 lg:gap-8 my-8 sm:my-10">
           {/* 4.1 THE 6 REDESIGNED CATEGORY SECTIONS (Culture, Leisure, Newscast, Technology, Odyssey, Rendezvous) */}
           <div className="min-w-0 w-full space-y-16 self-start">
             {CORE_HOMEPAGE_SECTIONS.map(({ slug, layout }) => {
