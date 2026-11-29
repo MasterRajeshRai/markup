@@ -18,6 +18,12 @@ services:
       - PREVIEW_SECRET=preview-secret
       - CMS_SITE_SLUG=mediabird
       - CMS_API_KEY=cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99
+      # Cloudflare R2 Global Media Storage
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_BUCKET_NAME=${R2_BUCKET_NAME:-mediabird-media}
+      - R2_PUBLIC_URL=${R2_PUBLIC_URL:-https://media.mediabirdmag.com}
     volumes:
       # Persistent content store state and golden backups
       - ./data:/app/data
@@ -51,6 +57,12 @@ services:
       - CMS_BASE_URL=http://admin:3000/api/v1
       - CMS_SITE_SLUG=mediabird
       - CMS_API_KEY=cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99
+      # Cloudflare R2 Global Media Storage
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
+      - R2_BUCKET_NAME=${R2_BUCKET_NAME:-mediabird-media}
+      - R2_PUBLIC_URL=${R2_PUBLIC_URL:-https://media.mediabirdmag.com}
       - NEXT_PUBLIC_SITE_URL=https://www.mediabirdmag.com
     depends_on:
       admin:
