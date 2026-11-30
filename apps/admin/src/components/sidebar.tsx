@@ -577,6 +577,52 @@ export function Sidebar() {
     logoUrl: '',
   });
 
+  const [isEditSiteOpen, setIsEditSiteOpen] = useState(false);
+  const [editSiteName, setEditSiteName] = useState('Media Bird Magazine');
+  const [isSavingSiteName, setIsSavingSiteName] = useState(false);
+  const [siteSavedMsg, setSiteSavedMsg] = useState(false);
+
+  const handleOpenEditSite = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setEditSiteName(siteBranding.name);
+    setIsEditSiteOpen(true);
+  };
+
+  const handleSaveSiteName = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = editSiteName.trim();
+    if (!trimmed) return;
+    setIsSavingSiteName(true);
+    try {
+      const res = await fetch('/api/v1/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmed,
+          settings: { site_title: trimmed },
+        }),
+      });
+      if (res.ok) {
+        setSiteBranding((prev) => ({ ...prev, name: trimmed }));
+        window.dispatchEvent(
+          new CustomEvent('cms-settings-updated', {
+            detail: { name: trimmed, logoUrl: siteBranding.logoUrl },
+          })
+        );
+        setSiteSavedMsg(true);
+        setTimeout(() => {
+          setSiteSavedMsg(false);
+          setIsEditSiteOpen(false);
+        }, 900);
+      }
+    } catch (err) {
+      console.error('Failed to update site name:', err);
+    } finally {
+      setIsSavingSiteName(false);
+    }
+  };
+
   useEffect(() => {
     // 1. Initial fetch from API
     fetch('/api/v1/settings')
@@ -733,29 +779,42 @@ export function Sidebar() {
         <div
           className={cn(
             'h-16 flex items-center border-b shrink-0 transition-all duration-300',
-            isExpanded ? 'justify-between px-4.5' : 'justify-center px-2'
+            isExpanded ? 'justify-between px-4' : 'justify-center px-2'
           )}
         >
-          <Link
-            href="/admin"
-            onClick={() => setIsMobileOpen(false)}
-            className="flex items-center gap-3 min-w-0 group cursor-pointer"
-            title={siteBranding.name}
-          >
-            <div className="h-8.5 w-8.5 rounded-lg bg-foreground/10 border border-border flex items-center justify-center overflow-hidden shadow-2xs shrink-0 font-bold text-foreground text-xs uppercase tracking-wider select-none">
-              {siteBranding.name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'MB'}
-            </div>
-            {isExpanded && (
-              <div className="flex flex-col min-w-0 transition-opacity duration-200 animate-in fade-in">
-                <span className="font-semibold text-[15px] tracking-tight text-foreground leading-tight truncate">
-                  {siteBranding.name}
-                </span>
-                <span className="text-[12px] text-muted-foreground/80 font-normal leading-tight truncate mt-0.5">
-                  Admin Dashboard
-                </span>
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <Link
+              href="/admin"
+              onClick={() => setIsMobileOpen(false)}
+              className="flex items-center gap-2.5 min-w-0 group cursor-pointer flex-1"
+              title={siteBranding.name}
+            >
+              <div className="h-8.5 w-8.5 rounded-lg bg-foreground/10 border border-border flex items-center justify-center overflow-hidden shadow-2xs shrink-0 font-bold text-foreground text-xs uppercase tracking-wider select-none">
+                {siteBranding.name.split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'MB'}
               </div>
+              {isExpanded && (
+                <div className="flex flex-col min-w-0 transition-opacity duration-200 animate-in fade-in flex-1">
+                  <span className="font-semibold text-[14.5px] tracking-tight text-foreground leading-tight truncate">
+                    {siteBranding.name}
+                  </span>
+                  <span className="text-[11.5px] text-muted-foreground/80 font-normal leading-tight truncate mt-0.5">
+                    Admin Dashboard
+                  </span>
+                </div>
+              )}
+            </Link>
+
+            {isExpanded && (
+              <button
+                type="button"
+                onClick={handleOpenEditSite}
+                className="p-1.5 rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted transition-colors shrink-0 cursor-pointer"
+                title="Edit Site Name"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
             )}
-          </Link>
+          </div>
 
           {isExpanded && (
             <div className="flex items-center gap-1">
@@ -1051,6 +1110,73 @@ export function Sidebar() {
               >
                 {isSavingProfile ? 'Saving...' : 'Save Changes'}
               </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Site Name & Branding Modal */}
+      <Dialog open={isEditSiteOpen} onOpenChange={setIsEditSiteOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold flex items-center gap-2">
+              <Sparkles className="h-4.5 w-4.5 text-primary shrink-0" />
+              <span>Change Publication / Site Name</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Update the site name displayed across your admin masthead, browser page titles, and public magazine navigation.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSaveSiteName} className="space-y-4 py-2">
+            {siteSavedMsg && (
+              <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-medium flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>Site name updated successfully!</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">Publication / Site Name</label>
+              <Input
+                value={editSiteName}
+                onChange={(e) => setEditSiteName(e.target.value)}
+                placeholder="e.g. Media Bird Magazine"
+                className="h-9 text-sm"
+                required
+                autoFocus
+              />
+              <p className="text-[11px] text-muted-foreground">
+                Applies immediately to the sidebar masthead, header, SEO metadata, and settings.
+              </p>
+            </div>
+
+            <DialogFooter className="pt-2 flex items-center justify-between sm:justify-between w-full">
+              <Link
+                href="/admin/settings"
+                onClick={() => setIsEditSiteOpen(false)}
+                className="text-xs text-primary hover:underline font-medium"
+              >
+                Advanced Settings &rarr;
+              </Link>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsEditSiteOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={isSavingSiteName || !editSiteName.trim()}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+                >
+                  {isSavingSiteName ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </div>
             </DialogFooter>
           </form>
         </DialogContent>

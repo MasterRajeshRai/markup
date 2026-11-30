@@ -139,14 +139,37 @@ export async function PATCH(req: NextRequest) {
         if (branding?.footerLogoUrl) {
           mergedBranding.footerLogoUrl = branding.footerLogoUrl;
         }
+        const finalSiteName = name || site?.name || updatedMock.name;
         await prisma.site.update({
           where: { id: activeSiteId },
           data: {
-            name: name || site?.name || updatedMock.name,
+            name: finalSiteName,
             domain: domain !== undefined ? domain : site?.domain || updatedMock.domain,
             branding: mergedBranding as Prisma.InputJsonValue,
           },
         }).catch(() => {});
+
+        // Also update any matching default site records so all views see the change immediately
+        if (name) {
+          await prisma.site.updateMany({
+            where: {
+              OR: [
+                { id: activeSiteId },
+                { slug: 'mediabird' },
+                { slug: 'default' },
+                { isDefault: true },
+              ],
+            },
+            data: {
+              name: finalSiteName,
+              ...(domain !== undefined ? { domain } : {}),
+            },
+          }).catch(() => {});
+        }
+      }
+
+      if (name && !settings.site_title) {
+        settings.site_title = name;
       }
 
       // Upsert individual settings in DB

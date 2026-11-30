@@ -62,7 +62,7 @@ function getSettingsFilePath(): string {
 
 const DEFAULT_SITE_STORE: InMemoSiteState = {
   id: 'site_default_01',
-  name: 'Media Bird Magazine',
+  name: 'MediaBird Magazine',
   slug: 'default',
   domain: 'http://localhost:3000',
   defaultLocale: 'en-US',
@@ -73,7 +73,7 @@ const DEFAULT_SITE_STORE: InMemoSiteState = {
     primaryColor: '#3b82f6',
   },
   settings: {
-    site_title: 'Media Bird Magazine',
+    site_title: 'MediaBird Magazine',
     site_tagline: 'Telling It Slow, Saying It Right!',
     site_logo: '/uploads/branding/site-logo.png',
     site_favicon: '',

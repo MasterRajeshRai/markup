@@ -1,10 +1,11 @@
 import { prisma, type Site } from '@headless/database';
 import { NextRequest } from 'next/server';
+import { getMockSiteState } from '@/lib/settings-store';
 
 export const DEFAULT_SITE: Site = {
   id: 'site_default_01',
-  name: 'Headless CMS Default Site',
-  slug: 'default',
+  name: 'MediaBird Magazine',
+  slug: 'mediabird',
   domain: 'localhost',
   defaultLocale: 'en-US',
   isDefault: true,
@@ -18,10 +19,18 @@ export const DEFAULT_SITE: Site = {
  * Resolves the active Site context based on:
  * 1. X-Site-Slug or X-Site-Id header
  * 2. Host header / domain mapping
- * 3. Default site fallback
- * 4. In-memory fallback if database server is offline or unreachable
+ * 3. Default site fallback (prioritizes CMS_SITE_SLUG e.g. mediabird)
+ * 4. In-memory / site-settings.json fallback if database server is offline or unreachable
  */
 export async function resolveSiteContext(req?: NextRequest | Request): Promise<Site | null> {
+  const mockState = getMockSiteState();
+  const currentDefaultSite: Site = {
+    ...DEFAULT_SITE,
+    name: mockState.name || 'MediaBird Magazine',
+    branding: (mockState.branding || {}) as any,
+    settings: (mockState.settings || {}) as any,
+  };
+
   let siteSlug: string | null = null;
   let host: string | null = null;
 
@@ -55,9 +64,17 @@ export async function resolveSiteContext(req?: NextRequest | Request): Promise<S
         if (site) return site;
       }
 
-      // 3. Fallback to default site
+      // 3. Fallback to preferred or default site
+      const preferredSlug = process.env.CMS_SITE_SLUG || process.env.NEXT_PUBLIC_SITE_SLUG || 'mediabird';
       let defaultSite = await prisma.site.findFirst({
-        where: { isDefault: true },
+        where: {
+          OR: [
+            { slug: preferredSlug },
+            { id: preferredSlug },
+            { isDefault: true },
+          ],
+        },
+        orderBy: { isDefault: 'desc' },
       });
 
       if (!defaultSite) {
@@ -66,10 +83,23 @@ export async function resolveSiteContext(req?: NextRequest | Request): Promise<S
         });
       }
 
+      if (defaultSite) {
+        // Upgrade stale placeholder name if still present in database
+        if (defaultSite.name === 'Headless CMS Default Site' && mockState.name) {
+          try {
+            defaultSite = await prisma.site.update({
+              where: { id: defaultSite.id },
+              data: { name: mockState.name },
+            });
+          } catch {}
+        }
+        return defaultSite;
+      }
+
       if (!defaultSite) {
         try {
           defaultSite = await prisma.site.create({
-            data: DEFAULT_SITE,
+            data: currentDefaultSite,
           });
           await prisma.contentType.upsert({
             where: { id: 'ct_articles' },
@@ -85,16 +115,16 @@ export async function resolveSiteContext(req?: NextRequest | Request): Promise<S
         } catch {}
       }
 
-      return defaultSite || DEFAULT_SITE;
+      return defaultSite || currentDefaultSite;
     };
 
     const timeoutPromise = new Promise<Site>((_, reject) =>
-      setTimeout(() => reject(new Error('Site Context DB Timeout')), 800)
+      setTimeout(() => reject(new Error('Site Context DB Timeout')), 4000)
     );
 
     return await Promise.race([resolvePromise(), timeoutPromise]);
   } catch (err: any) {
     // Graceful offline fallback: allows local execution without requiring a live Postgres daemon
-    return DEFAULT_SITE;
+    return currentDefaultSite;
   }
 }

@@ -161,6 +161,7 @@ export default function SettingsPage() {
   const [adminDisplayName, setAdminDisplayName] = useState('Ankita Mishra');
   const [savingAdminName, setSavingAdminName] = useState(false);
   const [adminNameSaved, setAdminNameSaved] = useState(false);
+  const [siteNameSaved, setSiteNameSaved] = useState(false);
 
   const handleSaveAdminName = async () => {
     if (!adminDisplayName.trim()) return;
@@ -615,12 +616,30 @@ export default function SettingsPage() {
                   </Field>
 
                   <Field label="Site Name" hint="The public name of your site, used in browser titles, headers, and outgoing emails.">
-                    <Input
-                      value={siteName}
-                      onChange={(e) => setSiteName(e.target.value)}
-                      placeholder="Markup Digital Portal"
-                      className="h-9 text-sm"
-                    />
+                    <div className="flex items-center gap-2 max-w-xl">
+                      <Input
+                        value={siteName}
+                        onChange={(e) => setSiteName(e.target.value)}
+                        placeholder="MediaBird Magazine"
+                        className="h-9 text-sm flex-1"
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={async () => {
+                          await autoSaveBranding(siteName, logoUrl, faviconUrl, footerLogoUrl);
+                          broadcastBranding(siteName, logoUrl, faviconUrl, footerLogoUrl);
+                          setSiteNameSaved(true);
+                          setTimeout(() => setSiteNameSaved(false), 2500);
+                        }}
+                        disabled={!siteName.trim()}
+                        className="h-9 px-3 gap-1.5 shrink-0 text-xs font-semibold"
+                      >
+                        {siteNameSaved ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Save className="h-3.5 w-3.5" />}
+                        <span>{siteNameSaved ? 'Site Name Saved' : 'Update Site Name'}</span>
+                      </Button>
+                    </div>
                   </Field>
 
                   <Field label="Primary Domain" hint="The canonical root URL for your site. Used in sitemap, canonical links, and API delivery.">

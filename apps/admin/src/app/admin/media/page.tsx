@@ -911,36 +911,40 @@ export default function MediaLibraryPage() {
 
         {/* WordPress-style Filter Toolbar */}
         <Card className="p-3">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            {/* Left: View Switcher & Dropdowns */}
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            {/* Left: View Switcher & Dropdowns Group */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
               {/* View Switcher: Grid vs List */}
-              <div className="flex items-center rounded-lg border bg-muted/30 p-0.5 shrink-0 shadow-2xs">
+              <div className="flex items-center rounded-lg border bg-muted/40 p-0.5 shrink-0 shadow-2xs">
                 <Button
                   size="sm"
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                   onClick={() => setViewMode('grid')}
-                  className="h-8 px-3 text-xs gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="h-8 px-2.5 text-xs gap-1.5 whitespace-nowrap cursor-pointer shrink-0 font-medium"
                   title="Grid View"
                 >
                   <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline font-medium">Grid</span>
+                  <span className="hidden sm:inline">Grid</span>
                 </Button>
                 <Button
                   size="sm"
                   variant={viewMode === 'list' ? 'secondary' : 'ghost'}
                   onClick={() => setViewMode('list')}
-                  className="h-8 px-3 text-xs gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="h-8 px-2.5 text-xs gap-1.5 whitespace-nowrap cursor-pointer shrink-0 font-medium"
                   title="List View"
                 >
                   <List className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline font-medium">List</span>
+                  <span className="hidden sm:inline">List</span>
                 </Button>
               </div>
 
               {/* Filter: Media Type */}
-              <Select value={filterType || 'all'} onValueChange={(val) => setFilterType(val === 'all' ? '' : val)}>
-                <SelectTrigger className="h-8 text-xs w-[160px] bg-card">
+              <Select
+                value={filterType || 'all'}
+                onValueChange={(val) => setFilterType(val === 'all' ? '' : val)}
+                className="shrink-0"
+              >
+                <SelectTrigger className="h-8 text-xs w-[140px] sm:w-[155px] bg-card shrink-0">
                   <SelectValue placeholder="All Media Types" />
                 </SelectTrigger>
                 <SelectContent>
@@ -953,8 +957,12 @@ export default function MediaLibraryPage() {
               </Select>
 
               {/* Filter: Image SEO Status */}
-              <Select value={seoFilter} onValueChange={(val) => setSeoFilter(val as any)}>
-                <SelectTrigger className="h-8 text-xs w-[190px] bg-card">
+              <Select
+                value={seoFilter}
+                onValueChange={(val) => setSeoFilter(val as any)}
+                className="shrink-0"
+              >
+                <SelectTrigger className="h-8 text-xs w-[165px] sm:w-[185px] bg-card shrink-0">
                   <SelectValue placeholder="All Image SEO Statuses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -966,8 +974,12 @@ export default function MediaLibraryPage() {
               </Select>
 
               {/* Filter: Storage Folder */}
-              <Select value={selectedFolder || 'all'} onValueChange={(val) => setSelectedFolder(val === 'all' ? '' : val)}>
-                <SelectTrigger className="h-8 text-xs w-[170px] bg-card">
+              <Select
+                value={selectedFolder || 'all'}
+                onValueChange={(val) => setSelectedFolder(val === 'all' ? '' : val)}
+                className="shrink-0"
+              >
+                <SelectTrigger className="h-8 text-xs w-[145px] sm:w-[165px] bg-card shrink-0">
                   <SelectValue placeholder="All Storage Folders" />
                 </SelectTrigger>
                 <SelectContent>
@@ -979,17 +991,36 @@ export default function MediaLibraryPage() {
                   ))}
                 </SelectContent>
               </Select>
+
+              {/* Reset Active Filters Button */}
+              {(filterType || seoFilter !== 'all' || selectedFolder || search) && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setFilterType('');
+                    setSeoFilter('all');
+                    setSelectedFolder('');
+                    setSearch('');
+                  }}
+                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                  title="Reset all filters"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                  <span>Reset</span>
+                </Button>
+              )}
             </div>
 
             {/* Right: Search box */}
-            <div className="relative min-w-[240px]">
+            <div className="relative w-full xl:w-72 shrink-0">
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
               <Input
-                placeholder="Search by title, alt text, filename..."
+                placeholder="Search title, alt text, filename..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && fetchMedia()}
-                className="pl-8 pr-7 text-xs h-8 bg-card"
+                className="pl-8 pr-7 text-xs h-8 bg-card w-full"
               />
               {search && (
                 <button
@@ -998,7 +1029,8 @@ export default function MediaLibraryPage() {
                     setSearch('');
                     fetchMedia();
                   }}
-                  className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  title="Clear Search"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

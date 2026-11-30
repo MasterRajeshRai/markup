@@ -408,10 +408,10 @@ export default function NewsletterPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
                 {/* Status Filter */}
-                <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val)}>
-                  <SelectTrigger className="h-8 text-xs w-[140px] bg-background">
+                <Select value={statusFilter} onValueChange={(val) => setStatusFilter(val)} className="shrink-0">
+                  <SelectTrigger className="h-8 text-xs w-[140px] bg-background shrink-0">
                     <SelectValue placeholder="All Statuses" />
                   </SelectTrigger>
                   <SelectContent>
@@ -423,8 +423,8 @@ export default function NewsletterPage() {
                 </Select>
 
                 {/* Tag Filter */}
-                <Select value={tagFilter} onValueChange={(val) => setTagFilter(val)}>
-                  <SelectTrigger className="h-8 text-xs w-[130px] bg-background">
+                <Select value={tagFilter} onValueChange={(val) => setTagFilter(val)} className="shrink-0">
+                  <SelectTrigger className="h-8 text-xs w-[130px] bg-background shrink-0">
                     <SelectValue placeholder="All Tags" />
                   </SelectTrigger>
                   <SelectContent>

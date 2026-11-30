@@ -95,6 +95,19 @@ export function Select({
     [isControlledOpen, onOpenChange]
   );
 
+  const isTriggerFull = React.useMemo(() => {
+    let full = false;
+    React.Children.forEach(children, (child) => {
+      if (React.isValidElement(child)) {
+        const cls = String((child.props as any)?.className || '');
+        if (cls.includes('w-full') && !cls.includes('w-[') && !cls.includes('w-auto')) {
+          full = true;
+        }
+      }
+    });
+    return full;
+  }, [children]);
+
   return (
     <SelectContext.Provider
       value={{
@@ -106,7 +119,14 @@ export function Select({
         itemLabels,
       }}
     >
-      <div className={cn('relative inline-block text-left', className || 'w-full')}>{children}</div>
+      <div
+        className={cn(
+          'relative text-left',
+          className !== undefined ? className : isTriggerFull ? 'w-full' : 'inline-block shrink-0'
+        )}
+      >
+        {children}
+      </div>
     </SelectContext.Provider>
   );
 }
