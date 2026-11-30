@@ -183,7 +183,7 @@ export default function PagesManagementPage() {
             Build and publish hierarchical website landing pages, marketing pages, and legal layouts.
           </p>
         </div>
-        <Button onClick={() => setIsCreateOpen(true)} size="sm" className="gap-1.5 shadow-sm">
+        <Button onClick={() => setIsCreateOpen(true)} size="sm" className="gap-1.5 shadow-sm whitespace-nowrap shrink-0">
           <Plus className="h-4 w-4" />
           <span>Create Page</span>
         </Button>

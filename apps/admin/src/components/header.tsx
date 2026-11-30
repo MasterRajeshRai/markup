@@ -87,7 +87,7 @@ export function Header() {
         className={cn(
           'fixed top-0 right-0 z-30 flex h-16 items-center justify-between border-b bg-card/95 px-3 sm:px-4 md:px-6 backdrop-blur-md transition-all duration-300 shadow-2xs',
           'left-0',
-          isCollapsed ? 'lg:left-20' : 'lg:left-72'
+          isCollapsed ? 'lg:left-20' : 'lg:left-80'
         )}
       >
       {/* Left: Sidebar Toggle & Breadcrumb */}

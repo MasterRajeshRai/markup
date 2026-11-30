@@ -174,11 +174,11 @@ export default function AllDressesAdminPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Button
             onClick={() => setNewModalOpen(true)}
             size="sm"
-            className="bg-rose-600 hover:bg-rose-700 text-white gap-2 shadow-sm"
+            className="bg-rose-600 hover:bg-rose-700 text-white gap-2 shadow-sm whitespace-nowrap"
           >
             <Plus className="h-4 w-4" />
             Add Manual Dress

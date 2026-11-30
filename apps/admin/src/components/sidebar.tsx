@@ -706,7 +706,7 @@ export function Sidebar() {
       <div
         className={cn(
           'hidden lg:block shrink-0 pointer-events-none transition-all duration-300 ease-in-out',
-          isCollapsed ? 'w-20' : 'w-72'
+          isCollapsed ? 'w-20' : 'w-80'
         )}
         aria-hidden="true"
       />
@@ -723,9 +723,9 @@ export function Sidebar() {
           'border-r bg-card flex flex-col h-screen max-h-screen select-none overflow-hidden shrink-0 transition-all duration-300 ease-in-out',
           'fixed inset-y-0 left-0',
           isMobileOpen
-            ? 'w-72 max-w-[85vw] translate-x-0 shadow-2xl z-[80]'
+            ? 'w-80 max-w-[85vw] translate-x-0 shadow-2xl z-[80]'
             : '-translate-x-full lg:translate-x-0 z-40',
-          isExpanded ? 'w-72' : 'w-20',
+          isExpanded ? 'w-80' : 'w-20',
           isCollapsed && isHovered && 'shadow-2xl z-50 border-r-border/80'
         )}
       >
@@ -733,7 +733,7 @@ export function Sidebar() {
         <div
           className={cn(
             'h-16 flex items-center border-b shrink-0 transition-all duration-300',
-            isExpanded ? 'justify-between px-4' : 'justify-center px-2'
+            isExpanded ? 'justify-between px-4.5' : 'justify-center px-2'
           )}
         >
           <Link
@@ -774,14 +774,14 @@ export function Sidebar() {
         {/* Navigation Body */}
         <div
           className={cn(
-            'flex-1 min-h-0 overflow-y-auto thin-scrollbar space-y-4 py-3 transition-all duration-300',
-            isExpanded ? 'px-3' : 'px-2'
+            'flex-1 min-h-0 overflow-y-auto thin-scrollbar space-y-4 py-3.5 transition-all duration-300',
+            isExpanded ? 'px-3.5' : 'px-2'
           )}
         >
           {visibleSections.map((sec) => (
             <div key={sec.title} className="space-y-1">
               {isExpanded ? (
-                <div className="px-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 transition-opacity duration-200">
+                <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 transition-opacity duration-200">
                   {sec.title}
                 </div>
               ) : (
@@ -804,14 +804,14 @@ export function Sidebar() {
                       className={cn(
                         'flex items-center rounded-lg text-[15px] transition-all relative group',
                         isExpanded
-                          ? 'justify-between px-3 py-2 h-9.5'
+                          ? 'justify-between px-3.5 py-2.5 h-10'
                           : 'justify-center h-10 w-10 mx-auto',
                         isActive
                           ? 'bg-accent/90 text-foreground font-medium shadow-2xs'
                           : 'text-muted-foreground hover:text-foreground hover:bg-accent/50 font-normal'
                       )}
                     >
-                      <div className={cn('flex items-center min-w-0', isExpanded ? 'gap-2.5' : 'justify-center')}>
+                      <div className={cn('flex items-center min-w-0', isExpanded ? 'gap-3' : 'justify-center')}>
                         <Icon className={cn('h-4.5 w-4.5 shrink-0', item.iconColor)} />
                         {isExpanded && (
                           <span className="truncate text-[15px] transition-opacity duration-200">{item.title}</span>
@@ -844,7 +844,7 @@ export function Sidebar() {
         <div
           className={cn(
             'border-t bg-card shrink-0 relative transition-all duration-300',
-            isExpanded ? 'p-3' : 'p-2'
+            isExpanded ? 'p-3.5' : 'p-2'
           )}
           ref={profileMenuRef}
         >
@@ -852,7 +852,7 @@ export function Sidebar() {
             <div
               className={cn(
                 'absolute bottom-full mb-2 rounded-xl border border-border bg-card shadow-2xl p-3 z-50 animate-in fade-in-50 slide-in-from-bottom-2 duration-150',
-                isExpanded ? 'left-3 right-3' : 'left-2 w-72'
+                isExpanded ? 'left-3 right-3' : 'left-2 w-80'
               )}
             >
               <div className="flex items-center gap-3 pb-3 border-b border-border/70">
@@ -956,7 +956,7 @@ export function Sidebar() {
             onClick={() => setProfileOpen(!profileOpen)}
             className={cn(
               'flex items-center rounded-lg hover:bg-accent/60 transition-colors cursor-pointer group',
-              isExpanded ? 'justify-between px-2.5 py-2' : 'justify-center p-1.5 mx-auto'
+              isExpanded ? 'justify-between px-3 py-2.5' : 'justify-center p-1.5 mx-auto'
             )}
             title={!isExpanded ? (user?.name || 'Administrator') : undefined}
           >

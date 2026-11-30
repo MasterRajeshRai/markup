@@ -761,35 +761,35 @@ export default function MediaLibraryPage() {
     <ModuleGuard moduleId="media">
       <div className="space-y-6">
         {/* Top Banner Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
+          <div className="space-y-1 min-w-0 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-foreground">Media Library</h1>
               <Badge variant="outline" className="text-[11px] font-mono border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
                 WordPress DAM & Image SEO
               </Badge>
               {!canViewAllMedia && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
                   <Lock className="h-3 w-3" />
                   Your Uploads Only
                 </span>
               )}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
               Complete media asset management with real-time Image SEO scoring, WebP variants, and Cloudflare R2 storage.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
             {canViewAllMedia && (
-              <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs mr-1">
+              <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs mr-0.5 shrink-0 shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setScopeFilter('all')}
                   className={cn(
-                    'px-3 py-1 rounded-md font-medium transition-colors cursor-pointer',
+                    'px-3.5 py-1.5 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap text-xs select-none',
                     scopeFilter === 'all'
-                      ? 'bg-background text-foreground shadow-2xs'
+                      ? 'bg-background text-foreground shadow-2xs font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -799,9 +799,9 @@ export default function MediaLibraryPage() {
                   type="button"
                   onClick={() => setScopeFilter('mine')}
                   className={cn(
-                    'px-3 py-1 rounded-md font-medium transition-colors cursor-pointer',
+                    'px-3.5 py-1.5 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap text-xs select-none',
                     scopeFilter === 'mine'
-                      ? 'bg-background text-foreground shadow-2xs'
+                      ? 'bg-background text-foreground shadow-2xs font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -817,9 +817,9 @@ export default function MediaLibraryPage() {
                 setBulkMode(!bulkMode);
                 setSelectedIds(new Set());
               }}
-              className="text-xs gap-1.5 h-8 cursor-pointer"
+              className="text-xs font-medium gap-1.5 h-8.5 px-3.5 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
             >
-              <CheckCheck className="h-3.5 w-3.5" />
+              <CheckCheck className="h-3.5 w-3.5 shrink-0" />
               <span>{bulkMode ? 'Cancel Selection' : 'Bulk Select'}</span>
             </Button>
 
@@ -829,9 +829,9 @@ export default function MediaLibraryPage() {
               disabled={isSyncingR2}
               onClick={handleSyncR2}
               title="Scan and synchronize all images from Cloudflare R2 bucket"
-              className="text-xs gap-1.5 h-8 cursor-pointer"
+              className="text-xs font-medium gap-1.5 h-8.5 px-3.5 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
             >
-              <RefreshCw className={cn('h-3.5 w-3.5 text-amber-500', isSyncingR2 && 'animate-spin')} />
+              <RefreshCw className={cn('h-3.5 w-3.5 text-amber-500 shrink-0', isSyncingR2 && 'animate-spin')} />
               <span>{isSyncingR2 ? 'Syncing R2...' : 'Sync Cloudflare R2'}</span>
             </Button>
 
@@ -840,9 +840,9 @@ export default function MediaLibraryPage() {
               variant="outline"
               onClick={handleCleanupTempFiles}
               title="Clean orphaned temp uploads older than 60 minutes"
-              className="text-xs gap-1.5 h-8 cursor-pointer hidden sm:flex"
+              className="text-xs font-medium gap-1.5 h-8.5 px-3.5 whitespace-nowrap shrink-0 cursor-pointer hidden sm:flex shadow-2xs"
             >
-              <HardDrive className="h-3.5 w-3.5" />
+              <HardDrive className="h-3.5 w-3.5 shrink-0" />
               <span>Temp Clean</span>
             </Button>
 
@@ -856,9 +856,9 @@ export default function MediaLibraryPage() {
             <Button
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              className="gap-1.5 shadow-sm h-8 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="gap-2 shadow-sm h-8.5 px-4 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground font-semibold whitespace-nowrap shrink-0 text-xs"
             >
-              <Upload className="h-4 w-4" />
+              <Upload className="h-4 w-4 shrink-0" />
               <span>Add New Media</span>
             </Button>
           </div>
@@ -915,26 +915,26 @@ export default function MediaLibraryPage() {
             {/* Left: View Switcher & Dropdowns */}
             <div className="flex flex-wrap items-center gap-2">
               {/* View Switcher: Grid vs List */}
-              <div className="flex items-center rounded-lg border bg-muted/30 p-0.5">
+              <div className="flex items-center rounded-lg border bg-muted/30 p-0.5 shrink-0 shadow-2xs">
                 <Button
                   size="sm"
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                   onClick={() => setViewMode('grid')}
-                  className="h-7 px-2.5 text-xs gap-1"
+                  className="h-8 px-3 text-xs gap-1.5 whitespace-nowrap cursor-pointer"
                   title="Grid View"
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Grid</span>
+                  <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline font-medium">Grid</span>
                 </Button>
                 <Button
                   size="sm"
                   variant={viewMode === 'list' ? 'secondary' : 'ghost'}
                   onClick={() => setViewMode('list')}
-                  className="h-7 px-2.5 text-xs gap-1"
+                  className="h-8 px-3 text-xs gap-1.5 whitespace-nowrap cursor-pointer"
                   title="List View"
                 >
-                  <List className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">List</span>
+                  <List className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline font-medium">List</span>
                 </Button>
               </div>
 
@@ -1020,11 +1020,11 @@ export default function MediaLibraryPage() {
                       setSelectedIds(new Set(filteredMedia.map((m) => m.id)));
                     }
                   }}
-                  className="h-7 text-xs"
+                  className="h-8 px-3 text-xs font-medium cursor-pointer whitespace-nowrap"
                 >
                   {selectedIds.size === filteredMedia.length ? 'Deselect All' : 'Select All'}
                 </Button>
-                <span className="text-xs text-muted-foreground font-medium">
+                <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
                   {selectedIds.size} of {filteredMedia.length} item(s) selected
                 </span>
               </div>
@@ -1035,9 +1035,9 @@ export default function MediaLibraryPage() {
                   variant="destructive"
                   disabled={selectedIds.size === 0}
                   onClick={handleBulkDelete}
-                  className="h-7 text-xs gap-1"
+                  className="h-8 px-3 text-xs gap-1.5 font-medium cursor-pointer whitespace-nowrap"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
                   <span>Delete Selected ({selectedIds.size})</span>
                 </Button>
               </div>
