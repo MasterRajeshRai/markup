@@ -60,6 +60,9 @@ export interface MediaPipelineResult {
   originalSize: number;
   originalWidth: number;
   originalHeight: number;
+  primarySize: number;
+  primaryWidth: number;
+  primaryHeight: number;
   focalX: number;
   focalY: number;
   primaryVariantKey: string;
@@ -204,8 +207,10 @@ export async function executeMediaPipeline(input: MediaPipelineInput): Promise<M
 
     emit('completed', 100, `Successfully generated and uploaded ${variants.length} WebP variants.`);
 
-    // Choose primary variant (hero > medium > card > thumbnail > first variant)
+    // Choose primary variant (post > social > card > medium > hero > thumbnail > first variant)
     const primary =
+      variants.find((v) => v.presetSlug === 'post') ||
+      variants.find((v) => v.presetSlug === 'social') ||
       variants.find((v) => v.presetSlug === 'card') ||
       variants.find((v) => v.presetSlug === 'medium') ||
       variants.find((v) => v.presetSlug === 'hero') ||
@@ -224,6 +229,9 @@ export async function executeMediaPipeline(input: MediaPipelineInput): Promise<M
       originalSize: input.fileBuffer.length,
       originalWidth: validation.width,
       originalHeight: validation.height,
+      primarySize: primary.fileSize,
+      primaryWidth: primary.width,
+      primaryHeight: primary.height,
       focalX,
       focalY,
       primaryVariantKey: primary.storageKey,

@@ -247,7 +247,7 @@ export default function MediaLibraryPage() {
       setIsSyncingR2(true);
       const res = await fetch('/api/v1/media', { method: 'POST' });
       const data = await res.json();
-      if (data.ok) {
+      if (res.ok && (data.success || data.ok || data.count !== undefined)) {
         fetchFolders();
         fetchMedia(1);
         setPage(1);
@@ -1652,7 +1652,7 @@ export default function MediaLibraryPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
+                    <div className="grid grid-cols-2 gap-2 max-h-64 sm:max-h-72 overflow-y-auto pr-1">
                       {presets.map((p) => {
                         const isSelected = selectedPresetSlugs.includes(p.slug);
                         return (

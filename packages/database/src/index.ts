@@ -79,6 +79,7 @@ const inMemoryStore = new Map<string, any[]>();
 const DEFAULT_CROP_PRESETS_DATA = [
   { id: 'cp_1', name: 'Thumbnail', slug: 'thumbnail', width: 300, height: 300, fit: 'cover', isDefault: true },
   { id: 'cp_2', name: 'Card', slug: 'card', width: 600, height: 400, fit: 'cover', isDefault: true },
+  { id: 'cp_post', name: 'Post Cover', slug: 'post', width: 1200, height: 630, fit: 'cover', isDefault: true },
   { id: 'cp_3', name: 'Medium', slug: 'medium', width: 1200, height: 800, fit: 'cover', isDefault: true },
   { id: 'cp_4', name: 'Hero', slug: 'hero', width: 1920, height: 1080, fit: 'cover', isDefault: true },
   { id: 'cp_5', name: 'Social', slug: 'social', width: 1200, height: 630, fit: 'cover', isDefault: false },

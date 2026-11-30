@@ -26,6 +26,7 @@ import { ADSENSE_CONFIG } from '@/lib/monetization';
 
 interface AutoLoadNextArticleProps {
   currentSlug: string;
+  currentTitle?: string;
   categorySlug: string;
   categoryName: string;
   siteUrl?: string;
@@ -38,6 +39,7 @@ interface StreamArticleItem {
 
 export function AutoLoadNextArticle({
   currentSlug,
+  currentTitle,
   categorySlug,
   categoryName,
   siteUrl = 'https://www.mediabirdmag.com',
@@ -109,32 +111,76 @@ export function AutoLoadNextArticle({
     return () => observer.disconnect();
   }, [loadNext, hasMore]);
 
-  // 3. Track active article in stream to update browser URL and Document Title
+  // 3. Track active article in stream to dynamically update browser URL and Document Title
   useEffect(() => {
-    if (typeof window === 'undefined' || streamItems.length === 0) return;
+    if (typeof window === 'undefined') return;
 
-    const articleElements = document.querySelectorAll('[data-stream-slug]');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const slug = entry.target.getAttribute('data-stream-slug');
-            const title = entry.target.getAttribute('data-stream-title');
-            if (slug && window.location.pathname !== `/${slug}`) {
-              window.history.replaceState(null, title || '', `/${slug}`);
-              if (title) {
-                document.title = `${title} — Media Bird Magazine`;
-              }
+    let ticking = false;
+
+    const checkActiveArticle = () => {
+      const articleElements = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-stream-slug]')
+      );
+      if (articleElements.length === 0) return;
+
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+      const readingLine = viewportHeight * 0.35; // Reading line positioned at upper 35% of viewport
+
+      let activeElement: HTMLElement | null = null;
+      let minDistance = Infinity;
+
+      for (const el of articleElements) {
+        const rect = el.getBoundingClientRect();
+        // Check if reading line falls within this article
+        if (rect.top <= readingLine && rect.bottom >= readingLine) {
+          activeElement = el;
+          break;
+        }
+
+        // Closest fallback if between margins
+        const distance = Math.abs(rect.top - readingLine);
+        if (distance < minDistance) {
+          minDistance = distance;
+          activeElement = el;
+        }
+      }
+
+      if (activeElement) {
+        const slug = activeElement.getAttribute('data-stream-slug');
+        const title = activeElement.getAttribute('data-stream-title');
+        if (slug) {
+          const targetPath = `/${slug}`;
+          if (window.location.pathname !== targetPath) {
+            window.history.replaceState(null, title || '', targetPath);
+            if (title) {
+              document.title = `${title} — Media Bird Magazine`;
             }
           }
-        });
-      },
-      { threshold: 0.15 }
-    );
+        }
+      }
+    };
 
-    articleElements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [streamItems]);
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          checkActiveArticle();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    // Initial check on mount
+    checkActiveArticle();
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [streamItems, currentSlug, currentTitle]);
 
   return (
     <div className="w-full mt-16 sm:mt-24 space-y-24 sm:space-y-32">

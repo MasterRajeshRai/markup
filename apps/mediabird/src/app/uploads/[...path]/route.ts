@@ -35,29 +35,36 @@ function safePathSegments(segments: string[]): string[] | null {
   return cleaned;
 }
 
-function getCandidateFilenames(filename: string): { candidates: string[]; basePrefix?: string } {
+function getCandidateFilenames(filename: string): { candidates: string[]; basePrefix?: string; rootPrefix?: string } {
   const candidates: string[] = [filename];
   const ext = path.extname(filename);
   const nameWithoutExt = path.basename(filename, ext);
 
   const dimMatch = nameWithoutExt.match(/^(.*?)(?:-\d+x\d+)$/);
   let basePrefix: string | undefined;
+  let rootPrefix: string | undefined;
 
   if (dimMatch && dimMatch[1]) {
     basePrefix = dimMatch[1];
     candidates.push(dimMatch[1] + ext);
     const numMatch = dimMatch[1].match(/^(.*?)(?:-\d+)$/);
     if (numMatch && numMatch[1]) {
+      rootPrefix = numMatch[1];
       candidates.push(numMatch[1] + ext);
     }
   } else {
     const numMatch = nameWithoutExt.match(/^(.*?)(?:-\d+)$/);
     if (numMatch && numMatch[1]) {
+      rootPrefix = numMatch[1];
       candidates.push(numMatch[1] + ext);
     }
   }
 
-  return { candidates: Array.from(new Set(candidates)), basePrefix };
+  if (!rootPrefix && basePrefix) {
+    rootPrefix = basePrefix.replace(/-\d+$/, '');
+  }
+
+  return { candidates: Array.from(new Set(candidates)), basePrefix, rootPrefix };
 }
 
 function generateSvgPlaceholder(filename: string): string {
@@ -90,7 +97,7 @@ export async function GET(
 
     const requestedFilename = safeSegments[safeSegments.length - 1];
     const dirSegments = safeSegments.slice(0, -1);
-    const { candidates: filenameCandidates, basePrefix } = getCandidateFilenames(requestedFilename);
+    const { candidates: filenameCandidates, basePrefix, rootPrefix } = getCandidateFilenames(requestedFilename);
     const ext = path.extname(requestedFilename).toLowerCase();
 
     // Monorepo root resolution
@@ -114,19 +121,24 @@ export async function GET(
       path.resolve('/app', 'uploads'),
     ];
 
-    // 1. Check local disk for candidate filenames
+    // 1. Check local disk for candidate filenames (with case-insensitive & prefix resiliency)
     for (const baseDir of baseDirs) {
       const targetDir = path.resolve(baseDir, ...dirSegments);
       if (!fs.existsSync(targetDir)) continue;
 
-      for (const candFilename of filenameCandidates) {
-        const filePath = path.join(targetDir, candFilename);
-        try {
-          if (fs.existsSync(filePath)) {
+      try {
+        const files = fs.readdirSync(targetDir);
+
+        // 1.1 Direct case-insensitive match for candidate filenames
+        for (const candFilename of filenameCandidates) {
+          const candLower = candFilename.toLowerCase();
+          const matchedFile = files.find((f) => f.toLowerCase() === candLower);
+          if (matchedFile) {
+            const filePath = path.join(targetDir, matchedFile);
             const stat = fs.statSync(filePath);
             if (stat.isFile() && stat.size > 0) {
               const buffer = await fsp.readFile(filePath);
-              const fileExt = path.extname(filePath).toLowerCase();
+              const fileExt = path.extname(matchedFile).toLowerCase();
               return new NextResponse(buffer, {
                 status: 200,
                 headers: {
@@ -139,14 +151,15 @@ export async function GET(
               });
             }
           }
-        } catch {}
-      }
+        }
 
-      // If exact candidates not found, try sibling files with matching base prefix in same directory
-      if (basePrefix) {
-        try {
-          const files = fs.readdirSync(targetDir);
-          const sibling = files.find(f => f.startsWith(basePrefix) && f.endsWith(ext));
+        // 1.2 Case-insensitive match for basePrefix (e.g. Who-Is-Dario-Amodei-1-*)
+        if (basePrefix) {
+          const lowerBase = basePrefix.toLowerCase();
+          const lowerExt = ext.toLowerCase();
+          const sibling = files.find(
+            (f) => f.toLowerCase().startsWith(lowerBase) && f.toLowerCase().endsWith(lowerExt)
+          );
           if (sibling) {
             const siblingPath = path.join(targetDir, sibling);
             const stat = fs.statSync(siblingPath);
@@ -156,7 +169,7 @@ export async function GET(
                 status: 200,
                 headers: {
                   ...CORS_HEADERS,
-                  'Content-Type': MIME_MAP[ext] || 'application/octet-stream',
+                  'Content-Type': MIME_MAP[lowerExt] || 'application/octet-stream',
                   'Content-Length': stat.size.toString(),
                   'Cache-Control': 'public, max-age=31536000, immutable',
                   'X-Content-Type-Options': 'nosniff',
@@ -164,8 +177,34 @@ export async function GET(
               });
             }
           }
-        } catch {}
-      }
+        }
+
+        // 1.3 Case-insensitive match for rootPrefix (e.g. Who-Is-Dario-Amodei*)
+        if (rootPrefix) {
+          const lowerRoot = rootPrefix.toLowerCase();
+          const lowerExt = ext.toLowerCase();
+          const sibling = files.find(
+            (f) => f.toLowerCase().startsWith(lowerRoot) && f.toLowerCase().endsWith(lowerExt)
+          );
+          if (sibling) {
+            const siblingPath = path.join(targetDir, sibling);
+            const stat = fs.statSync(siblingPath);
+            if (stat.isFile() && stat.size > 0) {
+              const buffer = await fsp.readFile(siblingPath);
+              return new NextResponse(buffer, {
+                status: 200,
+                headers: {
+                  ...CORS_HEADERS,
+                  'Content-Type': MIME_MAP[lowerExt] || 'application/octet-stream',
+                  'Content-Length': stat.size.toString(),
+                  'Cache-Control': 'public, max-age=31536000, immutable',
+                  'X-Content-Type-Options': 'nosniff',
+                },
+              });
+            }
+          }
+        }
+      } catch {}
     }
 
     // 2. Attempt streaming from Cloudflare R2 if configured
@@ -235,11 +274,13 @@ export async function GET(
         }
 
         // If exact candidate keys not found in R2, try prefix search for sibling sizes (e.g. -1024x576)
-        if (basePrefix) {
-          const prefixKeys = [
-            `uploads/${dirKey ? dirKey + '/' : ''}${basePrefix}`,
-            `${dirKey ? dirKey + '/' : ''}${basePrefix}`,
-          ];
+        const prefixesToTry = [basePrefix, rootPrefix].filter(Boolean) as string[];
+        if (prefixesToTry.length > 0) {
+          const prefixKeys: string[] = [];
+          for (const p of prefixesToTry) {
+            prefixKeys.push(`uploads/${dirKey ? dirKey + '/' : ''}${p}`);
+            prefixKeys.push(`${dirKey ? dirKey + '/' : ''}${p}`);
+          }
 
           for (const prefixKey of prefixKeys) {
             try {

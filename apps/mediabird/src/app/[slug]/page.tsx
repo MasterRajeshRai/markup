@@ -185,11 +185,16 @@ export default async function DynamicSlugPage({
 
   return (
     <div className="min-h-screen bg-stone-50/50 dark:bg-[#070b14] text-stone-900 dark:text-slate-100 py-6 sm:py-10 transition-colors duration-200">
-      <article className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
-        />
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <article
+          data-stream-slug={article.slug}
+          data-stream-title={article.title}
+          className="w-full"
+        >
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+          />
 
         {/* 1. TOP HEADER HERO CARD (MINIMAL, COMPACT EDITORIAL MASTHEAD) */}
         <header className="bg-white dark:bg-[#0e1626]/95 border border-stone-200/80 dark:border-slate-800/80 rounded-xl sm:rounded-2xl p-3.5 sm:p-4.5 lg:p-5 mb-5 sm:mb-6 shadow-xs relative overflow-hidden backdrop-blur-sm transition-colors duration-200">
@@ -424,15 +429,17 @@ export default async function DynamicSlugPage({
           articles={carouselArticles}
           currentCategory={categoryName}
         />
-
-        {/* 4. AUTO LOAD NEXT POST & DYNAMIC AD UNITS */}
-        <AutoLoadNextArticle
-          currentSlug={article.slug}
-          categorySlug={categorySlug}
-          categoryName={categoryName}
-          siteUrl={siteUrl}
-        />
       </article>
+
+      {/* 4. AUTO LOAD NEXT POST & DYNAMIC AD UNITS */}
+      <AutoLoadNextArticle
+        currentSlug={article.slug}
+        currentTitle={article.title}
+        categorySlug={categorySlug}
+        categoryName={categoryName}
+        siteUrl={siteUrl}
+      />
     </div>
-  );
+  </div>
+);
 }

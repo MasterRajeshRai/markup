@@ -309,6 +309,7 @@ async function main() {
     const defaultPresets = [
       { name: 'Thumbnail', slug: 'thumbnail', width: 300, height: 300, fit: 'cover', isDefault: true },
       { name: 'Card', slug: 'card', width: 600, height: 400, fit: 'cover', isDefault: true },
+      { name: 'Post Cover', slug: 'post', width: 1200, height: 630, fit: 'cover', isDefault: true },
       { name: 'Medium', slug: 'medium', width: 1200, height: 800, fit: 'cover', isDefault: true },
       { name: 'Hero', slug: 'hero', width: 1920, height: 1080, fit: 'cover', isDefault: true },
       { name: 'Social', slug: 'social', width: 1200, height: 630, fit: 'cover', isDefault: false },
