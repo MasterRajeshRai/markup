@@ -114,10 +114,24 @@ export function sanitizeEditorialHtml(rawHtml: string): string {
   // Strip inline font-family styles so content strictly inherits sans-serif
   clean = clean.replace(/font-family\s*:\s*[^;"]+;?/gi, '');
 
-  // Normalize legacy and unmapped CDN image URLs in src and srcset to resilient /uploads/ endpoint
+  // Rewrite legacy WordPress, localhost, and relative /uploads/ image URLs directly to Cloudflare R2 CDN
+  const r2Base = (
+    process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
+    process.env.R2_PUBLIC_URL ||
+    'https://media.mediabirdmag.com'
+  ).replace(/\/+$/, '');
+
   clean = clean.replace(
     /https?:\/\/(?:media\.|www\.)?mediabirdmag\.com\/(?:wp-content\/)?uploads\//gi,
-    '/uploads/'
+    `${r2Base}/uploads/`
+  );
+  clean = clean.replace(
+    /https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/uploads\//gi,
+    `${r2Base}/uploads/`
+  );
+  clean = clean.replace(
+    /(\bsrc\s*=\s*["'])\/uploads\//gi,
+    `$1${r2Base}/uploads/`
   );
 
   // Strip legacy WordPress srcset and sizes attributes so browsers don't request non-existent resized thumbnails
@@ -149,14 +163,38 @@ export function sanitizeEditorialHtml(rawHtml: string): string {
 }
 
 /**
- * Normalizes legacy WordPress or unmapped CDN image URLs to resilient /uploads/ paths.
+ * Normalizes legacy WordPress, localhost, and relative /uploads/ image URLs to Cloudflare R2 CDN.
  */
 export function normalizeImageUrl(url?: string | null): string {
   if (!url || typeof url !== 'string') return '';
-  return url.replace(
-    /https?:\/\/(?:media\.|www\.)?mediabirdmag\.com\/(?:wp-content\/)?uploads\//gi,
-    '/uploads/'
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
+
+  const r2Base = (
+    process.env.NEXT_PUBLIC_R2_PUBLIC_URL ||
+    process.env.R2_PUBLIC_URL ||
+    'https://media.mediabirdmag.com'
+  ).replace(/\/+$/, '');
+
+  // Rewrite legacy domain or wp-content/uploads URLs to Cloudflare R2
+  let normalized = trimmed.replace(
+    /^https?:\/\/(?:media\.|www\.)?mediabirdmag\.com\/(?:wp-content\/)?uploads\//i,
+    `${r2Base}/uploads/`
   );
+
+  // Rewrite localhost / 127.0.0.1 upload URLs to Cloudflare R2
+  normalized = normalized.replace(
+    /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/uploads\//i,
+    `${r2Base}/uploads/`
+  );
+
+  // Rewrite relative /uploads/ paths directly to Cloudflare R2
+  if (normalized.startsWith('/uploads/')) {
+    normalized = `${r2Base}${normalized}`;
+  }
+
+  return normalized;
 }
 
 /**

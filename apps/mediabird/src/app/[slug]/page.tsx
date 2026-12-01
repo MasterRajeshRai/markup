@@ -19,7 +19,7 @@ import {
   getPageBySlug,
   getRelatedArticles,
 } from '@/lib/cms';
-import { formatShortDate, formatDate, calculateReadingTime, cleanExcerpt } from '@/lib/utils';
+import { formatShortDate, formatDate, calculateReadingTime, cleanExcerpt, normalizeImageUrl } from '@/lib/utils';
 import { BlockRenderer } from '@/components/article/BlockRenderer';
 import { InstitutionalPageView } from '@/components/institutional/InstitutionalPageView';
 import { ArticleOutline } from '@/components/article/ArticleOutline';
@@ -73,7 +73,7 @@ export async function generateMetadata({
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mediabirdmag.com';
-  const rawOgImage = article.data?.featured_image || 'https://www.mediabirdmag.com/wp-content/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png';
+  const rawOgImage = normalizeImageUrl(article.data?.featured_image || 'https://media.mediabirdmag.com/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png');
   const ogImage = rawOgImage.startsWith('/') ? `${siteUrl}${rawOgImage}` : rawOgImage;
   const description = article.data?.summary || article.seo?.description || article.title;
 
@@ -148,7 +148,7 @@ export default async function DynamicSlugPage({
   const carouselArticles = await getRelatedArticles(article, 8);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mediabirdmag.com';
   const cleanSummary = cleanExcerpt(article.data?.summary || article.seo?.description);
-  const rawCoverImage = article.data?.featured_image || 'https://www.mediabirdmag.com/wp-content/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png';
+  const rawCoverImage = normalizeImageUrl(article.data?.featured_image || 'https://media.mediabirdmag.com/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png');
   const schemaImage = rawCoverImage.startsWith('/') ? `${siteUrl}${rawCoverImage}` : rawCoverImage;
 
   // Relevant affiliate product based on category
@@ -329,7 +329,7 @@ export default async function DynamicSlugPage({
               <figure className="mb-8">
                 <div className="relative aspect-[16/9] sm:aspect-[21/10] w-full rounded-2xl overflow-hidden shadow-sm dark:shadow-xl border border-stone-200/80 dark:border-slate-800/80 bg-stone-100 dark:bg-slate-900">
                   <Image
-                    src={article.data.featured_image}
+                    src={normalizeImageUrl(article.data.featured_image)}
                     alt={article.data.featured_image_alt || article.title}
                     fill
                     priority={true}

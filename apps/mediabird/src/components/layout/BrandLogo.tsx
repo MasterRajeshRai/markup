@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { normalizeImageUrl } from '@/lib/utils';
 
 export interface BrandLogoProps {
   initialUrl?: string;
@@ -15,12 +16,13 @@ export function BrandLogo({
   className = '',
   fallbackText = null,
 }: BrandLogoProps) {
-  const [src, setSrc] = useState(initialUrl);
+  const resolvedInitial = normalizeImageUrl(initialUrl);
+  const [src, setSrc] = useState(resolvedInitial);
   const [failed, setFailed] = useState(false);
   const [triedFallback, setTriedFallback] = useState(false);
 
   useEffect(() => {
-    setSrc(initialUrl);
+    setSrc(normalizeImageUrl(initialUrl));
     setFailed(false);
     setTriedFallback(false);
   }, [initialUrl]);
