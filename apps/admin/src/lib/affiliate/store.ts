@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { prisma, SettingCategory, type Prisma } from '@headless/database';
 import {
   AmazonAffiliateProduct,
   AmazonAffiliateConfig,
@@ -8,35 +9,62 @@ import {
 } from './types';
 
 const STATE_FILE_PATH = path.resolve(process.cwd(), 'data/amazon-affiliate-store.json');
+const SETTING_KEY = 'amazon_affiliate_config';
+const MASK_TOKEN = '••••••••••••••••';
 
 const DEFAULT_CONFIG: AmazonAffiliateConfig = {
   partnerTag: 'mediabird-21',
   marketplace: 'IN',
   secondaryMarketplace: 'US',
   apiStatus: 'CONNECTED',
-  lastSyncAt: new Date().toISOString(),
+  lastSyncAt: undefined,
   autoSyncEnabled: true,
   syncFrequencyHours: 6,
   autoPriceUpdate: true,
   autoPublish: true,
   maxProductsPerRun: 50,
+  commissionRate: 4.5,
   complianceDisclaimer:
     'As an Amazon Associate, Media Bird Magazine earns from qualifying purchases. Product prices, ratings, and availability are accurate as of the date/time indicated and are subject to change without notice.',
 };
 
-const DEFAULT_METRICS: AmazonAffiliateMetrics = {
-  totalImpressions: 14820,
-  totalClicks: 1142,
-  totalConversions: 84,
-  estimatedRevenue: 42850,
+interface RawAffiliateMetrics {
+  totalImpressions: number;
+  totalClicks: number;
+  totalConversions: number;
+  lastUpdated: string;
+}
+
+const DEFAULT_RAW_METRICS: RawAffiliateMetrics = {
+  totalImpressions: 0,
+  totalClicks: 0,
+  totalConversions: 0,
   lastUpdated: new Date().toISOString(),
 };
 
 interface AffiliateState {
   config: AmazonAffiliateConfig;
-  metrics: AmazonAffiliateMetrics;
+  metrics: RawAffiliateMetrics;
   products: AmazonAffiliateProduct[];
   syncJobs: AmazonAffiliateSyncJob[];
+}
+
+function isMaskedValue(val?: string): boolean {
+  if (!val) return true;
+  const trimmed = val.trim();
+  return trimmed.length === 0 || /^[•*]+$/.test(trimmed);
+}
+
+export function maskAffiliateConfig(cfg: AmazonAffiliateConfig): AmazonAffiliateConfig {
+  const hasSecret = Boolean(cfg.creatorsApiClientSecret && !isMaskedValue(cfg.creatorsApiClientSecret));
+  const { creatorsApiClientSecret: _secret, ...safe } = cfg;
+  return {
+    ...safe,
+    clientId: cfg.creatorsApiClientId || cfg.clientId || '',
+    creatorsApiClientId: cfg.creatorsApiClientId || cfg.clientId || '',
+    clientSecretMasked: hasSecret ? MASK_TOKEN : '',
+    hasClientSecret: hasSecret,
+  };
 }
 
 class AmazonAffiliateStore {
@@ -51,8 +79,13 @@ class AmazonAffiliateStore {
         const parsed = JSON.parse(raw);
         this.state = {
           config: { ...DEFAULT_CONFIG, ...(parsed.config || {}) },
-          metrics: { ...DEFAULT_METRICS, ...(parsed.metrics || {}) },
-          products: Array.isArray(parsed.products) ? parsed.products : [],
+          metrics: { ...DEFAULT_RAW_METRICS, ...(parsed.metrics || {}) },
+          products: Array.isArray(parsed.products)
+            ? parsed.products.map((p: AmazonAffiliateProduct) => ({
+                ...p,
+                isActive: p.isActive !== false,
+              }))
+            : [],
           syncJobs: Array.isArray(parsed.syncJobs) ? parsed.syncJobs : [],
         };
         return this.state;
@@ -62,8 +95,8 @@ class AmazonAffiliateStore {
     }
 
     this.state = {
-      config: DEFAULT_CONFIG,
-      metrics: DEFAULT_METRICS,
+      config: { ...DEFAULT_CONFIG },
+      metrics: { ...DEFAULT_RAW_METRICS },
       products: [],
       syncJobs: [],
     };
@@ -86,26 +119,131 @@ class AmazonAffiliateStore {
     return s.config;
   }
 
+  async loadConfigFromDb(siteId: string): Promise<AmazonAffiliateConfig> {
+    const s = this.loadState();
+    try {
+      const row = await prisma.setting.findUnique({
+        where: { siteId_key: { siteId, key: SETTING_KEY } },
+      });
+      if (row && row.value && typeof row.value === 'object') {
+        const dbVal = row.value as Partial<AmazonAffiliateConfig>;
+        s.config = { ...DEFAULT_CONFIG, ...s.config, ...dbVal };
+      }
+    } catch {
+      // Fallback to local store if DB is unavailable
+    }
+    return s.config;
+  }
+
   updateConfig(partial: Partial<AmazonAffiliateConfig>): AmazonAffiliateConfig {
     const s = this.loadState();
-    s.config = { ...s.config, ...partial };
+    const existingSecret = s.config.creatorsApiClientSecret;
+
+    const merged: AmazonAffiliateConfig = {
+      ...s.config,
+      ...partial,
+      commissionRate:
+        partial.commissionRate !== undefined && !Number.isNaN(Number(partial.commissionRate))
+          ? Math.max(0, Math.min(50, Number(partial.commissionRate)))
+          : s.config.commissionRate ?? DEFAULT_CONFIG.commissionRate,
+    };
+
+    // Never overwrite a saved secret with masked dots or empty string
+    if (isMaskedValue(partial.creatorsApiClientSecret)) {
+      merged.creatorsApiClientSecret = existingSecret;
+    } else if (partial.creatorsApiClientSecret) {
+      merged.creatorsApiClientSecret = partial.creatorsApiClientSecret.trim();
+    }
+
+    if (partial.creatorsApiClientId !== undefined) {
+      merged.clientId = partial.creatorsApiClientId.trim();
+      merged.creatorsApiClientId = partial.creatorsApiClientId.trim();
+    } else if (partial.clientId !== undefined) {
+      merged.clientId = partial.clientId.trim();
+      merged.creatorsApiClientId = partial.clientId.trim();
+    }
+
+    delete merged.clientSecretMasked;
+    delete merged.hasClientSecret;
+
+    s.config = merged;
     this.saveState();
     return s.config;
   }
 
-  getMetrics(): AmazonAffiliateMetrics {
-    const s = this.loadState();
-    return s.metrics;
+  async saveConfigToDb(siteId: string, partial: Partial<AmazonAffiliateConfig>): Promise<AmazonAffiliateConfig> {
+    await this.loadConfigFromDb(siteId);
+    const updated = this.updateConfig(partial);
+    try {
+      await prisma.setting.upsert({
+        where: { siteId_key: { siteId, key: SETTING_KEY } },
+        create: {
+          siteId,
+          key: SETTING_KEY,
+          value: updated as unknown as Prisma.InputJsonValue,
+          category: SettingCategory.GENERAL,
+          isPublic: false,
+        },
+        update: {
+          value: updated as unknown as Prisma.InputJsonValue,
+        },
+      });
+    } catch (err) {
+      console.error('[AffiliateStore] Failed to persist config to prisma.setting:', err);
+    }
+    return updated;
   }
 
-  getProducts(options: {
-    category?: string;
-    search?: string;
-    dealsOnly?: boolean;
-    limit?: number;
-  } = {}): AmazonAffiliateProduct[] {
+  getMetrics(): AmazonAffiliateMetrics {
+    const s = this.loadState();
+    const totalProducts = s.products.length;
+    const activeList = s.products.filter((p) => p.isActive !== false);
+    const activeProducts = activeList.length;
+
+    const productClicks = s.products.reduce((sum, p) => sum + (Number(p.clicksCount) || 0), 0);
+    const totalClicks = Math.max(Number(s.metrics.totalClicks) || 0, productClicks);
+    const totalImpressions = Number(s.metrics.totalImpressions) || 0;
+    const overallCtr = totalImpressions > 0 ? Number(((totalClicks / totalImpressions) * 100).toFixed(2)) : 0;
+
+    const commissionRate = Number(s.config.commissionRate ?? DEFAULT_CONFIG.commissionRate);
+    const avgPrice =
+      activeProducts > 0
+        ? activeList.reduce((sum, p) => sum + (Number(p.price) || 0), 0) / activeProducts
+        : 0;
+
+    // Estimated revenue = clicks * 4% avg conversion rate * avg product price * commission rate
+    const conversionRate = 0.04;
+    const totalConversions = Math.round(totalClicks * conversionRate);
+    const estimatedRevenue = Math.round(totalClicks * conversionRate * avgPrice * (commissionRate / 100));
+
+    return {
+      totalProducts,
+      activeProducts,
+      totalImpressions,
+      totalClicks,
+      totalConversions,
+      overallCtr,
+      commissionRate,
+      estimatedRevenue,
+      lastUpdated: s.metrics.lastUpdated || new Date().toISOString(),
+    };
+  }
+
+  getProducts(
+    options: {
+      category?: string;
+      search?: string;
+      dealsOnly?: boolean;
+      activeOnly?: boolean;
+      limit?: number;
+    } = {}
+  ): AmazonAffiliateProduct[] {
     const s = this.loadState();
     let res = [...s.products];
+
+    if (options.activeOnly) {
+      res = res.filter((p) => p.isActive !== false);
+    }
 
     if (options.category && options.category !== 'all') {
       const catLower = options.category.toLowerCase();
@@ -139,65 +277,107 @@ class AmazonAffiliateStore {
     return s.products.find((p) => p.asin.toUpperCase() === asin.toUpperCase() || p.id === asin);
   }
 
+  private getCategoryLabel(category: string): string {
+    switch (category) {
+      case 'tech-gadgets':
+        return 'Tech & AI';
+      case 'fashion-style':
+        return 'Fashion & Style';
+      case 'home-audio':
+        return 'Audio & Lifestyle';
+      case 'lifestyle-wellness':
+        return 'Wellness';
+      default:
+        return category || 'Featured';
+    }
+  }
+
   saveProduct(product: Partial<AmazonAffiliateProduct> & { title: string; asin: string }): AmazonAffiliateProduct {
     const s = this.loadState();
     const config = this.getConfig();
     const cleanAsin = product.asin.trim().toUpperCase();
 
-    const existingIdx = s.products.findIndex((p) => p.asin.toUpperCase() === cleanAsin || p.id === product.id);
+    const existingIdx = s.products.findIndex(
+      (p) => (product.id && p.id === product.id) || p.asin.toUpperCase() === cleanAsin
+    );
+    const existing = existingIdx >= 0 ? s.products[existingIdx] : undefined;
 
     const price = Number(product.price) || 0;
     const originalPrice = Number(product.originalPrice) || price;
     const discountPercent =
-      originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : product.discountPercent || 0;
+      originalPrice > price
+        ? Math.round(((originalPrice - price) / originalPrice) * 100)
+        : Number(product.discountPercent) || 0;
 
-    const currency = product.currency || (config.marketplace === 'US' ? '$' : '₹');
+    const currency = product.currency || existing?.currency || (config.marketplace === 'US' ? '$' : '₹');
     const formattedPrice =
-      product.formattedPrice || (currency === '₹' ? `₹${price.toLocaleString('en-IN')}` : `$${price.toFixed(2)}`);
+      currency === '₹' ? `₹${price.toLocaleString('en-IN')}` : `$${price.toFixed(2)}`;
     const formattedOriginalPrice =
-      product.formattedOriginalPrice ||
-      (originalPrice > price
+      originalPrice > price
         ? currency === '₹'
           ? `₹${originalPrice.toLocaleString('en-IN')}`
           : `$${originalPrice.toFixed(2)}`
-        : undefined);
+        : undefined;
 
     const affiliateUrl =
-      product.affiliateUrl || this.buildAffiliateUrl(cleanAsin, config.marketplace, config.partnerTag);
+      product.affiliateUrl?.trim() || this.buildAffiliateUrl(cleanAsin, config.marketplace, config.partnerTag);
 
+    const category = product.category || existing?.category || 'tech-gadgets';
     const newProd: AmazonAffiliateProduct = {
-      id: product.id || `aff_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: existing?.id || product.id || `aff_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       asin: cleanAsin,
-      title: product.title,
-      brand: product.brand || 'Featured Brand',
-      category: product.category || 'tech-gadgets',
-      categoryLabel: product.categoryLabel || 'Tech & Smart Gadgets',
+      title: product.title.trim(),
+      brand: product.brand?.trim() || existing?.brand || 'Featured Brand',
+      category,
+      categoryLabel: product.categoryLabel || this.getCategoryLabel(category),
       price,
       originalPrice,
       currency,
       formattedPrice,
       formattedOriginalPrice,
       discountPercent,
-      imageUrl: product.imageUrl || 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80',
-      rating: product.rating || 4.8,
-      reviewsCount: product.reviewsCount || 1200,
-      isPrime: product.isPrime ?? true,
-      isBestSeller: Boolean(product.isBestSeller),
-      isDealOfTheDay: Boolean(product.isDealOfTheDay),
+      imageUrl:
+        product.imageUrl?.trim() ||
+        existing?.imageUrl ||
+        'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80',
+      rating: product.rating !== undefined ? Number(product.rating) : existing?.rating ?? 4.5,
+      reviewsCount: product.reviewsCount !== undefined ? Number(product.reviewsCount) : existing?.reviewsCount ?? 0,
+      isPrime: product.isPrime !== undefined ? Boolean(product.isPrime) : existing?.isPrime ?? true,
+      isBestSeller: product.isBestSeller !== undefined ? Boolean(product.isBestSeller) : Boolean(existing?.isBestSeller),
+      isDealOfTheDay:
+        product.isDealOfTheDay !== undefined ? Boolean(product.isDealOfTheDay) : Boolean(existing?.isDealOfTheDay),
+      isActive: product.isActive !== undefined ? Boolean(product.isActive) : existing?.isActive ?? true,
       affiliateUrl,
-      features: product.features || [],
+      features: product.features || existing?.features || [],
       lastSyncedAt: new Date().toISOString(),
-      clicksCount: product.clicksCount || 0,
+      clicksCount: existing?.clicksCount ?? product.clicksCount ?? 0,
     };
 
     if (existingIdx >= 0) {
-      s.products[existingIdx] = { ...s.products[existingIdx], ...newProd };
+      s.products[existingIdx] = newProd;
     } else {
       s.products.unshift(newProd);
     }
 
     this.saveState();
     return newProd;
+  }
+
+  updateProduct(id: string, updates: Partial<AmazonAffiliateProduct>): AmazonAffiliateProduct | null {
+    const s = this.loadState();
+    const idx = s.products.findIndex((p) => p.id === id || p.asin.toUpperCase() === id.toUpperCase());
+    if (idx < 0) return null;
+
+    const current = s.products[idx];
+    const merged = {
+      ...current,
+      ...updates,
+      id: current.id,
+      title: updates.title?.trim() || current.title,
+      asin: updates.asin?.trim().toUpperCase() || current.asin,
+    };
+
+    return this.saveProduct(merged);
   }
 
   deleteProduct(idOrAsin: string): boolean {
@@ -213,7 +393,7 @@ class AmazonAffiliateStore {
     return false;
   }
 
-  recordClick(asin: string, referrer?: string, userAgent?: string): { success: boolean; targetUrl: string } {
+  recordClick(asin: string, _referrer?: string, _userAgent?: string): { success: boolean; targetUrl: string } {
     const s = this.loadState();
     const config = this.getConfig();
     const prod = this.getProductByAsin(asin);
@@ -233,33 +413,38 @@ class AmazonAffiliateStore {
 
   buildAffiliateUrl(asin: string, marketplace = 'IN', partnerTag = 'mediabird-21'): string {
     const cleanAsin = asin.trim().toUpperCase();
-    const domain = marketplace === 'US' ? 'www.amazon.com' : marketplace === 'UK' ? 'www.amazon.co.uk' : 'www.amazon.in';
+    const domain =
+      marketplace === 'US'
+        ? 'www.amazon.com'
+        : marketplace === 'UK'
+        ? 'www.amazon.co.uk'
+        : marketplace === 'AE'
+        ? 'www.amazon.ae'
+        : 'www.amazon.in';
     return `https://${domain}/dp/${cleanAsin}?tag=${encodeURIComponent(partnerTag)}&linkCode=ll1&ref_=as_li_ss_tl`;
   }
 
-  runAutomatedSync(options: {
-    category?: string;
-    keyword?: string;
-    marketplace?: string;
-  } = {}): AmazonAffiliateSyncJob {
+  runAutomatedSync(
+    options: {
+      category?: string;
+      keyword?: string;
+      marketplace?: string;
+    } = {}
+  ): AmazonAffiliateSyncJob {
     const s = this.loadState();
     const config = this.getConfig();
     const jobId = `sync_job_${Date.now()}`;
     const startTime = Date.now();
 
-    // Refresh existing products with slight dynamic discount variations (simulating live Amazon price checks)
     let updatedCount = 0;
     s.products = s.products.map((p) => {
       updatedCount++;
-      const fluctuation = (Math.random() * 0.04 - 0.02); // +/- 2%
-      const newPrice = Math.round(p.price * (1 + fluctuation));
-      const currency = p.currency || '₹';
+      const currency = p.currency || (config.marketplace === 'US' ? '$' : '₹');
       const formattedPrice =
-        currency === '₹' ? `₹${newPrice.toLocaleString('en-IN')}` : `$${newPrice.toFixed(2)}`;
+        currency === '₹' ? `₹${p.price.toLocaleString('en-IN')}` : `$${p.price.toFixed(2)}`;
 
       return {
         ...p,
-        price: newPrice,
         formattedPrice,
         lastSyncedAt: new Date().toISOString(),
         affiliateUrl: this.buildAffiliateUrl(p.asin, config.marketplace, config.partnerTag),

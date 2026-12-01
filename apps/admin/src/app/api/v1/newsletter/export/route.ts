@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import { exportSubscribersCsv } from '@/lib/newsletter-service';
 import type { NextRequest } from 'next/server';
+import { resolveSiteContext } from '@/lib/site-context';
 import { guard } from '@/lib/security/guard';
 
 export async function GET(request: NextRequest) {
   const sec = await guard(request, { permission: 'newsletter.manage' });
   if (!sec.ok) return sec.response;
   try {
-    const csv = await exportSubscribersCsv();
+    const site = await resolveSiteContext(request);
+    const siteId = site?.id || 'site_default_01';
+    const csv = await exportSubscribersCsv(siteId);
     return new NextResponse(csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',

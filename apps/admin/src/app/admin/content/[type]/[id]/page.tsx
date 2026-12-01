@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { normalizePublicSiteUrl, buildPublicEntryUrl } from '@/lib/site-url';
 import { BlockEditor } from '@/components/block-editor/block-editor';
 import { ArticleSEOSidebar, analyzeSEO } from '@/components/seo-analyzer';
 import { ArticleDetailsSidebar } from '@/components/article-details-sidebar';
@@ -260,6 +261,18 @@ export default function EntryEditorPage() {
   const [isEditingSlug, setIsEditingSlug] = useState(false);
   const [slugInput, setSlugInput] = useState('');
   const [copiedSlug, setCopiedSlug] = useState(false);
+  const [publicSiteUrl, setPublicSiteUrl] = useState<string>(() => normalizePublicSiteUrl());
+
+  useEffect(() => {
+    fetch('/api/v1/settings')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.site?.domain) {
+          setPublicSiteUrl(normalizePublicSiteUrl(res.site.domain));
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [status, setStatus] = useState(isNew ? 'DRAFT' : 'PUBLISHED');
   const [author, setAuthor] = useState<{
     id: string;
@@ -962,7 +975,7 @@ export default function EntryEditorPage() {
                     <div className="flex items-center gap-2 text-xs pt-1 flex-wrap font-sans">
                       <span className="text-muted-foreground/70 font-medium select-none">Permalink:</span>
                       <span className="text-[11px] font-mono text-muted-foreground">
-                        http://localhost:3001{typeSlug === 'articles' ? '/' : `/${typeSlug}/`}
+                        {publicSiteUrl}{typeSlug === 'articles' || typeSlug === 'pages' ? '/' : `/${typeSlug}/`}
                       </span>
                       <input
                         type="text"
@@ -1021,7 +1034,7 @@ export default function EntryEditorPage() {
                     <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap pt-0.5 font-sans">
                       <span className="text-muted-foreground/70 font-medium select-none">Permalink:</span>
                       <span className="font-mono text-[11px] text-foreground bg-muted/60 px-2 py-0.5 rounded border border-border/50 truncate max-w-xs sm:max-w-md">
-                        http://localhost:3001{typeSlug === 'articles' ? '/' : `/${typeSlug}/`}<strong className="text-primary font-semibold">{slug || (title ? slugify(title) : 'your-slug')}</strong>
+                        {publicSiteUrl}{typeSlug === 'articles' || typeSlug === 'pages' ? '/' : `/${typeSlug}/`}<strong className="text-primary font-semibold">{slug || (title ? slugify(title) : 'your-slug')}</strong>
                       </span>
                       <button
                         type="button"
@@ -1037,8 +1050,7 @@ export default function EntryEditorPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          const webPath = typeSlug === 'articles' ? `/${slug || slugify(title)}` : `/${typeSlug}/${slug || slugify(title)}`;
-                          const fullUrl = `http://localhost:3001${webPath}`;
+                          const fullUrl = buildPublicEntryUrl(publicSiteUrl, slug || slugify(title), typeSlug);
                           navigator.clipboard.writeText(fullUrl);
                           setCopiedSlug(true);
                           setFeedback({ type: 'success', message: 'Permalink copied to clipboard!' });
@@ -1070,11 +1082,11 @@ export default function EntryEditorPage() {
                       )}
                       {!isNew && (
                         <a
-                          href={`http://localhost:3001/${slug}`}
+                          href={buildPublicEntryUrl(publicSiteUrl, slug, typeSlug)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1 font-sans cursor-pointer ml-1"
-                          title="Open preview in new tab"
+                          title="Open on website in new tab"
                         >
                           <ExternalLink className="h-3 w-3" />
                           <span>View</span>

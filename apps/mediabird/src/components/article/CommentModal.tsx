@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   X,
   MessageSquare,
@@ -12,6 +12,8 @@ import {
   AlertCircle,
   Clock,
   Sparkles,
+  Pin,
+  Loader2,
 } from 'lucide-react';
 
 export interface CommentData {
@@ -24,6 +26,8 @@ export interface CommentData {
   createdAt: string;
   likes: number;
   isLiked?: boolean;
+  isPinned?: boolean;
+  isAdminReply?: boolean;
   parentId?: string | null;
   replies?: CommentData[];
 }
@@ -59,6 +63,63 @@ const SPAM_KEYWORDS = [
   'make money fast',
 ];
 
+function getInitials(name: string): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || 'MB'
+  );
+}
+
+function getAvatarColor(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+function formatRelativeTime(isoDate: string): string {
+  const ts = new Date(isoDate).getTime();
+  if (Number.isNaN(ts)) return isoDate;
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'Just now';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  if (diffSec < 86400 * 30) return `${Math.floor(diffSec / 86400)}d ago`;
+  return new Date(ts).toLocaleDateString();
+}
+
+function mapApiComment(raw: any, likedIds: Set<string>): CommentData {
+  const authorName = raw.author?.name || raw.authorName || 'Reader';
+  const authorEmail = raw.author?.email || raw.authorEmail || '';
+  const likes = typeof raw.upvotes === 'number' ? raw.upvotes : Number(raw.votesCount || 0);
+  const replies = Array.isArray(raw.replies)
+    ? raw.replies.map((r: any) => mapApiComment(r, likedIds))
+    : [];
+
+  return {
+    id: raw.id,
+    authorName,
+    authorEmail,
+    authorInitials: getInitials(authorName),
+    avatarColor: raw.isAdminReply ? 'bg-editorial-crimson' : getAvatarColor(authorName),
+    content: raw.content || '',
+    createdAt: raw.createdAt || new Date().toISOString(),
+    likes,
+    isLiked: likedIds.has(raw.id),
+    isPinned: Boolean(raw.isPinned),
+    isAdminReply: Boolean(raw.isAdminReply || raw.author?.role === 'admin'),
+    parentId: raw.parentId || null,
+    replies,
+  };
+}
+
 export function CommentModal({
   isOpen,
   onClose,
@@ -67,99 +128,61 @@ export function CommentModal({
   onCommentCountChange,
 }: CommentModalProps) {
   const [comments, setComments] = useState<CommentData[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [content, setContent] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [replyingTo, setReplyingTo] = useState<{ id: string; name: string } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const [formSuccess, setFormSuccess] = useState(false);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'latest' | 'top'>('top');
   const [formRenderTime, setFormRenderTime] = useState<number>(Date.now());
+  const likedIdsRef = useRef<Set<string>>(new Set());
   const modalRef = useRef<HTMLDivElement>(null);
 
-  const storageKey = `mb_comments_${articleSlug}`;
-
-  // 1. Load comments from localStorage or initialize with seed comments
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
+  const fetchComments = useCallback(async () => {
+    setLoading(true);
     try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setComments(parsed);
-        if (onCommentCountChange) onCommentCountChange(parsed.length);
-        return;
+      const sortParam = sortBy === 'top' ? 'popular' : 'newest';
+      const res = await fetch(
+        `/api/comments?articleSlug=${encodeURIComponent(articleSlug)}&sort=${sortParam}`,
+        { cache: 'no-store' }
+      );
+      const data = await res.json();
+      if (data.success && Array.isArray(data.comments)) {
+        const mapped = data.comments.map((c: any) => mapApiComment(c, likedIdsRef.current));
+        setComments(mapped);
+        const total =
+          typeof data.totalComments === 'number'
+            ? data.totalComments
+            : mapped.reduce((acc: number, c: CommentData) => acc + 1 + (c.replies?.length || 0), 0);
+        if (onCommentCountChange) onCommentCountChange(total);
       }
-    } catch {
-      // Fallback
+    } catch (err) {
+      console.error('[CommentModal] Failed to load comments:', err);
+    } finally {
+      setLoading(false);
     }
+  }, [articleSlug, sortBy, onCommentCountChange]);
 
-    // Default editorial seed comments
-    const seed: CommentData[] = [
-      {
-        id: 'seed-1',
-        authorName: 'Dr. Aris Thorne',
-        authorEmail: 'aris@example.com',
-        authorInitials: 'AT',
-        avatarColor: 'bg-emerald-600',
-        content:
-          'A deeply nuanced exploration. The synthesis of cultural trajectory and historical precedent provides rare clarity in an era of rapid headlines.',
-        createdAt: '1 day ago',
-        likes: 18,
-        replies: [
-          {
-            id: 'seed-1-1',
-            authorName: 'Mira Patel',
-            authorEmail: 'mira@example.com',
-            authorInitials: 'MP',
-            avatarColor: 'bg-indigo-600',
-            content:
-              'Completely agree. Particularly the perspective on long-term systemic shifts versus immediate commercial outcomes.',
-            createdAt: '18 hours ago',
-            likes: 6,
-          },
-        ],
-      },
-      {
-        id: 'seed-2',
-        authorName: 'Julian Vance',
-        authorEmail: 'julian@example.com',
-        authorInitials: 'JV',
-        avatarColor: 'bg-violet-600',
-        content:
-          'Appreciate Media Bird Magazine taking a slow, rigorous journalistic approach to this subject. Looking forward to the subsequent follow-up.',
-        createdAt: '2 days ago',
-        likes: 9,
-        replies: [],
-      },
-    ];
-
-    setComments(seed);
-    if (onCommentCountChange) onCommentCountChange(seed.length);
-  }, [articleSlug, storageKey, onCommentCountChange]);
-
-  // Record render time to prevent bot sub-second submission
   useEffect(() => {
     if (isOpen) {
       setFormRenderTime(Date.now());
-      // Prevent body scrolling when modal is open
       document.body.style.overflow = 'hidden';
+      fetchComments();
     } else {
       document.body.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [isOpen, fetchComments]);
 
-  // Close on ESC
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
+      if (e.key === 'Escape' && isOpen) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -167,36 +190,23 @@ export function CommentModal({
 
   if (!isOpen) return null;
 
-  const saveToStorage = (updated: CommentData[]) => {
-    setComments(updated);
-    if (onCommentCountChange) onCommentCountChange(updated.length);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(updated));
-    } catch {
-      // Storage error fallback
-    }
-  };
-
-  // 2. Full-featured spam-free comment submission
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setFormSuccess(null);
 
-    // Spam Check 1: Honeypot field must be empty
     if (honeypot.trim().length > 0) {
       setFormError('Submission could not be verified.');
       return;
     }
 
-    // Spam Check 2: Minimum submission time (bots submit in < 1200ms)
-    if (Date.now() - formRenderTime < 1200) {
+    if (Date.now() - formRenderTime < 1000) {
       setFormError('Submission too rapid. Please take a moment to review.');
       return;
     }
 
-    // Spam Check 3: Content length check
-    if (content.trim().length < 8) {
-      setFormError('Please write a comment of at least 8 characters.');
+    if (content.trim().length < 5) {
+      setFormError('Please write a comment of at least 5 characters.');
       return;
     }
     if (content.trim().length > 1500) {
@@ -204,113 +214,94 @@ export function CommentModal({
       return;
     }
 
-    // Spam Check 4: URL limit check (max 2 links allowed)
     const urlMatches = content.match(/https?:\/\/[^\s]+/gi) || [];
     if (urlMatches.length > 2) {
       setFormError('For reader safety, comments with more than 2 links are restricted.');
       return;
     }
 
-    // Spam Check 5: Blocklist keywords check
     const lower = content.toLowerCase();
-    const hasSpam = SPAM_KEYWORDS.some((kw) => lower.includes(kw));
-    if (hasSpam) {
+    if (SPAM_KEYWORDS.some((kw) => lower.includes(kw))) {
       setFormError('Your comment contains flagged terminology and cannot be published.');
       return;
     }
 
-    // Spam Check 6: Valid email format check
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setFormError('Please enter a valid email address.');
       return;
     }
 
-    // Build initials and random pleasant color
-    const initials = name
-      .trim()
-      .split(' ')
-      .filter(Boolean)
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase() || 'MB';
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          articleSlug,
+          articleTitle,
+          parentId: replyingTo?.id || null,
+          authorName: name.trim(),
+          authorEmail: email.trim(),
+          content: content.trim(),
+          honeypot,
+        }),
+      });
+      const data = await res.json();
 
-    const color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+      if (!res.ok || !data.success) {
+        setFormError(data?.error || 'Could not publish your comment. Please try again.');
+        return;
+      }
 
-    const newComment: CommentData = {
-      id: `comm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      authorName: name.trim(),
-      authorEmail: email.trim(),
-      authorInitials: initials,
-      avatarColor: color,
-      content: content.trim(),
-      createdAt: 'Just now',
-      likes: 1,
-      isLiked: true,
-      parentId: replyingTo?.id || null,
-      replies: [],
-    };
+      const pendingModeration = data.comment?.status === 'PENDING';
+      setContent('');
+      setReplyingTo(null);
+      setFormSuccess(
+        pendingModeration
+          ? 'Thank you! Your comment has been submitted and is awaiting editorial moderation.'
+          : 'Thank you! Your perspective has been published.'
+      );
+      await fetchComments();
+      setTimeout(() => setFormSuccess(null), 4500);
+    } catch {
+      setFormError('Network error submitting your comment. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-    if (replyingTo) {
-      // Append as nested reply to parent
-      const updated = comments.map((c) => {
-        if (c.id === replyingTo.id) {
+  const handleLike = async (commentId: string, isReply = false, parentId?: string) => {
+    if (likedIdsRef.current.has(commentId)) return;
+    likedIdsRef.current.add(commentId);
+
+    // Optimistic UI update
+    setComments((prev) =>
+      prev.map((c) => {
+        if (!isReply && c.id === commentId) {
+          return { ...c, likes: c.likes + 1, isLiked: true };
+        }
+        if (isReply && c.id === parentId) {
           return {
             ...c,
-            replies: [...(c.replies || []), newComment],
+            replies: (c.replies || []).map((r) =>
+              r.id === commentId ? { ...r, likes: r.likes + 1, isLiked: true } : r
+            ),
           };
         }
         return c;
+      })
+    );
+
+    try {
+      await fetch('/api/comments', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ commentId, action: 'upvote' }),
       });
-      saveToStorage(updated);
-    } else {
-      // Append to top of list
-      saveToStorage([newComment, ...comments]);
+    } catch (err) {
+      console.error('[CommentModal] Upvote failed:', err);
     }
-
-    setContent('');
-    setReplyingTo(null);
-    setFormSuccess(true);
-    setTimeout(() => setFormSuccess(false), 3500);
   };
-
-  // 3. Upvote toggle
-  const handleLike = (commentId: string, isReply = false, parentId?: string) => {
-    const updated = comments.map((c) => {
-      if (!isReply && c.id === commentId) {
-        const liked = !c.isLiked;
-        return {
-          ...c,
-          likes: liked ? c.likes + 1 : c.likes - 1,
-          isLiked: liked,
-        };
-      }
-      if (isReply && c.id === parentId) {
-        return {
-          ...c,
-          replies: (c.replies || []).map((r) => {
-            if (r.id === commentId) {
-              const liked = !r.isLiked;
-              return {
-                ...r,
-                likes: liked ? r.likes + 1 : r.likes - 1,
-                isLiked: liked,
-              };
-            }
-            return r;
-          }),
-        };
-      }
-      return c;
-    });
-    saveToStorage(updated);
-  };
-
-  // Sort comments
-  const sortedComments = [...comments].sort((a, b) => {
-    if (sortBy === 'top') return b.likes - a.likes;
-    return b.id.localeCompare(a.id);
-  });
 
   const totalCount = comments.reduce(
     (acc, curr) => acc + 1 + (curr.replies?.length || 0),
@@ -367,7 +358,7 @@ export function CommentModal({
 
         {/* Modal Body: Scrollable Comments + Form */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
-          {/* Top Bar: Sort Controls & Anti-Spam Badge */}
+          {/* Top Bar */}
           <div className="flex items-center justify-between text-xs font-sans pb-3 border-b border-stone-100 dark:border-slate-800/80">
             <div className="flex items-center space-x-1.5 text-stone-500 dark:text-slate-400">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -406,7 +397,6 @@ export function CommentModal({
             onSubmit={handleSubmit}
             className="bg-stone-50/80 dark:bg-slate-900/60 border border-stone-200/80 dark:border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xs"
           >
-            {/* Replying Notice */}
             {replyingTo && (
               <div className="flex items-center justify-between text-xs bg-red-50 dark:bg-editorial-crimson/15 text-editorial-crimson dark:text-red-400 px-3 py-1.5 rounded-xl border border-red-200 dark:border-editorial-crimson/30">
                 <div className="flex items-center space-x-1.5">
@@ -423,7 +413,6 @@ export function CommentModal({
               </div>
             )}
 
-            {/* Error / Success Banners */}
             {formError && (
               <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 text-xs flex items-center space-x-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -434,11 +423,11 @@ export function CommentModal({
             {formSuccess && (
               <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-xs flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>Thank you! Your perspective has been published.</span>
+                <span>{formSuccess}</span>
               </div>
             )}
 
-            {/* Hidden Spam Trap (Honeypot) */}
+            {/* Hidden Spam Trap */}
             <div style={{ display: 'none', position: 'absolute', left: '-9999px' }}>
               <label htmlFor="user_website_hp">Leave this empty</label>
               <input
@@ -451,61 +440,58 @@ export function CommentModal({
               />
             </div>
 
-            {/* Author Inputs Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <input
-                  type="text"
-                  required
-                  placeholder="Your Name *"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-editorial-crimson"
-                />
-              </div>
-              <div>
-                <input
-                  type="email"
-                  required
-                  placeholder="Your Email (kept private) *"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-editorial-crimson"
-                />
-              </div>
-            </div>
-
-            {/* Content Textarea */}
-            <div>
-              <textarea
+              <input
+                type="text"
                 required
-                rows={3}
-                placeholder="Share a thoughtful perspective, analytical critique, or question..."
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                maxLength={1500}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-editorial-crimson resize-y"
+                placeholder="Your Name *"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-editorial-crimson"
+              />
+              <input
+                type="email"
+                required
+                placeholder="Your Email (kept private) *"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-editorial-crimson"
               />
             </div>
 
-            {/* Submit Row */}
+            <textarea
+              required
+              rows={3}
+              placeholder="Share a thoughtful perspective, analytical critique, or question..."
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              maxLength={1500}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-xs sm:text-sm text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-editorial-crimson resize-y"
+            />
+
             <div className="flex items-center justify-between text-xs font-sans pt-1">
               <span className="text-[11px] text-stone-400 dark:text-slate-500">
                 {content.length}/1500 characters
               </span>
               <button
                 type="submit"
-                className="px-5 py-2 bg-editorial-crimson hover:bg-red-700 text-white font-sans font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-xs hover:shadow-md flex items-center space-x-1.5 cursor-pointer"
+                disabled={submitting}
+                className="px-5 py-2 bg-editorial-crimson hover:bg-red-700 disabled:opacity-60 text-white font-sans font-bold text-xs uppercase tracking-wider rounded-xl transition-all shadow-xs hover:shadow-md flex items-center space-x-1.5 cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5" />
-                <span>{replyingTo ? 'Submit Reply' : 'Publish Comment'}</span>
+                {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                <span>{submitting ? 'Publishing...' : replyingTo ? 'Submit Reply' : 'Publish Comment'}</span>
               </button>
             </div>
           </form>
 
           {/* Comments Feed */}
           <div className="space-y-4 pt-2">
-            {sortedComments.length === 0 ? (
+            {loading && comments.length === 0 ? (
+              <div className="p-8 text-center text-xs text-stone-400 dark:text-slate-500 flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Loading discussion...</span>
+              </div>
+            ) : comments.length === 0 ? (
               <div className="p-8 text-center bg-stone-50 dark:bg-slate-900/40 rounded-2xl border border-stone-100 dark:border-slate-800">
                 <Sparkles className="w-6 h-6 text-editorial-crimson mx-auto mb-2" />
                 <p className="font-bold text-sm text-stone-800 dark:text-slate-200">
@@ -516,12 +502,11 @@ export function CommentModal({
                 </p>
               </div>
             ) : (
-              sortedComments.map((comment) => (
+              comments.map((comment) => (
                 <div
                   key={comment.id}
                   className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-stone-200/80 dark:border-slate-800/80 space-y-3 shadow-2xs transition-colors"
                 >
-                  {/* Comment Author Header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2.5">
                       <div
@@ -530,20 +515,27 @@ export function CommentModal({
                         {comment.authorInitials}
                       </div>
                       <div>
-                        <div className="font-bold text-sm text-stone-900 dark:text-white leading-tight flex items-center space-x-1.5">
+                        <div className="font-bold text-sm text-stone-900 dark:text-white leading-tight flex items-center space-x-1.5 flex-wrap">
                           <span>{comment.authorName}</span>
-                          <span className="text-[10px] font-sans font-normal text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.2 rounded-full border border-emerald-200 dark:border-emerald-800/40">
-                            Verified
-                          </span>
+                          {comment.isAdminReply && (
+                            <span className="text-[10px] font-sans font-bold text-editorial-crimson dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-1.5 py-0.5 rounded-full border border-red-200 dark:border-red-800/40">
+                              Editorial Team
+                            </span>
+                          )}
+                          {comment.isPinned && (
+                            <span className="text-[10px] font-sans font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/40 inline-flex items-center gap-0.5">
+                              <Pin className="w-2.5 h-2.5" />
+                              Pinned
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center space-x-1 text-[11px] text-stone-400 dark:text-slate-500 mt-0.5">
                           <Clock className="w-3 h-3" />
-                          <span>{comment.createdAt}</span>
+                          <span>{formatRelativeTime(comment.createdAt)}</span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Upvote & Reply Actions */}
                     <div className="flex items-center space-x-2">
                       <button
                         type="button"
@@ -573,12 +565,10 @@ export function CommentModal({
                     </div>
                   </div>
 
-                  {/* Comment Body */}
-                  <p className="font-sans text-[14px] sm:text-[15px] leading-relaxed text-stone-700 dark:text-slate-300">
+                  <p className="font-sans text-[14px] sm:text-[15px] leading-relaxed text-stone-700 dark:text-slate-300 whitespace-pre-line">
                     {comment.content}
                   </p>
 
-                  {/* Nested Replies */}
                   {comment.replies && comment.replies.length > 0 && (
                     <div className="pl-4 sm:pl-6 pt-3 border-l-2 border-stone-200 dark:border-slate-800 space-y-3 mt-3">
                       {comment.replies.map((reply) => (
@@ -596,8 +586,13 @@ export function CommentModal({
                               <span className="font-bold text-xs text-stone-900 dark:text-white">
                                 {reply.authorName}
                               </span>
+                              {reply.isAdminReply && (
+                                <span className="text-[10px] font-bold text-editorial-crimson dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-1.5 py-0.5 rounded-full">
+                                  Editorial Team
+                                </span>
+                              )}
                               <span className="text-[10px] text-stone-400 dark:text-slate-500">
-                                {reply.createdAt}
+                                {formatRelativeTime(reply.createdAt)}
                               </span>
                             </div>
 
@@ -618,7 +613,7 @@ export function CommentModal({
                               <span>{reply.likes}</span>
                             </button>
                           </div>
-                          <p className="font-sans text-xs sm:text-[13px] leading-relaxed text-stone-700 dark:text-slate-300">
+                          <p className="font-sans text-xs sm:text-[13px] leading-relaxed text-stone-700 dark:text-slate-300 whitespace-pre-line">
                             {reply.content}
                           </p>
                         </div>
@@ -633,7 +628,7 @@ export function CommentModal({
 
         {/* Modal Footer */}
         <div className="p-4 sm:px-7 border-t border-stone-100 dark:border-slate-800/80 bg-stone-50/70 dark:bg-slate-900/40 flex items-center justify-between text-xs text-stone-500 dark:text-slate-400 font-sans">
-          <span>Media Bird Magazine • Moderated Editorial Community</span>
+          <span>Media Bird Magazine &bull; Moderated Editorial Community</span>
           <button
             type="button"
             onClick={onClose}

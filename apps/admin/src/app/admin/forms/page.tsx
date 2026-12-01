@@ -43,7 +43,9 @@ import type { FormItem, FormField } from '@/app/api/v1/forms/route';
 import type { FormSubmission } from '@/app/api/v1/forms/[id]/submissions/route';
 import { ModuleGuard } from '@/components/module-guard';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { SubmissionStatus } from '@/lib/forms-store';
 
 export default function FormsPage() {
   const [activeTab, setActiveTab] = useState<'forms' | 'inbox'>('forms');
@@ -52,7 +54,7 @@ export default function FormsPage() {
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'NEW' | 'REVIEWED' | 'SPAM'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | SubmissionStatus>('ALL');
 
   // Embed Modal
   const [embedModalForm, setEmbedModalForm] = useState<FormItem | null>(null);
@@ -60,6 +62,8 @@ export default function FormsPage() {
 
   // Submission Detail Modal
   const [viewingSubmission, setViewingSubmission] = useState<FormSubmission | null>(null);
+  const [leadNotesDraft, setLeadNotesDraft] = useState('');
+  const [savingNotes, setSavingNotes] = useState(false);
 
   // Form Builder Modal
   const [isBuilderOpen, setIsBuilderOpen] = useState(false);
@@ -67,6 +71,10 @@ export default function FormsPage() {
     name: '',
     slug: '',
     description: '',
+    recipientEmail: '',
+    autoReplyEnabled: true,
+    autoReplySubject: '',
+    autoReplyBody: '',
     submitButtonText: 'Submit Form',
     successMessage: 'Thank you! Your submission has been received.',
     enableHoneypot: true,
@@ -140,7 +148,11 @@ export default function FormsPage() {
       id: form.id,
       name: form.name,
       slug: form.slug,
-      description: form.description,
+      description: form.description || '',
+      recipientEmail: form.recipientEmail || '',
+      autoReplyEnabled: form.autoReplyEnabled !== false,
+      autoReplySubject: form.autoReplySubject || '',
+      autoReplyBody: form.autoReplyBody || '',
       submitButtonText: form.submitButtonText,
       successMessage: form.successMessage,
       enableHoneypot: form.enableHoneypot,
@@ -169,7 +181,15 @@ export default function FormsPage() {
     }
   };
 
-  const handleUpdateSubmissionStatus = async (subId: string, newStatus: 'REVIEWED' | 'SPAM') => {
+  const openSubmissionModal = (sub: FormSubmission) => {
+    setViewingSubmission(sub);
+    setLeadNotesDraft(sub.notes || '');
+    if (sub.status === 'NEW') {
+      handleUpdateSubmissionStatus(sub.id, 'READ');
+    }
+  };
+
+  const handleUpdateSubmissionStatus = async (subId: string, newStatus: SubmissionStatus) => {
     try {
       const res = await fetch(`/api/v1/forms/${selectedFormId}/submissions`, {
         method: 'PATCH',
@@ -178,9 +198,45 @@ export default function FormsPage() {
       });
       if (res.ok) {
         fetchSubmissions(selectedFormId);
+        fetchForms();
         if (viewingSubmission?.id === subId) {
-          setViewingSubmission((prev) => prev ? { ...prev, status: newStatus } : null);
+          setViewingSubmission((prev) => (prev ? { ...prev, status: newStatus } : null));
         }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSaveLeadNotes = async () => {
+    if (!viewingSubmission) return;
+    setSavingNotes(true);
+    try {
+      const res = await fetch(`/api/v1/forms/${selectedFormId}/submissions`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ submissionId: viewingSubmission.id, notes: leadNotesDraft }),
+      });
+      if (res.ok) {
+        setViewingSubmission((prev) => (prev ? { ...prev, notes: leadNotesDraft } : null));
+        fetchSubmissions(selectedFormId);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSavingNotes(false);
+    }
+  };
+
+  const handleDeleteSubmission = async (subId: string) => {
+    try {
+      const res = await fetch(`/api/v1/forms/${selectedFormId}/submissions?submissionId=${subId}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setViewingSubmission(null);
+        fetchSubmissions(selectedFormId);
+        fetchForms();
       }
     } catch (e) {
       console.error(e);
@@ -307,28 +363,32 @@ export default function FormsPage() {
       {/* ── Key Metrics Overview ───────────────────────────────────────────── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="p-4 space-y-1">
-          <div className="text-xs text-muted-foreground font-medium">Active Forms</div>
-          <div className="text-2xl font-bold text-foreground">{forms.length}</div>
-          <div className="text-[11px] text-emerald-600 font-medium">Ready to embed</div>
-        </Card>
-        <Card className="p-4 space-y-1">
-          <div className="text-xs text-muted-foreground font-medium">Total Inquiries</div>
+          <div className="text-xs text-muted-foreground font-medium">Total Leads</div>
           <div className="text-2xl font-bold text-foreground">
             {forms.reduce((acc, f) => acc + f.submissionCount, 0)}
           </div>
-          <div className="text-[11px] text-muted-foreground">All time submissions</div>
+          <div className="text-[11px] text-muted-foreground">{forms.length} active forms</div>
         </Card>
         <Card className="p-4 space-y-1">
-          <div className="text-xs text-muted-foreground font-medium">Unread Leads</div>
+          <div className="text-xs text-muted-foreground font-medium">Unread / New</div>
           <div className="text-2xl font-bold text-blue-600">
             {forms.reduce((acc, f) => acc + f.unreadCount, 0)}
           </div>
-          <div className="text-[11px] text-blue-500 font-medium">Awaiting follow-up</div>
+          <div className="text-[11px] text-blue-500 font-medium">Awaiting review</div>
         </Card>
         <Card className="p-4 space-y-1">
-          <div className="text-xs text-muted-foreground font-medium">Avg Conversion</div>
-          <div className="text-2xl font-bold text-emerald-600">9.8%</div>
-          <div className="text-[11px] text-emerald-600 font-medium">+2.1% from last month</div>
+          <div className="text-xs text-muted-foreground font-medium">Replied</div>
+          <div className="text-2xl font-bold text-emerald-600">
+            {forms.reduce((acc, f) => acc + (f.repliedCount || 0), 0)}
+          </div>
+          <div className="text-[11px] text-emerald-600 font-medium">Follow-up completed</div>
+        </Card>
+        <Card className="p-4 space-y-1">
+          <div className="text-xs text-muted-foreground font-medium">Spam Blocked</div>
+          <div className="text-2xl font-bold text-amber-600">
+            {forms.reduce((acc, f) => acc + (f.spamCount || 0), 0)}
+          </div>
+          <div className="text-[11px] text-muted-foreground">Honeypot &amp; flagged</div>
         </Card>
       </div>
 
@@ -449,8 +509,8 @@ export default function FormsPage() {
             {/* Filter & Export */}
             <div className="flex flex-wrap items-center gap-2">
               {/* Status Selector */}
-              <div className="flex items-center gap-1 bg-muted p-0.5 rounded-lg text-xs">
-                {(['ALL', 'NEW', 'REVIEWED', 'SPAM'] as const).map((st) => (
+              <div className="flex items-center gap-1 bg-muted p-0.5 rounded-lg text-xs flex-wrap">
+                {(['ALL', 'NEW', 'READ', 'REPLIED', 'ARCHIVED', 'SPAM'] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
@@ -513,30 +573,45 @@ export default function FormsPage() {
                     submissions.map((sub) => {
                       const email = sub.data.workEmail || sub.data.email || '—';
                       const name = sub.data.fullName || sub.data.name || 'Anonymous';
-                      const preview = sub.data.message || sub.data.notes || sub.data.company || JSON.stringify(sub.data);
+                      const preview =
+                        sub.data.headline ||
+                        sub.data.message ||
+                        sub.data.synopsis ||
+                        sub.data.notes ||
+                        sub.data.company ||
+                        JSON.stringify(sub.data);
 
                       return (
                         <tr
                           key={sub.id}
-                          onClick={() => setViewingSubmission(sub)}
+                          onClick={() => openSubmissionModal(sub)}
                           className={cn(
                             'hover:bg-muted/40 cursor-pointer transition-colors',
                             sub.status === 'NEW' && 'bg-primary/5 font-medium'
                           )}
                         >
                           <td className="p-3 pl-4">
-                            <Badge
-                              variant={
-                                sub.status === 'NEW'
-                                  ? 'default'
-                                  : sub.status === 'REVIEWED'
-                                  ? 'success'
-                                  : 'destructive'
-                              }
-                              className="text-[10px] uppercase font-semibold"
-                            >
-                              {sub.status}
-                            </Badge>
+                            <div className="flex items-center gap-1.5">
+                              <Badge
+                                variant={
+                                  sub.status === 'NEW'
+                                    ? 'default'
+                                    : sub.status === 'REPLIED'
+                                    ? 'success'
+                                    : sub.status === 'SPAM'
+                                    ? 'destructive'
+                                    : 'outline'
+                                }
+                                className="text-[10px] uppercase font-semibold"
+                              >
+                                {sub.status}
+                              </Badge>
+                              {sub.emailSent && (
+                                <span title="Resend email notification sent" className="text-emerald-500">
+                                  <Mail className="h-3 w-3" />
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="p-3">
                             <div className="font-semibold text-foreground">{name}</div>
@@ -554,7 +629,7 @@ export default function FormsPage() {
                               variant="ghost"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setViewingSubmission(sub);
+                                openSubmissionModal(sub);
                               }}
                               className="h-7 text-xs text-primary"
                             >
@@ -573,77 +648,155 @@ export default function FormsPage() {
       )}
 
       {/* ── Submission Detail Drawer Modal ─────────────────────────────────── */}
-      {viewingSubmission && (
-        <Dialog open={!!viewingSubmission} onOpenChange={() => setViewingSubmission(null)}>
-          <DialogContent className="max-w-lg">
-            <DialogHeader>
-              <div className="flex items-center justify-between pb-1">
-                <Badge variant={viewingSubmission.status === 'NEW' ? 'default' : 'success'} className="text-[10px] uppercase">
-                  {viewingSubmission.status}
-                </Badge>
-                <span className="text-[10px] text-muted-foreground font-mono">
-                  {new Date(viewingSubmission.createdAt).toLocaleString()}
-                </span>
-              </div>
-              <DialogTitle className="text-base font-bold">
-                Inquiry from {viewingSubmission.data.fullName || viewingSubmission.data.name || 'Visitor'}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Submitted through {selectedForm?.name}
-              </DialogDescription>
-            </DialogHeader>
+      {viewingSubmission && (() => {
+        const replyEmail = viewingSubmission.data.workEmail || viewingSubmission.data.email || '';
+        const senderName = viewingSubmission.data.fullName || viewingSubmission.data.name || 'Visitor';
+        const mailtoLink = replyEmail
+          ? `mailto:${encodeURIComponent(replyEmail)}?subject=${encodeURIComponent(`Re: Your ${selectedForm?.name || 'MediaBird'} submission`)}`
+          : null;
 
-            <div className="space-y-3 py-2 max-h-[60vh] overflow-y-auto">
-              <div className="rounded-xl border bg-muted/30 p-4 space-y-3">
-                {Object.entries(viewingSubmission.data).map(([key, val]) => (
-                  <div key={key} className="space-y-0.5 text-xs">
-                    <span className="font-semibold text-muted-foreground uppercase text-[10px]">{key}:</span>
-                    <div className="text-foreground whitespace-pre-line p-2 rounded bg-background border">
-                      {String(val)}
-                    </div>
+        return (
+          <Dialog open={!!viewingSubmission} onOpenChange={() => setViewingSubmission(null)}>
+            <DialogContent className="max-w-xl">
+              <DialogHeader>
+                <div className="flex items-center justify-between pb-1">
+                  <div className="flex items-center gap-2">
+                    <Badge
+                      variant={
+                        viewingSubmission.status === 'NEW'
+                          ? 'default'
+                          : viewingSubmission.status === 'REPLIED'
+                          ? 'success'
+                          : viewingSubmission.status === 'SPAM'
+                          ? 'destructive'
+                          : 'outline'
+                      }
+                      className="text-[10px] uppercase"
+                    >
+                      {viewingSubmission.status}
+                    </Badge>
+                    {viewingSubmission.emailSent && (
+                      <Badge variant="outline" className="text-[10px] border-emerald-500/40 text-emerald-600 bg-emerald-500/10">
+                        Resend Notified
+                      </Badge>
+                    )}
                   </div>
-                ))}
+                  <span className="text-[10px] text-muted-foreground font-mono">
+                    {new Date(viewingSubmission.createdAt).toLocaleString()}
+                  </span>
+                </div>
+                <DialogTitle className="text-base font-bold">
+                  Inquiry from {senderName}
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
+                  Submitted through {selectedForm?.name}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-3 py-2 max-h-[60vh] overflow-y-auto">
+                <div className="rounded-xl border bg-muted/30 p-4 space-y-3">
+                  {Object.entries(viewingSubmission.data).map(([key, val]) => (
+                    <div key={key} className="space-y-0.5 text-xs">
+                      <span className="font-semibold text-muted-foreground uppercase text-[10px]">{key}:</span>
+                      <div className="text-foreground whitespace-pre-line p-2 rounded bg-background border">
+                        {String(val)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Internal Lead Notes */}
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Internal Lead Notes</Label>
+                  <textarea
+                    rows={3}
+                    value={leadNotesDraft}
+                    onChange={(e) => setLeadNotesDraft(e.target.value)}
+                    placeholder="Add internal follow-up notes, pitch feedback, or CRM context..."
+                    className="w-full rounded-lg border bg-background p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={savingNotes}
+                      onClick={handleSaveLeadNotes}
+                      className="h-7 text-xs"
+                    >
+                      {savingNotes ? 'Saving Notes...' : 'Save Notes'}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Network Metadata */}
+                <div className="p-3 rounded-lg border bg-muted/10 text-[11px] text-muted-foreground space-y-1 font-mono">
+                  <div>IP Address: {viewingSubmission.ipAddress}</div>
+                  <div className="truncate">Referrer: {viewingSubmission.referrer || 'Direct Entry'}</div>
+                </div>
               </div>
 
-              {/* Network Metadata */}
-              <div className="p-3 rounded-lg border bg-muted/10 text-[11px] text-muted-foreground space-y-1 font-mono">
-                <div>IP Address: {viewingSubmission.ipAddress}</div>
-                <div className="truncate">Referrer: {viewingSubmission.referrer || 'Direct Entry'}</div>
-              </div>
-            </div>
-
-            <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2">
-              <div className="flex items-center gap-1.5">
-                {viewingSubmission.status !== 'REVIEWED' && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleUpdateSubmissionStatus(viewingSubmission.id, 'REVIEWED')}
-                    className="h-8 text-xs text-emerald-600 gap-1"
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                    <span>Mark Reviewed</span>
-                  </Button>
-                )}
-                {viewingSubmission.status !== 'SPAM' && (
+              <DialogFooter className="flex items-center justify-between sm:justify-between gap-2 pt-2 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {mailtoLink && (
+                    <a
+                      href={mailtoLink}
+                      onClick={() => handleUpdateSubmissionStatus(viewingSubmission.id, 'REPLIED')}
+                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90"
+                    >
+                      <Mail className="h-3.5 w-3.5" />
+                      <span>Reply via Email</span>
+                    </a>
+                  )}
+                  {viewingSubmission.status !== 'REPLIED' && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleUpdateSubmissionStatus(viewingSubmission.id, 'REPLIED')}
+                      className="h-8 text-xs text-emerald-600 gap-1"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      <span>Mark Replied</span>
+                    </Button>
+                  )}
+                  {viewingSubmission.status !== 'ARCHIVED' && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleUpdateSubmissionStatus(viewingSubmission.id, 'ARCHIVED')}
+                      className="h-8 text-xs gap-1"
+                    >
+                      <span>Archive</span>
+                    </Button>
+                  )}
+                  {viewingSubmission.status !== 'SPAM' && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleUpdateSubmissionStatus(viewingSubmission.id, 'SPAM')}
+                      className="h-8 text-xs text-amber-600 gap-1"
+                    >
+                      <Shield className="h-3.5 w-3.5" />
+                      <span>Spam</span>
+                    </Button>
+                  )}
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() => handleUpdateSubmissionStatus(viewingSubmission.id, 'SPAM')}
+                    onClick={() => handleDeleteSubmission(viewingSubmission.id)}
                     className="h-8 text-xs text-destructive gap-1"
                   >
-                    <Shield className="h-3.5 w-3.5" />
-                    <span>Mark Spam</span>
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete</span>
                   </Button>
-                )}
-              </div>
-              <Button size="sm" onClick={() => setViewingSubmission(null)} className="h-8 text-xs">
-                Close
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
+                </div>
+                <Button size="sm" variant="outline" onClick={() => setViewingSubmission(null)} className="h-8 text-xs">
+                  Close
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        );
+      })()}
 
       {/* ── Form Builder Modal ─────────────────────────────────────────────── */}
       {isBuilderOpen && (
@@ -678,6 +831,46 @@ export default function FormsPage() {
                     className="text-xs h-8 font-mono"
                   />
                 </div>
+
+                <div className="space-y-2 pt-2 border-t">
+                  <Label className="text-xs font-semibold">Notification Recipient Email (Resend)</Label>
+                  <Input
+                    type="email"
+                    value={builderForm.recipientEmail || ''}
+                    onChange={(e) => setBuilderForm({ ...builderForm, recipientEmail: e.target.value })}
+                    placeholder="mediabirdmag@gmail.com"
+                    className="text-xs h-8"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div>
+                    <Label className="text-xs font-semibold">Resend Auto-Reply to Submitter</Label>
+                    <p className="text-[11px] text-muted-foreground">Send confirmation email automatically</p>
+                  </div>
+                  <Switch
+                    checked={builderForm.autoReplyEnabled !== false}
+                    onCheckedChange={(checked) => setBuilderForm({ ...builderForm, autoReplyEnabled: checked })}
+                  />
+                </div>
+
+                {builderForm.autoReplyEnabled !== false && (
+                  <div className="space-y-2">
+                    <Input
+                      value={builderForm.autoReplySubject || ''}
+                      onChange={(e) => setBuilderForm({ ...builderForm, autoReplySubject: e.target.value })}
+                      placeholder="Auto-reply email subject..."
+                      className="text-xs h-8"
+                    />
+                    <textarea
+                      rows={2}
+                      value={builderForm.autoReplyBody || ''}
+                      onChange={(e) => setBuilderForm({ ...builderForm, autoReplyBody: e.target.value })}
+                      placeholder="Auto-reply message body..."
+                      className="w-full rounded-md border bg-background px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                )}
 
                 {/* Add Field Types Toolbar */}
                 <div className="space-y-1.5 pt-2 border-t">

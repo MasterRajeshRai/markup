@@ -44,6 +44,7 @@ import {
   Indent,
   Outdent,
   Search,
+  RefreshCw,
 } from 'lucide-react';
 import { ModuleGuard } from '@/components/module-guard';
 
@@ -108,140 +109,23 @@ const AVAILABLE_ICONS: Record<string, React.ElementType> = {
   Tag,
 };
 
-// ─── Default Sample Menu Data ────────────────────────────────────────────────
+// ─── Default MediaBird Header Fallback ──────────────────────────────────────
 
-const DEFAULT_SAMPLE_ITEMS: MenuItem[] = [
-  {
-    title: 'Products',
-    url: '/products',
-    isMegaMenu: true,
-    badge: 'NEW',
-    badgeColor: 'primary',
-    megaMenuConfig: {
-      columns: 3,
-      layout: 'featured',
-      featuredCard: {
-        badge: 'Featured Release',
-        title: 'Enterprise CMS 2.0',
-        description: 'Explore multi-keyword Rank Markup, visual composition, and omnichannel edge delivery.',
-        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80',
-        ctaText: 'Explore Features',
-        ctaUrl: '/products/features',
-      },
-    },
-    children: [
-      {
-        title: 'Core Platform',
-        url: '/platform',
-        children: [
-          {
-            title: 'Headless CMS',
-            url: '/platform/cms',
-            description: 'Ultra-fast edge API content engine with GraphQL',
-            icon: 'Layers',
-            badge: 'HOT',
-            badgeColor: 'rose',
-          },
-          {
-            title: 'Visual Block Editor',
-            url: '/platform/editor',
-            description: 'Modular drag-and-drop page composition canvas',
-            icon: 'LayoutGrid',
-          },
-          {
-            title: 'Digital Asset Manager',
-            url: '/platform/assets',
-            description: 'Next-gen Cloudflare R2 media processing pipeline',
-            icon: 'Folder',
-          },
-        ],
-      },
-      {
-        title: 'Developer Tools',
-        url: '/developers',
-        children: [
-          {
-            title: 'GraphQL & REST APIs',
-            url: '/developers/api',
-            description: 'High throughput, auto-generated edge schemas',
-            icon: 'Code',
-          },
-          {
-            title: 'Webhooks & Events',
-            url: '/developers/webhooks',
-            description: 'Real-time event streaming to serverless workers',
-            icon: 'Zap',
-            badge: 'PRO',
-            badgeColor: 'emerald',
-          },
-          {
-            title: 'TypeScript SDK',
-            url: '/developers/sdk',
-            description: 'Type-safe SDK with end-to-end IDE autocompletion',
-            icon: 'Rocket',
-          },
-        ],
-      },
-      {
-        title: 'Security & Access',
-        url: '/security',
-        children: [
-          {
-            title: 'Enterprise RBAC',
-            url: '/security/rbac',
-            description: 'Role-based access control and field permissions',
-            icon: 'Shield',
-          },
-          {
-            title: 'Audit Logs',
-            url: '/security/audit',
-            description: 'Immutable regulatory change audit logging',
-            icon: 'BookOpen',
-          },
-          {
-            title: 'Global Multi-Site',
-            url: '/security/sites',
-            description: 'Unified management across brands and domains',
-            icon: 'Globe',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    title: 'Solutions',
-    url: '/solutions',
-    children: [
-      {
-        title: 'E-Commerce Storefronts',
-        url: '/solutions/ecommerce',
-        description: 'Omnichannel commerce with headless checkouts',
-        icon: 'ShoppingBag',
-      },
-      {
-        title: 'Media & Publishing',
-        url: '/solutions/publishing',
-        description: 'High-traffic newsrooms and dynamic article portals',
-        icon: 'BookOpen',
-      },
-      {
-        title: 'Mobile Applications',
-        url: '/solutions/mobile',
-        description: 'Native iOS & Android powered by edge CDN endpoints',
-        icon: 'Compass',
-      },
-    ],
-  },
-  { title: 'Pricing', url: '/pricing' },
-  { title: 'Documentation', url: '/docs', target: '_blank' },
-  { title: 'Blog', url: '/blog' },
+const MEDIABIRD_HEADER_FALLBACK: MenuItem[] = [
+  { title: 'Culture', url: '/category/culture', target: '_self', children: [] },
+  { title: 'Leisure', url: '/category/leisure', target: '_self', children: [] },
+  { title: 'Newscast', url: '/category/newscast', target: '_self', children: [] },
+  { title: 'Technology', url: '/category/technology', target: '_self', children: [] },
+  { title: 'Odyssey', url: '/category/odyssey', target: '_self', children: [] },
+  { title: 'Rendezvous', url: '/category/rendezvous', target: '_self', children: [] },
 ];
 
 export default function NavigationPage() {
   const [menus, setMenus] = useState<MenuData[]>([]);
-  const [activeMenuSlug, setActiveMenuSlug] = useState<string>('main-navigation');
+  const [activeMenuSlug, setActiveMenuSlug] = useState<string>('header-main');
   const [items, setItems] = useState<MenuItem[]>([]);
   const [saving, setSaving] = useState(false);
+  const [syncingDefaults, setSyncingDefaults] = useState(false);
   const [viewMode, setViewMode] = useState<'editor' | 'preview'>('editor');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [activePreviewMega, setActivePreviewMega] = useState<number | null>(0);
@@ -266,38 +150,65 @@ export default function NavigationPage() {
     position: 'above' | 'below' | 'inside';
   } | null>(null);
 
-  const fetchMenus = () => {
-    fetch('/api/v1/navigation')
+  const fetchMenus = (preferredSlug?: string) => {
+    fetch('/api/v1/navigation', { cache: 'no-store' })
       .then((r) => r.json())
       .then((res) => {
         if (res.data && res.data.length > 0) {
           setMenus(res.data);
-          const current = res.data.find((m: MenuData) => m.slug === activeMenuSlug) || res.data[0];
+          const targetSlug = preferredSlug || activeMenuSlug;
+          const current =
+            res.data.find((m: MenuData) => m.slug === targetSlug) ||
+            res.data.find((m: MenuData) => m.slug === 'header-main') ||
+            res.data[0];
           setActiveMenuSlug(current.slug);
           loadMenuDetail(current.slug);
         } else {
-          // Initialize with default sample
-          setItems(DEFAULT_SAMPLE_ITEMS);
+          setItems(MEDIABIRD_HEADER_FALLBACK);
         }
       })
       .catch(() => {
-        setItems(DEFAULT_SAMPLE_ITEMS);
+        setItems(MEDIABIRD_HEADER_FALLBACK);
       });
   };
 
   const loadMenuDetail = (slug: string) => {
-    fetch(`/api/v1/navigation/${slug}`)
+    fetch(`/api/v1/navigation/${slug}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((res) => {
-        if (res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+        if (res.data && Array.isArray(res.data.items)) {
           setItems(res.data.items);
         } else {
-          setItems(DEFAULT_SAMPLE_ITEMS);
+          setItems([]);
         }
       })
       .catch(() => {
-        setItems(DEFAULT_SAMPLE_ITEMS);
+        setItems([]);
       });
+  };
+
+  const handleSyncFrontendDefaults = async () => {
+    setSyncingDefaults(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/v1/navigation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync_defaults' }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setFeedback('Synced default MediaBird Header & Footer menus into PostgreSQL.');
+        setTimeout(() => setFeedback(null), 4000);
+        fetchMenus(activeMenuSlug);
+      } else {
+        setFeedback(data.error || 'Failed to sync default menus.');
+      }
+    } catch {
+      setFeedback('Failed to sync default menus.');
+    } finally {
+      setSyncingDefaults(false);
+    }
   };
 
   useEffect(() => {
@@ -829,6 +740,17 @@ export default function NavigationPage() {
 
           <Button
             size="sm"
+            variant="outline"
+            onClick={handleSyncFrontendDefaults}
+            disabled={syncingDefaults}
+            className="gap-1.5 text-xs sm:text-[13px] h-9 px-3 cursor-pointer"
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5', syncingDefaults && 'animate-spin')} />
+            <span>Sync Frontend Defaults</span>
+          </Button>
+
+          <Button
+            size="sm"
             onClick={handleSaveMenu}
             disabled={saving}
             className="gap-1.5 shadow-xs text-xs sm:text-[14px] h-9 px-3.5 sm:px-4 cursor-pointer"
@@ -923,8 +845,8 @@ export default function NavigationPage() {
                 {items.length === 0 ? (
                   <div className="py-12 text-center text-xs text-muted-foreground space-y-3">
                     <p>No navigation items found in this menu.</p>
-                    <Button size="sm" onClick={() => setItems(DEFAULT_SAMPLE_ITEMS)} variant="outline">
-                      Load Sample Mega-Menu Structure
+                    <Button size="sm" onClick={() => setItems(MEDIABIRD_HEADER_FALLBACK)} variant="outline">
+                      Load Default MediaBird Items
                     </Button>
                   </div>
                 ) : (

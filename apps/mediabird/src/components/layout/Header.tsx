@@ -3,21 +3,44 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Mail, Menu, X, Sparkles } from 'lucide-react';
+import { Search, Mail, Menu, X, Sparkles, ChevronDown, ExternalLink } from 'lucide-react';
 import { EDITORIAL_CATEGORIES } from '@/data/categories';
 import { SearchModal } from '@/components/layout/SearchModal';
 import { NewsletterModal } from '@/components/layout/NewsletterModal';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { BrandLogo } from '@/components/layout/BrandLogo';
 
+export interface NavItem {
+  id?: string;
+  title: string;
+  url: string;
+  target?: string;
+  isActive?: boolean;
+  children?: NavItem[];
+}
+
 export interface HeaderProps {
   initialLogoUrl?: string;
   initialAiFashionEnabled?: boolean;
 }
 
+const FALLBACK_NAV_ITEMS: NavItem[] = EDITORIAL_CATEGORIES.map((cat) => ({
+  id: cat.slug,
+  title: cat.name,
+  url: `/category/${cat.slug}`,
+  target: '_self',
+  isActive: true,
+  children: [],
+}));
+
+function isExternalUrl(url: string, target?: string) {
+  return target === '_blank' || /^https?:\/\//i.test(url);
+}
+
 export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }: HeaderProps = {}) {
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl);
   const [aiFashionEnabled, setAiFashionEnabled] = useState(initialAiFashionEnabled);
+  const [navItems, setNavItems] = useState<NavItem[]>(FALLBACK_NAV_ITEMS);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [newsletterModalOpen, setNewsletterModalOpen] = useState(false);
@@ -32,6 +55,17 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
         if (foundLogo) setLogoUrl(foundLogo);
         if (data.settings?.ai_fashion_enabled !== undefined) {
           setAiFashionEnabled(Boolean(data.settings.ai_fashion_enabled));
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/v1/navigation/header-main')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const items = json?.data?.items;
+        if (Array.isArray(items) && items.length > 0) {
+          const activeItems = items.filter((item: NavItem) => item && item.isActive !== false);
+          if (activeItems.length > 0) setNavItems(activeItems);
         }
       })
       .catch(() => {});
@@ -57,7 +91,7 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
         {/* Main Masthead / Logo & Primary Navigation */}
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-[68px]">
-            {/* Logo & Identity matching reference */}
+            {/* Logo & Identity */}
             <div className="flex items-center space-x-3">
               <Link href="/" className="flex items-center space-x-2.5 group" aria-label="Media Bird Magazine Homepage">
                 <BrandLogo
@@ -83,23 +117,72 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
               </Link>
             </div>
 
-            {/* Desktop Category Navigation matching reference (No underline lines) */}
+            {/* Desktop Dynamic Navigation (Synced with Admin) */}
             <nav className="hidden lg:flex items-center gap-5 xl:gap-7 2xl:gap-8" aria-label="Main Navigation">
-              {EDITORIAL_CATEGORIES.map((cat) => {
-                const isActive = pathname === `/category/${cat.slug}`;
+              {navItems.map((item, idx) => {
+                const isActive = pathname === item.url;
+                const activeChildren = (item.children || []).filter((c) => c && c.isActive !== false);
+                const hasDropdown = activeChildren.length > 0;
+                const external = isExternalUrl(item.url, item.target);
+
+                const linkClass = `font-sans text-[15.5px] xl:text-[16.5px] whitespace-nowrap tracking-normal xl:tracking-wide font-semibold py-1.5 px-0.5 xl:px-1 transition-colors flex items-center space-x-1 ${
+                  isActive ? 'text-white font-bold opacity-100' : 'text-white/85 hover:text-white'
+                }`;
+
                 return (
-                  <Link
-                    key={cat.slug}
-                    href={`/category/${cat.slug}`}
-                    className={`font-sans text-[15.5px] xl:text-[16.5px] whitespace-nowrap tracking-normal xl:tracking-wide font-semibold py-1.5 px-0.5 xl:px-1 transition-colors flex items-center space-x-1.5 ${
-                      isActive
-                        ? 'text-white font-bold opacity-100'
-                        : 'text-white/85 hover:text-white'
-                    }`}
-                  >
-                    <span>{cat.name}</span>
-                    <span className="text-white/70 text-sm font-normal">+</span>
-                  </Link>
+                  <div key={item.id || `${item.url}-${idx}`} className="relative group">
+                    {external ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={linkClass}
+                      >
+                        <span>{item.title}</span>
+                        <ExternalLink className="w-3 h-3 opacity-70" />
+                      </a>
+                    ) : (
+                      <Link href={item.url || '/'} className={linkClass}>
+                        <span>{item.title}</span>
+                        {hasDropdown ? (
+                          <ChevronDown className="w-3.5 h-3.5 text-white/75 transition-transform group-hover:rotate-180" />
+                        ) : (
+                          <span className="text-white/70 text-sm font-normal">+</span>
+                        )}
+                      </Link>
+                    )}
+
+                    {/* Nested Dropdown Children */}
+                    {hasDropdown && (
+                      <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full pt-2 z-50 min-w-[210px]">
+                        <div className="rounded-xl bg-white dark:bg-[#0d1424] text-stone-800 dark:text-slate-100 shadow-xl border border-stone-200 dark:border-slate-800 py-1.5 overflow-hidden">
+                          {activeChildren.map((child, cIdx) => {
+                            const childExternal = isExternalUrl(child.url, child.target);
+                            return childExternal ? (
+                              <a
+                                key={child.id || `${child.url}-${cIdx}`}
+                                href={child.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-between px-4 py-2 text-sm font-medium hover:bg-stone-100 dark:hover:bg-slate-800/80 hover:text-[#931b1c] dark:hover:text-white transition-colors"
+                              >
+                                <span>{child.title}</span>
+                                <ExternalLink className="w-3 h-3 opacity-60" />
+                              </a>
+                            ) : (
+                              <Link
+                                key={child.id || `${child.url}-${cIdx}`}
+                                href={child.url || '/'}
+                                className="block px-4 py-2 text-sm font-medium hover:bg-stone-100 dark:hover:bg-slate-800/80 hover:text-[#931b1c] dark:hover:text-white transition-colors"
+                              >
+                                {child.title}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
 
@@ -120,12 +203,10 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
               )}
             </nav>
 
-            {/* Right Actions: Theme Toggle, Search button, Mail icon & Mobile Menu button */}
+            {/* Right Actions */}
             <div className="flex items-center space-x-2 sm:space-x-3">
-              {/* Dark / Light Mode Toggle Button */}
               <ThemeToggle />
 
-              {/* Search Toggle Button: Launches Modal */}
               <button
                 onClick={() => setSearchModalOpen(true)}
                 className="p-2 text-white/90 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
@@ -135,7 +216,6 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
                 <Search className="w-5 h-5" />
               </button>
 
-              {/* Newsletter Modal Launch Button */}
               <button
                 onClick={() => setNewsletterModalOpen(true)}
                 className="p-2 text-white/90 hover:text-white hover:bg-white/10 rounded-full transition-colors hidden sm:inline-flex cursor-pointer"
@@ -145,7 +225,6 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
                 <Mail className="w-5 h-5" />
               </button>
 
-              {/* Mobile Hamburger Toggle */}
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="p-2 text-white hover:bg-white/10 rounded-full lg:hidden transition-colors cursor-pointer"
@@ -160,7 +239,6 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
         {/* Mobile Drawer Menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-[#821718] px-4 pt-4 pb-6 space-y-4">
-            {/* Search Launcher inside mobile menu */}
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
@@ -172,7 +250,6 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
               <span>Search stories, ideas, topics...</span>
             </button>
 
-            {/* Newsletter Launcher inside mobile menu */}
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
@@ -184,7 +261,6 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
               <span>Subscribe to Weekly Dispatch</span>
             </button>
 
-            {/* Dark / Light Mode Switch in Mobile Menu */}
             <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-white/10">
               <span className="text-xs font-sans font-bold uppercase tracking-wider text-white/80">
                 Appearance
@@ -192,7 +268,6 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
               <ThemeToggle showLabel className="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-lg" />
             </div>
 
-            {/* AI Fashion & Virtual Try-On Mobile Entry */}
             {aiFashionEnabled && (
               <Link
                 href="/fashion"
@@ -215,22 +290,67 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
 
             <div className="space-y-1.5">
               <div className="text-[12px] font-sans font-bold uppercase tracking-wider text-white/70 px-3 py-1">
-                Editorial Categories
+                Navigation
               </div>
-              {EDITORIAL_CATEGORIES.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/category/${cat.slug}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-3.5 py-2.5 text-[17px] font-sans font-semibold rounded-md transition-colors ${
-                    pathname === `/category/${cat.slug}`
-                      ? 'bg-white text-[#931b1c]'
-                      : 'text-white hover:bg-white/10'
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              ))}
+              {navItems.map((item, idx) => {
+                const external = isExternalUrl(item.url, item.target);
+                const activeChildren = (item.children || []).filter((c) => c && c.isActive !== false);
+                return (
+                  <div key={item.id || `${item.url}-${idx}`} className="space-y-1">
+                    {external ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center justify-between px-3.5 py-2.5 text-[17px] font-sans font-semibold rounded-md text-white hover:bg-white/10 transition-colors"
+                      >
+                        <span>{item.title}</span>
+                        <ExternalLink className="w-4 h-4 opacity-70" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.url || '/'}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`block px-3.5 py-2.5 text-[17px] font-sans font-semibold rounded-md transition-colors ${
+                          pathname === item.url ? 'bg-white text-[#931b1c]' : 'text-white hover:bg-white/10'
+                        }`}
+                      >
+                        {item.title}
+                      </Link>
+                    )}
+
+                    {activeChildren.length > 0 && (
+                      <div className="pl-5 space-y-1">
+                        {activeChildren.map((child, cIdx) => {
+                          const childExternal = isExternalUrl(child.url, child.target);
+                          return childExternal ? (
+                            <a
+                              key={child.id || `${child.url}-${cIdx}`}
+                              href={child.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="block px-3 py-1.5 text-[15px] font-sans text-white/85 hover:text-white"
+                            >
+                              {child.title}
+                            </a>
+                          ) : (
+                            <Link
+                              key={child.id || `${child.url}-${cIdx}`}
+                              href={child.url || '/'}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="block px-3 py-1.5 text-[15px] font-sans text-white/85 hover:text-white"
+                            >
+                              {child.title}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <div className="pt-4 space-y-1">
@@ -270,17 +390,8 @@ export function Header({ initialLogoUrl = '', initialAiFashionEnabled = false }:
         )}
       </header>
 
-      {/* Lightweight Neat and Clean Search Modal */}
-      <SearchModal
-        isOpen={searchModalOpen}
-        onClose={() => setSearchModalOpen(false)}
-      />
-
-      {/* Beautiful Newsletter Modal */}
-      <NewsletterModal
-        isOpen={newsletterModalOpen}
-        onClose={() => setNewsletterModalOpen(false)}
-      />
+      <SearchModal isOpen={searchModalOpen} onClose={() => setSearchModalOpen(false)} />
+      <NewsletterModal isOpen={newsletterModalOpen} onClose={() => setNewsletterModalOpen(false)} />
     </>
   );
 }

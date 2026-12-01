@@ -49,6 +49,14 @@ services:
       - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
       - R2_BUCKET_NAME=${R2_BUCKET_NAME:-mediabird-media}
       - R2_PUBLIC_URL=${R2_PUBLIC_URL:-https://media.mediabirdmag.com}
+      # Public Website URL for View / Copy Links
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://www.mediabirdmag.com}
+      # Resend Transactional Email
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-MediaBird Magazine <noreply@mediabirdmag.com>}
+      # Beehiiv Newsletter Integration
+      - BEEHIIV_API_KEY=${BEEHIIV_API_KEY:-}
+      - BEEHIIV_PUBLICATION_ID=${BEEHIIV_PUBLICATION_ID:-}
     depends_on:
       db:
         condition: service_healthy
@@ -91,7 +99,14 @@ services:
       - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
       - R2_BUCKET_NAME=${R2_BUCKET_NAME:-mediabird-media}
       - R2_PUBLIC_URL=${R2_PUBLIC_URL:-https://media.mediabirdmag.com}
-      - NEXT_PUBLIC_SITE_URL=https://www.mediabirdmag.com
+      # Public Website URL for View / Copy Links
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://www.mediabirdmag.com}
+      # Resend Transactional Email
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-MediaBird Magazine <noreply@mediabirdmag.com>}
+      # Beehiiv Newsletter Integration
+      - BEEHIIV_API_KEY=${BEEHIIV_API_KEY:-}
+      - BEEHIIV_PUBLICATION_ID=${BEEHIIV_PUBLICATION_ID:-}
     depends_on:
       admin:
         condition: service_started

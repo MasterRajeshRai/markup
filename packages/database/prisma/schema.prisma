@@ -660,6 +660,8 @@ model Redirect {
   sourceUrl      String
   destinationUrl String
   statusCode     Int       @default(301) // 301, 302, 307, 308
+  matchType      String    @default("EXACT") // EXACT, PREFIX, REGEX
+  preserveQuery  Boolean   @default(true)
   isActive       Boolean   @default(true)
   hitCount       Int       @default(0)
   lastUsedAt     DateTime?
@@ -1156,5 +1158,247 @@ model FashionModerationRecord {
   @@index([uploadId])
   @@index([tryOnId])
   @@index([action])
+  @@index([createdAt])
+}
+
+// -------------------------------------------------------------
+// NEWSLETTER & BEEHIIV SUBSCRIBERS / CAMPAIGNS
+// -------------------------------------------------------------
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  siteId         String    @default("site_default_01")
+  email          String
+  name           String?
+  status         String    @default("SUBSCRIBED") // SUBSCRIBED, PENDING_CONFIRMATION, UNSUBSCRIBED, BOUNCED
+  source         String    @default("Website")
+  tags           Json      @default("[]")
+  beehiivId      String?
+  beehiivStatus  String?
+  metadata       Json?     @default("{}")
+  subscribedAt   DateTime  @default(now())
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([siteId, email])
+  @@index([siteId])
+  @@index([status])
+  @@index([email])
+}
+
+model NewsletterCampaign {
+  id             String    @id @default(cuid())
+  siteId         String    @default("site_default_01")
+  subject        String
+  previewText    String?
+  contentHtml    String    @db.Text
+  status         String    @default("DRAFT") // DRAFT, SCHEDULED, SENT, FAILED
+  provider       String    @default("RESEND") // RESEND, BEEHIIV
+  beehiivPostId  String?
+  recipientCount Int       @default(0)
+  openCount      Int       @default(0)
+  clickCount     Int       @default(0)
+  scheduledAt    DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([siteId])
+  @@index([status])
+}
+
+// -------------------------------------------------------------
+// FORMS & LEADS MANAGEMENT
+// -------------------------------------------------------------
+
+model CmsForm {
+  id               String              @id @default(cuid())
+  siteId           String              @default("site_default_01")
+  slug             String
+  name             String
+  description      String?
+  fields           Json                @default("[]")
+  recipientEmail   String?
+  autoReplyEnabled Boolean             @default(true)
+  autoReplySubject String?
+  autoReplyBody    String?             @db.Text
+  status           String              @default("ACTIVE") // ACTIVE, PAUSED, ARCHIVED
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  submissions      CmsFormSubmission[]
+
+  @@unique([siteId, slug])
+  @@index([siteId])
+}
+
+model CmsFormSubmission {
+  id         String   @id @default(cuid())
+  formId     String
+  siteId     String   @default("site_default_01")
+  data       Json     @default("{}")
+  status     String   @default("NEW") // NEW, READ, REPLIED, SPAM, ARCHIVED
+  ipAddress  String?
+  userAgent  String?
+  sourceUrl  String?
+  notes      String?  @db.Text
+  emailSent  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  form       CmsForm  @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId])
+  @@index([siteId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// -------------------------------------------------------------
+// COMMENTS & DISCUSSIONS
+// -------------------------------------------------------------
+
+model Comment {
+  id           String   @id @default(cuid())
+  siteId       String   @default("site_default_01")
+  entryId      String?
+  articleSlug  String
+  articleTitle String?
+  parentId     String?
+  authorName   String
+  authorEmail  String?
+  authorUrl    String?
+  authorAvatar String?
+  content      String   @db.Text
+  status       String   @default("APPROVED") // APPROVED, PENDING, SPAM, TRASH
+  upvotes      Int      @default(0)
+  downvotes    Int      @default(0)
+  ipAddress    String?
+  isPinned     Boolean  @default(false)
+  isAdminReply Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([siteId])
+  @@index([articleSlug])
+  @@index([entryId])
+  @@index([status])
+  @@index([parentId])
+  @@index([createdAt])
+}
+
+// -------------------------------------------------------------
+// TRANSACTIONAL EMAIL LOGS (RESEND)
+// -------------------------------------------------------------
+
+model EmailLog {
+  id           String   @id @default(cuid())
+  siteId       String   @default("site_default_01")
+  to           String
+  from         String
+  subject      String
+  templateSlug String?
+  provider     String   @default("RESEND")
+  providerId   String?
+  status       String   @default("SENT") // SENT, FAILED, SIMULATED, QUEUED
+  error        String?  @db.Text
+  metadata     Json?    @default("{}")
+  createdAt    DateTime @default(now())
+
+  @@index([siteId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// -------------------------------------------------------------
+// EDITORIAL CALENDAR NOTES & MEMOS
+// -------------------------------------------------------------
+
+model EditorialNote {
+  id          String   @id @default(cuid())
+  siteId      String   @default("site_default_01")
+  date        String   // YYYY-MM-DD
+  title       String
+  body        String?  @db.Text
+  category    String   @default("NOTE") // NOTE, DEADLINE, CAMPAIGN, MEETING, REMINDER
+  color       String   @default("blue")
+  priority    String   @default("NORMAL") // LOW, NORMAL, HIGH, URGENT
+  entryId     String?
+  authorId    String?
+  authorName  String?
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([siteId])
+  @@index([date])
+}
+
+// -------------------------------------------------------------
+// ALBUMS & GALLERY
+// -------------------------------------------------------------
+
+model GalleryAlbum {
+  id            String         @id @default(cuid())
+  siteId        String         @default("site_default_01")
+  title         String
+  slug          String
+  subtitle      String?
+  description   String?        @db.Text
+  category      String         @default("Editorial")
+  eventDate     String?
+  coverImageUrl String?
+  status        String         @default("PUBLISHED") // PUBLISHED, DRAFT, ARCHIVED
+  isFeatured    Boolean        @default(false)
+  sortOrder     Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  photos        GalleryPhoto[]
+
+  @@unique([siteId, slug])
+  @@index([siteId])
+  @@index([status])
+}
+
+model GalleryPhoto {
+  id        String       @id @default(cuid())
+  albumId   String
+  title     String
+  caption   String?      @db.Text
+  altText   String?
+  url       String
+  r2Key     String?
+  width     Int?
+  height    Int?
+  fileSize  Int?
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+
+  album     GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId])
+  @@index([sortOrder])
+}
+
+// -------------------------------------------------------------
+// ADSENSE & MONETIZATION REAL TELEMETRY
+// -------------------------------------------------------------
+
+model AdImpressionEvent {
+  id           String   @id @default(cuid())
+  siteId       String   @default("site_default_01")
+  placementKey String
+  unitId       String?
+  eventType    String   @default("impression") // impression, click
+  pagePath     String?
+  deviceType   String?  // desktop, mobile
+  createdAt    DateTime @default(now())
+
+  @@index([siteId])
+  @@index([placementKey])
+  @@index([unitId])
+  @@index([eventType])
   @@index([createdAt])
 }

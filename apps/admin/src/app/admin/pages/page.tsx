@@ -19,10 +19,13 @@ import {
   ExternalLink,
   Layers,
   Sparkles,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { ModuleGuard } from '@/components/module-guard';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { normalizePublicSiteUrl, buildPublicEntryUrl } from '@/lib/site-url';
 
 interface PageEntry {
   id: string;
@@ -50,6 +53,27 @@ export default function PagesManagementPage() {
   const [slug, setSlug] = useState('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [publicSiteUrl, setPublicSiteUrl] = useState<string>(() => normalizePublicSiteUrl());
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/v1/settings')
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.site?.domain) {
+          setPublicSiteUrl(normalizePublicSiteUrl(res.site.domain));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleCopyLink = (pageSlug: string, id: string) => {
+    const url = buildPublicEntryUrl(publicSiteUrl, pageSlug, 'pages');
+    navigator.clipboard.writeText(url).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    });
+  };
 
   const fetchPages = () => {
     setLoading(true);
@@ -334,11 +358,27 @@ export default function PagesManagementPage() {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-1.5">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleCopyLink(p.slug, p.id)}
+                              className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground gap-1 cursor-pointer"
+                              title={`Copy link (${buildPublicEntryUrl(publicSiteUrl, p.slug, 'pages')})`}
+                            >
+                              {copiedId === p.id ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Copied</span>
+                                </>
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
                             <a
-                              href={`http://localhost:3001/${p.slug}`}
+                              href={buildPublicEntryUrl(publicSiteUrl, p.slug, 'pages')}
                               target="_blank"
                               rel="noreferrer"
-                              title="View on Frontend"
+                              title="View on Website"
                             >
                               <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground">
                                 <ExternalLink className="h-3.5 w-3.5" />

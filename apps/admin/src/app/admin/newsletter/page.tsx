@@ -36,6 +36,11 @@ import {
   RefreshCw,
   Plus,
   Calendar,
+  Zap,
+  CloudDownload,
+  CloudUpload,
+  AlertCircle,
+  Link2,
 } from 'lucide-react';
 import { ModuleGuard } from '@/components/module-guard';
 import type { Subscriber, NewsletterCampaign } from '@/lib/newsletter-service';
@@ -43,7 +48,7 @@ import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function NewsletterPage() {
-  const [activeTab, setActiveTab] = useState<'subscribers' | 'campaigns' | 'embed' | 'import_export' | 'settings'>('subscribers');
+  const [activeTab, setActiveTab] = useState<'subscribers' | 'campaigns' | 'beehiiv' | 'embed' | 'import_export' | 'settings'>('subscribers');
   const [loading, setLoading] = useState(true);
 
   // Stats
@@ -52,11 +57,37 @@ export default function NewsletterPage() {
     activeSubscribers: 0,
     pendingSubscribers: 0,
     unsubscribed: 0,
+    beehiivSyncedCount: 0,
     sentCampaigns: 0,
     availableTags: [] as string[],
-    thirtyDayGrowthPct: 18.4,
-    avgOpenRate: 46.8,
+    thirtyDayGrowthPct: 0,
+    avgOpenRate: 0,
   });
+
+  // Beehiiv Configuration & Actions
+  const [beehiivConfig, setBeehiivConfig] = useState({
+    beehiivApiKey: '',
+    beehiivPublicationId: '',
+    beehiivAutoSync: false,
+    beehiivSendWelcome: false,
+    beehiivUtmSource: 'mediabird_website',
+    doubleOptIn: false,
+    welcomeEmailEnabled: true,
+    defaultTags: ['general-newsletter'],
+    hasApiKey: false,
+    isConfigured: false,
+  });
+  const [savingBeehiiv, setSavingBeehiiv] = useState(false);
+  const [beehiivSaveMsg, setBeehiivSaveMsg] = useState<string | null>(null);
+  const [testingBeehiiv, setTestingBeehiiv] = useState(false);
+  const [beehiivTestResult, setBeehiivTestResult] = useState<{
+    success: boolean;
+    publicationName?: string;
+    activeSubscribers?: number;
+    error?: string;
+  } | null>(null);
+  const [syncingBeehiiv, setSyncingBeehiiv] = useState<'pull' | 'push' | string | null>(null);
+  const [beehiivSyncMsg, setBeehiivSyncMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   // Subscribers
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
@@ -99,6 +130,9 @@ export default function NewsletterPage() {
       if (data.success) {
         setStats(data.stats);
         setCampaigns(data.campaigns || []);
+        if (data.beehiivConfig) {
+          setBeehiivConfig((prev) => ({ ...prev, ...data.beehiivConfig }));
+        }
       }
     } catch (err) {
       console.error('Error fetching newsletter stats:', err);
@@ -272,6 +306,127 @@ export default function NewsletterPage() {
     }
   };
 
+  const handleSaveBeehiivConfig = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setSavingBeehiiv(true);
+    setBeehiivSaveMsg(null);
+    try {
+      const res = await fetch('/api/v1/newsletter/beehiiv', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(beehiivConfig),
+      });
+      const data = await res.json();
+      if (data.success && data.config) {
+        setBeehiivConfig((prev) => ({ ...prev, ...data.config }));
+        setBeehiivSaveMsg('Configuration saved to PostgreSQL.');
+        setTimeout(() => setBeehiivSaveMsg(null), 3500);
+      } else {
+        setBeehiivSaveMsg(`Error: ${data.error || 'Failed to save'}`);
+      }
+    } catch (err: any) {
+      setBeehiivSaveMsg(`Error: ${err.message}`);
+    } finally {
+      setSavingBeehiiv(false);
+    }
+  };
+
+  const handleTestBeehiiv = async () => {
+    setTestingBeehiiv(true);
+    setBeehiivTestResult(null);
+    try {
+      const res = await fetch('/api/v1/newsletter/beehiiv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'test',
+          beehiivApiKey: beehiivConfig.beehiivApiKey,
+          beehiivPublicationId: beehiivConfig.beehiivPublicationId,
+        }),
+      });
+      const data = await res.json();
+      setBeehiivTestResult(data);
+    } catch (err: any) {
+      setBeehiivTestResult({ success: false, error: err.message });
+    } finally {
+      setTestingBeehiiv(false);
+    }
+  };
+
+  const handlePullFromBeehiiv = async () => {
+    setSyncingBeehiiv('pull');
+    setBeehiivSyncMsg(null);
+    try {
+      const res = await fetch('/api/v1/newsletter/beehiiv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'pull' }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setBeehiivSyncMsg({
+          ok: true,
+          text: `Pulled ${data.total} Beehiiv subscribers (${data.imported} new, ${data.updated} updated).`,
+        });
+        fetchSubscribers();
+        fetchOverview();
+      } else {
+        setBeehiivSyncMsg({ ok: false, text: data.error || 'Pull failed.' });
+      }
+    } catch (err: any) {
+      setBeehiivSyncMsg({ ok: false, text: err.message });
+    } finally {
+      setSyncingBeehiiv(null);
+    }
+  };
+
+  const handlePushToBeehiiv = async () => {
+    setSyncingBeehiiv('push');
+    setBeehiivSyncMsg(null);
+    try {
+      const res = await fetch('/api/v1/newsletter/beehiiv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'push' }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setBeehiivSyncMsg({
+          ok: true,
+          text: `Pushed ${data.synced} of ${data.total} local subscribers to Beehiiv${data.failed ? ` (${data.failed} failed)` : ''}.`,
+        });
+        fetchSubscribers();
+        fetchOverview();
+      } else {
+        setBeehiivSyncMsg({ ok: false, text: data.error || 'Push failed.' });
+      }
+    } catch (err: any) {
+      setBeehiivSyncMsg({ ok: false, text: err.message });
+    } finally {
+      setSyncingBeehiiv(null);
+    }
+  };
+
+  const handleSyncSingleToBeehiiv = async (subscriberId: string) => {
+    setSyncingBeehiiv(subscriberId);
+    try {
+      const res = await fetch('/api/v1/newsletter/beehiiv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync-one', subscriberId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        fetchSubscribers();
+        fetchOverview();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSyncingBeehiiv(null);
+    }
+  };
+
   return (
     <ModuleGuard moduleId="newsletter">
       <div className="space-y-6 pb-16">
@@ -290,6 +445,16 @@ export default function NewsletterPage() {
                   </Badge>
                   <Badge variant="outline" className="border-blue-500/40 text-blue-500 bg-blue-500/10 text-[10px]">
                     Resend Powered
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className={
+                      beehiivConfig.isConfigured
+                        ? 'border-amber-500/40 text-amber-500 bg-amber-500/10 text-[10px]'
+                        : 'border-muted-foreground/30 text-muted-foreground text-[10px]'
+                    }
+                  >
+                    {beehiivConfig.isConfigured ? 'Beehiiv Connected' : 'Beehiiv Not Connected'}
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -334,12 +499,14 @@ export default function NewsletterPage() {
           </Card>
 
           <Card className="p-4 bg-card/60">
-            <div className="text-[11px] text-muted-foreground uppercase font-semibold">Avg. Open Rate</div>
-            <div className="text-2xl font-bold mt-1 text-emerald-500">
-              {stats.avgOpenRate}%
+            <div className="text-[11px] text-muted-foreground uppercase font-semibold">Beehiiv Synced</div>
+            <div className="text-2xl font-bold mt-1 text-amber-500">
+              {stats.beehiivSyncedCount}
             </div>
             <div className="text-[11px] text-muted-foreground mt-1">
-              +14.2% above industry median
+              {stats.totalSubscribers > 0
+                ? `${Math.round((stats.beehiivSyncedCount / stats.totalSubscribers) * 100)}% of audience synced`
+                : 'Configure Beehiiv API v2'}
             </div>
           </Card>
 
@@ -356,7 +523,9 @@ export default function NewsletterPage() {
           <Card className="p-4 bg-card/60">
             <div className="text-[11px] text-muted-foreground uppercase font-semibold">Unsubscribe Rate</div>
             <div className="text-2xl font-bold mt-1 text-foreground">
-              0.4%
+              {stats.totalSubscribers > 0
+                ? `${Math.round((stats.unsubscribed / stats.totalSubscribers) * 1000) / 10}%`
+                : '0%'}
             </div>
             <div className="text-[11px] text-muted-foreground mt-1">
               {stats.unsubscribed} total unsubscribes
@@ -369,6 +538,7 @@ export default function NewsletterPage() {
           {[
             { id: 'subscribers', label: `Subscribers (${subscribers.length})`, icon: Users },
             { id: 'campaigns', label: `Campaigns (${campaigns.length})`, icon: Mail },
+            { id: 'beehiiv', label: 'Beehiiv Integration', icon: Zap },
             { id: 'embed', label: 'Subscription Widget Code', icon: Code2 },
             { id: 'import_export', label: 'Import / Export', icon: Download },
             { id: 'settings', label: 'Settings & Opt-In', icon: Sparkles },
@@ -448,6 +618,7 @@ export default function NewsletterPage() {
                       <tr>
                         <th className="py-3 px-4">Subscriber</th>
                         <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">Beehiiv Sync</th>
                         <th className="py-3 px-4">Tags</th>
                         <th className="py-3 px-4">Source</th>
                         <th className="py-3 px-4">Date Joined</th>
@@ -457,7 +628,7 @@ export default function NewsletterPage() {
                     <tbody className="divide-y divide-border">
                       {subscribers.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="py-12 text-center text-muted-foreground">
+                          <td colSpan={7} className="py-12 text-center text-muted-foreground">
                             No subscribers match the current filter.
                           </td>
                         </tr>
@@ -481,6 +652,35 @@ export default function NewsletterPage() {
                               >
                                 {sub.status}
                               </Badge>
+                            </td>
+                            <td className="py-3 px-4">
+                              {sub.beehiivId ? (
+                                <Badge
+                                  variant="outline"
+                                  className="text-[10px] border-amber-500/40 text-amber-600 bg-amber-500/10"
+                                  title={`Beehiiv ID: ${sub.beehiivId}`}
+                                >
+                                  Synced ({sub.beehiivStatus || 'active'})
+                                </Badge>
+                              ) : (
+                                <div className="flex items-center gap-1.5">
+                                  <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                                    Local
+                                  </Badge>
+                                  {beehiivConfig.isConfigured && (
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      disabled={syncingBeehiiv === sub.id}
+                                      onClick={() => handleSyncSingleToBeehiiv(sub.id)}
+                                      className="h-6 px-1.5 text-[10px] text-amber-600 hover:text-amber-700"
+                                      title="Push to Beehiiv"
+                                    >
+                                      {syncingBeehiiv === sub.id ? '...' : 'Sync'}
+                                    </Button>
+                                  )}
+                                </div>
+                              )}
                             </td>
                             <td className="py-3 px-4">
                               <div className="flex flex-wrap gap-1">
@@ -607,6 +807,216 @@ export default function NewsletterPage() {
                 </Card>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ── TAB: Beehiiv Enterprise Integration ───────────────────────────── */}
+        {activeTab === 'beehiiv' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="lg:col-span-2">
+              <form onSubmit={handleSaveBeehiivConfig}>
+                <CardHeader className="p-5 border-b">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-base font-bold flex items-center gap-2">
+                        <Zap className="h-4 w-4 text-amber-500" />
+                        <span>Beehiiv API v2 Configuration</span>
+                      </CardTitle>
+                      <CardDescription className="text-xs mt-1">
+                        Two-way subscriber sync with your Beehiiv publication. Generate an API key in Beehiiv Settings &rarr; Integrations &rarr; API.
+                      </CardDescription>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className={
+                        beehiivConfig.isConfigured
+                          ? 'border-emerald-500/40 text-emerald-500 bg-emerald-500/10'
+                          : 'border-amber-500/40 text-amber-500 bg-amber-500/10'
+                      }
+                    >
+                      {beehiivConfig.isConfigured ? 'Configured' : 'Setup Required'}
+                    </Badge>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="p-5 space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Beehiiv API Key</Label>
+                    <Input
+                      type="password"
+                      value={beehiivConfig.beehiivApiKey}
+                      onChange={(e) => setBeehiivConfig({ ...beehiivConfig, beehiivApiKey: e.target.value })}
+                      placeholder="Enter your Beehiiv API v2 key..."
+                      className="font-mono text-xs"
+                    />
+                    <p className="text-[11px] text-muted-foreground">
+                      Stored securely in PostgreSQL. Existing key is preserved if masked value is left unchanged.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold">Publication ID</Label>
+                      <Input
+                        type="text"
+                        value={beehiivConfig.beehiivPublicationId}
+                        onChange={(e) => setBeehiivConfig({ ...beehiivConfig, beehiivPublicationId: e.target.value })}
+                        placeholder="pub_00000000-0000-0000-0000-000000000000"
+                        className="font-mono text-xs"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold">UTM Source Tag</Label>
+                      <Input
+                        type="text"
+                        value={beehiivConfig.beehiivUtmSource}
+                        onChange={(e) => setBeehiivConfig({ ...beehiivConfig, beehiivUtmSource: e.target.value })}
+                        placeholder="mediabird_website"
+                        className="text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t flex items-center justify-between">
+                    <div>
+                      <Label className="text-xs font-semibold">Auto-Sync New Signups to Beehiiv</Label>
+                      <p className="text-[11px] text-muted-foreground">
+                        Automatically push every website newsletter signup to Beehiiv in real time.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={beehiivConfig.beehiivAutoSync}
+                      onCheckedChange={(checked) => setBeehiivConfig({ ...beehiivConfig, beehiivAutoSync: checked })}
+                    />
+                  </div>
+
+                  <div className="pt-2 border-t flex items-center justify-between">
+                    <div>
+                      <Label className="text-xs font-semibold">Trigger Beehiiv Welcome Email</Label>
+                      <p className="text-[11px] text-muted-foreground">
+                        Let Beehiiv send its own welcome email in addition to or instead of Resend.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={beehiivConfig.beehiivSendWelcome}
+                      onCheckedChange={(checked) => setBeehiivConfig({ ...beehiivConfig, beehiivSendWelcome: checked })}
+                    />
+                  </div>
+
+                  {beehiivSaveMsg && (
+                    <div className="p-3 rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      <span>{beehiivSaveMsg}</span>
+                    </div>
+                  )}
+
+                  {beehiivTestResult && (
+                    <div
+                      className={`p-3 rounded-lg text-xs flex items-center gap-2 border ${
+                        beehiivTestResult.success
+                          ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
+                          : 'bg-destructive/10 text-destructive border-destructive/20'
+                      }`}
+                    >
+                      {beehiivTestResult.success ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4 shrink-0" />
+                          <span>
+                            Connected to <strong>{beehiivTestResult.publicationName}</strong> &mdash;{' '}
+                            <strong>{beehiivTestResult.activeSubscribers}</strong> active subscribers on Beehiiv.
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle className="h-4 w-4 shrink-0" />
+                          <span>Connection failed: {beehiivTestResult.error}</span>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+
+                <CardFooter className="p-5 border-t bg-muted/20 flex items-center justify-between gap-2 flex-wrap">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleTestBeehiiv}
+                    disabled={testingBeehiiv}
+                    className="gap-1.5 text-xs"
+                  >
+                    <Link2 className="h-3.5 w-3.5" />
+                    <span>{testingBeehiiv ? 'Testing...' : 'Test Connection'}</span>
+                  </Button>
+                  <Button type="submit" size="sm" disabled={savingBeehiiv} className="text-xs font-semibold">
+                    {savingBeehiiv ? 'Saving...' : 'Save Beehiiv Settings'}
+                  </Button>
+                </CardFooter>
+              </form>
+            </Card>
+
+            <Card className="p-5 flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-bold">Bi-Directional Audience Sync</h3>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Keep your PostgreSQL subscriber database and Beehiiv publication synchronized on demand.
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-lg bg-muted/40 border space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Local Active Subscribers</span>
+                    <span className="font-bold">{stats.activeSubscribers}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Synced with Beehiiv</span>
+                    <span className="font-bold text-amber-500">{stats.beehiivSyncedCount}</span>
+                  </div>
+                </div>
+
+                {beehiivSyncMsg && (
+                  <div
+                    className={`p-3 rounded-lg text-xs border ${
+                      beehiivSyncMsg.ok
+                        ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
+                        : 'bg-destructive/10 text-destructive border-destructive/20'
+                    }`}
+                  >
+                    {beehiivSyncMsg.text}
+                  </div>
+                )}
+
+                <div className="space-y-2.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handlePullFromBeehiiv}
+                    disabled={syncingBeehiiv !== null}
+                    className="w-full justify-start gap-2 text-xs h-9"
+                  >
+                    <CloudDownload className="h-4 w-4 text-blue-500" />
+                    <span>{syncingBeehiiv === 'pull' ? 'Pulling from Beehiiv...' : 'Pull Subscribers from Beehiiv'}</span>
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handlePushToBeehiiv}
+                    disabled={syncingBeehiiv !== null}
+                    className="w-full justify-start gap-2 text-xs h-9"
+                  >
+                    <CloudUpload className="h-4 w-4 text-amber-500" />
+                    <span>{syncingBeehiiv === 'push' ? 'Pushing to Beehiiv...' : 'Push Local Subscribers to Beehiiv'}</span>
+                  </Button>
+                </div>
+              </div>
+
+              <div className="text-[11px] text-muted-foreground border-t pt-3">
+                Uses Beehiiv API v2 (<code>/v2/publications/:id/subscriptions</code>) with automatic deduplication.
+              </div>
+            </Card>
           </div>
         )}
 
@@ -744,43 +1154,69 @@ await fetch('/api/v1/newsletter', {
         {/* ── TAB 5: Settings ───────────────────────────────────────────────── */}
         {activeTab === 'settings' && (
           <Card className="max-w-2xl">
-            <CardHeader className="p-5 border-b">
-              <CardTitle className="text-base font-bold">Newsletter Policies &amp; Opt-In</CardTitle>
-              <CardDescription className="text-xs">
-                Configure double opt-in confirmation, automated welcome emails, and default segment tags.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-xs font-semibold">Automated Welcome Email</Label>
-                  <p className="text-[11px] text-muted-foreground">
-                    Send immediate confirmation note via Resend whenever a visitor subscribes.
-                  </p>
+            <form onSubmit={handleSaveBeehiivConfig}>
+              <CardHeader className="p-5 border-b">
+                <CardTitle className="text-base font-bold">Newsletter Policies &amp; Opt-In</CardTitle>
+                <CardDescription className="text-xs">
+                  Configure double opt-in confirmation, automated Resend welcome emails, and default segment tags.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-xs font-semibold">Automated Welcome Email (Resend)</Label>
+                    <p className="text-[11px] text-muted-foreground">
+                      Send immediate confirmation note via Resend whenever a visitor subscribes.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={beehiivConfig.welcomeEmailEnabled}
+                    onCheckedChange={(checked) => setBeehiivConfig({ ...beehiivConfig, welcomeEmailEnabled: checked })}
+                  />
                 </div>
-                <Switch defaultChecked={true} />
-              </div>
 
-              <div className="flex items-center justify-between pt-2 border-t">
-                <div>
-                  <Label className="text-xs font-semibold">Double Opt-In Verification</Label>
-                  <p className="text-[11px] text-muted-foreground">
-                    Subscribers must click an email confirmation link before receiving newsletters.
-                  </p>
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div>
+                    <Label className="text-xs font-semibold">Double Opt-In Verification</Label>
+                    <p className="text-[11px] text-muted-foreground">
+                      New signups start as Pending Confirmation until verified.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={beehiivConfig.doubleOptIn}
+                    onCheckedChange={(checked) => setBeehiivConfig({ ...beehiivConfig, doubleOptIn: checked })}
+                  />
                 </div>
-                <Switch defaultChecked={false} />
-              </div>
 
-              <div className="space-y-1.5 pt-2 border-t">
-                <Label className="text-xs font-semibold">Default Tags Assigned to New Subscribers</Label>
-                <Input defaultValue="general-newsletter, website-signup" className="text-xs" />
-              </div>
+                <div className="space-y-1.5 pt-2 border-t">
+                  <Label className="text-xs font-semibold">Default Tags Assigned to New Subscribers</Label>
+                  <Input
+                    value={(beehiivConfig.defaultTags || []).join(', ')}
+                    onChange={(e) =>
+                      setBeehiivConfig({
+                        ...beehiivConfig,
+                        defaultTags: e.target.value
+                          .split(',')
+                          .map((t) => t.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    className="text-xs"
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Unsubscribe Redirect URL</Label>
-                <Input defaultValue="/newsletter/unsubscribed" className="text-xs" />
-              </div>
-            </CardContent>
+                {beehiivSaveMsg && (
+                  <div className="p-3 rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs">
+                    {beehiivSaveMsg}
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter className="p-5 border-t bg-muted/20 flex justify-end">
+                <Button type="submit" size="sm" disabled={savingBeehiiv} className="text-xs font-semibold">
+                  {savingBeehiiv ? 'Saving...' : 'Save Newsletter Settings'}
+                </Button>
+              </CardFooter>
+            </form>
           </Card>
         )}
 

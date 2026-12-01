@@ -63,6 +63,9 @@ export function GuestPostPitchDesk() {
 
   const [copied, setCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [ticketNumber, setTicketNumber] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const headlineLen = formData.headline.length;
@@ -95,13 +98,42 @@ ${formData.bio || '[Short 50-100 word bio and links to portfolio / social profil
     `[Guest Post Pitch] ${formData.headline || 'Proposed Title'} - ${formData.vertical}`
   )}&body=${encodeURIComponent(generatedPitchText)}`;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.headline) {
-      alert('Please fill out your Name, Email, and Working Title.');
+    setSubmitError(null);
+    if (!formData.name.trim() || !formData.email.trim() || !formData.headline.trim()) {
+      setSubmitError('Please fill out your Name, Email, and Working Title.');
       return;
     }
-    setSubmitted(true);
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formSlug: 'guest-post',
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          vertical: formData.vertical,
+          headline: formData.headline.trim(),
+          draftUrl: formData.draftUrl.trim(),
+          synopsis: formData.synopsis.trim(),
+          bio: formData.bio.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setSubmitError(data?.error || 'Could not submit your pitch. Please try again.');
+        return;
+      }
+      setTicketNumber(data.ticket || null);
+      setSubmitted(true);
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Network error submitting pitch. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -135,9 +167,14 @@ ${formData.bio || '[Short 50-100 word bio and links to portfolio / social profil
                 Pitch Recorded Successfully!
               </h3>
               <p className="font-sans text-xs sm:text-sm text-stone-600 dark:text-slate-300">
-                Thank you, <strong>{formData.name}</strong>. Your pitch for <em>“{formData.headline}”</em> in{' '}
-                <strong>{formData.vertical}</strong> has been logged. Please make sure to also send your Google Docs draft
-                to <span className="font-semibold text-editorial-crimson">hello@mediabirdmag.com</span>.
+                Thank you, <strong>{formData.name}</strong>. Your pitch for <em>&ldquo;{formData.headline}&rdquo;</em> in{' '}
+                <strong>{formData.vertical}</strong> has been logged in our editorial queue
+                {ticketNumber ? (
+                  <>
+                    {' '}under ticket <span className="font-mono font-bold text-editorial-crimson">{ticketNumber}</span>
+                  </>
+                ) : null}
+                . Our editors have been notified via email and will review your pitch within 48&ndash;72 hours.
               </p>
             </div>
             <div className="pt-2 flex flex-wrap justify-center gap-3">
@@ -281,13 +318,21 @@ ${formData.bio || '[Short 50-100 word bio and links to portfolio / social profil
                 />
               </div>
 
+              {submitError && (
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300 flex items-center space-x-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  className="px-6 py-3 bg-editorial-crimson hover:bg-red-700 text-white rounded-full text-xs font-sans font-bold uppercase tracking-wider transition-all shadow-md hover:shadow-lg inline-flex items-center space-x-2"
+                  disabled={submitting}
+                  className="px-6 py-3 bg-editorial-crimson hover:bg-red-700 disabled:opacity-60 text-white rounded-full text-xs font-sans font-bold uppercase tracking-wider transition-all shadow-md hover:shadow-lg inline-flex items-center space-x-2"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Submit Pitch Directly</span>
+                  <span>{submitting ? 'Submitting Pitch...' : 'Submit Pitch Directly'}</span>
                 </button>
 
                 <a

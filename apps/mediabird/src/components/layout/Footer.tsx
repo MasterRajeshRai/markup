@@ -1,8 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
-import { EDITORIAL_CATEGORIES } from '@/data/categories';
 import { AFFILIATE_DISCLOSURE } from '@/lib/monetization';
 import { FooterNewsletter } from './FooterNewsletter';
+import { FooterNavColumns } from './FooterNavColumns';
 import { getMockSiteState } from '@/lib/settings-store';
 import { BrandLogo } from './BrandLogo';
 
@@ -105,112 +105,8 @@ export function Footer({
             </div>
           </div>
 
-          {/* Categories Column */}
-          <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-sans text-xs uppercase tracking-widest font-bold text-stone-900 dark:text-stone-200">
-              Editorial Categories
-            </h3>
-            <ul className="space-y-3 text-[15px] font-sans">
-              {EDITORIAL_CATEGORIES.map((cat) => (
-                <li key={cat.slug}>
-                  <Link
-                    href={`/category/${cat.slug}`}
-                    className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors hover:underline decoration-editorial-crimson underline-offset-4"
-                  >
-                    {cat.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Newsroom & Features Column */}
-          <div className="lg:col-span-2 space-y-3">
-            <h3 className="font-sans text-xs uppercase tracking-widest font-bold text-stone-900 dark:text-stone-200">
-              {aiFashionEnabled ? 'Fashion & Features' : 'Features & Media'}
-            </h3>
-            <ul className="space-y-3 text-[15px] font-sans">
-              <li>
-                <Link href="/articles" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                  All Articles &amp; Blog
-                </Link>
-              </li>
-              {aiFashionEnabled && (
-                <>
-                  <li>
-                    <Link href="/fashion" className="text-amber-700 dark:text-amber-300 hover:text-stone-900 dark:hover:text-white font-medium transition-colors flex items-center space-x-1.5">
-                      <span>AI Fashion Gallery</span>
-                      <span className="text-[9px] bg-amber-400 text-stone-900 px-1 py-0.2 rounded font-black uppercase">NEW</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/fashion/try-on" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                      Virtual Try-On Studio
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/fashion/dresses" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                      Dress Catalogue
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/fashion/collections" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                      Curated Lookbooks
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/fashion/saved-looks" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                      My Saved Looks
-                    </Link>
-                  </li>
-                </>
-              )}
-              <li className="pt-2 border-t border-stone-200 dark:border-stone-800">
-                <Link href="/about" className="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/guest-post" className="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">
-                  Write for Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white transition-colors">
-                  Contact Newsroom
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Governance & Policies Column */}
-          <div className="lg:col-span-1 space-y-3">
-            <h3 className="font-sans text-xs uppercase tracking-widest font-bold text-stone-900 dark:text-stone-200">
-              Policies &amp; Legal
-            </h3>
-            <ul className="space-y-2 text-sm font-sans">
-              <li>
-                <Link href="/privacy-policy" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms-of-use" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                  Terms of Use
-                </Link>
-              </li>
-              <li>
-                <Link href="/disclaimer" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                  Disclaimer
-                </Link>
-              </li>
-              <li>
-                <Link href="/comment-policy" className="text-stone-600 dark:text-stone-300 hover:text-editorial-crimson dark:hover:text-white transition-colors">
-                  Comment Policy
-                </Link>
-              </li>
-            </ul>
-          </div>
+          {/* Dynamic Navigation Columns (Synced with Admin) */}
+          <FooterNavColumns aiFashionEnabled={aiFashionEnabled} />
 
           {/* Extreme Right: Newsletter Subscription Card */}
           <div className="lg:col-span-4 pl-0 lg:pl-4">

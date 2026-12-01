@@ -3,29 +3,28 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  ShoppingBag,
   RefreshCw,
   ShieldCheck,
   CheckCircle2,
-  Lock,
   ArrowLeft,
   Key,
   Globe,
   Clock,
   Save,
-  AlertCircle,
+  Lock,
 } from 'lucide-react';
 import { AmazonAffiliateConfig } from '@/lib/affiliate/types';
 
 export default function AmazonAffiliateSettingsPage() {
-  const [config, setConfig] = useState<AmazonAffiliateConfig | null>(null);
   const [partnerTag, setPartnerTag] = useState('mediabird-21');
   const [marketplace, setMarketplace] = useState<'IN' | 'US' | 'UK' | 'AE'>('IN');
+  const [commissionRate, setCommissionRate] = useState(4.5);
   const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
   const [syncFrequencyHours, setSyncFrequencyHours] = useState(6);
   const [complianceDisclaimer, setComplianceDisclaimer] = useState('');
   const [clientId, setClientId] = useState('');
   const [clientSecret, setClientSecret] = useState('');
+  const [hasSavedSecret, setHasSavedSecret] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -35,11 +34,13 @@ export default function AmazonAffiliateSettingsPage() {
       .then((json) => {
         if (json.data?.config) {
           const cfg: AmazonAffiliateConfig = json.data.config;
-          setConfig(cfg);
           setPartnerTag(cfg.partnerTag || 'mediabird-21');
-          setMarketplace(cfg.marketplace || 'IN');
+          setMarketplace((cfg.marketplace as 'IN' | 'US' | 'UK' | 'AE') || 'IN');
+          setCommissionRate(cfg.commissionRate ?? 4.5);
           setAutoSyncEnabled(cfg.autoSyncEnabled !== false);
           setSyncFrequencyHours(cfg.syncFrequencyHours || 6);
+          setClientId(cfg.creatorsApiClientId || cfg.clientId || '');
+          setHasSavedSecret(Boolean(cfg.hasClientSecret));
           setComplianceDisclaimer(
             cfg.complianceDisclaimer ||
               'As an Amazon Associate, Media Bird Magazine earns from qualifying purchases. Prices and availability are subject to change.'
@@ -55,23 +56,30 @@ export default function AmazonAffiliateSettingsPage() {
     setStatusMessage(null);
 
     try {
+      const payload: Record<string, unknown> = {
+        partnerTag: partnerTag.trim(),
+        marketplace,
+        commissionRate: Number(commissionRate) || 0,
+        autoSyncEnabled,
+        syncFrequencyHours,
+        complianceDisclaimer: complianceDisclaimer.trim(),
+        creatorsApiClientId: clientId.trim(),
+      };
+      if (clientSecret.trim()) {
+        payload.creatorsApiClientSecret = clientSecret.trim();
+      }
+
       const res = await fetch('/api/v1/affiliate/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          partnerTag: partnerTag.trim(),
-          marketplace,
-          autoSyncEnabled,
-          syncFrequencyHours,
-          complianceDisclaimer: complianceDisclaimer.trim(),
-          ...(clientId ? { creatorsApiClientId: clientId.trim() } : {}),
-          ...(clientSecret ? { creatorsApiClientSecret: clientSecret.trim() } : {}),
-        }),
+        body: JSON.stringify(payload),
       });
 
       const json = await res.json();
       if (res.ok) {
-        setStatusMessage('Amazon Affiliate settings saved successfully!');
+        setStatusMessage('Amazon Affiliate settings saved to database successfully!');
+        setHasSavedSecret(Boolean(json.data?.hasClientSecret));
+        setClientSecret('');
       } else {
         setStatusMessage(json.error || 'Failed to save settings');
       }
@@ -83,12 +91,15 @@ export default function AmazonAffiliateSettingsPage() {
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
         <div>
           <div className="flex items-center space-x-2 text-xs text-stone-500 mb-1">
-            <Link href="/admin/affiliate" className="hover:text-stone-900 dark:hover:text-white flex items-center gap-1">
+            <Link
+              href="/admin/affiliate"
+              className="hover:text-stone-900 dark:hover:text-white flex items-center gap-1"
+            >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Affiliate Overview</span>
             </Link>
@@ -113,7 +124,9 @@ export default function AmazonAffiliateSettingsPage() {
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>{statusMessage}</span>
           </div>
-          <button onClick={() => setStatusMessage(null)} className="text-stone-400 hover:text-stone-600">✕</button>
+          <button onClick={() => setStatusMessage(null)} className="text-stone-400 hover:text-stone-600">
+            ✕
+          </button>
         </div>
       )}
 
@@ -127,7 +140,7 @@ export default function AmazonAffiliateSettingsPage() {
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="font-bold text-stone-700 dark:text-stone-300 block mb-1">
                 Associates Tracking ID / Partner Tag *
@@ -141,7 +154,7 @@ export default function AmazonAffiliateSettingsPage() {
                 className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white font-mono"
               />
               <p className="text-[11px] text-stone-400 mt-1">
-                Every generated link, sidebar widget, and Try-On button will automatically include this tag.
+                Automatically injected into every generated affiliate link.
               </p>
             </div>
 
@@ -151,7 +164,7 @@ export default function AmazonAffiliateSettingsPage() {
               </label>
               <select
                 value={marketplace}
-                onChange={(e) => setMarketplace(e.target.value as any)}
+                onChange={(e) => setMarketplace(e.target.value as 'IN' | 'US' | 'UK' | 'AE')}
                 className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white"
               >
                 <option value="IN">Amazon India (amazon.in)</option>
@@ -160,7 +173,25 @@ export default function AmazonAffiliateSettingsPage() {
                 <option value="AE">Amazon United Arab Emirates (amazon.ae)</option>
               </select>
               <p className="text-[11px] text-stone-400 mt-1">
-                Default domain for ASIN lookups, currency formatting (₹), and localization.
+                Default domain for ASIN links and currency formatting.
+              </p>
+            </div>
+
+            <div>
+              <label className="font-bold text-stone-700 dark:text-stone-300 block mb-1">
+                Average Commission Rate (%)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="50"
+                step="0.1"
+                value={commissionRate}
+                onChange={(e) => setCommissionRate(parseFloat(e.target.value) || 0)}
+                className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white"
+              />
+              <p className="text-[11px] text-stone-400 mt-1">
+                Used to calculate real estimated commission on the overview dashboard.
               </p>
             </div>
           </div>
@@ -209,19 +240,27 @@ export default function AmazonAffiliateSettingsPage() {
           </div>
         </div>
 
-        {/* Card 3: Amazon Creators API Credentials */}
+        {/* Card 3: Amazon Creators / PA-API Credentials */}
         <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-4 shadow-2xs">
-          <div className="flex items-center gap-2 pb-3 border-b border-stone-100 dark:border-stone-800">
-            <Key className="w-4 h-4 text-violet-500" />
-            <h3 className="font-bold text-sm text-stone-900 dark:text-white">
-              Official Amazon Creators API Credentials
-            </h3>
+          <div className="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-stone-800">
+            <div className="flex items-center gap-2">
+              <Key className="w-4 h-4 text-violet-500" />
+              <h3 className="font-bold text-sm text-stone-900 dark:text-white">
+                Official Amazon Creators / PA-API Credentials
+              </h3>
+            </div>
+            {hasSavedSecret && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
+                <Lock className="w-3 h-3" />
+                Secret stored securely
+              </span>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="font-bold text-stone-700 dark:text-stone-300 block mb-1">
-                Creators API Client ID (Optional)
+                Creators / PA-API Client ID (Optional)
               </label>
               <input
                 type="text"
@@ -234,19 +273,23 @@ export default function AmazonAffiliateSettingsPage() {
 
             <div>
               <label className="font-bold text-stone-700 dark:text-stone-300 block mb-1">
-                Creators API Client Secret (Optional)
+                Creators / PA-API Client Secret (Optional)
               </label>
               <input
                 type="password"
                 value={clientSecret}
                 onChange={(e) => setClientSecret(e.target.value)}
-                placeholder="••••••••••••••••••••••••"
+                placeholder={
+                  hasSavedSecret
+                    ? '•••••••••••• (leave blank to keep existing secret)'
+                    : 'Enter client secret'
+                }
                 className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white"
               />
             </div>
           </div>
           <p className="text-[11px] text-stone-400">
-            When provided, the sync engine queries Amazon Creators API via OAuth 2.0. If omitted, the engine uses our high-fidelity verified product catalogue with live simulated prices.
+            Credentials are persisted in PostgreSQL (`amazon_affiliate_config`) and masked on retrieval so existing secrets are never overwritten.
           </p>
         </div>
 

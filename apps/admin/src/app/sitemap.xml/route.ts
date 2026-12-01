@@ -1,6 +1,7 @@
 import { prisma, EntryStatus } from '@headless/database';
 import { buildXmlSitemap } from '@headless/core';
 import { resolveSiteContext } from '@/lib/site-context';
+import { normalizePublicSiteUrl } from '@/lib/site-url';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
       orderBy: { updatedAt: 'desc' },
     });
 
-    const baseUrl = site.domain ? `https://${site.domain}` : 'http://localhost:3000';
+    const baseUrl = normalizePublicSiteUrl(site.domain);
 
     const sitemapEntries = (entries as any[]).map((e: any) => {
       const pathPrefix = e.contentType.slug === 'pages' ? '' : `/${e.contentType.slug}`;

@@ -8,6 +8,7 @@ import { BelowNavLeaderboard } from '@/components/monetization/BelowNavLeaderboa
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 import { getMockSiteState } from '@/lib/settings-store';
+import { fetchLiveAdsConfig } from '@/lib/ads-service';
 
 const sourceSans3 = Source_Sans_3({
   subsets: ['latin'],
@@ -95,12 +96,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const siteState = getMockSiteState();
+  const adsBundle = await fetchLiveAdsConfig().catch(() => null);
+  const publisherId = adsBundle?.settings?.publisherId || ADSENSE_CONFIG.publisherId;
   const logoUrl = siteState.branding?.logoUrl || (siteState.settings?.site_logo as string) || '';
   const footerLogoUrl =
     siteState.branding?.footerLogoUrl ||
@@ -197,18 +200,21 @@ export default function RootLayout({
         </Script>
 
         {/* Google AdSense Script */}
-        <Script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CONFIG.publisherId}&host=${ADSENSE_CONFIG.hostId}`}
-          crossOrigin="anonymous"
-          strategy="lazyOnload"
-        />
+        {publisherId && (
+          <Script
+            id="google-adsense-script"
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
 
         {/* Google Funding Choices / Consent Framework */}
         <Script
           async
           src={ADSENSE_CONFIG.fundingChoicesUrl}
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-white dark:bg-[#070b14] text-stone-900 dark:text-slate-100 antialiased selection:bg-editorial-crimson selection:text-white transition-colors duration-200">

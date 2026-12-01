@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { ADSENSE_CONFIG } from '@/lib/monetization';
 
 export interface PlacementTargetPages {
   home: boolean;
@@ -18,7 +19,7 @@ export interface PlacementTargetDevices {
 export interface WaterfallTier {
   id: string;
   name: string;
-  type: 'adsense' | 'gam' | 'direct_sponsor' | 'affiliate' | 'house_ad' | 'html';
+  type: 'adsense' | 'gam' | 'direct_sponsor' | 'affiliate' | 'house_ad' | 'html' | 'custom_html';
   adUnitId?: string;
   provider: string;
   slotOrCode: string;
@@ -37,6 +38,7 @@ export interface AdPlacementItem {
   location: string;
   dimensions: string;
   status: 'ACTIVE' | 'PAUSED';
+  assignedUnitId?: string;
   targetPages?: PlacementTargetPages;
   devices?: PlacementTargetDevices;
   waterfall: WaterfallTier[];
@@ -54,7 +56,10 @@ export interface AdUnitItem {
   deviceTargeting: 'all' | 'desktop_only' | 'mobile_only' | string;
   isActive: boolean;
   priority: number;
+  provider?: string;
+  adCodeSnippet?: string;
   customFallbackHtml?: string;
+  targetUrl?: string;
   impressions30d: number;
   clicks30d: number;
   ctr: number;
@@ -73,6 +78,21 @@ export interface AdSenseSettings {
   excludedCategories: string[];
 }
 
+export interface AdsPayload {
+  settings: AdSenseSettings;
+  adUnits: AdUnitItem[];
+  placements: AdPlacementItem[];
+  adsTxt: string;
+}
+
+function getCmsBaseUrl(): string {
+  return (
+    process.env.CMS_BASE_URL ||
+    process.env.NEXT_PUBLIC_CMS_API_URL ||
+    'http://localhost:3000/api/v1'
+  ).replace(/\/+$/, '');
+}
+
 function getAdsConfigFilePath(): string {
   const candidates = [
     path.join(process.cwd(), '..', 'admin', 'src', 'data', 'ads-config.json'),
@@ -85,22 +105,72 @@ function getAdsConfigFilePath(): string {
   return candidates[0];
 }
 
-export function loadAdsConfigData(): {
-  settings?: AdSenseSettings;
-  adUnits?: AdUnitItem[];
-  placements?: AdPlacementItem[];
-  adsTxt?: string;
-} {
+export function loadAdsConfigData(): Partial<AdsPayload> {
   try {
     const filePath = getAdsConfigFilePath();
     if (fs.existsSync(filePath)) {
       const raw = fs.readFileSync(filePath, 'utf8');
       return JSON.parse(raw);
     }
-  } catch (err) {
-    // Graceful fallback in browser or edge
+  } catch {
+    // Graceful fallback
   }
   return {};
+}
+
+const DEFAULT_SETTINGS: AdSenseSettings = {
+  publisherId: ADSENSE_CONFIG.publisherId,
+  autoAdsEnabled: false,
+  lazyLoadEnabled: true,
+  consentModeV2: true,
+  testMode: false,
+  adBlockerNoticeEnabled: false,
+  minWordCountForAds: 450,
+  autoInjectParagraphs: [2, 5, 9],
+  excludedCategories: ['privacy-policy', 'terms-of-use'],
+};
+
+/**
+ * Fetches live ads config from the Admin CMS API (PostgreSQL-backed) with 5s timeout,
+ * falling back cleanly to local disk cache and defaults if unreachable.
+ */
+export async function fetchLiveAdsConfig(): Promise<AdsPayload> {
+  const cmsBase = getCmsBaseUrl();
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(`${cmsBase}/ads`, {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
+    if (res.ok) {
+      const data = await res.json();
+      return {
+        settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
+        adUnits: Array.isArray(data.adUnits) ? data.adUnits : [],
+        placements: Array.isArray(data.placements) ? data.placements : [],
+        adsTxt:
+          typeof data.adsTxt === 'string' && data.adsTxt.trim()
+            ? data.adsTxt
+            : `google.com, ${ADSENSE_CONFIG.publisherId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`,
+      };
+    }
+  } catch {
+    // Fallback to local file cache
+  }
+
+  const disk = loadAdsConfigData();
+  return {
+    settings: { ...DEFAULT_SETTINGS, ...(disk.settings || {}) },
+    adUnits: Array.isArray(disk.adUnits) ? disk.adUnits : [],
+    placements: Array.isArray(disk.placements) ? disk.placements : [],
+    adsTxt:
+      typeof disk.adsTxt === 'string' && disk.adsTxt.trim()
+        ? disk.adsTxt
+        : `google.com, ${ADSENSE_CONFIG.publisherId.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`,
+  };
 }
 
 export function getAdPlacements(): AdPlacementItem[] {
@@ -113,9 +183,6 @@ export function getPlacementByKey(key: string): AdPlacementItem | undefined {
   return placements.find((p) => p.key === key);
 }
 
-/**
- * Returns Tailwind responsive visibility utility classes for the target device configuration.
- */
 export function getDeviceVisibilityClasses(devices?: PlacementTargetDevices): string {
   if (!devices) return '';
   const { desktop = true, tablet = true, mobile = true } = devices;
@@ -134,9 +201,6 @@ export function getDeviceVisibilityClasses(devices?: PlacementTargetDevices): st
   return '';
 }
 
-/**
- * Checks whether an ad placement is allowed to display on the given page path or page type.
- */
 export function isPlacementAllowedOnPage(
   placement?: AdPlacementItem | null,
   pageType?: 'home' | 'article' | 'category' | 'archive' | 'other'

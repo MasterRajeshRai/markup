@@ -58,6 +58,15 @@ function RedirectFormContent() {
           setSourceUrl(r.sourceUrl || '');
           setDestinationUrl(r.destinationUrl || '');
           setStatusCode(String(r.statusCode || '301'));
+          if (r.matchType && ['EXACT', 'PREFIX', 'REGEX'].includes(r.matchType)) {
+            setMatchType(r.matchType);
+          }
+          if (typeof r.preserveQuery === 'boolean') {
+            setPreserveQuery(r.preserveQuery);
+          }
+          if (typeof r.isActive === 'boolean') {
+            setIsActive(r.isActive);
+          }
           setNotes(r.notes || '');
           if (r.sourceUrl) {
             setSimTestUrl(r.sourceUrl + '?ref=newsletter');
@@ -157,6 +166,9 @@ function RedirectFormContent() {
           sourceUrl: sourceUrl.trim(),
           destinationUrl: destinationUrl.trim(),
           statusCode: parseInt(statusCode, 10),
+          matchType,
+          preserveQuery,
+          isActive,
           notes: notes.trim()
             ? `[${category}] ${notes.trim()}`
             : `[${category}] Created via Redirect Admin Studio`,

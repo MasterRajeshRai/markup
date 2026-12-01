@@ -47,9 +47,10 @@ export default function EmailsAdminPage() {
   // Email Data
   const [settings, setSettings] = useState<EmailSettings>({
     apiKey: '',
-    fromEmail: 'notifications@updates.headless-cms.io',
-    fromName: 'Headless CMS Platform',
-    replyTo: 'support@headless-cms.io',
+    fromEmail: 'editorial@mediabird.com',
+    fromName: 'MediaBird Magazine',
+    replyTo: 'editorial@mediabird.com',
+    notificationEmail: 'mediabirdmag@gmail.com',
     sandboxMode: true,
   });
   const [hasApiKey, setHasApiKey] = useState(false);
@@ -57,9 +58,9 @@ export default function EmailsAdminPage() {
   const [logs, setLogs] = useState<EmailDeliveryLog[]>([]);
 
   // Test Email state
-  const [testEmailTo, setTestEmailTo] = useState('developer@company.org');
+  const [testEmailTo, setTestEmailTo] = useState('');
   const [sendingTest, setSendingTest] = useState(false);
-  const [testResult, setTestResult] = useState<{ success: boolean; simulated: boolean; error?: string } | null>(null);
+  const [testResult, setTestResult] = useState<{ success: boolean; simulated: boolean; id?: string; error?: string } | null>(null);
 
   // Template Viewer state
   const [selectedTemplate, setSelectedTemplate] = useState<EmailTemplate | null>(null);
@@ -67,6 +68,7 @@ export default function EmailsAdminPage() {
   // Compose State
   const [composeTo, setComposeTo] = useState('');
   const [composeSubject, setComposeSubject] = useState('');
+  const [composeBody, setComposeBody] = useState('');
   const [composeTemplate, setComposeTemplate] = useState('');
   const [composeSending, setComposeSending] = useState(false);
   const [composeMsg, setComposeMsg] = useState<string | null>(null);
@@ -78,7 +80,10 @@ export default function EmailsAdminPage() {
       const data = await res.json();
       if (data.success) {
         setSettings(data.settings);
-        setHasApiKey(data.settings.hasApiKey);
+        setHasApiKey(Boolean(data.settings?.hasApiKey));
+        if (!testEmailTo && data.settings?.notificationEmail) {
+          setTestEmailTo(data.settings.notificationEmail);
+        }
         setTemplates(data.templates || []);
         setLogs(data.logs || []);
         if (data.templates && data.templates.length > 0 && !selectedTemplate) {
@@ -108,8 +113,9 @@ export default function EmailsAdminPage() {
       });
       const data = await res.json();
       if (data.success) {
+        setSettings(data.settings);
         setSaveSuccess(true);
-        setHasApiKey(data.settings.hasApiKey);
+        setHasApiKey(Boolean(data.settings?.hasApiKey));
         setTimeout(() => setSaveSuccess(false), 3000);
       }
     } catch (err) {
@@ -151,6 +157,7 @@ export default function EmailsAdminPage() {
         body: JSON.stringify({
           to: composeTo.trim(),
           subject: composeSubject.trim(),
+          text: composeBody.trim() || undefined,
           templateSlug: composeTemplate || undefined,
         }),
       });
@@ -159,6 +166,7 @@ export default function EmailsAdminPage() {
         setComposeMsg(data.simulated ? 'Email captured in Sandbox Simulator!' : 'Email successfully delivered via Resend API!');
         setComposeTo('');
         setComposeSubject('');
+        setComposeBody('');
         fetchEmailData();
       } else {
         setComposeMsg(`Delivery error: ${data.error || 'Failed'}`);
@@ -258,11 +266,15 @@ export default function EmailsAdminPage() {
               <Card className="p-4 bg-card/60">
                 <div className="text-[11px] text-muted-foreground uppercase font-semibold">Resend Gateway</div>
                 <div className="text-xl font-bold mt-1 text-foreground flex items-center gap-2">
-                  {hasApiKey ? 'Authenticated' : 'Simulator Mode'}
-                  <span className={`h-2.5 w-2.5 rounded-full ${hasApiKey ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
+                  {hasApiKey && !settings.sandboxMode ? 'Live Connected' : hasApiKey ? 'Key Ready (Sandbox)' : 'Simulator Mode'}
+                  <span className={`h-2.5 w-2.5 rounded-full ${hasApiKey && !settings.sandboxMode ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-1">
-                  {hasApiKey ? 'API Key verified' : 'No API Key — local logs enabled'}
+                  {hasApiKey && !settings.sandboxMode
+                    ? 'Live Resend API active'
+                    : hasApiKey
+                    ? 'API key saved — toggle Sandbox off to send live'
+                    : 'Add Resend API key in Credentials tab'}
                 </div>
               </Card>
 
@@ -272,17 +284,21 @@ export default function EmailsAdminPage() {
                   {settings.fromEmail}
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-1 truncate">
-                  Name: {settings.fromName}
+                  Alerts to: {settings.notificationEmail || settings.replyTo || 'Not set'}
                 </div>
               </Card>
 
               <Card className="p-4 bg-card/60">
-                <div className="text-[11px] text-muted-foreground uppercase font-semibold">Delivery Rate</div>
+                <div className="text-[11px] text-muted-foreground uppercase font-semibold">Delivery Health</div>
                 <div className="text-xl font-bold mt-1 text-emerald-500">
-                  99.8%
+                  {logs.length === 0
+                    ? '—'
+                    : `${Math.round(((logs.filter((l) => l.status !== 'FAILED').length) / logs.length) * 100)}%`}
                 </div>
                 <div className="text-[11px] text-muted-foreground mt-1">
-                  0 hard bounces in last 30d
+                  {logs.filter((l) => l.status === 'SENT' || l.status === 'DELIVERED').length} live &bull;{' '}
+                  {logs.filter((l) => l.status === 'SIMULATED').length} sim &bull;{' '}
+                  {logs.filter((l) => l.status === 'FAILED').length} failed
                 </div>
               </Card>
 
@@ -436,15 +452,31 @@ export default function EmailsAdminPage() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Default "Reply-To" Email</Label>
-                  <Input
-                    type="email"
-                    value={settings.replyTo || ''}
-                    onChange={(e) => setSettings({ ...settings, replyTo: e.target.value })}
-                    placeholder="support@yourdomain.com"
-                    className="text-xs"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Default &quot;Reply-To&quot; Email</Label>
+                    <Input
+                      type="email"
+                      value={settings.replyTo || ''}
+                      onChange={(e) => setSettings({ ...settings, replyTo: e.target.value })}
+                      placeholder="editorial@yourdomain.com"
+                      className="text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold">Admin Notification Email</Label>
+                    <Input
+                      type="email"
+                      value={settings.notificationEmail || ''}
+                      onChange={(e) => setSettings({ ...settings, notificationEmail: e.target.value })}
+                      placeholder="admin@yourdomain.com"
+                      className="text-xs"
+                    />
+                    <p className="text-[11px] text-muted-foreground">
+                      Receives inbound form leads, guest post pitches, and new comment alerts.
+                    </p>
+                  </div>
                 </div>
 
                 <div className="pt-2 border-t flex items-center justify-between">
@@ -593,7 +625,7 @@ export default function EmailsAdminPage() {
                             <Badge
                               variant="outline"
                               className={`text-[10px] ${
-                                log.status === 'DELIVERED'
+                                log.status === 'DELIVERED' || log.status === 'SENT'
                                   ? 'border-emerald-500/40 text-emerald-500 bg-emerald-500/10'
                                   : log.status === 'SIMULATED'
                                   ? 'border-blue-500/40 text-blue-500 bg-blue-500/10'
@@ -602,12 +634,17 @@ export default function EmailsAdminPage() {
                             >
                               {log.status}
                             </Badge>
+                            {log.error && (
+                              <div className="text-[10px] text-destructive mt-1 max-w-xs truncate" title={log.error}>
+                                {log.error}
+                              </div>
+                            )}
                           </td>
                           <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
-                            {log.resendId || '—'}
+                            {log.providerId || log.resendId || '—'}
                           </td>
                           <td className="py-3 px-4 text-right text-muted-foreground text-[11px]">
-                            {new Date(log.sentAt).toLocaleTimeString()}
+                            {new Date(log.sentAt || log.createdAt || Date.now()).toLocaleString()}
                           </td>
                         </tr>
                       ))
@@ -672,6 +709,17 @@ export default function EmailsAdminPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Message Body (used if no template selected)</Label>
+                  <textarea
+                    value={composeBody}
+                    onChange={(e) => setComposeBody(e.target.value)}
+                    placeholder="Write your email message here..."
+                    rows={4}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
                 </div>
 
                 {composeMsg && (

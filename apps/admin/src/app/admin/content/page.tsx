@@ -16,6 +16,7 @@ import {
 import { CalendarPicker } from '@/components/ui/calendar-picker';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { cn } from '@/lib/utils';
+import { normalizePublicSiteUrl, buildPublicEntryUrl } from '@/lib/site-url';
 import {
   FileText, Plus, Search, Edit3, Trash2,
   Globe, CheckCircle2, X, ExternalLink, Copy, Check,
@@ -201,6 +202,7 @@ function ContentListPageContent() {
   });
   const [quickEditSaving, setQuickEditSaving] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [publicSiteUrl, setPublicSiteUrl] = useState<string>(() => normalizePublicSiteUrl());
 
   // Modal Confirmation State (replaces all window.confirm and window.alert)
   const [confirmModal, setConfirmModal] = useState<{
@@ -220,13 +222,22 @@ function ContentListPageContent() {
 
   const isTrashView = selectedStatus === 'TRASH';
 
-  // Fetch available content types
+  // Fetch available content types & public website domain
   useEffect(() => {
     fetch('/api/v1/content-types')
       .then(r => r.json())
       .then(res => {
         if (Array.isArray(res.data) && res.data.length > 0) {
           setContentTypes(res.data);
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/v1/settings')
+      .then(r => r.json())
+      .then(res => {
+        if (res?.site?.domain) {
+          setPublicSiteUrl(normalizePublicSiteUrl(res.site.domain));
         }
       })
       .catch(() => {});
@@ -576,8 +587,8 @@ function ContentListPageContent() {
   };
 
   // Copy Public Link
-  const handleCopyLink = (slug: string, id: string) => {
-    const url = `http://localhost:3001/${slug}`;
+  const handleCopyLink = (slug: string, id: string, entryType?: string) => {
+    const url = buildPublicEntryUrl(publicSiteUrl, slug, entryType);
     navigator.clipboard.writeText(url).then(() => {
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
@@ -1241,7 +1252,7 @@ function ContentListPageContent() {
                                   </button>
                                   <span>|</span>
                                   <a
-                                    href={`http://localhost:3001/${entry.slug}`}
+                                    href={buildPublicEntryUrl(publicSiteUrl, entry.slug, entry.contentType)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-primary hover:underline font-medium inline-flex items-center gap-0.5"
@@ -1251,7 +1262,7 @@ function ContentListPageContent() {
                                   <span>|</span>
                                   <button
                                     type="button"
-                                    onClick={() => handleCopyLink(entry.slug, entry.id)}
+                                    onClick={() => handleCopyLink(entry.slug, entry.id, entry.contentType)}
                                     className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
                                   >
                                     {copiedId === entry.id ? (

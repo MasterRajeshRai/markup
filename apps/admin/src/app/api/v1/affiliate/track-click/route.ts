@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { amazonAffiliateStore } from '@/lib/affiliate/store';
+import { guard } from '@/lib/security/guard';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  const g = await guard(req, { public: true });
+  if (!g.ok) return g.response;
+
   try {
     const body = await req.json();
     const { asin, referrer } = body;

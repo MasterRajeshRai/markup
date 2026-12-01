@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
+import { fetchClientAdsConfig, trackAdEvent } from './AdUnit';
 
 export type BelowNavAdSize = '970x250' | '970x90' | '728x90' | 'auto';
 
@@ -27,206 +28,204 @@ function getDeviceClasses(devices?: { desktop?: boolean; tablet?: boolean; mobil
 }
 
 export function BelowNavLeaderboard({
-  slotId = ADSENSE_CONFIG.slots.belowNav,
+  slotId,
   className = '',
-  defaultSize = '970x250',
+  defaultSize = '970x90',
 }: BelowNavLeaderboardProps) {
-  const pathname = usePathname();
-  const [selectedSize, setSelectedSize] = useState<BelowNavAdSize>(defaultSize);
-  const [isClient, setIsClient] = useState(false);
-  const [isDev, setIsDev] = useState(false);
-  const [placementConfig, setPlacementConfig] = useState<{
-    status?: string;
-    targetPages?: { home: boolean; article: boolean; category: boolean; archive: boolean; other: boolean };
-    devices?: { desktop: boolean; tablet: boolean; mobile: boolean };
-  } | null>(null);
-  const adRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname() || '/';
+  const [adsData, setAdsData] = useState<any>(null);
+  const [loaded, setLoaded] = useState(false);
   const isPushed = useRef(false);
+  const impressionTracked = useRef(false);
 
   useEffect(() => {
-    setIsClient(true);
-    setIsDev(
-      process.env.NODE_ENV !== 'production' ||
-      (typeof window !== 'undefined' && window.location.hostname === 'localhost')
+    let active = true;
+    fetchClientAdsConfig().then((data) => {
+      if (!active) return;
+      if (data) setAdsData(data);
+      setLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const resolved = useMemo(() => {
+    const publisherId = adsData?.settings?.publisherId || ADSENSE_CONFIG.publisherId;
+    const testMode = Boolean(adsData?.settings?.testMode);
+    const placements = adsData?.placements || [];
+    const adUnits = adsData?.adUnits || [];
+
+    const placement = placements.find((p: any) => p.key === 'below_nav_leaderboard') || null;
+
+    const isHome = pathname === '/' || pathname === '';
+    const isCategory = pathname.startsWith('/category/');
+    const isArchive = pathname === '/articles' || pathname.startsWith('/articles/');
+    const isArticle = !isHome && !isCategory && !isArchive && !pathname.startsWith('/admin');
+
+    const targetPages = placement?.targetPages ?? {
+      home: false,
+      article: true,
+      category: true,
+      archive: true,
+      other: false,
+    };
+
+    let isAllowed = true;
+    if (placement?.status === 'PAUSED') isAllowed = false;
+    if (isHome && !targetPages.home) isAllowed = false;
+    if (isArticle && !targetPages.article) isAllowed = false;
+    if (isCategory && !targetPages.category) isAllowed = false;
+    if (isArchive && !targetPages.archive) isAllowed = false;
+
+    const activeTier = Array.isArray(placement?.waterfall)
+      ? placement.waterfall.find((t: any) => t && t.isActive !== false)
+      : null;
+
+    const linkedUnitId = activeTier?.adUnitId || placement?.assignedUnitId;
+    const linkedUnit = linkedUnitId ? adUnits.find((u: any) => u.id === linkedUnitId) : null;
+    if (linkedUnit && linkedUnit.isActive === false) isAllowed = false;
+
+    const rawCode =
+      linkedUnit?.adCodeSnippet ||
+      linkedUnit?.customFallbackHtml ||
+      activeTier?.slotOrCode ||
+      linkedUnit?.slotId ||
+      slotId ||
+      '';
+
+    const providerType = activeTier?.type || linkedUnit?.provider || 'adsense';
+    const isCustom = Boolean(
+      providerType === 'html' ||
+        providerType === 'custom_html' ||
+        providerType === 'custom_script' ||
+        providerType === 'direct_sponsor' ||
+        providerType === 'affiliate' ||
+        providerType === 'house_ad' ||
+        (typeof rawCode === 'string' && rawCode.includes('<'))
     );
 
-    // Fetch placement targeting rules from API
-    fetch('/api/v1/ads')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.placements) {
-          const found = data.placements.find((p: any) => p.key === 'below_nav_leaderboard');
-          if (found) setPlacementConfig(found);
-        }
-      })
-      .catch(() => {});
+    return {
+      publisherId,
+      testMode,
+      isAllowed,
+      isCustom,
+      effectiveSlotId: !isCustom && rawCode ? String(rawCode).trim() : '',
+      customHtml: isCustom && rawCode ? String(rawCode) : '',
+      targetUrl: activeTier?.targetUrl || linkedUnit?.targetUrl || '',
+      unitId: linkedUnit?.id || activeTier?.adUnitId || undefined,
+      deviceClasses: getDeviceClasses(placement?.devices),
+    };
+  }, [adsData, pathname, slotId]);
 
-    // Push ad request if in browser and window.adsbygoogle is available
-    if (typeof window !== 'undefined' && !isPushed.current && slotId) {
+  const shouldRender =
+    loaded &&
+    resolved.isAllowed &&
+    Boolean(resolved.effectiveSlotId || resolved.customHtml || resolved.testMode);
+
+  useEffect(() => {
+    if (!shouldRender || resolved.isCustom || !resolved.effectiveSlotId || isPushed.current) return;
+    if (typeof window === 'undefined') return;
+
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const tryPush = () => {
+      if (isPushed.current) return;
       try {
-        const adsbygoogle = (window as any).adsbygoogle || [];
-        adsbygoogle.push({});
+        const w = window as any;
+        w.adsbygoogle = w.adsbygoogle || [];
+        w.adsbygoogle.push({});
         isPushed.current = true;
-      } catch (e) {
-        // Suppress redundant AdSense push warnings during SPA navigation
+      } catch {
+        attempts += 1;
+        if (attempts < 4) timer = setTimeout(tryPush, 500);
       }
-    }
-  }, [slotId]);
+    };
 
-  // Page targeting logic: Don't show below navigation ad on home page by default
-  const isHome = pathname === '/' || pathname === '';
-  const isCategory = pathname?.startsWith('/category/');
-  const isArchive = pathname === '/articles' || pathname?.startsWith('/articles/');
-  const isArticle = pathname ? !isHome && !isCategory && !isArchive && !pathname.startsWith('/admin') : false;
+    tryPush();
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [shouldRender, resolved.isCustom, resolved.effectiveSlotId]);
 
-  const targetPages = placementConfig?.targetPages ?? {
-    home: false, // Default: Hidden on home page
-    article: true,
-    category: true,
-    archive: true,
-    other: false,
-  };
+  useEffect(() => {
+    if (!shouldRender || impressionTracked.current) return;
+    if (!resolved.effectiveSlotId && !resolved.customHtml) return;
+    impressionTracked.current = true;
+    trackAdEvent({
+      placementKey: 'below_nav_leaderboard',
+      unitId: resolved.unitId,
+      eventType: 'impression',
+      pagePath: pathname,
+    });
+  }, [shouldRender, resolved.effectiveSlotId, resolved.customHtml, resolved.unitId, pathname]);
 
-  // If placement is paused, or not allowed on this page, suppress rendering
-  if (placementConfig?.status === 'PAUSED') return null;
-  if (isHome && !targetPages.home) return null;
-  if (isArticle && !targetPages.article) return null;
-  if (isCategory && !targetPages.category) return null;
-  if (isArchive && !targetPages.archive) return null;
+  if (!shouldRender) return null;
 
-  const deviceClasses = getDeviceClasses(placementConfig?.devices);
-
-  // Dimension mapping for multi-size slot
-  const getDimensions = (size: BelowNavAdSize) => {
-    switch (size) {
-      case '970x250':
-        return {
-          width: 970,
-          height: 250,
-          label: '970 × 250 px (Billboard - Default)',
-          aspectClass: 'min-h-[140px] sm:min-h-[200px] lg:min-h-[250px]',
-        };
-      case '970x90':
-        return {
-          width: 970,
-          height: 90,
-          label: '970 × 90 px (Super Leaderboard)',
-          aspectClass: 'min-h-[90px]',
-        };
-      case '728x90':
-        return {
-          width: 728,
-          height: 90,
-          label: '728 × 90 px (Standard Leaderboard)',
-          aspectClass: 'min-h-[90px]',
-        };
-      case 'auto':
-      default:
-        return {
-          width: '100%',
-          height: 'auto',
-          label: 'Responsive Multi-Size (970x250 / 970x90 / 728x90)',
-          aspectClass: 'min-h-[90px] lg:min-h-[250px]',
-        };
-    }
-  };
-
-  const dim = getDimensions(selectedSize);
+  const maxWidth = defaultSize === '728x90' ? '728px' : '970px';
+  const minHeight = defaultSize === '970x250' ? '90px' : '90px';
 
   return (
     <aside
       aria-label="Header Advertisement"
-      className={`w-full bg-[#fcfbfa] dark:bg-[#070c18] border-b border-stone-200/70 dark:border-slate-800/80 py-2.5 sm:py-3.5 transition-colors ${deviceClasses} ${className}`}
+      className={`w-full bg-[#fcfbfa] dark:bg-[#070c18] border-b border-stone-200/70 dark:border-slate-800/80 py-2.5 sm:py-3 transition-colors ${resolved.deviceClasses} ${className}`}
+      onClick={() =>
+        trackAdEvent({
+          placementKey: 'below_nav_leaderboard',
+          unitId: resolved.unitId,
+          eventType: 'click',
+          pagePath: pathname,
+        })
+      }
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center">
-        {/* Policy-compliant, clean advertisement label & size specification */}
-        <div className="w-full flex items-center justify-center gap-2 mb-1.5 select-none text-center">
+        <div className="w-full flex items-center justify-center mb-1.5 select-none text-center">
           <span className="text-[10px] uppercase tracking-wider text-stone-400 dark:text-slate-500 font-sans font-medium">
             Advertisement
           </span>
-          <span className="text-stone-300 dark:text-slate-700 text-[10px] hidden sm:inline">•</span>
-          <span className="text-[10px] text-stone-400/80 dark:text-slate-500/80 font-mono hidden sm:inline">
-            Default 970×250 | Also Serving 970×90 &amp; 728×90
-          </span>
         </div>
 
-        {/* Ad Container Box (Strict CLS containment) */}
         <div
-          ref={adRef}
-          className={`relative w-full mx-auto overflow-hidden rounded bg-white dark:bg-[#090f1d] border border-stone-200/70 dark:border-slate-800/80 shadow-2xs dark:shadow-none transition-all duration-300 flex flex-col items-center justify-center ${dim.aspectClass}`}
-          style={{
-            maxWidth: typeof dim.width === 'number' ? `${dim.width}px` : '100%',
-            height: typeof dim.height === 'number' ? `${dim.height}px` : undefined,
-          }}
+          className="relative w-full mx-auto overflow-hidden rounded flex items-center justify-center"
+          style={{ maxWidth, minHeight }}
         >
-          {/* AdSense Slot Insertion Tag */}
-          {slotId && (
+          {resolved.isCustom && resolved.customHtml ? (
+            resolved.customHtml.includes('<') ? (
+              <div
+                className="w-full flex items-center justify-center"
+                dangerouslySetInnerHTML={{ __html: resolved.customHtml }}
+              />
+            ) : (
+              <a
+                href={resolved.targetUrl || '#'}
+                target={resolved.targetUrl?.startsWith('http') ? '_blank' : undefined}
+                rel={resolved.targetUrl?.startsWith('http') ? 'noopener noreferrer sponsored' : undefined}
+                className="block w-full p-3 text-center text-xs text-stone-700 dark:text-slate-200 hover:underline"
+              >
+                {resolved.customHtml}
+              </a>
+            )
+          ) : resolved.effectiveSlotId ? (
             <ins
-              className="adsbygoogle relative z-10"
+              className="adsbygoogle"
               style={{
                 display: 'block',
                 width: '100%',
-                maxWidth: typeof dim.width === 'number' ? `${dim.width}px` : '100%',
-                height: typeof dim.height === 'number' ? `${dim.height}px` : '100%',
+                maxWidth,
                 margin: '0 auto',
               }}
-              data-ad-client={ADSENSE_CONFIG.publisherId}
-              data-ad-slot={slotId}
-              data-ad-format={selectedSize === 'auto' ? 'horizontal,rectangle' : undefined}
-              data-full-width-responsive="false"
+              data-ad-client={resolved.publisherId}
+              data-ad-slot={resolved.effectiveSlotId}
+              data-ad-format="horizontal"
+              data-full-width-responsive="true"
+              {...(resolved.testMode ? { 'data-adtest': 'on' } : {})}
             />
-          )}
-
-          {/* Reserved Fallback Placement (shown when ad is pending fill or in development) */}
-          <div className="absolute inset-0 z-0 flex flex-col items-center justify-center p-3 sm:p-4 text-center select-none bg-stone-50/50 dark:bg-[#090f1d]">
-            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-1">
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-sans font-semibold bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-300 border border-stone-200/80 dark:border-slate-700/80">
-                Below-Navigation Ad Placement
-              </span>
-              <span className="text-[10.5px] font-mono font-medium text-editorial-crimson dark:text-red-400">
-                {dim.label}
-              </span>
+          ) : (
+            <div className="w-full p-3 text-center text-xs text-stone-400 border border-dashed border-stone-300 dark:border-slate-700 rounded">
+              Below Navigation Leaderboard Preview ({resolved.publisherId})
             </div>
-
-            <p className="text-[11px] text-stone-500 dark:text-slate-400 max-w-lg leading-tight">
-              Google AdSense • Publisher ID:{' '}
-              <span className="font-mono text-stone-600 dark:text-slate-300 font-medium">
-                {ADSENSE_CONFIG.publisherId}
-              </span>
-              {slotId && (
-                <span className="ml-1 text-stone-400 dark:text-slate-500">
-                  (Slot: <code className="font-mono">{slotId}</code>)
-                </span>
-              )}
-            </p>
-
-            {/* In-place interactive size simulator for development / preview */}
-            {isClient && isDev && (
-              <div className="mt-2 pt-2 border-t border-stone-200/60 dark:border-slate-800/80 flex flex-wrap items-center justify-center gap-1.5 text-[10px]">
-                <span className="text-stone-400 dark:text-slate-500 font-sans mr-0.5">Switch Size:</span>
-                {(['970x250', '970x90', '728x90', 'auto'] as BelowNavAdSize[]).map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => setSelectedSize(size)}
-                    className={`px-2 py-0.5 rounded font-mono font-medium transition-all ${
-                      selectedSize === size
-                        ? 'bg-editorial-crimson text-white shadow-xs'
-                        : 'bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-stone-600 dark:text-slate-300'
-                    }`}
-                  >
-                    {size === '970x250'
-                      ? '970×250 (Default)'
-                      : size === '970x90'
-                      ? '970×90'
-                      : size === '728x90'
-                      ? '728×90'
-                      : 'Auto / Fluid'}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </aside>

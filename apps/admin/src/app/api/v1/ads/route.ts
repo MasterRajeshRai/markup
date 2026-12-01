@@ -1,68 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@headless/database';
 import {
   AdUnitItem,
-  AdSenseSettings,
-  getAdsConfig,
-  updateAdsConfig,
-  getAdUnits,
-  setAdUnitsList,
-  addAdUnit,
-  updateAdUnit,
-  deleteAdUnit,
-  getAdsTxt,
-  setAdsTxtContent,
-  getAdsAnalytics,
-  getAdPlacements,
-  setAdPlacementsList,
+  loadAdsConfigBundle,
+  saveAdsConfigBundle,
+  computeRealAdsTelemetry,
 } from '@/lib/ads-service';
 import { guard } from '@/lib/security/guard';
+import { RATE_LIMITS } from '@/lib/security/rate-limit';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const sec = await guard(request, { public: true });
   if (!sec.ok) return sec.response;
-  const settings = getAdsConfig();
-  const adUnits = getAdUnits();
-  const adsTxt = getAdsTxt();
-  const analytics = getAdsAnalytics();
-  const placements = getAdPlacements();
 
-  return NextResponse.json({
-    success: true,
-    settings,
-    adUnits,
-    adsTxt,
-    analytics,
-    placements,
-  });
+  try {
+    const bundle = await loadAdsConfigBundle();
+    const telemetry = await computeRealAdsTelemetry(bundle.adUnits, bundle.placements);
+
+    return NextResponse.json({
+      success: true,
+      settings: bundle.settings,
+      adUnits: telemetry.adUnits,
+      adsTxt: bundle.adsTxt,
+      analytics: telemetry.analytics,
+      placements: telemetry.placements,
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error?.message || 'Failed to load ads configuration' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PUT(req: NextRequest) {
   const sec = await guard(req, { permission: 'ads.manage' });
   if (!sec.ok && process.env.NODE_ENV === 'production') return sec.response;
+
   try {
     const body = await req.json();
     const { settings, adUnits, adsTxt, placements } = body;
 
-    if (settings) {
-      updateAdsConfig(settings);
-    }
-    if (Array.isArray(placements)) {
-      setAdPlacementsList(placements);
-    }
-    if (Array.isArray(adUnits)) {
-      setAdUnitsList(adUnits);
-    }
-    if (typeof adsTxt === 'string') {
-      setAdsTxtContent(adsTxt);
-    }
+    const current = await loadAdsConfigBundle();
+    const saved = await saveAdsConfigBundle({
+      settings: settings ? { ...current.settings, ...settings } : current.settings,
+      adUnits: Array.isArray(adUnits) ? adUnits : current.adUnits,
+      placements: Array.isArray(placements) ? placements : current.placements,
+      adsTxt: typeof adsTxt === 'string' ? adsTxt : current.adsTxt,
+    });
+
+    const telemetry = await computeRealAdsTelemetry(saved.adUnits, saved.placements);
 
     return NextResponse.json({
       success: true,
-      message: 'AdSense settings & ad units updated successfully.',
-      settings: getAdsConfig(),
-      adUnits: getAdUnits(),
-      placements: getAdPlacements(),
-      adsTxt: getAdsTxt(),
+      message: 'Monetization settings, placements, and ad units saved to database.',
+      settings: saved.settings,
+      adUnits: telemetry.adUnits,
+      placements: telemetry.placements,
+      adsTxt: saved.adsTxt,
+      analytics: telemetry.analytics,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to update ads config' }, { status: 500 });
@@ -70,10 +68,45 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const sec = await guard(req, { permission: 'ads.manage' });
-  if (!sec.ok && process.env.NODE_ENV === 'production') return sec.response;
   try {
     const body = await req.json();
+
+    // Public telemetry tracking beacon
+    if (body?.action === 'track') {
+      const pubSec = await guard(req, { public: true, rate: RATE_LIMITS.api });
+      if (!pubSec.ok) return pubSec.response;
+
+      const placementKey = typeof body.placementKey === 'string' ? body.placementKey.slice(0, 100) : '';
+      if (!placementKey) {
+        return NextResponse.json({ error: 'placementKey is required' }, { status: 400 });
+      }
+
+      const eventType = body.eventType === 'click' ? 'click' : 'impression';
+      const unitId = typeof body.unitId === 'string' ? body.unitId.slice(0, 100) : null;
+      const pagePath = typeof body.pagePath === 'string' ? body.pagePath.slice(0, 300) : null;
+      const deviceType = body.deviceType === 'mobile' ? 'mobile' : 'desktop';
+
+      try {
+        await prisma.adImpressionEvent.create({
+          data: {
+            placementKey,
+            unitId,
+            eventType,
+            pagePath,
+            deviceType,
+          },
+        });
+      } catch (dbErr) {
+        console.warn('[ads/track] Failed to record telemetry event:', (dbErr as any)?.message || dbErr);
+      }
+
+      return NextResponse.json({ success: true });
+    }
+
+    // Admin create / update ad unit
+    const sec = await guard(req, { permission: 'ads.manage' });
+    if (!sec.ok && process.env.NODE_ENV === 'production') return sec.response;
+
     const {
       id,
       name,
@@ -99,11 +132,12 @@ export async function POST(req: NextRequest) {
       fallbackChain,
     } = body;
 
-    if (!name || !slotId) {
-      return NextResponse.json({ error: 'Name and Slot ID are required' }, { status: 400 });
+    if (!name || (!slotId && !customFallbackHtml && !adCodeSnippet)) {
+      return NextResponse.json({ error: 'Name and Slot ID (or custom HTML) are required' }, { status: 400 });
     }
 
-    const currentUnits = getAdUnits();
+    const bundle = await loadAdsConfigBundle();
+    const currentUnits = [...bundle.adUnits];
     const existingIndex = id ? currentUnits.findIndex((u) => u.id === id) : -1;
 
     let savedUnit: AdUnitItem;
@@ -112,13 +146,13 @@ export async function POST(req: NextRequest) {
       const existing = currentUnits[existingIndex];
       savedUnit = {
         ...existing,
-        name: name.trim(),
-        slotId: slotId.trim(),
+        name: String(name).trim(),
+        slotId: String(slotId || existing.slotId || '').trim(),
         placement: placement || existing.placement,
         format: format || existing.format,
         deviceTargeting: deviceTargeting || existing.deviceTargeting,
-        isActive: isActive !== undefined ? isActive : existing.isActive,
-        priority: priority !== undefined ? priority : existing.priority,
+        isActive: isActive !== undefined ? Boolean(isActive) : existing.isActive,
+        priority: priority !== undefined ? Number(priority) : existing.priority,
         customFallbackHtml: customFallbackHtml !== undefined ? customFallbackHtml : existing.customFallbackHtml,
         provider: provider || existing.provider || 'adsense',
         adCodeSnippet: adCodeSnippet !== undefined ? adCodeSnippet : existing.adCodeSnippet,
@@ -134,16 +168,16 @@ export async function POST(req: NextRequest) {
         notes: notes !== undefined ? notes : existing.notes,
         fallbackChain: Array.isArray(fallbackChain) ? fallbackChain : existing.fallbackChain,
       };
-      updateAdUnit(id, savedUnit);
+      currentUnits[existingIndex] = savedUnit;
     } else {
       savedUnit = {
         id: id || `ad_${Date.now()}`,
-        name: name.trim(),
-        slotId: slotId.trim(),
+        name: String(name).trim(),
+        slotId: String(slotId || `custom_${Date.now()}`).trim(),
         placement: placement || 'in_article',
         format: format || 'responsive',
         deviceTargeting: deviceTargeting || 'all',
-        isActive: isActive !== undefined ? isActive : true,
+        isActive: isActive !== undefined ? Boolean(isActive) : true,
         priority: priority || currentUnits.length + 1,
         impressions30d: 0,
         clicks30d: 0,
@@ -164,10 +198,11 @@ export async function POST(req: NextRequest) {
         notes,
         fallbackChain: Array.isArray(fallbackChain) ? fallbackChain : undefined,
       };
-      addAdUnit(savedUnit);
+      currentUnits.push(savedUnit);
     }
 
-    return NextResponse.json({ success: true, adUnit: savedUnit, adUnits: getAdUnits() });
+    const updated = await saveAdsConfigBundle({ adUnits: currentUnits });
+    return NextResponse.json({ success: true, adUnit: savedUnit, adUnits: updated.adUnits });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to save ad unit' }, { status: 500 });
   }
@@ -176,6 +211,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const sec = await guard(req, { permission: 'ads.manage' });
   if (!sec.ok && process.env.NODE_ENV === 'production') return sec.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
@@ -184,15 +220,18 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Ad unit id is required' }, { status: 400 });
     }
 
-    const removed = deleteAdUnit(id);
-    if (!removed) {
+    const bundle = await loadAdsConfigBundle();
+    const nextUnits = bundle.adUnits.filter((u) => u.id !== id);
+    if (nextUnits.length === bundle.adUnits.length) {
       return NextResponse.json({ error: 'Ad unit not found' }, { status: 404 });
     }
+
+    const updated = await saveAdsConfigBundle({ adUnits: nextUnits });
 
     return NextResponse.json({
       success: true,
       message: `Ad unit ${id} deleted successfully.`,
-      adUnits: getAdUnits(),
+      adUnits: updated.adUnits,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to delete ad unit' }, { status: 500 });

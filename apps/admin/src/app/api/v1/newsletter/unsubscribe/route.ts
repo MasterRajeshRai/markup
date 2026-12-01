@@ -1,16 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { unsubscribePublic } from '@/lib/newsletter-service';
+import { resolveSiteContext } from '@/lib/site-context';
 import { guard } from '@/lib/security/guard';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
 
 export async function GET(request: NextRequest) {
   const sec = await guard(request, { public: true, rate: RATE_LIMITS.publicWrite });
   if (!sec.ok) return sec.response;
+  const site = await resolveSiteContext(request);
   const { searchParams } = new URL(request.url);
   const email = searchParams.get('email');
 
   if (email) {
-    await unsubscribePublic(email);
+    await unsubscribePublic(email, site?.id);
   }
 
   // Return a friendly HTML confirmation page
@@ -47,11 +49,12 @@ export async function POST(request: NextRequest) {
   const sec = await guard(request, { public: true, rate: RATE_LIMITS.publicWrite });
   if (!sec.ok) return sec.response;
   try {
+    const site = await resolveSiteContext(request);
     const body = await request.json();
     if (!body.email) {
       return NextResponse.json({ success: false, error: 'Email is required.' }, { status: 400 });
     }
-    const success = await unsubscribePublic(body.email);
+    const success = await unsubscribePublic(body.email, site?.id);
     return NextResponse.json({ success, message: 'You have been unsubscribed successfully.' });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

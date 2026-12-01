@@ -1,172 +1,557 @@
 import { prisma } from '@headless/database';
-import { sendEmail } from './email-service';
+import { resolveSiteContext } from '@/lib/site-context';
+import {
+  sendEmail,
+  sendWelcomeSubscriberEmail,
+  maskApiKey,
+  isMaskedApiKey,
+} from './email-service';
+
+export const BEEHIIV_CONFIG_KEY = 'newsletter_beehiiv_config';
+const DEFAULT_SITE_ID = 'site_default_01';
 
 export type SubscriberStatus = 'SUBSCRIBED' | 'UNSUBSCRIBED' | 'PENDING_CONFIRMATION' | 'BOUNCED';
 
 export interface Subscriber {
   id: string;
+  siteId: string;
   email: string;
-  name?: string;
+  name?: string | null;
   status: SubscriberStatus;
   tags: string[];
-  source: string; // e.g. 'website_footer', 'blog_popup', 'checkout', 'manual'
+  source: string;
+  beehiivId?: string | null;
+  beehiivStatus?: string | null;
+  metadata?: Record<string, any> | null;
   subscribedAt: string;
-  unsubscribedAt?: string;
-  siteId?: string;
+  unsubscribedAt?: string | null;
 }
 
 export interface NewsletterCampaign {
   id: string;
+  siteId: string;
   title: string;
+  subject: string;
   subjectLine: string;
-  previewText?: string;
+  previewText?: string | null;
+  contentHtml: string;
   htmlContent: string;
-  status: 'DRAFT' | 'SCHEDULED' | 'SENT';
-  targetTags: string[]; // empty means all subscribers
+  status: 'DRAFT' | 'SCHEDULED' | 'SENT' | 'FAILED';
+  provider: string;
+  beehiivPostId?: string | null;
+  targetTags: string[];
+  recipientCount: number;
   recipientsCount: number;
-  sentAt?: string;
+  openCount: number;
+  clickCount: number;
+  scheduledAt?: string | null;
+  sentAt?: string | null;
   openRate?: number;
   clickRate?: number;
+  createdAt: string;
 }
 
-export interface NewsletterSettings {
-  doubleOptInEnabled: boolean;
+export interface BeehiivConfig {
+  beehiivApiKey: string;
+  beehiivPublicationId: string;
+  beehiivAutoSync: boolean;
+  beehiivSendWelcome: boolean;
+  beehiivUtmSource: string;
+  doubleOptIn: boolean;
   welcomeEmailEnabled: boolean;
-  defaultSenderEmail: string;
   defaultTags: string[];
-  confirmationRedirectUrl?: string;
-  unsubscribeRedirectUrl?: string;
 }
 
-// In-memory fallback stores for offline database resilience
-let MOCK_SUBSCRIBERS: Subscriber[] = [
-  {
-    id: 'sub_1',
-    email: 'sarah.connor@cyberdyne.org',
-    name: 'Sarah Connor',
-    status: 'SUBSCRIBED',
-    tags: ['tech-weekly', 'security', 'enterprise'],
-    source: 'website_footer',
-    subscribedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 12).toISOString(),
-  },
-  {
-    id: 'sub_2',
-    email: 'marcus.vance@techcorp.io',
-    name: 'Marcus Vance',
-    status: 'SUBSCRIBED',
-    tags: ['product-updates', 'developers'],
-    source: 'blog_popup',
-    subscribedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 8).toISOString(),
-  },
-  {
-    id: 'sub_3',
-    email: 'elena.rostova@designsystems.net',
-    name: 'Elena Rostova',
-    status: 'SUBSCRIBED',
-    tags: ['design', 'tech-weekly'],
-    source: 'homepage_hero',
-    subscribedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
-  },
-  {
-    id: 'sub_4',
-    email: 'david.kim@fintech-ventures.com',
-    name: 'David Kim',
-    status: 'PENDING_CONFIRMATION',
-    tags: ['enterprise'],
-    source: 'whitepaper_download',
-    subscribedAt: new Date(Date.now() - 1000 * 60 * 60 * 14).toISOString(),
-  },
-  {
-    id: 'sub_5',
-    email: 'jordan.lee@unsubscribed-user.com',
-    name: 'Jordan Lee',
-    status: 'UNSUBSCRIBED',
-    tags: ['tech-weekly'],
-    source: 'website_footer',
-    subscribedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 40).toISOString(),
-    unsubscribedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
-  },
-];
+function getDefaultBeehiivConfig(): BeehiivConfig {
+  return {
+    beehiivApiKey: process.env.BEEHIIV_API_KEY || '',
+    beehiivPublicationId: process.env.BEEHIIV_PUBLICATION_ID || '',
+    beehiivAutoSync: Boolean(process.env.BEEHIIV_API_KEY && process.env.BEEHIIV_PUBLICATION_ID),
+    beehiivSendWelcome: false,
+    beehiivUtmSource: 'mediabird_website',
+    doubleOptIn: false,
+    welcomeEmailEnabled: true,
+    defaultTags: ['general-newsletter'],
+  };
+}
 
-let MOCK_CAMPAIGNS: NewsletterCampaign[] = [
-  {
-    id: 'camp_1',
-    title: 'September Engineering Round-Up: Next-Gen Headless Architecture',
-    subjectLine: 'How we scaled our Content Delivery API to 50k req/sec',
-    previewText: 'Deep-dive architectural insights, caching benchmarks, and new schema modeling features.',
-    htmlContent: `<h2>September Tech Round-Up</h2><p>Here is what the team worked on this month across distributed microservices and dynamic Edge rendering...</p>`,
-    status: 'SENT',
-    targetTags: ['tech-weekly', 'developers'],
-    recipientsCount: 1420,
-    sentAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6).toISOString(),
-    openRate: 48.2,
-    clickRate: 14.5,
-  },
-  {
-    id: 'camp_2',
-    title: 'Product Release v2.4: Visual Block Builder & Real-Time Sync',
-    subjectLine: 'Introducing the new Visual Editor & Collaborative Locking',
-    previewText: 'Live real-time previews, instant autosave, and multi-author conflict prevention.',
-    htmlContent: `<h2>What's new in v2.4</h2><p>We are thrilled to roll out the all-new Visual Block Editor with zero build wait times...</p>`,
-    status: 'DRAFT',
+async function resolveActiveSiteId(siteId?: string): Promise<string> {
+  if (siteId && siteId.trim()) return siteId.trim();
+  try {
+    const site = await resolveSiteContext();
+    if (site?.id) return site.id;
+  } catch {
+    // fallback
+  }
+  return DEFAULT_SITE_ID;
+}
+
+function toStringArray(val: unknown): string[] {
+  if (Array.isArray(val)) {
+    return val.map((v) => String(v).trim()).filter(Boolean);
+  }
+  return [];
+}
+
+function mapSubscriber(row: any): Subscriber {
+  return {
+    id: row.id,
+    siteId: row.siteId,
+    email: row.email,
+    name: row.name,
+    status: (row.status || 'SUBSCRIBED') as SubscriberStatus,
+    tags: toStringArray(row.tags),
+    source: row.source || 'Website',
+    beehiivId: row.beehiivId || null,
+    beehiivStatus: row.beehiivStatus || null,
+    metadata: (row.metadata as Record<string, any>) || null,
+    subscribedAt: row.subscribedAt instanceof Date ? row.subscribedAt.toISOString() : String(row.subscribedAt),
+    unsubscribedAt: row.unsubscribedAt
+      ? row.unsubscribedAt instanceof Date
+        ? row.unsubscribedAt.toISOString()
+        : String(row.unsubscribedAt)
+      : null,
+  };
+}
+
+function mapCampaign(row: any): NewsletterCampaign {
+  const recipientCount = Number(row.recipientCount || 0);
+  const openCount = Number(row.openCount || 0);
+  const clickCount = Number(row.clickCount || 0);
+  return {
+    id: row.id,
+    siteId: row.siteId,
+    title: row.subject,
+    subject: row.subject,
+    subjectLine: row.subject,
+    previewText: row.previewText,
+    contentHtml: row.contentHtml,
+    htmlContent: row.contentHtml,
+    status: (row.status || 'DRAFT') as NewsletterCampaign['status'],
+    provider: row.provider || 'RESEND',
+    beehiivPostId: row.beehiivPostId || null,
     targetTags: [],
-    recipientsCount: 0,
-  },
-];
+    recipientCount,
+    recipientsCount: recipientCount,
+    openCount,
+    clickCount,
+    scheduledAt: row.scheduledAt ? new Date(row.scheduledAt).toISOString() : null,
+    sentAt: row.sentAt ? new Date(row.sentAt).toISOString() : null,
+    openRate: recipientCount > 0 ? Math.round((openCount / recipientCount) * 1000) / 10 : 0,
+    clickRate: recipientCount > 0 ? Math.round((clickCount / recipientCount) * 1000) / 10 : 0,
+    createdAt: row.createdAt ? new Date(row.createdAt).toISOString() : new Date().toISOString(),
+  };
+}
 
-let MOCK_NEWSLETTER_SETTINGS: NewsletterSettings = {
-  doubleOptInEnabled: false,
-  welcomeEmailEnabled: true,
-  defaultSenderEmail: 'newsletter@updates.headless-cms.io',
-  defaultTags: ['general-newsletter'],
-  confirmationRedirectUrl: '/newsletter/confirmed',
-  unsubscribeRedirectUrl: '/newsletter/unsubscribed',
-};
+// ---------------------------------------------------------------------------
+// BEEHIIV CONFIGURATION (PostgreSQL Setting)
+// ---------------------------------------------------------------------------
 
-/**
- * Returns all newsletter subscribers with optional filtering.
- */
+export async function getBeehiivConfig(siteId?: string): Promise<BeehiivConfig> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+  const defaults = getDefaultBeehiivConfig();
+  try {
+    const setting = await prisma.setting.findFirst({
+      where: { siteId: resolvedSiteId, key: BEEHIIV_CONFIG_KEY },
+    });
+    if (setting && setting.value && typeof setting.value === 'object') {
+      const stored = setting.value as Partial<BeehiivConfig>;
+      return {
+        ...defaults,
+        ...stored,
+        beehiivApiKey: stored.beehiivApiKey || defaults.beehiivApiKey,
+        beehiivPublicationId: stored.beehiivPublicationId || defaults.beehiivPublicationId,
+        defaultTags: Array.isArray(stored.defaultTags) ? stored.defaultTags : defaults.defaultTags,
+      };
+    }
+  } catch (err) {
+    console.error('[newsletter-service] Failed to load Beehiiv config:', err);
+  }
+  return defaults;
+}
+
+export async function getMaskedBeehiivConfig(siteId?: string) {
+  const cfg = await getBeehiivConfig(siteId);
+  return {
+    ...cfg,
+    beehiivApiKey: maskApiKey(cfg.beehiivApiKey),
+    hasApiKey: Boolean(cfg.beehiivApiKey),
+    isConfigured: Boolean(cfg.beehiivApiKey && cfg.beehiivPublicationId),
+  };
+}
+
+export async function updateBeehiivConfig(
+  siteId: string | undefined,
+  incoming: Partial<BeehiivConfig>
+): Promise<BeehiivConfig> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+  const existing = await getBeehiivConfig(resolvedSiteId);
+
+  const nextApiKey =
+    incoming.beehiivApiKey === undefined
+      ? existing.beehiivApiKey
+      : isMaskedApiKey(incoming.beehiivApiKey)
+      ? existing.beehiivApiKey
+      : incoming.beehiivApiKey.trim();
+
+  const merged: BeehiivConfig = {
+    beehiivApiKey: nextApiKey,
+    beehiivPublicationId:
+      incoming.beehiivPublicationId !== undefined
+        ? incoming.beehiivPublicationId.trim()
+        : existing.beehiivPublicationId,
+    beehiivAutoSync:
+      typeof incoming.beehiivAutoSync === 'boolean' ? incoming.beehiivAutoSync : existing.beehiivAutoSync,
+    beehiivSendWelcome:
+      typeof incoming.beehiivSendWelcome === 'boolean'
+        ? incoming.beehiivSendWelcome
+        : existing.beehiivSendWelcome,
+    beehiivUtmSource:
+      incoming.beehiivUtmSource !== undefined
+        ? incoming.beehiivUtmSource.trim() || 'mediabird_website'
+        : existing.beehiivUtmSource,
+    doubleOptIn: typeof incoming.doubleOptIn === 'boolean' ? incoming.doubleOptIn : existing.doubleOptIn,
+    welcomeEmailEnabled:
+      typeof incoming.welcomeEmailEnabled === 'boolean'
+        ? incoming.welcomeEmailEnabled
+        : existing.welcomeEmailEnabled,
+    defaultTags: Array.isArray(incoming.defaultTags) ? incoming.defaultTags : existing.defaultTags,
+  };
+
+  await prisma.setting.upsert({
+    where: { siteId_key: { siteId: resolvedSiteId, key: BEEHIIV_CONFIG_KEY } },
+    create: {
+      siteId: resolvedSiteId,
+      key: BEEHIIV_CONFIG_KEY,
+      value: merged as any,
+      category: 'EMAIL',
+      isPublic: false,
+    },
+    update: {
+      value: merged as any,
+      category: 'EMAIL',
+    },
+  });
+
+  return merged;
+}
+
+// ---------------------------------------------------------------------------
+// BEEHIIV API v2 INTEGRATION
+// ---------------------------------------------------------------------------
+
+export async function testBeehiivConnection(
+  apiKey?: string,
+  pubId?: string,
+  siteId?: string
+): Promise<{
+  success: boolean;
+  publicationId?: string;
+  publicationName?: string;
+  activeSubscribers?: number;
+  status?: string;
+  error?: string;
+}> {
+  const cfg = await getBeehiivConfig(siteId);
+  const effectiveKey = apiKey && !isMaskedApiKey(apiKey) ? apiKey.trim() : cfg.beehiivApiKey;
+  const effectivePubId = (pubId || cfg.beehiivPublicationId || '').trim();
+
+  if (!effectiveKey || !effectivePubId) {
+    return {
+      success: false,
+      error: 'Both Beehiiv API Key and Publication ID (pub_...) are required.',
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.beehiiv.com/v2/publications/${encodeURIComponent(effectivePubId)}?expand[]=stats`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${effectiveKey}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        error: json?.message || json?.errors?.[0]?.message || `Beehiiv HTTP ${res.status}`,
+      };
+    }
+
+    const pub = json?.data || {};
+    return {
+      success: true,
+      publicationId: pub.id || effectivePubId,
+      publicationName: pub.name || 'Connected Publication',
+      activeSubscribers: pub.stats?.active_subscriptions ?? pub.active_subscriptions ?? 0,
+      status: 'CONNECTED',
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || 'Failed to connect to Beehiiv API v2.',
+    };
+  }
+}
+
+export async function syncSubscriberToBeehiiv(
+  subscriber: Subscriber | { id: string; email: string; name?: string | null; source?: string; siteId?: string },
+  siteId?: string
+): Promise<{ success: boolean; beehiivId?: string; beehiivStatus?: string; error?: string }> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId || subscriber.siteId);
+  const cfg = await getBeehiivConfig(resolvedSiteId);
+
+  if (!cfg.beehiivApiKey || !cfg.beehiivPublicationId) {
+    return { success: false, error: 'Beehiiv API credentials are not configured.' };
+  }
+
+  try {
+    const body: Record<string, any> = {
+      email: subscriber.email,
+      reactivate_existing: true,
+      send_welcome_email: cfg.beehiivSendWelcome,
+      utm_source: cfg.beehiivUtmSource || 'mediabird_website',
+      utm_medium: subscriber.source || 'website',
+    };
+
+    if (subscriber.name && subscriber.name.trim()) {
+      body.custom_fields = [{ name: 'Name', value: subscriber.name.trim() }];
+    }
+
+    const res = await fetch(
+      `https://api.beehiiv.com/v2/publications/${encodeURIComponent(cfg.beehiivPublicationId)}/subscriptions`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${cfg.beehiivApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      }
+    );
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        error: json?.message || json?.errors?.[0]?.message || `Beehiiv HTTP ${res.status}`,
+      };
+    }
+
+    const data = json?.data || {};
+    const beehiivId = data.id || null;
+    const beehiivStatus = data.status || 'active';
+
+    if (subscriber.id) {
+      await prisma.newsletterSubscriber.update({
+        where: { id: subscriber.id },
+        data: {
+          beehiivId,
+          beehiivStatus,
+        },
+      });
+    }
+
+    return { success: true, beehiivId: beehiivId || undefined, beehiivStatus };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Network error syncing to Beehiiv.' };
+  }
+}
+
+export async function importSubscribersFromBeehiiv(
+  siteId?: string
+): Promise<{ success: boolean; imported: number; updated: number; total: number; error?: string }> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+  const cfg = await getBeehiivConfig(resolvedSiteId);
+
+  if (!cfg.beehiivApiKey || !cfg.beehiivPublicationId) {
+    return {
+      success: false,
+      imported: 0,
+      updated: 0,
+      total: 0,
+      error: 'Beehiiv API Key and Publication ID are required.',
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.beehiiv.com/v2/publications/${encodeURIComponent(cfg.beehiivPublicationId)}/subscriptions?limit=100`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${cfg.beehiivApiKey}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        imported: 0,
+        updated: 0,
+        total: 0,
+        error: json?.message || json?.errors?.[0]?.message || `Beehiiv HTTP ${res.status}`,
+      };
+    }
+
+    const list: any[] = Array.isArray(json?.data) ? json.data : [];
+    let imported = 0;
+    let updated = 0;
+
+    for (const item of list) {
+      const email = String(item.email || '').toLowerCase().trim();
+      if (!email || !email.includes('@')) continue;
+
+      const beehiivStatus = String(item.status || 'active');
+      const mappedStatus: SubscriberStatus =
+        beehiivStatus === 'active'
+          ? 'SUBSCRIBED'
+          : beehiivStatus === 'validating' || beehiivStatus === 'pending'
+          ? 'PENDING_CONFIRMATION'
+          : 'UNSUBSCRIBED';
+
+      const existing = await prisma.newsletterSubscriber.findUnique({
+        where: { siteId_email: { siteId: resolvedSiteId, email } },
+      });
+
+      if (existing) {
+        await prisma.newsletterSubscriber.update({
+          where: { id: existing.id },
+          data: {
+            beehiivId: item.id || existing.beehiivId,
+            beehiivStatus,
+            status: mappedStatus,
+          },
+        });
+        updated++;
+      } else {
+        await prisma.newsletterSubscriber.create({
+          data: {
+            siteId: resolvedSiteId,
+            email,
+            status: mappedStatus,
+            source: item.utm_source ? `beehiiv:${item.utm_source}` : 'beehiiv_import',
+            tags: ['beehiiv'] as any,
+            beehiivId: item.id || null,
+            beehiivStatus,
+            subscribedAt: item.created ? new Date(item.created * 1000) : new Date(),
+          },
+        });
+        imported++;
+      }
+    }
+
+    return { success: true, imported, updated, total: list.length };
+  } catch (err: any) {
+    return {
+      success: false,
+      imported: 0,
+      updated: 0,
+      total: 0,
+      error: err?.message || 'Failed to pull subscribers from Beehiiv.',
+    };
+  }
+}
+
+export async function pushLocalSubscribersToBeehiiv(
+  siteId?: string
+): Promise<{ success: boolean; synced: number; failed: number; total: number; error?: string }> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+  const cfg = await getBeehiivConfig(resolvedSiteId);
+
+  if (!cfg.beehiivApiKey || !cfg.beehiivPublicationId) {
+    return {
+      success: false,
+      synced: 0,
+      failed: 0,
+      total: 0,
+      error: 'Beehiiv API Key and Publication ID are required.',
+    };
+  }
+
+  const locals = await prisma.newsletterSubscriber.findMany({
+    where: { siteId: resolvedSiteId, status: 'SUBSCRIBED' },
+    take: 200,
+  });
+
+  let synced = 0;
+  let failed = 0;
+
+  for (const row of locals) {
+    const result = await syncSubscriberToBeehiiv(mapSubscriber(row), resolvedSiteId);
+    if (result.success) synced++;
+    else failed++;
+  }
+
+  return { success: true, synced, failed, total: locals.length };
+}
+
+// ---------------------------------------------------------------------------
+// SUBSCRIBERS (PostgreSQL)
+// ---------------------------------------------------------------------------
+
 export async function getSubscribers(options?: {
   status?: string;
   tag?: string;
   search?: string;
   siteId?: string;
 }): Promise<Subscriber[]> {
-  let list = [...MOCK_SUBSCRIBERS];
+  const resolvedSiteId = await resolveActiveSiteId(options?.siteId);
+  const where: any = { siteId: resolvedSiteId };
 
   if (options?.status && options.status !== 'ALL') {
-    list = list.filter((s) => s.status === options.status);
+    where.status = options.status;
   }
+
+  const rows = await prisma.newsletterSubscriber.findMany({
+    where,
+    orderBy: { createdAt: 'desc' },
+    take: 500,
+  });
+
+  let list: Subscriber[] = rows.map(mapSubscriber);
+
   if (options?.tag && options.tag !== 'ALL') {
-    list = list.filter((s) => s.tags.includes(options.tag!));
+    list = list.filter((s: Subscriber) => s.tags.includes(options.tag!));
   }
-  if (options?.search) {
+
+  if (options?.search && options.search.trim()) {
     const q = options.search.toLowerCase().trim();
     list = list.filter(
-      (s) =>
+      (s: Subscriber) =>
         s.email.toLowerCase().includes(q) ||
         (s.name && s.name.toLowerCase().includes(q)) ||
-        s.tags.some((t) => t.toLowerCase().includes(q))
+        s.source.toLowerCase().includes(q) ||
+        s.tags.some((t: string) => t.toLowerCase().includes(q))
     );
   }
 
   return list;
 }
 
-/**
- * Public subscription endpoint handler with validation, anti-spam honeypot, and automated welcome email.
- */
 export async function subscribePublic(data: {
   email: string;
   name?: string;
   tags?: string[];
   source?: string;
-  honeypot?: string; // Must be empty
+  honeypot?: string;
   siteId?: string;
-}): Promise<{ success: boolean; message: string; subscriber?: Subscriber }> {
-  // Honeypot anti-spam check
+}): Promise<{
+  success: boolean;
+  alreadySubscribed?: boolean;
+  message: string;
+  subscriber?: Subscriber;
+  beehiivSynced?: boolean;
+}> {
   if (data.honeypot && data.honeypot.trim().length > 0) {
-    // Silently drop bot submissions
     return { success: true, message: 'Subscription request accepted.' };
   }
 
@@ -175,129 +560,183 @@ export async function subscribePublic(data: {
     throw new Error('Please provide a valid email address.');
   }
 
-  const existingIdx = MOCK_SUBSCRIBERS.findIndex((s) => s.email === cleanEmail);
-  const nowIso = new Date().toISOString();
+  const resolvedSiteId = await resolveActiveSiteId(data.siteId);
+  const cfg = await getBeehiivConfig(resolvedSiteId);
 
-  let targetSubscriber: Subscriber;
+  const existing = await prisma.newsletterSubscriber.findUnique({
+    where: { siteId_email: { siteId: resolvedSiteId, email: cleanEmail } },
+  });
 
-  if (existingIdx >= 0) {
-    const existing = MOCK_SUBSCRIBERS[existingIdx];
-    // Re-subscribe if previously unsubscribed
-    const mergedTags = Array.from(new Set([...existing.tags, ...(data.tags || MOCK_NEWSLETTER_SETTINGS.defaultTags)]));
-    targetSubscriber = {
-      ...existing,
-      name: data.name?.trim() || existing.name,
-      status: 'SUBSCRIBED',
-      tags: mergedTags,
-      unsubscribedAt: undefined,
+  const incomingTags = Array.isArray(data.tags) && data.tags.length > 0 ? data.tags : cfg.defaultTags;
+
+  if (existing && existing.status === 'SUBSCRIBED') {
+    const mergedTags = Array.from(new Set([...toStringArray(existing.tags), ...incomingTags]));
+    const updated = await prisma.newsletterSubscriber.update({
+      where: { id: existing.id },
+      data: {
+        name: data.name?.trim() || existing.name,
+        tags: mergedTags as any,
+      },
+    });
+    return {
+      success: true,
+      alreadySubscribed: true,
+      message: "You're already subscribed!",
+      subscriber: mapSubscriber(updated),
+      beehiivSynced: Boolean(updated.beehiivId),
     };
-    MOCK_SUBSCRIBERS[existingIdx] = targetSubscriber;
-  } else {
-    targetSubscriber = {
-      id: `sub_${Date.now()}`,
-      email: cleanEmail,
-      name: data.name?.trim(),
-      status: MOCK_NEWSLETTER_SETTINGS.doubleOptInEnabled ? 'PENDING_CONFIRMATION' : 'SUBSCRIBED',
-      tags: data.tags && data.tags.length > 0 ? data.tags : [...MOCK_NEWSLETTER_SETTINGS.defaultTags],
-      source: data.source || 'website_form',
-      subscribedAt: nowIso,
-      siteId: data.siteId,
-    };
-    MOCK_SUBSCRIBERS.unshift(targetSubscriber);
   }
 
-  // Automated Welcome Email via Resend
-  if (MOCK_NEWSLETTER_SETTINGS.welcomeEmailEnabled && targetSubscriber.status === 'SUBSCRIBED') {
-    try {
-      await sendEmail({
-        to: cleanEmail,
-        subject: `Welcome to the Newsletter!`,
-        templateSlug: 'newsletter-welcome',
-        variables: {
-          subscriberName: targetSubscriber.name || 'Friend',
-          siteName: 'Headless CMS',
-          unsubscribeUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'https://headless-cms.io'}/api/v1/newsletter/unsubscribe?email=${encodeURIComponent(cleanEmail)}`,
-          currentYear: new Date().getFullYear().toString(),
+  const nextStatus: SubscriberStatus = cfg.doubleOptIn ? 'PENDING_CONFIRMATION' : 'SUBSCRIBED';
+
+  const savedRow = existing
+    ? await prisma.newsletterSubscriber.update({
+        where: { id: existing.id },
+        data: {
+          name: data.name?.trim() || existing.name,
+          status: nextStatus,
+          tags: Array.from(new Set([...toStringArray(existing.tags), ...incomingTags])) as any,
+          source: data.source || existing.source || 'Website',
+          unsubscribedAt: null,
+          subscribedAt: new Date(),
         },
-        siteId: data.siteId,
+      })
+    : await prisma.newsletterSubscriber.create({
+        data: {
+          siteId: resolvedSiteId,
+          email: cleanEmail,
+          name: data.name?.trim() || null,
+          status: nextStatus,
+          tags: incomingTags as any,
+          source: data.source || 'Website',
+        },
+      });
+
+  let subscriber = mapSubscriber(savedRow);
+  let beehiivSynced = false;
+
+  // Auto-sync to Beehiiv if enabled & configured
+  if (cfg.beehiivAutoSync && cfg.beehiivApiKey && cfg.beehiivPublicationId) {
+    const syncRes = await syncSubscriberToBeehiiv(subscriber, resolvedSiteId);
+    if (syncRes.success) {
+      beehiivSynced = true;
+      subscriber = {
+        ...subscriber,
+        beehiivId: syncRes.beehiivId || subscriber.beehiivId,
+        beehiivStatus: syncRes.beehiivStatus || subscriber.beehiivStatus,
+      };
+    }
+  }
+
+  // Send welcome email via Resend
+  if (cfg.welcomeEmailEnabled && subscriber.status === 'SUBSCRIBED') {
+    try {
+      await sendWelcomeSubscriberEmail({
+        siteId: resolvedSiteId,
+        email: cleanEmail,
+        name: subscriber.name,
+        subscriberId: subscriber.id,
       });
     } catch (err) {
-      console.warn('Could not dispatch welcome email:', err);
+      console.warn('[newsletter-service] Welcome email failed:', err);
     }
   }
 
   return {
     success: true,
-    message: MOCK_NEWSLETTER_SETTINGS.doubleOptInEnabled
+    alreadySubscribed: false,
+    message: cfg.doubleOptIn
       ? 'Please check your email to confirm your subscription.'
-      : 'Thank you for subscribing! Check your inbox for our welcome note.',
-    subscriber: targetSubscriber,
+      : `You're all set! ${cleanEmail} has been subscribed to MediaBird Weekly.`,
+    subscriber,
+    beehiivSynced,
   };
 }
 
-/**
- * Public 1-click unsubscribe endpoint handler.
- */
-export async function unsubscribePublic(email: string): Promise<boolean> {
+export async function unsubscribePublic(email: string, siteId?: string): Promise<boolean> {
   const cleanEmail = email?.toLowerCase().trim();
-  const sub = MOCK_SUBSCRIBERS.find((s) => s.email === cleanEmail);
-  if (sub) {
-    sub.status = 'UNSUBSCRIBED';
-    sub.unsubscribedAt = new Date().toISOString();
-    return true;
-  }
-  return false;
+  if (!cleanEmail) return false;
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+
+  const result = await prisma.newsletterSubscriber.updateMany({
+    where: { siteId: resolvedSiteId, email: cleanEmail },
+    data: {
+      status: 'UNSUBSCRIBED',
+      unsubscribedAt: new Date(),
+    },
+  });
+
+  return result.count > 0;
 }
 
-/**
- * Adds or updates a subscriber manually from the admin panel.
- */
-export async function saveSubscriber(subscriber: Partial<Subscriber>): Promise<Subscriber> {
+export async function saveSubscriber(
+  subscriber: Partial<Subscriber>,
+  siteId?: string
+): Promise<Subscriber> {
   if (!subscriber.email) throw new Error('Email is required.');
   const cleanEmail = subscriber.email.toLowerCase().trim();
+  const resolvedSiteId = await resolveActiveSiteId(siteId || subscriber.siteId);
 
-  const existingIdx = MOCK_SUBSCRIBERS.findIndex((s) => s.email === cleanEmail);
-  if (existingIdx >= 0) {
-    MOCK_SUBSCRIBERS[existingIdx] = {
-      ...MOCK_SUBSCRIBERS[existingIdx],
-      ...subscriber,
-      email: cleanEmail,
-    };
-    return MOCK_SUBSCRIBERS[existingIdx];
+  const existing = await prisma.newsletterSubscriber.findUnique({
+    where: { siteId_email: { siteId: resolvedSiteId, email: cleanEmail } },
+  });
+
+  const row = existing
+    ? await prisma.newsletterSubscriber.update({
+        where: { id: existing.id },
+        data: {
+          name: subscriber.name !== undefined ? subscriber.name : existing.name,
+          status: subscriber.status || existing.status,
+          tags: (subscriber.tags ?? toStringArray(existing.tags)) as any,
+          source: subscriber.source || existing.source,
+        },
+      })
+    : await prisma.newsletterSubscriber.create({
+        data: {
+          siteId: resolvedSiteId,
+          email: cleanEmail,
+          name: subscriber.name?.trim() || null,
+          status: subscriber.status || 'SUBSCRIBED',
+          tags: (subscriber.tags || ['general-newsletter']) as any,
+          source: subscriber.source || 'admin_manual',
+        },
+      });
+
+  const mapped = mapSubscriber(row);
+
+  // Auto-sync new manual subscriber to Beehiiv if enabled
+  const cfg = await getBeehiivConfig(resolvedSiteId);
+  if (cfg.beehiivAutoSync && cfg.beehiivApiKey && cfg.beehiivPublicationId && !mapped.beehiivId) {
+    await syncSubscriberToBeehiiv(mapped, resolvedSiteId).catch(() => {});
   }
 
-  const newSub: Subscriber = {
-    id: subscriber.id || `sub_${Date.now()}`,
-    email: cleanEmail,
-    name: subscriber.name?.trim(),
-    status: subscriber.status || 'SUBSCRIBED',
-    tags: subscriber.tags || ['general-newsletter'],
-    source: subscriber.source || 'admin_manual',
-    subscribedAt: subscriber.subscribedAt || new Date().toISOString(),
-  };
-  MOCK_SUBSCRIBERS.unshift(newSub);
-  return newSub;
+  return mapped;
 }
 
-/**
- * Deletes a subscriber.
- */
 export async function deleteSubscriber(id: string): Promise<boolean> {
-  const beforeCount = MOCK_SUBSCRIBERS.length;
-  MOCK_SUBSCRIBERS = MOCK_SUBSCRIBERS.filter((s) => s.id !== id);
-  return MOCK_SUBSCRIBERS.length < beforeCount;
+  try {
+    await prisma.newsletterSubscriber.delete({ where: { id } });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-/**
- * Bulk imports subscribers from CSV or comma/newline text.
- */
-export async function importSubscribers(rawText: string, defaultTags: string[] = []): Promise<{ imported: number; skipped: number }> {
-  const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+export async function importSubscribers(
+  rawText: string,
+  defaultTags: string[] = [],
+  siteId?: string
+): Promise<{ imported: number; skipped: number }> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
   let imported = 0;
   let skipped = 0;
 
   for (const line of lines) {
-    // Support CSV: "email,name,tags" or plain "email"
     const parts = line.split(',').map((p) => p.trim());
     const email = parts[0]?.toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -309,19 +748,29 @@ export async function importSubscribers(rawText: string, defaultTags: string[] =
     const extraTags = parts.slice(2).filter(Boolean);
     const tags = Array.from(new Set([...defaultTags, ...extraTags]));
 
-    const existingIdx = MOCK_SUBSCRIBERS.findIndex((s) => s.email === email);
-    if (existingIdx >= 0) {
-      MOCK_SUBSCRIBERS[existingIdx].tags = Array.from(new Set([...MOCK_SUBSCRIBERS[existingIdx].tags, ...tags]));
-      if (name && !MOCK_SUBSCRIBERS[existingIdx].name) MOCK_SUBSCRIBERS[existingIdx].name = name;
+    const existing = await prisma.newsletterSubscriber.findUnique({
+      where: { siteId_email: { siteId: resolvedSiteId, email } },
+    });
+
+    if (existing) {
+      const mergedTags = Array.from(new Set([...toStringArray(existing.tags), ...tags]));
+      await prisma.newsletterSubscriber.update({
+        where: { id: existing.id },
+        data: {
+          name: existing.name || name || null,
+          tags: mergedTags as any,
+        },
+      });
     } else {
-      MOCK_SUBSCRIBERS.unshift({
-        id: `sub_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        email,
-        name,
-        status: 'SUBSCRIBED',
-        tags: tags.length > 0 ? tags : ['imported'],
-        source: 'csv_import',
-        subscribedAt: new Date().toISOString(),
+      await prisma.newsletterSubscriber.create({
+        data: {
+          siteId: resolvedSiteId,
+          email,
+          name: name || null,
+          status: 'SUBSCRIBED',
+          tags: (tags.length > 0 ? tags : ['imported']) as any,
+          source: 'csv_import',
+        },
       });
     }
     imported++;
@@ -330,18 +779,29 @@ export async function importSubscribers(rawText: string, defaultTags: string[] =
   return { imported, skipped };
 }
 
-/**
- * Exports all subscribers to CSV.
- */
-export async function exportSubscribersCsv(): Promise<string> {
-  const headers = ['id', 'email', 'name', 'status', 'tags', 'source', 'subscribedAt', 'unsubscribedAt'];
-  const rows = MOCK_SUBSCRIBERS.map((s) => [
+export async function exportSubscribersCsv(siteId?: string): Promise<string> {
+  const subscribers = await getSubscribers({ siteId });
+  const headers = [
+    'id',
+    'email',
+    'name',
+    'status',
+    'tags',
+    'source',
+    'beehiivId',
+    'beehiivStatus',
+    'subscribedAt',
+    'unsubscribedAt',
+  ];
+  const rows = subscribers.map((s) => [
     s.id,
-    `"${s.email}"`,
-    `"${s.name || ''}"`,
+    `"${s.email.replace(/"/g, '""')}"`,
+    `"${(s.name || '').replace(/"/g, '""')}"`,
     s.status,
     `"${s.tags.join(';')}"`,
-    s.source,
+    `"${s.source.replace(/"/g, '""')}"`,
+    s.beehiivId || '',
+    s.beehiivStatus || '',
     s.subscribedAt,
     s.unsubscribedAt || '',
   ]);
@@ -349,110 +809,162 @@ export async function exportSubscribersCsv(): Promise<string> {
   return [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
 }
 
-/**
- * Returns all campaigns.
- */
-export async function getCampaigns(): Promise<NewsletterCampaign[]> {
-  return [...MOCK_CAMPAIGNS];
+// ---------------------------------------------------------------------------
+// CAMPAIGNS (PostgreSQL)
+// ---------------------------------------------------------------------------
+
+export async function getCampaigns(siteId?: string): Promise<NewsletterCampaign[]> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+  const rows = await prisma.newsletterCampaign.findMany({
+    where: { siteId: resolvedSiteId },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+  });
+  return rows.map(mapCampaign);
 }
 
-/**
- * Creates or updates a newsletter broadcast campaign.
- */
-export async function saveCampaign(campaign: Partial<NewsletterCampaign>): Promise<NewsletterCampaign> {
+export async function saveCampaign(
+  campaign: Partial<NewsletterCampaign>,
+  siteId?: string
+): Promise<NewsletterCampaign> {
+  const resolvedSiteId = await resolveActiveSiteId(siteId || campaign.siteId);
+  const subject = (campaign.subject || campaign.subjectLine || campaign.title || 'Newsletter Update').trim();
+  const contentHtml = campaign.contentHtml || campaign.htmlContent || '<p>Newsletter contents</p>';
+
   if (campaign.id) {
-    const idx = MOCK_CAMPAIGNS.findIndex((c) => c.id === campaign.id);
-    if (idx >= 0) {
-      MOCK_CAMPAIGNS[idx] = { ...MOCK_CAMPAIGNS[idx], ...campaign };
-      return MOCK_CAMPAIGNS[idx];
+    const existing = await prisma.newsletterCampaign.findUnique({ where: { id: campaign.id } });
+    if (existing) {
+      const updated = await prisma.newsletterCampaign.update({
+        where: { id: campaign.id },
+        data: {
+          subject,
+          previewText: campaign.previewText ?? existing.previewText,
+          contentHtml,
+          status: campaign.status || existing.status,
+          provider: campaign.provider || existing.provider,
+        },
+      });
+      return mapCampaign(updated);
     }
   }
 
-  const newCamp: NewsletterCampaign = {
-    id: `camp_${Date.now()}`,
-    title: campaign.title || 'Untitled Campaign',
-    subjectLine: campaign.subjectLine || 'Weekly Update',
-    previewText: campaign.previewText,
-    htmlContent: campaign.htmlContent || '<p>Newsletter contents</p>',
-    status: campaign.status || 'DRAFT',
-    targetTags: campaign.targetTags || [],
-    recipientsCount: 0,
-  };
-  MOCK_CAMPAIGNS.unshift(newCamp);
-  return newCamp;
-}
-
-/**
- * Deletes a campaign.
- */
-export async function deleteCampaign(id: string): Promise<boolean> {
-  const idx = MOCK_CAMPAIGNS.findIndex((c) => c.id === id);
-  if (idx >= 0) {
-    MOCK_CAMPAIGNS.splice(idx, 1);
-    return true;
-  }
-  return false;
-}
-
-/**
- * Sends a newsletter broadcast to targeted subscribers via Resend.
- */
-export async function sendCampaignBroadcast(campaignId: string): Promise<{ success: boolean; recipientsCount: number; error?: string }> {
-  const camp = MOCK_CAMPAIGNS.find((c) => c.id === campaignId);
-  if (!camp) throw new Error('Campaign not found.');
-
-  // Find active matching subscribers
-  let recipients = MOCK_SUBSCRIBERS.filter((s) => s.status === 'SUBSCRIBED');
-  if (camp.targetTags && camp.targetTags.length > 0) {
-    recipients = recipients.filter((s) => s.tags.some((t) => camp.targetTags.includes(t)));
-  }
-
-  if (recipients.length === 0) {
-    throw new Error('No active subscribers match the selected tags.');
-  }
-
-  const emailList = recipients.map((r) => r.email);
-
-  // Dispatch broadcast via Resend email service
-  const res = await sendEmail({
-    to: emailList,
-    subject: camp.subjectLine,
-    html: camp.htmlContent,
+  const created = await prisma.newsletterCampaign.create({
+    data: {
+      siteId: resolvedSiteId,
+      subject,
+      previewText: campaign.previewText || null,
+      contentHtml,
+      status: campaign.status || 'DRAFT',
+      provider: campaign.provider || 'RESEND',
+    },
   });
 
-  if (!res.success) {
-    return { success: false, recipientsCount: 0, error: res.error };
-  }
-
-  camp.status = 'SENT';
-  camp.sentAt = new Date().toISOString();
-  camp.recipientsCount = recipients.length;
-  camp.openRate = Math.round((Math.random() * 20 + 35) * 10) / 10;
-  camp.clickRate = Math.round((Math.random() * 8 + 8) * 10) / 10;
-
-  return { success: true, recipientsCount: recipients.length };
+  return mapCampaign(created);
 }
 
-/**
- * Returns overall newsletter and audience metrics.
- */
-export async function getNewsletterStats() {
-  const activeSubscribers = MOCK_SUBSCRIBERS.filter((s) => s.status === 'SUBSCRIBED').length;
-  const pendingSubscribers = MOCK_SUBSCRIBERS.filter((s) => s.status === 'PENDING_CONFIRMATION').length;
-  const unsubscribed = MOCK_SUBSCRIBERS.filter((s) => s.status === 'UNSUBSCRIBED').length;
-  const totalSubscribers = MOCK_SUBSCRIBERS.length;
-  const sentCampaigns = MOCK_CAMPAIGNS.filter((c) => c.status === 'SENT').length;
+export async function deleteCampaign(id: string): Promise<boolean> {
+  try {
+    await prisma.newsletterCampaign.delete({ where: { id } });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-  const allTags = Array.from(new Set(MOCK_SUBSCRIBERS.flatMap((s) => s.tags)));
+export async function sendCampaignBroadcast(
+  campaignId: string,
+  siteId?: string
+): Promise<{ success: boolean; recipientsCount: number; failedCount?: number; error?: string }> {
+  const camp = await prisma.newsletterCampaign.findUnique({ where: { id: campaignId } });
+  if (!camp) throw new Error('Campaign not found.');
+
+  const resolvedSiteId = await resolveActiveSiteId(siteId || camp.siteId);
+  const recipients = await prisma.newsletterSubscriber.findMany({
+    where: { siteId: resolvedSiteId, status: 'SUBSCRIBED' },
+  });
+
+  if (recipients.length === 0) {
+    throw new Error('No active subscribed recipients found.');
+  }
+
+  let sentCount = 0;
+  let failedCount = 0;
+  let lastError: string | undefined;
+
+  for (const recipient of recipients) {
+    const res = await sendEmail({
+      siteId: resolvedSiteId,
+      to: recipient.email,
+      subject: camp.subject,
+      html: camp.contentHtml,
+      metadata: {
+        type: 'newsletter_campaign',
+        campaignId: camp.id,
+        subscriberId: recipient.id,
+      },
+    });
+    if (res.success) sentCount++;
+    else {
+      failedCount++;
+      lastError = res.error;
+    }
+  }
+
+  if (sentCount === 0) {
+    await prisma.newsletterCampaign.update({
+      where: { id: camp.id },
+      data: { status: 'FAILED' },
+    });
+    return { success: false, recipientsCount: 0, failedCount, error: lastError || 'All deliveries failed.' };
+  }
+
+  await prisma.newsletterCampaign.update({
+    where: { id: camp.id },
+    data: {
+      status: 'SENT',
+      sentAt: new Date(),
+      recipientCount: sentCount,
+    },
+  });
+
+  return { success: true, recipientsCount: sentCount, failedCount };
+}
+
+export async function getNewsletterStats(siteId?: string) {
+  const resolvedSiteId = await resolveActiveSiteId(siteId);
+  const [subscribers, campaigns] = await Promise.all([
+    prisma.newsletterSubscriber.findMany({ where: { siteId: resolvedSiteId } }),
+    prisma.newsletterCampaign.findMany({ where: { siteId: resolvedSiteId } }),
+  ]);
+
+  const activeSubscribers = subscribers.filter((s: any) => s.status === 'SUBSCRIBED').length;
+  const pendingSubscribers = subscribers.filter((s: any) => s.status === 'PENDING_CONFIRMATION').length;
+  const unsubscribed = subscribers.filter((s: any) => s.status === 'UNSUBSCRIBED').length;
+  const beehiivSyncedCount = subscribers.filter((s: any) => Boolean(s.beehiivId)).length;
+  const totalSubscribers = subscribers.length;
+  const sentCampaigns = campaigns.filter((c: any) => c.status === 'SENT').length;
+
+  const thirtyDaysAgo = Date.now() - 1000 * 60 * 60 * 24 * 30;
+  const recentSignups = subscribers.filter((s: any) => s.subscribedAt.getTime() >= thirtyDaysAgo).length;
+  const priorSubscribers = Math.max(totalSubscribers - recentSignups, 1);
+  const thirtyDayGrowthPct =
+    totalSubscribers === 0 ? 0 : Math.round((recentSignups / priorSubscribers) * 1000) / 10;
+
+  const allTags = Array.from(new Set(subscribers.flatMap((s: any) => toStringArray(s.tags))));
+  const totalRecipientsSent = campaigns.reduce((acc: number, c: any) => acc + (c.recipientCount || 0), 0);
+  const totalOpens = campaigns.reduce((acc: number, c: any) => acc + (c.openCount || 0), 0);
+  const avgOpenRate =
+    totalRecipientsSent > 0 ? Math.round((totalOpens / totalRecipientsSent) * 1000) / 10 : 0;
 
   return {
     totalSubscribers,
     activeSubscribers,
     pendingSubscribers,
     unsubscribed,
+    beehiivSyncedCount,
     sentCampaigns,
     availableTags: allTags,
-    thirtyDayGrowthPct: 18.4,
-    avgOpenRate: 46.8,
+    thirtyDayGrowthPct,
+    avgOpenRate,
   };
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   getComments,
   addComment,
-  GetCommentsOptions,
+  type GetCommentsOptions,
 } from '@/lib/comments-store';
 import { resolveSiteContext } from '@/lib/site-context';
 import { CommentStatus } from '@headless/core';
@@ -18,30 +18,35 @@ export async function GET(req: NextRequest) {
     const site = await resolveSiteContext(req).catch(() => null);
     const { searchParams } = req.nextUrl;
 
+    const articleSlug = searchParams.get('articleSlug') || undefined;
+    const entryId = searchParams.get('entryId') || undefined;
     const contentEntryId = searchParams.get('contentEntryId') || undefined;
     const statusParam = searchParams.get('status') || 'ALL';
     const search = searchParams.get('search') || undefined;
     const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
+    const limit = parseInt(searchParams.get('limit') || '50', 10);
+    const sort = (searchParams.get('sort') as 'newest' | 'oldest' | 'popular' | null) || undefined;
     const sortBy = (searchParams.get('sortBy') as any) || 'createdAt';
     const sortOrder = (searchParams.get('sortOrder') as any) || 'desc';
     const threaded = searchParams.get('threaded') === 'true';
 
     const options: GetCommentsOptions = {
-      siteId: site?.id || 'site-default',
+      siteId: site?.id,
+      articleSlug,
+      entryId,
       contentEntryId,
       status: statusParam as CommentStatus | 'ALL',
       search,
       page,
       limit,
+      sort,
       sortBy,
       sortOrder,
       threaded,
     };
 
-    const result = getComments(options);
-
-    return NextResponse.json(result);
+    const result = await getComments(options);
+    return NextResponse.json({ success: true, ...result });
   } catch (error: any) {
     console.error('[CommentsGET] Error:', error);
     return NextResponse.json(
@@ -58,48 +63,57 @@ export async function POST(req: NextRequest) {
     const site = await resolveSiteContext(req).catch(() => null);
     const body = await req.json();
 
-    const {
-      contentEntryId,
-      contentEntryTitle,
-      contentEntrySlug,
-      parentId,
-      author,
-      content,
-    } = body;
+    // Anti-spam honeypot hygiene
+    if (body._honeypot || body.honeypot || body.website_url_hp) {
+      return NextResponse.json({ success: true, message: 'Comment received.' }, { status: 201 });
+    }
 
-    if (!contentEntryId || !content || !author?.name || !author?.email) {
+    const articleSlug = String(
+      body.articleSlug || body.contentEntrySlug || body.contentEntryId || ''
+    ).trim();
+    const articleTitle = String(body.articleTitle || body.contentEntryTitle || articleSlug).trim();
+    const entryId = body.entryId || body.contentEntryId || null;
+    const authorName = String(body.authorName || body.author?.name || '').trim();
+    const authorEmail = String(body.authorEmail || body.author?.email || '').trim();
+    const authorUrl = body.authorUrl || body.author?.website || null;
+    const authorAvatar = body.authorAvatar || body.author?.avatarUrl || null;
+    const content = String(body.content || '').trim();
+    const parentId = body.parentId || null;
+    const isAdminReply = Boolean(body.isAdminReply || body.author?.role === 'admin');
+
+    if (!articleSlug || !content || !authorName) {
       return NextResponse.json(
-        { error: 'contentEntryId, content, author.name, and author.email are required' },
+        { error: 'articleSlug, authorName, and content are required' },
         { status: 400 }
       );
     }
 
-    // Capture telemetry
+    if (content.length < 3 || content.length > 2000) {
+      return NextResponse.json(
+        { error: 'Comment content must be between 3 and 2000 characters' },
+        { status: 400 }
+      );
+    }
+
     const clientIp =
       req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
       req.headers.get('x-real-ip') ||
+      sec.ip ||
       '127.0.0.1';
-    const userAgent = req.headers.get('user-agent') || 'Browser';
 
-    const newComment = addComment({
-      siteId: site?.id || 'site-default',
-      contentEntryId,
-      contentEntryTitle,
-      contentEntrySlug,
-      parentId: parentId || null,
-      author: {
-        name: author.name,
-        email: author.email,
-        avatarUrl: author.avatarUrl,
-        website: author.website,
-        role: author.role || (author.isGuest ? 'guest' : 'member'),
-        isGuest: author.isGuest ?? true,
-        isVerified: author.isVerified ?? false,
-      },
+    const newComment = await addComment({
+      siteId: site?.id || 'site_default_01',
+      entryId,
+      articleSlug,
+      articleTitle,
+      parentId,
+      authorName,
+      authorEmail: authorEmail || null,
+      authorUrl,
+      authorAvatar,
       content,
-      clientIp,
-      userAgent,
-      location: 'Online Client',
+      ipAddress: clientIp,
+      isAdminReply,
     });
 
     return NextResponse.json({ success: true, comment: newComment }, { status: 201 });

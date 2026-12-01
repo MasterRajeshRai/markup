@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { loadComments, updateComment, deleteComment } from '@/lib/comments-store';
+import { getCommentById, updateComment, deleteComment } from '@/lib/comments-store';
 import { guard } from '@/lib/security/guard';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +12,7 @@ export async function GET(
   if (!sec.ok) return sec.response;
   try {
     const { id } = await params;
-    const comments = loadComments();
-    const comment = comments.find((c) => c.id === id);
+    const comment = await getCommentById(id);
 
     if (!comment) {
       return NextResponse.json({ error: 'Comment not found' }, { status: 404 });
@@ -38,16 +37,12 @@ export async function PATCH(
     const { id } = await params;
     const body = await req.json();
 
-    const allowedFields = ['status', 'isPinned', 'content', 'votesCount'];
     const updates: Record<string, any> = {};
+    if (body.status !== undefined) updates.status = body.status;
+    if (body.isPinned !== undefined) updates.isPinned = Boolean(body.isPinned);
+    if (body.content !== undefined) updates.content = String(body.content);
 
-    for (const field of allowedFields) {
-      if (body[field] !== undefined) {
-        updates[field] = body[field];
-      }
-    }
-
-    const updated = updateComment(id, updates);
+    const updated = await updateComment(id, updates);
     if (!updated) {
       return NextResponse.json({ error: 'Comment not found' }, { status: 404 });
     }
@@ -72,7 +67,7 @@ export async function DELETE(
     const { searchParams } = req.nextUrl;
     const permanent = searchParams.get('permanent') === 'true';
 
-    const success = deleteComment(id, permanent);
+    const success = await deleteComment(id, permanent);
     if (!success) {
       return NextResponse.json({ error: 'Comment not found' }, { status: 404 });
     }

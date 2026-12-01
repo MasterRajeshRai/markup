@@ -1,15 +1,21 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { amazonAffiliateStore } from '@/lib/affiliate/store';
+import { guard } from '@/lib/security/guard';
+import { resolveSiteContext } from '@/lib/site-context';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const g = await guard(req, { public: true });
+  if (!g.ok) return g.response;
+
   try {
-    const config = amazonAffiliateStore.getConfig();
-    const all = amazonAffiliateStore.getProducts();
+    const site = await resolveSiteContext(req);
+    const config = await amazonAffiliateStore.loadConfigFromDb(site?.id || 'site_default_01');
+    const all = amazonAffiliateStore.getProducts({ activeOnly: true });
 
     const deals = all.filter((p) => p.isDealOfTheDay || (p.discountPercent && p.discountPercent >= 20));
-    const dealOfTheDay = deals[0] || all[0];
+    const dealOfTheDay = deals[0] || all[0] || null;
 
     const techPicks = all.filter((p) => p.category === 'tech-gadgets');
     const fashionPicks = all.filter((p) => p.category === 'fashion-style');

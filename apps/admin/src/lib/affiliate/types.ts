@@ -17,6 +17,7 @@ export interface AmazonAffiliateProduct {
   isPrime: boolean;
   isBestSeller?: boolean;
   isDealOfTheDay?: boolean;
+  isActive?: boolean;
   affiliateUrl: string;
   features?: string[];
   lastSyncedAt?: string;
@@ -25,7 +26,7 @@ export interface AmazonAffiliateProduct {
 
 export interface AmazonAffiliateConfig {
   partnerTag: string;
-  marketplace: string;
+  marketplace: 'IN' | 'US' | 'UK' | 'AE' | string;
   secondaryMarketplace?: string;
   apiStatus: 'CONNECTED' | 'SYNCING' | 'ERROR' | 'IDLE';
   lastSyncAt?: string;
@@ -34,15 +35,23 @@ export interface AmazonAffiliateConfig {
   autoPriceUpdate: boolean;
   autoPublish: boolean;
   maxProductsPerRun: number;
+  commissionRate: number;
   complianceDisclaimer: string;
   clientId?: string;
+  creatorsApiClientId?: string;
+  creatorsApiClientSecret?: string;
   clientSecretMasked?: string;
+  hasClientSecret?: boolean;
 }
 
 export interface AmazonAffiliateMetrics {
+  totalProducts: number;
+  activeProducts: number;
   totalImpressions: number;
   totalClicks: number;
   totalConversions: number;
+  overallCtr: number;
+  commissionRate: number;
   estimatedRevenue: number;
   lastUpdated: string;
 }

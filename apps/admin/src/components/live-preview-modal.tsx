@@ -22,6 +22,7 @@ import {
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { cn } from '@/lib/utils';
+import { normalizePublicSiteUrl } from '@/lib/site-url';
 import type { BlockNode } from '@headless/core';
 
 interface LivePreviewModalProps {
@@ -48,7 +49,7 @@ export function LivePreviewModal({
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [copied, setCopied] = useState(false);
   const [previewMode, setPreviewMode] = useState<'rendered' | 'iframe'>('rendered');
-  const [customFrontendUrl, setCustomFrontendUrl] = useState('http://localhost:3000');
+  const [customFrontendUrl, setCustomFrontendUrl] = useState(() => normalizePublicSiteUrl());
   const [showAdsSimulation, setShowAdsSimulation] = useState(!data?.disableAds);
 
   if (!isOpen) return null;
