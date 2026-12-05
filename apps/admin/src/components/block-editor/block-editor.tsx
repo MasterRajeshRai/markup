@@ -51,8 +51,24 @@ import {
   CornerDownRight,
   HelpCircle,
   Folder,
+  Undo2,
+  Redo2,
+  ListTree,
+  ClipboardPaste,
+  Table as TableIcon,
+  Minus,
+  Megaphone,
+  SquarePlay,
+  X,
 } from 'lucide-react';
 import { MediaPickerModal } from '@/components/media-picker-modal';
+import {
+  parseClipboardToBlocks,
+  parseHtmlToBlocks,
+  parsePlainTextToBlocks,
+  summarizeParsedBlocks,
+  createBlockId,
+} from './paste-parser';
 
 export type CodeThemeStyle = 'vscode' | 'terminal' | 'github' | 'dracula' | 'monokai';
 
@@ -321,12 +337,52 @@ function getBlockIcon(type: BlockType, level?: number) {
     case 'cards':
       return <LayoutGrid className="h-3.5 w-3.5" />;
     case 'html':
-    case 'richtext':
+    case 'rich_text':
       return <FileCode className="h-3.5 w-3.5 text-blue-500" />;
+    case 'table':
+      return <TableIcon className="h-3.5 w-3.5" />;
+    case 'divider':
+      return <Minus className="h-3.5 w-3.5" />;
+    case 'spacer':
+      return <Maximize2 className="h-3.5 w-3.5" />;
+    case 'cta':
+      return <Megaphone className="h-3.5 w-3.5" />;
+    case 'button':
+      return <SquarePlay className="h-3.5 w-3.5" />;
+    case 'embed':
+      return <ExternalLink className="h-3.5 w-3.5" />;
     default:
       return <Layers className="h-3.5 w-3.5" />;
   }
 }
+
+interface SlashCommandItem {
+  id: string;
+  label: string;
+  description: string;
+  type: BlockType;
+  extraData?: Record<string, unknown>;
+  keywords: string[];
+}
+
+const SLASH_COMMANDS: SlashCommandItem[] = [
+  { id: 'p', label: 'Paragraph', description: 'Plain body text block', type: 'paragraph', keywords: ['paragraph', 'text', 'p'] },
+  { id: 'h2', label: 'Heading 2', description: 'Section heading (H2)', type: 'heading', extraData: { level: 2 }, keywords: ['heading', 'h2', 'title', 'section'] },
+  { id: 'h3', label: 'Heading 3', description: 'Sub-heading (H3)', type: 'heading', extraData: { level: 3 }, keywords: ['heading', 'h3', 'subtitle'] },
+  { id: 'h1', label: 'Heading 1', description: 'Large display heading (H1)', type: 'heading', extraData: { level: 1 }, keywords: ['heading', 'h1'] },
+  { id: 'ul', label: 'Bulleted List', description: 'Unordered bullet list', type: 'list', extraData: { ordered: false }, keywords: ['list', 'bullet', 'ul'] },
+  { id: 'ol', label: 'Numbered List', description: 'Ordered numbered list', type: 'list', extraData: { ordered: true }, keywords: ['list', 'number', 'ol'] },
+  { id: 'quote', label: 'Quote', description: 'Editorial blockquote with citation', type: 'quote', keywords: ['quote', 'blockquote', 'citation'] },
+  { id: 'image', label: 'Image', description: 'Upload or pick image from R2 DAM', type: 'image', keywords: ['image', 'photo', 'media', 'img'] },
+  { id: 'code', label: 'Code Block', description: 'Syntax-highlighted code snippet', type: 'code', keywords: ['code', 'snippet', 'pre'] },
+  { id: 'table', label: 'Table', description: 'Structured data table', type: 'table', keywords: ['table', 'grid', 'data'] },
+  { id: 'divider', label: 'Divider', description: 'Horizontal separator line', type: 'divider', keywords: ['divider', 'hr', 'line', 'separator'] },
+  { id: 'spacer', label: 'Spacer', description: 'Vertical whitespace spacer', type: 'spacer', keywords: ['spacer', 'gap', 'space'] },
+  { id: 'cta', label: 'Call to Action', description: 'Promotional CTA banner', type: 'cta', keywords: ['cta', 'banner', 'button'] },
+  { id: 'accordion', label: 'Accordion / FAQ', description: 'Collapsible FAQ items', type: 'accordion', keywords: ['accordion', 'faq', 'toggle'] },
+  { id: 'embed', label: 'Embed', description: 'YouTube, Vimeo or iframe embed', type: 'embed', keywords: ['embed', 'youtube', 'video', 'iframe'] },
+  { id: 'html', label: 'Rich HTML', description: 'Raw HTML / Rich text block', type: 'html', keywords: ['html', 'raw', 'rich'] },
+];
 
 interface BlockEditorProps {
   blocks: BlockNode[];
@@ -488,13 +544,220 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
   const [copiedBlockId, setCopiedBlockId] = useState<string | null>(null);
   const [mediaPickerBlockId, setMediaPickerBlockId] = useState<string | null>(null);
 
-  // Close transform dropdown when clicking outside
+  // WordPress-like Undo / Redo history
+  const [undoStack, setUndoStack] = useState<BlockNode[][]>([]);
+  const [redoStack, setRedoStack] = useState<BlockNode[][]>([]);
+
+  // Document Outline / List View Drawer
+  const [isOutlineOpen, setIsOutlineOpen] = useState(false);
+
+  // Paste Structured Content Modal & Toast Feedback
+  const [isPasteModalOpen, setIsPasteModalOpen] = useState(false);
+  const [pasteModalText, setPasteModalText] = useState('');
+  const [pasteToast, setPasteToast] = useState<string | null>(null);
+
+  // Slash Command Menu State
+  const [slashMenu, setSlashMenu] = useState<{
+    blockId: string;
+    index: number;
+    query: string;
+    selectedIdx: number;
+  } | null>(null);
+
+  const commitBlocks = (nextBlocks: BlockNode[], recordHistory = true) => {
+    if (recordHistory) {
+      setUndoStack((prev) => [...prev.slice(-39), blocks]);
+      setRedoStack([]);
+    }
+    onChange(nextBlocks);
+  };
+
+  const handleUndo = () => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((s) => s.slice(0, -1));
+    setRedoStack((s) => [...s, blocks]);
+    onChange(prev);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((s) => s.slice(0, -1));
+    setUndoStack((s) => [...s, blocks]);
+    onChange(next);
+  };
+
+  const showPasteToast = (msg: string) => {
+    setPasteToast(msg);
+    setTimeout(() => {
+      setPasteToast((curr) => (curr === msg ? null : curr));
+    }, 4000);
+  };
+
+  // Close transform dropdown & slash menu when clicking outside
   useEffect(() => {
-    if (!transformingBlockId) return;
-    const handleWindowClick = () => setTransformingBlockId(null);
+    if (!transformingBlockId && !slashMenu) return;
+    const handleWindowClick = () => {
+      setTransformingBlockId(null);
+      setSlashMenu(null);
+    };
     window.addEventListener('click', handleWindowClick);
     return () => window.removeEventListener('click', handleWindowClick);
-  }, [transformingBlockId]);
+  }, [transformingBlockId, slashMenu]);
+
+  const filteredSlashCommands = useMemo(() => {
+    if (!slashMenu) return [];
+    const q = slashMenu.query.toLowerCase().trim();
+    if (!q) return SLASH_COMMANDS;
+    return SLASH_COMMANDS.filter(
+      (cmd) =>
+        cmd.label.toLowerCase().includes(q) ||
+        cmd.description.toLowerCase().includes(q) ||
+        cmd.keywords.some((k) => k.includes(q))
+    );
+  }, [slashMenu]);
+
+  const handleSelectSlashCommand = (cmd: SlashCommandItem) => {
+    if (!slashMenu) return;
+    const { blockId } = slashMenu;
+    setSlashMenu(null);
+
+    const defaultsByType: Record<string, Record<string, unknown>> = {
+      paragraph: { text: '' },
+      heading: { text: '', level: cmd.extraData?.level || 2 },
+      list: { items: [''], ordered: Boolean(cmd.extraData?.ordered) },
+      quote: { quote: '', author: '', role: '' },
+      image: { url: '', alt: '', caption: '' },
+      code: { code: '', language: 'typescript', filename: '', themeStyle: 'vscode', showLineNumbers: true },
+      table: { headers: ['Column 1', 'Column 2', 'Column 3'], rows: [['', '', ''], ['', '', '']] },
+      divider: { style: 'solid', thickness: 1 },
+      spacer: { height: 32 },
+      cta: { title: 'Ready to dive deeper?', description: '', buttonText: 'Read More', buttonUrl: '#' },
+      accordion: { title: 'Frequently Asked Questions', items: [{ title: 'Question 1', content: 'Answer 1' }] },
+      embed: { embedUrl: '', aspectRatio: '16/9' },
+      html: { html: '<p></p>' },
+    };
+
+    const nextData = defaultsByType[cmd.type] || { text: '' };
+    const updated = blocks.map((b) =>
+      b.id === blockId ? { ...b, type: cmd.type, data: nextData } : b
+    );
+    commitBlocks(updated);
+    setActiveBlockId(blockId);
+
+    setTimeout(() => {
+      const targetId =
+        cmd.type === 'heading'
+          ? `heading_${blockId}`
+          : cmd.type === 'list'
+          ? `list_${blockId}_0`
+          : `textarea_${blockId}`;
+      const el = document.getElementById(targetId) as HTMLElement | null;
+      el?.focus();
+    }, 40);
+  };
+
+  /**
+   * Intelligent Multi-Block Clipboard Paste Handler (WordPress Block Editor style).
+   * Splits pasted rich HTML or Markdown/multi-paragraph text into individual typed blocks.
+   */
+  const handleBlockPaste = (
+    e: React.ClipboardEvent,
+    index: number,
+    blockId?: string
+  ) => {
+    const htmlData = e.clipboardData?.getData('text/html');
+    const plainText = e.clipboardData?.getData('text/plain');
+    const parsedBlocks = parseClipboardToBlocks(htmlData, plainText);
+
+    if (!parsedBlocks || parsedBlocks.length === 0) {
+      // Let single-line / inline paste proceed normally inside the current input
+      return;
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const updated = [...blocks];
+
+    if (blocks.length === 0 || !blockId) {
+      updated.splice(index, 0, ...parsedBlocks);
+    } else {
+      const currBlock = updated[index];
+      const currText = String(currBlock?.data?.text || currBlock?.data?.quote || '').trim();
+      if (!currText) {
+        // Replace empty block with all parsed blocks
+        updated.splice(index, 1, ...parsedBlocks);
+      } else {
+        // Insert parsed blocks right after the current non-empty block
+        updated.splice(index + 1, 0, ...parsedBlocks);
+      }
+    }
+
+    commitBlocks(updated);
+    const lastInserted = parsedBlocks[parsedBlocks.length - 1];
+    if (lastInserted) {
+      setActiveBlockId(lastInserted.id);
+    }
+    showPasteToast(summarizeParsedBlocks(parsedBlocks));
+  };
+
+  /**
+   * Handles paragraph text changes, Slash Commands (`/`), and WordPress Markdown shortcuts (`## `, `- `, `> `, etc.).
+   */
+  const handleParagraphChange = (
+    blockId: string,
+    index: number,
+    value: string
+  ) => {
+    // 1. Slash command detection on single line starting with `/`
+    if (value.startsWith('/') && !value.includes('\n')) {
+      setSlashMenu({
+        blockId,
+        index,
+        query: value.slice(1),
+        selectedIdx: 0,
+      });
+    } else if (slashMenu?.blockId === blockId) {
+      setSlashMenu(null);
+    }
+
+    // 2. WordPress-style Markdown shortcuts on Space
+    const shortcuts: Array<{ pattern: RegExp; type: BlockType; data: (m: RegExpMatchArray) => Record<string, unknown> }> = [
+      { pattern: /^(#{1,6})\s(.*)$/, type: 'heading', data: (m) => ({ level: m[1].length, text: m[2] }) },
+      { pattern: /^[-*•]\s(.*)$/, type: 'list', data: (m) => ({ items: [m[1]], ordered: false }) },
+      { pattern: /^1[.)]\s(.*)$/, type: 'list', data: (m) => ({ items: [m[1]], ordered: true }) },
+      { pattern: /^>\s(.*)$/, type: 'quote', data: (m) => ({ quote: m[1], author: '', role: '' }) },
+      { pattern: /^---$/, type: 'divider', data: () => ({ style: 'solid', thickness: 1 }) },
+      { pattern: /^```([a-zA-Z0-9_+-]*)$/, type: 'code', data: (m) => ({ code: '', language: m[1] || 'typescript', filename: '', themeStyle: 'vscode', showLineNumbers: true }) },
+    ];
+
+    for (const sc of shortcuts) {
+      const m = value.match(sc.pattern);
+      if (m) {
+        setSlashMenu(null);
+        const updated = blocks.map((b) =>
+          b.id === blockId ? { ...b, type: sc.type, data: sc.data(m) } : b
+        );
+        commitBlocks(updated);
+        setActiveBlockId(blockId);
+        setTimeout(() => {
+          const targetId =
+            sc.type === 'heading'
+              ? `heading_${blockId}`
+              : sc.type === 'list'
+              ? `list_${blockId}_0`
+              : `textarea_${blockId}`;
+          const el = document.getElementById(targetId) as HTMLElement | null;
+          el?.focus();
+        }, 30);
+        return;
+      }
+    }
+
+    handleUpdateBlockData(blockId, 'text', value);
+  };
 
   const openPicker = (index?: number) => {
     setInsertIndex(index !== undefined ? index : blocks.length);
@@ -731,12 +994,50 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
     }, 50);
   };
 
-  // ─── WordPress Gutenberg Enter / Backspace Key Handler for Paragraphs ──────
+  // ─── WordPress Block Editor Enter / Backspace / Slash Key Handler ──────
   const handleParagraphKeyDown = (
     e: React.KeyboardEvent<HTMLTextAreaElement>,
     index: number,
     blockId: string
   ) => {
+    // Handle Slash Command navigation first when menu is open for this block
+    if (slashMenu?.blockId === blockId && filteredSlashCommands.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSlashMenu((prev) =>
+          prev
+            ? { ...prev, selectedIdx: (prev.selectedIdx + 1) % filteredSlashCommands.length }
+            : null
+        );
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSlashMenu((prev) =>
+          prev
+            ? {
+                ...prev,
+                selectedIdx:
+                  (prev.selectedIdx - 1 + filteredSlashCommands.length) %
+                  filteredSlashCommands.length,
+              }
+            : null
+        );
+        return;
+      }
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const chosen = filteredSlashCommands[slashMenu.selectedIdx] || filteredSlashCommands[0];
+        if (chosen) handleSelectSlashCommand(chosen);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSlashMenu(null);
+        return;
+      }
+    }
+
     // If Enter without Shift -> create new paragraph block below & focus it
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -834,22 +1135,73 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
 
   return (
     <div className="space-y-4">
-      {/* ── Gutenberg Top Canvas Action Bar ────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border bg-card shadow-2xs">
-        <div className="flex items-center gap-2">
+      {/* ── Top Block Canvas Action Bar ──────────────────────────────── */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border bg-card shadow-2xs sticky top-2 z-20 backdrop-blur-md bg-card/95">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Button
             type="button"
             size="sm"
-            onClick={() => openPicker(0)}
+            onClick={() => openPicker(blocks.length)}
             className="h-8.5 px-3 text-xs gap-1.5 font-semibold shadow-xs cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Block</span>
           </Button>
 
-          <div className="h-4 w-px bg-border/80 mx-1" />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setIsPasteModalOpen(true)}
+            className="h-8.5 px-2.5 text-xs gap-1.5 font-medium cursor-pointer"
+            title="Paste formatted article, HTML, or Markdown and auto-split into blocks"
+          >
+            <ClipboardPaste className="h-3.5 w-3.5 text-primary" />
+            <span className="hidden sm:inline">Paste Content</span>
+          </Button>
 
-          {/* Mode Switcher: Gutenberg Canvas vs Genesis Live Preview */}
+          <div className="h-4 w-px bg-border/80 mx-0.5 hidden sm:block" />
+
+          {/* Undo / Redo & List View */}
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              disabled={undoStack.length === 0}
+              onClick={handleUndo}
+              className="h-8 w-8 cursor-pointer"
+              title="Undo"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              disabled={redoStack.length === 0}
+              onClick={handleRedo}
+              className="h-8 w-8 cursor-pointer"
+              title="Redo"
+            >
+              <Redo2 className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={isOutlineOpen ? 'secondary' : 'ghost'}
+              onClick={() => setIsOutlineOpen((v) => !v)}
+              className="h-8 px-2.5 text-xs gap-1.5 cursor-pointer font-medium"
+              title="Toggle Document Outline / Block List View"
+            >
+              <ListTree className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Outline</span>
+            </Button>
+          </div>
+
+          <div className="h-4 w-px bg-border/80 mx-0.5" />
+
+          {/* Mode Switcher: Block Canvas vs Live Preview */}
           <div className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5 text-xs font-medium">
             <button
               type="button"
@@ -862,7 +1214,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
               )}
             >
               <Edit3 className="h-3.5 w-3.5" />
-              <span>Gutenberg Canvas</span>
+              <span>Block Canvas</span>
             </button>
             <button
               type="button"
@@ -875,42 +1227,132 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
               )}
             >
               <Eye className="h-3.5 w-3.5" />
-              <span>Genesis Live Preview</span>
+              <span>Live Preview</span>
             </button>
           </div>
         </div>
 
         {/* Document Stats Pill */}
-        <div className="flex items-center gap-2.5 text-[12px] text-muted-foreground font-mono">
+        <div className="flex items-center gap-2 text-[12px] text-muted-foreground font-mono">
           <Badge variant="outline" className="text-[11px] font-medium bg-muted/30">
             {blocks.length} {blocks.length === 1 ? 'block' : 'blocks'}
           </Badge>
-          <span>•</span>
-          <span>{totalWordCount} words</span>
-          <span>•</span>
-          <span>~{Math.max(1, Math.ceil(totalWordCount / 200))} min read</span>
+          <span className="hidden sm:inline">•</span>
+          <span className="hidden sm:inline">{totalWordCount} words</span>
+          <span className="hidden md:inline">•</span>
+          <span className="hidden md:inline">~{Math.max(1, Math.ceil(totalWordCount / 200))} min read</span>
         </div>
       </div>
 
+      {/* Multi-Block Paste Success Toast */}
+      {pasteToast && (
+        <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-medium animate-in fade-in slide-in-from-top-1">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{pasteToast}</span>
+          </div>
+          <button type="button" onClick={() => setPasteToast(null)} className="hover:opacity-70 cursor-pointer">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Document Outline / List View Drawer */}
+      {isOutlineOpen && blocks.length > 0 && (
+        <div className="rounded-xl border bg-card/80 p-3 space-y-2 shadow-xs animate-in fade-in">
+          <div className="flex items-center justify-between border-b pb-2">
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <ListTree className="h-3.5 w-3.5 text-primary" />
+              <span>Block List View ({blocks.length} blocks)</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsOutlineOpen(false)}
+              className="text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-56 overflow-y-auto pr-1">
+            {blocks.map((blk, bIdx) => {
+              const snippet =
+                String(
+                  blk.data.text ||
+                    blk.data.title ||
+                    blk.data.quote ||
+                    blk.data.caption ||
+                    blk.data.code ||
+                    (Array.isArray(blk.data.items) ? `${blk.data.items.length} items` : '') ||
+                    blk.type
+                )
+                  .replace(/\s+/g, ' ')
+                  .trim()
+                  .slice(0, 42) || '(empty)';
+              return (
+                <div
+                  key={blk.id}
+                  onClick={() => {
+                    setActiveBlockId(blk.id);
+                    setViewMode('edit');
+                    document.getElementById(`block_card_${blk.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className={cn(
+                    'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors',
+                    activeBlockId === blk.id
+                      ? 'bg-primary/10 border-primary/40 text-foreground font-medium'
+                      : 'bg-background/60 hover:bg-muted text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[10px] font-mono opacity-60 w-4 shrink-0">{bIdx + 1}.</span>
+                    <span className="text-primary shrink-0">{getBlockIcon(blk.type, Number(blk.data.level))}</span>
+                    <span className="truncate">{snippet}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(blk.id);
+                    }}
+                    className="p-0.5 text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
+                    title="Delete block"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* ── Empty Canvas State ────────────────────────────────────────── */}
       {blocks.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed border-border/80 p-12 text-center bg-card/40">
+        <div
+          tabIndex={0}
+          onPaste={(e) => handleBlockPaste(e, 0)}
+          className="rounded-2xl border-2 border-dashed border-border/80 p-10 sm:p-12 text-center bg-card/40 focus:outline-none focus:border-primary/60 transition-colors"
+        >
           <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-3">
             <Sparkles className="h-6 w-6" />
           </div>
-          <h3 className="font-semibold text-base text-foreground">Canvas is currently empty</h3>
-          <p className="text-xs text-muted-foreground mt-1.5 max-w-md mx-auto mb-5 leading-relaxed">
-            Build your page with modular Gutenberg & Genesis blocks: Hero, Code snippets with multiple IDE themes, Paragraphs with neat inline code, and Visual Media.
+          <h3 className="font-semibold text-base text-foreground">Block Canvas is ready</h3>
+          <p className="text-xs text-muted-foreground mt-1.5 max-w-lg mx-auto mb-5 leading-relaxed">
+            Build your story with modular CMS blocks, or click here and press <kbd className="px-1.5 py-0.5 rounded bg-muted border text-[10px] font-mono">Ctrl+V</kbd> to paste any formatted article — headings, paragraphs, lists, tables, quotes, and images will automatically split into individual blocks.
           </p>
-          <div className="flex items-center justify-center gap-2">
-            <Button onClick={() => openPicker(0)} size="sm" className="gap-1.5 font-semibold cursor-pointer">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button type="button" onClick={() => openPicker(0)} size="sm" className="gap-1.5 font-semibold cursor-pointer">
               <Plus className="h-4 w-4" />
               <span>Add First Block</span>
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setIsPasteModalOpen(true)} size="sm" className="gap-1.5 font-medium cursor-pointer">
+              <ClipboardPaste className="h-4 w-4 text-primary" />
+              <span>Paste Structured Article</span>
             </Button>
           </div>
         </div>
       ) : viewMode === 'preview' ? (
-        /* ── GENESIS LIVE PREVIEW MODE ────────────────────────────────── */
+        /* ── LIVE PREVIEW MODE ────────────────────────────────────────── */
         <div className="rounded-2xl border bg-card p-6 sm:p-10 shadow-sm space-y-8 max-w-3xl mx-auto">
           {blocks.map((block) => (
             <div key={block.id} className="space-y-4">
@@ -1028,11 +1470,96 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                   )}
                 </div>
               )}
+
+              {/* Table */}
+              {block.type === 'table' && (
+                <div className="overflow-x-auto rounded-xl border border-border">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead className="bg-muted/60 border-b">
+                      <tr>
+                        {((block.data.headers as string[]) || []).map((h, hIdx) => (
+                          <th key={hIdx} className="px-4 py-2.5 font-semibold text-xs uppercase tracking-wider text-foreground">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {((block.data.rows as string[][]) || []).map((row, rIdx) => (
+                        <tr key={rIdx} className="border-b last:border-b-0 even:bg-muted/20">
+                          {row.map((cell, cIdx) => (
+                            <td key={cIdx} className="px-4 py-2.5 text-foreground/90">
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Divider */}
+              {block.type === 'divider' && (
+                <hr
+                  className={cn(
+                    'my-4 border-border',
+                    block.data.style === 'dashed' && 'border-dashed',
+                    block.data.style === 'dotted' && 'border-dotted'
+                  )}
+                />
+              )}
+
+              {/* Spacer */}
+              {block.type === 'spacer' && (
+                <div style={{ height: `${Number(block.data.height || 32)}px` }} />
+              )}
+
+              {/* CTA */}
+              {block.type === 'cta' && (
+                <div className="p-6 sm:p-8 rounded-2xl border bg-muted/30 text-center space-y-3">
+                  <h3 className="text-xl font-bold text-foreground">{String(block.data.title || '')}</h3>
+                  {Boolean(block.data.description) && (
+                    <p className="text-sm text-muted-foreground max-w-md mx-auto">{String(block.data.description)}</p>
+                  )}
+                  {Boolean(block.data.buttonText) && (
+                    <div>
+                      <span className="inline-block px-5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold">
+                        {String(block.data.buttonText)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Button */}
+              {block.type === 'button' && (
+                <div>
+                  <span className="inline-block px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold">
+                    {String(block.data.label || 'Click Me')}
+                  </span>
+                </div>
+              )}
+
+              {/* Embed */}
+              {block.type === 'embed' && Boolean(block.data.embedUrl) && (
+                <div className="rounded-xl border bg-muted/30 p-4 text-xs text-muted-foreground font-mono truncate">
+                  Embed: {String(block.data.embedUrl)}
+                </div>
+              )}
+
+              {/* HTML / Rich Text */}
+              {(block.type === 'html' || (block.type as string) === 'richtext' || block.type === 'rich_text') && (
+                <div
+                  className="prose prose-sm dark:prose-invert max-w-none"
+                  dangerouslySetInnerHTML={{ __html: String(block.data.html || block.data.text || '') }}
+                />
+              )}
             </div>
           ))}
         </div>
       ) : (
-        /* ── GUTENBERG CANVAS EDITING MODE (WITH DRAG & DROP) ──────────── */
+        /* ── BLOCK CANVAS EDITING MODE (WITH DRAG & DROP) ──────────── */
         <div className="space-y-4">
           {blocks.map((block, index) => {
             const isDraggingThis = draggedIndex === index;
@@ -1047,6 +1574,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                 )}
 
                 <div
+                  id={`block_card_${block.id}`}
                   onDragOver={(e) => {
                     e.preventDefault();
                     e.dataTransfer.dropEffect = 'move';
@@ -1434,7 +1962,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                       </div>
                     )}
 
-                    {/* 2. HEADING BLOCK (WordPress Gutenberg Style) */}
+                    {/* 2. HEADING BLOCK */}
                     {block.type === 'heading' && (
                       <div className="py-1">
                         <input
@@ -1442,6 +1970,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                           value={String(block.data.text || '')}
                           onChange={(e) => handleUpdateBlockData(block.id, 'text', e.target.value)}
                           onKeyDown={(e) => handleHeadingKeyDown(e, index)}
+                          onPaste={(e) => handleBlockPaste(e, index, block.id)}
                           placeholder="Heading..."
                           className={cn(
                             'w-full bg-transparent border-0 outline-none text-foreground placeholder:text-muted-foreground/30 font-bold tracking-tight p-0 focus:ring-0 focus:outline-none',
@@ -1454,22 +1983,75 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                       </div>
                     )}
 
-                    {/* 3. PARAGRAPH BLOCK (WordPress Gutenberg Style) */}
+                    {/* 3. PARAGRAPH BLOCK (WordPress Style with Multi-Block Paste, Markdown Shortcuts & `/` Slash Commands) */}
                     {block.type === 'paragraph' && (
-                      <div className="py-1">
+                      <div className="py-1 relative">
                         <textarea
                           id={`textarea_${block.id}`}
                           value={String(block.data.text || '')}
                           onChange={(e) => {
-                            handleUpdateBlockData(block.id, 'text', e.target.value);
+                            handleParagraphChange(block.id, index, e.target.value);
                             e.target.style.height = 'auto';
                             e.target.style.height = `${e.target.scrollHeight}px`;
                           }}
                           onKeyDown={(e) => handleParagraphKeyDown(e, index, block.id)}
-                          placeholder="Type text or press Enter for a new paragraph..."
+                          onPaste={(e) => handleBlockPaste(e, index, block.id)}
+                          placeholder="Type / to choose a block, or paste an article..."
                           className="w-full bg-transparent border-0 outline-none text-foreground text-[16px] sm:text-[17px] leading-[1.8] placeholder:text-muted-foreground/40 resize-none font-sans p-0 focus:ring-0 focus:outline-none min-h-[44px]"
                           rows={1}
                         />
+
+                        {/* Floating Slash Command Menu */}
+                        {slashMenu?.blockId === block.id && filteredSlashCommands.length > 0 && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="absolute left-0 top-full mt-1 w-72 max-h-72 overflow-y-auto rounded-xl border bg-popover text-popover-foreground shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95"
+                          >
+                            <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-semibold flex items-center justify-between">
+                              <span>Insert Block</span>
+                              <span>↑↓ · Enter</span>
+                            </div>
+                            <div className="space-y-0.5 mt-0.5">
+                              {filteredSlashCommands.map((cmd, cmdIdx) => (
+                                <button
+                                  key={cmd.id}
+                                  type="button"
+                                  onClick={() => handleSelectSlashCommand(cmd)}
+                                  className={cn(
+                                    'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left text-xs transition-colors cursor-pointer',
+                                    slashMenu.selectedIdx === cmdIdx
+                                      ? 'bg-primary text-primary-foreground'
+                                      : 'hover:bg-muted text-foreground'
+                                  )}
+                                >
+                                  <span
+                                    className={cn(
+                                      'h-7 w-7 rounded-md border flex items-center justify-center shrink-0',
+                                      slashMenu.selectedIdx === cmdIdx
+                                        ? 'bg-primary-foreground/15 border-primary-foreground/20 text-primary-foreground'
+                                        : 'bg-background text-primary'
+                                    )}
+                                  >
+                                    {getBlockIcon(cmd.type, Number(cmd.extraData?.level))}
+                                  </span>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-semibold truncate">{cmd.label}</div>
+                                    <div
+                                      className={cn(
+                                        'text-[10px] truncate',
+                                        slashMenu.selectedIdx === cmdIdx
+                                          ? 'text-primary-foreground/80'
+                                          : 'text-muted-foreground'
+                                      )}
+                                    >
+                                      {cmd.description}
+                                    </div>
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -1851,7 +2433,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                     )}
 
                     {/* 10. HTML / RICHTEXT CONTENT BLOCK */}
-                    {(block.type === 'html' || block.type === 'richtext') && (
+                    {(block.type === 'html' || (block.type as string) === 'richtext' || block.type === 'rich_text') && (
                       <HtmlBlockEditor
                         html={String(block.data.html || block.data.text || '')}
                         onChange={(newHtml) => handleUpdateBlockData(block.id, 'html', newHtml)}
@@ -1859,8 +2441,221 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                       />
                     )}
 
+                    {/* 11. TABLE BLOCK (Interactive Grid Editor) */}
+                    {block.type === 'table' && (() => {
+                      const headers = (block.data.headers as string[]) || ['Column 1', 'Column 2'];
+                      const rows = (block.data.rows as string[][]) || [['', '']];
+                      return (
+                        <div className="space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold text-muted-foreground">
+                              Interactive Table ({headers.length} cols × {rows.length} rows)
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const nextHeaders = [...headers, `Column ${headers.length + 1}`];
+                                  const nextRows = rows.map((r) => [...r, '']);
+                                  onChange(
+                                    blocks.map((b) =>
+                                      b.id === block.id ? { ...b, data: { ...b.data, headers: nextHeaders, rows: nextRows } } : b
+                                    )
+                                  );
+                                }}
+                                className="h-7 text-[11px] gap-1 cursor-pointer"
+                              >
+                                <Plus className="h-3 w-3" />
+                                <span>Add Col</span>
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const nextRows = [...rows, headers.map(() => '')];
+                                  handleUpdateBlockData(block.id, 'rows', nextRows);
+                                }}
+                                className="h-7 text-[11px] gap-1 cursor-pointer"
+                              >
+                                <Plus className="h-3 w-3" />
+                                <span>Add Row</span>
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="overflow-x-auto rounded-lg border border-border">
+                            <table className="w-full text-xs border-collapse">
+                              <thead className="bg-muted/50 border-b">
+                                <tr>
+                                  {headers.map((h, cIdx) => (
+                                    <th key={cIdx} className="p-1.5 border-r last:border-r-0 min-w-[110px]">
+                                      <div className="flex items-center gap-1">
+                                        <Input
+                                          value={h}
+                                          onChange={(e) => {
+                                            const next = [...headers];
+                                            next[cIdx] = e.target.value;
+                                            handleUpdateBlockData(block.id, 'headers', next);
+                                          }}
+                                          className="h-7 text-xs font-semibold bg-background"
+                                        />
+                                        {headers.length > 1 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const nextH = headers.filter((_, i) => i !== cIdx);
+                                              const nextR = rows.map((r) => r.filter((_, i) => i !== cIdx));
+                                              onChange(
+                                                blocks.map((b) =>
+                                                  b.id === block.id ? { ...b, data: { ...b.data, headers: nextH, rows: nextR } } : b
+                                                )
+                                              );
+                                            }}
+                                            className="p-1 text-muted-foreground hover:text-destructive cursor-pointer shrink-0"
+                                            title="Remove column"
+                                          >
+                                            <Trash2 className="h-3 w-3" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {rows.map((row, rIdx) => (
+                                  <tr key={rIdx} className="border-b last:border-b-0">
+                                    {headers.map((_, cIdx) => (
+                                      <td key={cIdx} className="p-1.5 border-r last:border-r-0">
+                                        <Input
+                                          value={row[cIdx] ?? ''}
+                                          onChange={(e) => {
+                                            const nextRows = rows.map((r, ri) =>
+                                              ri === rIdx ? headers.map((__, ci) => (ci === cIdx ? e.target.value : r[ci] ?? '')) : r
+                                            );
+                                            handleUpdateBlockData(block.id, 'rows', nextRows);
+                                          }}
+                                          className="h-7 text-xs bg-background"
+                                        />
+                                      </td>
+                                    ))}
+                                    {rows.length > 1 && (
+                                      <td className="p-1 w-8 text-center">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            handleUpdateBlockData(block.id, 'rows', rows.filter((_, i) => i !== rIdx));
+                                          }}
+                                          className="p-1 text-muted-foreground hover:text-destructive cursor-pointer"
+                                          title="Remove row"
+                                        >
+                                          <Trash2 className="h-3 w-3" />
+                                        </button>
+                                      </td>
+                                    )}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* 12. DIVIDER BLOCK */}
+                    {block.type === 'divider' && (
+                      <div className="py-2 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-muted-foreground">Separator Line</span>
+                          <div className="flex items-center gap-1">
+                            {(['solid', 'dashed', 'dotted'] as const).map((style) => (
+                              <button
+                                key={style}
+                                type="button"
+                                onClick={() => handleUpdateBlockData(block.id, 'style', style)}
+                                className={cn(
+                                  'px-2 py-0.5 rounded text-[11px] capitalize border cursor-pointer',
+                                  (block.data.style || 'solid') === style
+                                    ? 'bg-primary text-primary-foreground border-primary'
+                                    : 'bg-background text-muted-foreground hover:text-foreground'
+                                )}
+                              >
+                                {style}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <hr
+                          className={cn(
+                            'border-border my-2',
+                            block.data.style === 'dashed' && 'border-dashed',
+                            block.data.style === 'dotted' && 'border-dotted'
+                          )}
+                        />
+                      </div>
+                    )}
+
+                    {/* 13. SPACER BLOCK */}
+                    {block.type === 'spacer' && (
+                      <div className="flex items-center gap-4 py-2">
+                        <span className="text-[11px] font-semibold text-muted-foreground shrink-0">
+                          Vertical Spacer ({Number(block.data.height || 32)}px)
+                        </span>
+                        <input
+                          type="range"
+                          min={16}
+                          max={128}
+                          step={8}
+                          value={Number(block.data.height || 32)}
+                          onChange={(e) => handleUpdateBlockData(block.id, 'height', Number(e.target.value))}
+                          className="flex-1 accent-primary cursor-pointer"
+                        />
+                      </div>
+                    )}
+
+                    {/* 14. BUTTON BLOCK */}
+                    {block.type === 'button' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="text-[11px] font-semibold text-muted-foreground">Button Label</label>
+                          <Input
+                            value={String(block.data.label || '')}
+                            onChange={(e) => handleUpdateBlockData(block.id, 'label', e.target.value)}
+                            placeholder="Click Me"
+                            className="h-8 text-xs mt-1"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-semibold text-muted-foreground">Target URL</label>
+                          <Input
+                            value={String(block.data.url || '')}
+                            onChange={(e) => handleUpdateBlockData(block.id, 'url', e.target.value)}
+                            placeholder="https://..."
+                            className="h-8 text-xs font-mono mt-1"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 15. EMBED BLOCK */}
+                    {block.type === 'embed' && (
+                      <div className="space-y-2">
+                        <label className="text-[11px] font-semibold text-muted-foreground">
+                          Embed URL (YouTube, Vimeo, or Iframe URL)
+                        </label>
+                        <Input
+                          value={String(block.data.embedUrl || '')}
+                          onChange={(e) => handleUpdateBlockData(block.id, 'embedUrl', e.target.value)}
+                          placeholder="https://www.youtube.com/watch?v=..."
+                          className="h-8 text-xs font-mono"
+                        />
+                      </div>
+                    )}
+
                     {/* Fallback for other block types */}
-                    {!['hero', 'heading', 'paragraph', 'code', 'pre', 'list', 'image', 'quote', 'cards', 'cta', 'accordion', 'html', 'richtext'].includes(
+                    {!['hero', 'heading', 'paragraph', 'code', 'pre', 'list', 'image', 'quote', 'cards', 'cta', 'accordion', 'html', 'richtext', 'rich_text', 'table', 'divider', 'spacer', 'button', 'embed'].includes(
                       block.type
                     ) && (
                       <div>
@@ -1883,7 +2678,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                   </div>
                 </div>
 
-                {/* ── Gutenberg In-Between Block Inserter ────────────────── */}
+                {/* ── In-Between Block Inserter ────────────────── */}
                 <div className="relative py-1 group/insert flex items-center justify-center">
                   <div className="absolute inset-x-0 h-px bg-transparent group-hover/insert:bg-primary/30 transition-colors" />
                   <button
@@ -1939,6 +2734,96 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
           setMediaPickerBlockId(null);
         }}
       />
+
+      {/* Paste Structured Article / HTML / Markdown Modal */}
+      {isPasteModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="w-full max-w-2xl rounded-2xl border bg-card text-card-foreground shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b">
+              <div>
+                <h3 className="text-base font-bold flex items-center gap-2">
+                  <ClipboardPaste className="h-4 w-4 text-primary" />
+                  <span>Paste Structured Content</span>
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Paste any article, Google Doc, WordPress HTML, or Markdown. Headings, paragraphs, lists, quotes, tables, code, and images will be split into individual blocks automatically.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsPasteModalOpen(false)}
+                className="h-8 w-8 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="p-5 space-y-3">
+              <textarea
+                value={pasteModalText}
+                onChange={(e) => setPasteModalText(e.target.value)}
+                onPaste={(e) => {
+                  const htmlData = e.clipboardData?.getData('text/html');
+                  const plainText = e.clipboardData?.getData('text/plain');
+                  const parsed = parseClipboardToBlocks(htmlData, plainText);
+                  if (parsed && parsed.length > 0) {
+                    e.preventDefault();
+                    commitBlocks([...blocks, ...parsed]);
+                    setIsPasteModalOpen(false);
+                    setPasteModalText('');
+                    showPasteToast(summarizeParsedBlocks(parsed));
+                  }
+                }}
+                rows={12}
+                placeholder="Press Ctrl+V here to paste formatted content from anywhere, or type/paste Markdown & HTML..."
+                className="w-full rounded-xl border bg-background p-3.5 text-xs font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary"
+                autoFocus
+              />
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-[11px] text-muted-foreground">
+                  Tip: You can also paste directly into any Paragraph block on the canvas!
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsPasteModalOpen(false)}
+                    className="h-8 text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!pasteModalText.trim()}
+                    onClick={() => {
+                      const trimmed = pasteModalText.trim();
+                      const isHtml = /<(?:h[1-6]|p|ul|ol|li|blockquote|pre|table|figure|img|hr|div)\b/i.test(trimmed);
+                      const parsed = isHtml
+                        ? parseHtmlToBlocks(trimmed)
+                        : parsePlainTextToBlocks(trimmed);
+                      const finalBlocks =
+                        parsed.length > 0
+                          ? parsed
+                          : [{ id: createBlockId(), type: 'paragraph' as BlockType, data: { text: trimmed } }];
+                      commitBlocks([...blocks, ...finalBlocks]);
+                      setIsPasteModalOpen(false);
+                      setPasteModalText('');
+                      showPasteToast(summarizeParsedBlocks(finalBlocks));
+                    }}
+                    className="h-8 text-xs gap-1.5 font-semibold cursor-pointer"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Convert to Blocks</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

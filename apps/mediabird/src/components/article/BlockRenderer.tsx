@@ -161,7 +161,8 @@ export function BlockRenderer({
         switch (block.type) {
           // 1. RICH HTML BLOCK (Migrated WordPress Content or Visual Rich Text)
           case 'html':
-          case 'richtext': {
+          case 'richtext':
+          case 'rich_text': {
             const rawHtml = block.data?.html || block.data?.text || '';
             const cleanHtml = sanitizeEditorialHtml(rawHtml);
             const faqData = extractFaqsFromHtml(cleanHtml);
@@ -407,6 +408,122 @@ export function BlockRenderer({
                     </Link>
                   </div>
                 )}
+              </div>
+            );
+          }
+
+          // 10. TABLE BLOCK
+          case 'table': {
+            const headers: string[] = Array.isArray(block.data?.headers) ? block.data.headers : [];
+            const rows: string[][] = Array.isArray(block.data?.rows) ? block.data.rows : [];
+            if (headers.length === 0 && rows.length === 0) return null;
+            return (
+              <div
+                key={key}
+                className="my-8 overflow-x-auto rounded-2xl border border-stone-200/90 dark:border-slate-800/80 shadow-xs dark:shadow-md bg-white dark:bg-[#0c1322]"
+              >
+                <table className="w-full border-collapse text-left m-0">
+                  {headers.length > 0 && (
+                    <thead className="bg-stone-50 dark:bg-slate-900/90 border-b-2 border-stone-200 dark:border-slate-800">
+                      <tr className="border-t-[3.5px] border-editorial-crimson dark:border-red-500">
+                        {headers.map((h, hIdx) => (
+                          <th
+                            key={hIdx}
+                            className="px-4 py-3.5 sm:px-5 sm:py-4 text-xs sm:text-[13px] font-sans font-bold tracking-wider text-stone-900 dark:text-white uppercase"
+                          >
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                  )}
+                  <tbody>
+                    {rows.map((row, rIdx) => (
+                      <tr
+                        key={rIdx}
+                        className="border-b border-stone-200/60 dark:border-slate-800/60 last:border-b-0 even:bg-stone-50/50 dark:even:bg-slate-900/30 hover:bg-editorial-crimson/[0.04] dark:hover:bg-red-950/20 transition-colors"
+                      >
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className="px-4 py-3.5 sm:px-5 sm:py-4 text-[14.5px] sm:text-[15.5px] font-sans text-stone-700 dark:text-slate-300 leading-relaxed"
+                          >
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          }
+
+          // 11. DIVIDER BLOCK
+          case 'divider': {
+            return (
+              <hr
+                key={key}
+                className={`my-8 border-stone-200 dark:border-slate-800 ${
+                  block.data?.style === 'dashed'
+                    ? 'border-dashed'
+                    : block.data?.style === 'dotted'
+                    ? 'border-dotted'
+                    : ''
+                }`}
+              />
+            );
+          }
+
+          // 12. SPACER BLOCK
+          case 'spacer': {
+            const h = Number(block.data?.height || 32);
+            return <div key={key} style={{ height: `${h}px` }} aria-hidden="true" />;
+          }
+
+          // 13. BUTTON BLOCK
+          case 'button': {
+            const label = block.data?.label || 'Learn More';
+            const url = block.data?.url || '#';
+            return (
+              <div key={key} className="my-6">
+                <Link
+                  href={url}
+                  target={block.data?.target === '_blank' ? '_blank' : undefined}
+                  rel={block.data?.target === '_blank' ? 'noopener noreferrer' : undefined}
+                  className="inline-block px-6 py-2.5 bg-editorial-crimson hover:bg-red-800 text-white font-sans text-xs uppercase font-bold tracking-wider rounded-lg transition-colors"
+                >
+                  {label}
+                </Link>
+              </div>
+            );
+          }
+
+          // 14. EMBED BLOCK (YouTube / Vimeo / Generic Iframe)
+          case 'embed': {
+            const rawUrl = String(block.data?.embedUrl || '').trim();
+            if (!rawUrl) return null;
+            let embedSrc = rawUrl;
+            const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+            if (ytMatch?.[1]) {
+              embedSrc = `https://www.youtube.com/embed/${ytMatch[1]}`;
+            } else {
+              const vimeoMatch = rawUrl.match(/vimeo\.com\/(\d+)/);
+              if (vimeoMatch?.[1]) {
+                embedSrc = `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+              }
+            }
+            return (
+              <div
+                key={key}
+                className="my-8 aspect-video w-full rounded-xl overflow-hidden border border-stone-200 dark:border-slate-800 bg-black"
+              >
+                <iframe
+                  src={embedSrc}
+                  title="Embedded media"
+                  className="w-full h-full"
+                  allowFullScreen
+                />
               </div>
             );
           }
