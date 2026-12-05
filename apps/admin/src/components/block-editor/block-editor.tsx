@@ -564,6 +564,142 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
     selectedIdx: number;
   } | null>(null);
 
+  // Full-Document Ctrl+A Selection State
+  const [isAllSelected, setIsAllSelected] = useState(false);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+
+  const serializeBlocksToText = (targetBlocks: BlockNode[]): string => {
+    return targetBlocks
+      .map((b) => {
+        if (b.type === 'heading') {
+          const prefix = '#'.repeat(Math.min(6, Math.max(1, Number(b.data.level) || 2)));
+          return `${prefix} ${String(b.data.text || '')}`;
+        }
+        if (b.type === 'paragraph' || b.type === 'pre') {
+          return String(b.data.text || '');
+        }
+        if (b.type === 'quote') {
+          const q = String(b.data.quote || '');
+          const author = b.data.author ? `\n— ${b.data.author}` : '';
+          return `> ${q}${author}`;
+        }
+        if (b.type === 'list') {
+          const items = Array.isArray(b.data.items) ? b.data.items : [];
+          return items
+            .map((it: any, idx: number) => {
+              const txt = typeof it === 'string' ? it : it?.title || it?.text || '';
+              return b.data.ordered ? `${idx + 1}. ${txt}` : `- ${txt}`;
+            })
+            .join('\n');
+        }
+        if (b.type === 'code') {
+          return `\`\`\`${String(b.data.language || '')}\n${String(b.data.code || '')}\n\`\`\``;
+        }
+        if (b.type === 'divider') return '---';
+        if (b.type === 'image') return `![${String(b.data.alt || '')}](${String(b.data.url || '')})`;
+        if (b.type === 'html' || (b.type as string) === 'richtext' || b.type === 'rich_text') {
+          return String(b.data.html || b.data.text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+        return String(b.data.title || b.data.text || '');
+      })
+      .filter(Boolean)
+      .join('\n\n');
+  };
+
+  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const isMod = e.ctrlKey || e.metaKey;
+
+    // Escape clears full-document selection or active toolbar
+    if (e.key === 'Escape') {
+      if (isAllSelected) {
+        e.preventDefault();
+        setIsAllSelected(false);
+        return;
+      }
+    }
+
+    // Ctrl+A / Cmd+A -> First press selects within active input; 2nd press (or empty/canvas) selects ALL blocks!
+    if (isMod && e.key.toLowerCase() === 'a') {
+      const target = e.target as HTMLElement | null;
+      const isTextControl =
+        target &&
+        (target.tagName === 'TEXTAREA' ||
+          (target.tagName === 'INPUT' &&
+            ['text', 'search', 'url', ''].includes((target as HTMLInputElement).type)));
+
+      if (isTextControl) {
+        const inputEl = target as HTMLTextAreaElement | HTMLInputElement;
+        const val = inputEl.value || '';
+        const allTextSelected =
+          val.length === 0 ||
+          (inputEl.selectionStart === 0 && inputEl.selectionEnd === val.length);
+
+        if (!allTextSelected) {
+          // Let native Ctrl+A select all text inside this single block first
+          setIsAllSelected(false);
+          return;
+        }
+      }
+
+      if (blocks.length > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsAllSelected(true);
+        setActiveBlockId(null);
+        // Blur input so subsequent Backspace / Delete / Ctrl+C acts on the whole document selection
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+        canvasRef.current?.focus();
+      }
+      return;
+    }
+
+    // When ALL blocks are selected:
+    if (isAllSelected) {
+      if (isMod && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        const plain = serializeBlocksToText(blocks);
+        navigator.clipboard?.writeText(plain).catch(() => {});
+        showPasteToast(`Copied all ${blocks.length} blocks to clipboard`);
+        return;
+      }
+
+      if (isMod && e.key.toLowerCase() === 'x') {
+        e.preventDefault();
+        const plain = serializeBlocksToText(blocks);
+        navigator.clipboard?.writeText(plain).catch(() => {});
+        const blank: BlockNode = { id: createBlockId(), type: 'paragraph', data: { text: '' } };
+        commitBlocks([blank]);
+        setIsAllSelected(false);
+        setActiveBlockId(blank.id);
+        setTimeout(() => document.getElementById(`textarea_${blank.id}`)?.focus(), 30);
+        showPasteToast(`Cut all ${blocks.length} blocks to clipboard`);
+        return;
+      }
+
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        const blank: BlockNode = { id: createBlockId(), type: 'paragraph', data: { text: '' } };
+        commitBlocks([blank]);
+        setIsAllSelected(false);
+        setActiveBlockId(blank.id);
+        setTimeout(() => document.getElementById(`textarea_${blank.id}`)?.focus(), 30);
+        return;
+      }
+    }
+
+    // Ctrl+Z / Ctrl+Shift+Z Undo/Redo when canvas is focused
+    if (isMod && e.key.toLowerCase() === 'z' && !isAllSelected) {
+      const target = e.target as HTMLElement | null;
+      if (!target || (target.tagName !== 'TEXTAREA' && target.tagName !== 'INPUT')) {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+      }
+    }
+  };
+
   const commitBlocks = (nextBlocks: BlockNode[], recordHistory = true) => {
     if (recordHistory) {
       setUndoStack((prev) => [...prev.slice(-39), blocks]);
@@ -594,6 +730,20 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
       setPasteToast((curr) => (curr === msg ? null : curr));
     }, 4000);
   };
+
+  // Auto-resize paragraph textareas whenever blocks change so the canvas flows as one seamless document
+  useEffect(() => {
+    if (viewMode !== 'edit') return;
+    blocks.forEach((b) => {
+      if (b.type === 'paragraph') {
+        const el = document.getElementById(`textarea_${b.id}`) as HTMLTextAreaElement | null;
+        if (el) {
+          el.style.height = 'auto';
+          el.style.height = `${el.scrollHeight}px`;
+        }
+      }
+    });
+  }, [blocks, viewMode]);
 
   // Close transform dropdown & slash menu when clicking outside
   useEffect(() => {
@@ -1559,75 +1709,131 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
           ))}
         </div>
       ) : (
-        /* ── BLOCK CANVAS EDITING MODE (WITH DRAG & DROP) ──────────── */
-        <div className="space-y-4">
-          {blocks.map((block, index) => {
-            const isDraggingThis = draggedIndex === index;
-            const isDropTarget = dropTargetIndex === index;
-            const isFocused = activeBlockId === block.id;
-
-            return (
-              <React.Fragment key={block.id}>
-                {/* Drop Insertion Bar */}
-                {isDropTarget && draggedIndex !== null && draggedIndex !== index && (
-                  <div className="h-1.5 bg-primary rounded-full shadow-lg -my-1 z-30 animate-pulse transition-all" />
-                )}
-
-                <div
-                  id={`block_card_${block.id}`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = 'move';
-                    if (dropTargetIndex !== index) {
-                      setDropTargetIndex(index);
-                    }
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    handleDrop(index);
-                  }}
-                  onClick={() => setActiveBlockId(block.id)}
-                  className={cn(
-                    'rounded-xl border bg-card text-card-foreground shadow-xs transition-all relative group',
-                    isFocused ? 'ring-2 ring-primary/40 border-primary/60 shadow-sm' : 'hover:border-primary/30',
-                    isDraggingThis && 'opacity-40 border-dashed border-primary scale-[0.99]'
-                  )}
+        /* ── SINGLE UNIFIED BLOCK CANVAS (WORDPRESS STYLE) ──────────── */
+        <div
+          ref={canvasRef}
+          tabIndex={-1}
+          onKeyDown={handleCanvasKeyDown}
+          onPaste={(e) => {
+            if (isAllSelected) {
+              e.preventDefault();
+              const htmlData = e.clipboardData?.getData('text/html');
+              const plainText = e.clipboardData?.getData('text/plain');
+              const parsed = parseClipboardToBlocks(htmlData, plainText);
+              if (parsed && parsed.length > 0) {
+                commitBlocks(parsed);
+                setIsAllSelected(false);
+                setActiveBlockId(parsed[parsed.length - 1].id);
+                showPasteToast(summarizeParsedBlocks(parsed));
+              }
+            }
+          }}
+          className={cn(
+            'rounded-2xl border bg-card text-card-foreground shadow-sm px-5 sm:px-10 py-6 sm:py-8 min-h-[520px] relative transition-all focus:outline-none',
+            isAllSelected && 'ring-2 ring-primary/50 border-primary/60'
+          )}
+        >
+          {/* Full-Document Selection Bar */}
+          {isAllSelected && (
+            <div className="sticky top-14 z-30 mb-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-medium shadow-lg animate-in fade-in">
+              <div className="flex items-center gap-2">
+                <CheckCheck className="h-4 w-4 shrink-0" />
+                <span>
+                  All <strong>{blocks.length}</strong> blocks selected
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-[11px] opacity-95">
+                <span className="hidden sm:inline">Ctrl+C Copy All · Backspace Clear · Esc Deselect</span>
+                <button
+                  type="button"
+                  onClick={() => setIsAllSelected(false)}
+                  className="px-2 py-0.5 rounded bg-primary-foreground/20 hover:bg-primary-foreground/30 font-semibold cursor-pointer"
                 >
-                  {/* ── WordPress Gutenberg Block Header Toolbar ──────────────────── */}
+                  Deselect
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            {blocks.map((block, index) => {
+              const isDraggingThis = draggedIndex === index;
+              const isDropTarget = dropTargetIndex === index;
+              const isFocused = activeBlockId === block.id && !isAllSelected;
+
+              return (
+                <React.Fragment key={block.id}>
+                  {/* Drop Insertion Bar */}
+                  {isDropTarget && draggedIndex !== null && draggedIndex !== index && (
+                    <div className="h-1 bg-primary rounded-full shadow-lg my-1 z-30 animate-pulse transition-all" />
+                  )}
+
                   <div
+                    id={`block_card_${block.id}`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dropTargetIndex !== index) {
+                        setDropTargetIndex(index);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      handleDrop(index);
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsAllSelected(false);
+                      setActiveBlockId(block.id);
+                    }}
+                    onFocusCapture={() => {
+                      setIsAllSelected(false);
+                      setActiveBlockId(block.id);
+                    }}
                     className={cn(
-                      'flex items-center justify-between px-2.5 py-1.5 border-b bg-muted/40 rounded-t-xl text-xs gap-2 select-none transition-opacity',
-                      isFocused ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'
+                      'rounded-lg transition-all relative group px-2.5 py-1 -mx-2.5',
+                      isAllSelected
+                        ? 'bg-primary/10 ring-1 ring-primary/25'
+                        : isFocused
+                        ? 'bg-muted/20 ring-1 ring-primary/35'
+                        : 'hover:bg-muted/15',
+                      isDraggingThis && 'opacity-40 border border-dashed border-primary'
                     )}
                   >
-                    {/* Left: Gutenberg Block Transformer & Mover Controls */}
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      {/* Block Type Transform Dropdown Button */}
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setTransformingBlockId(transformingBlockId === block.id ? null : block.id);
-                          }}
-                          className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-background border hover:bg-muted text-foreground font-medium text-xs shadow-2xs cursor-pointer transition-colors"
-                          title="Transform to another block type (WordPress Gutenberg)"
-                        >
-                          <span className="flex items-center text-primary">
-                            {getBlockIcon(block.type, Number(block.data.level))}
-                          </span>
-                          <span className="font-semibold capitalize text-[11px] hidden sm:inline">
-                            {block.type === 'pre' ? 'Preformatted' : block.type.replace('_', ' ')}
-                          </span>
-                          <ChevronDown className="h-3 w-3 text-muted-foreground" />
-                        </button>
+                    {/* ── Floating WordPress Block Toolbar (Appears ONLY on clicked/active block) ── */}
+                    {isFocused && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="mb-1.5 inline-flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg border bg-popover/95 backdrop-blur-md text-popover-foreground shadow-md text-xs select-none animate-in fade-in slide-in-from-bottom-1 duration-150"
+                      >
+                        {/* Left: Block Transformer & Controls */}
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {/* Block Type Transform Dropdown Button */}
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setTransformingBlockId(transformingBlockId === block.id ? null : block.id);
+                              }}
+                              className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-background border hover:bg-muted text-foreground font-medium text-xs shadow-2xs cursor-pointer transition-colors"
+                              title="Transform to another block type"
+                            >
+                              <span className="flex items-center text-primary">
+                                {getBlockIcon(block.type, Number(block.data.level))}
+                              </span>
+                              <span className="font-semibold capitalize text-[11px] hidden sm:inline">
+                                {block.type === 'pre' ? 'Preformatted' : block.type.replace('_', ' ')}
+                              </span>
+                              <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                            </button>
 
-                        {/* Transform Popover Menu */}
-                        {transformingBlockId === block.id && (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="absolute left-0 top-full mt-1.5 w-60 rounded-xl border bg-popover text-popover-foreground shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95"
-                          >
+                            {/* Transform Popover Menu */}
+                            {transformingBlockId === block.id && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute left-0 top-full mt-1.5 w-60 rounded-xl border bg-popover text-popover-foreground shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95"
+                              >
                             <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-2 py-1 font-semibold">
                               Transform to
                             </div>
@@ -1923,9 +2129,10 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                       </button>
                     </div>
                   </div>
+                    )}
 
-                  {/* ── Block Content Editor Canvas ────────────────────── */}
-                  <div className="p-4 sm:p-5">
+                  {/* ── Block Content Area ────────────────────── */}
+                  <div className="py-1">
                     {/* 1. HERO BLOCK */}
                     {block.type === 'hero' && (
                       <div className="space-y-3">
@@ -2678,34 +2885,65 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                   </div>
                 </div>
 
-                {/* ── In-Between Block Inserter ────────────────── */}
-                <div className="relative py-1 group/insert flex items-center justify-center">
-                  <div className="absolute inset-x-0 h-px bg-transparent group-hover/insert:bg-primary/30 transition-colors" />
+                {/* ── In-Between Block Inserter (Subtle on hover) ────────────────── */}
+                <div className="relative h-2 group/insert flex items-center justify-center">
+                  <div className="absolute inset-x-0 h-px bg-transparent group-hover/insert:bg-primary/25 transition-colors" />
                   <button
                     type="button"
-                    onClick={() => openPicker(index + 1)}
-                    className="opacity-0 group-hover/insert:opacity-100 transition-all duration-150 transform scale-90 group-hover/insert:scale-100 h-6 px-2.5 rounded-full bg-primary text-primary-foreground text-[11px] font-semibold flex items-center gap-1 shadow-md hover:bg-primary/90 cursor-pointer z-10"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openPicker(index + 1);
+                    }}
+                    className="opacity-0 group-hover/insert:opacity-100 transition-all duration-150 transform scale-90 group-hover/insert:scale-100 h-5 px-2 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold flex items-center gap-1 shadow-md hover:bg-primary/90 cursor-pointer z-10"
                     title="Insert block here"
                   >
-                    <Plus className="h-3 w-3" />
-                    <span>Insert Block</span>
+                    <Plus className="h-2.5 w-2.5" />
+                    <span>Insert</span>
                   </button>
                 </div>
               </React.Fragment>
             );
           })}
+          </div>
 
-          {/* Bottom Add Block Trigger */}
-          <div className="pt-2 text-center">
+          {/* Clickable Bottom Writing Area (WordPress style: click empty space below to keep writing) */}
+          <div
+            onClick={() => {
+              setIsAllSelected(false);
+              const last = blocks[blocks.length - 1];
+              if (last && last.type === 'paragraph' && !String(last.data.text || '').trim()) {
+                setActiveBlockId(last.id);
+                document.getElementById(`textarea_${last.id}`)?.focus();
+              } else {
+                const newBlock: BlockNode = {
+                  id: createBlockId(),
+                  type: 'paragraph',
+                  data: { text: '' },
+                };
+                commitBlocks([...blocks, newBlock]);
+                setActiveBlockId(newBlock.id);
+                setTimeout(() => {
+                  document.getElementById(`textarea_${newBlock.id}`)?.focus();
+                }, 30);
+              }
+            }}
+            className="pt-6 pb-8 min-h-[100px] cursor-text flex items-start justify-between group/end"
+          >
+            <span className="text-xs text-muted-foreground/40 group-hover/end:text-muted-foreground/70 transition-colors select-none">
+              Click here to continue writing, type <kbd className="font-mono">/</kbd> for blocks, or press <kbd className="font-mono">Ctrl+A</kbd> twice to select all...
+            </span>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={() => openPicker(blocks.length)}
-              className="gap-1.5 text-xs font-semibold border-dashed cursor-pointer hover:border-primary/60"
+              onClick={(e) => {
+                e.stopPropagation();
+                openPicker(blocks.length);
+              }}
+              className="h-7 px-2.5 gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              <Plus className="h-4 w-4" />
-              <span>Add Block to End</span>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Block</span>
             </Button>
           </div>
         </div>
