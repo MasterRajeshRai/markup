@@ -41,9 +41,7 @@ import {
   Mail,
   SlidersHorizontal,
   LogOut,
-  UserCheck,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { useSidebar } from '@/components/sidebar-context';
 import { useModules } from '@/components/modules-context';
@@ -388,23 +386,14 @@ const SECTIONS: NavSection[] = [
   },
 ];
 
-const DEMO_ACCOUNTS = [
-  { role: 'Administrator', email: 'admin@headless.io', pass: 'AdminPass123!', color: 'bg-purple-500/10 text-purple-400 border-purple-500/20' },
-  { role: 'Lead Editor', email: 'editor@headless.io', pass: 'EditorPass123!', color: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
-  { role: 'Staff Author', email: 'author@headless.io', pass: 'AuthorPass123!', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
-  { role: 'Reviewer', email: 'reviewer@headless.io', pass: 'ReviewerPass123!', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
-  { role: 'Developer', email: 'developer@headless.io', pass: 'DeveloperPass123!', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
-];
-
 export function Sidebar() {
   const pathname = usePathname();
   const { isMobileOpen, setIsMobileOpen, isCollapsed } = useSidebar();
   const [isHovered, setIsHovered] = useState(false);
   const isExpanded = isMobileOpen || !isCollapsed || isHovered;
   const { isModuleEnabled, counts } = useModules();
-  const { user, hasPermission, logout, refreshUser } = useAuth();
+  const { user, hasPermission, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
-  const [switchingRole, setSwitchingRole] = useState<string | null>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const [siteBranding, setSiteBranding] = useState<{ name: string; logoUrl: string }>({
     name: 'Markup',
@@ -454,26 +443,6 @@ export function Sidebar() {
     setIsMobileOpen(false);
     setProfileOpen(false);
   }, [pathname, setIsMobileOpen]);
-
-  const handleQuickSwitch = async (email: string, pass: string) => {
-    setSwitchingRole(email);
-    try {
-      const res = await fetch('/api/v1/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: pass }),
-      });
-      if (res.ok) {
-        await refreshUser();
-        setProfileOpen(false);
-        window.location.href = '/admin';
-      }
-    } catch (e) {
-      console.error('Role switch failed:', e);
-    } finally {
-      setSwitchingRole(null);
-    }
-  };
 
   // Filter items by module toggle AND role permissions
   const isItemVisible = (item: NavItem): boolean => {
@@ -724,42 +693,6 @@ export function Sidebar() {
                   >
                     {user?.roleName || user?.role || 'Guest'}
                   </span>
-                </div>
-              </div>
-
-              {/* Role Emulation Switcher */}
-              <div className="pt-2.5 pb-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70 mb-1.5 px-1 flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3 text-amber-400" />
-                  Switch Role (Test View)
-                </div>
-                <div className="space-y-1">
-                  {DEMO_ACCOUNTS.map((acc) => (
-                    <button
-                      key={acc.email}
-                      type="button"
-                      disabled={switchingRole !== null || user?.email === acc.email}
-                      onClick={() => handleQuickSwitch(acc.email, acc.pass)}
-                      className={cn(
-                        'w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[12.5px] transition-colors text-left cursor-pointer',
-                        user?.email === acc.email
-                          ? 'bg-accent/80 font-medium text-foreground'
-                          : 'hover:bg-muted/70 text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      <div className="flex items-center gap-2 min-w-0 truncate">
-                        <UserCheck className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                        <span className="truncate">{acc.role}</span>
-                      </div>
-                      {user?.email === acc.email ? (
-                        <span className="text-[10px] font-semibold text-emerald-400">Current</span>
-                      ) : (
-                        <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded border', acc.color)}>
-                          Test
-                        </span>
-                      )}
-                    </button>
-                  ))}
                 </div>
               </div>
 

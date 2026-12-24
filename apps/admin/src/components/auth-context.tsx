@@ -94,8 +94,9 @@ export const DEFAULT_ADMIN_USER: ClientUser = {
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<ClientUser | null>(DEFAULT_ADMIN_USER);
-  const [isLoading, setIsLoading] = useState(false);
+  const devFallback = process.env.NODE_ENV !== 'production' ? DEFAULT_ADMIN_USER : null;
+  const [user, setUser] = useState<ClientUser | null>(devFallback);
+  const [isLoading, setIsLoading] = useState(process.env.NODE_ENV === 'production');
   const router = useRouter();
 
   const fetchCurrentUser = useCallback(async () => {
@@ -104,8 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { 'Cache-Control': 'no-cache' },
       });
       if (!res.ok) {
-        // Fallback to default admin in development / demo mode
-        setUser(DEFAULT_ADMIN_USER);
+        setUser(devFallback);
         return;
       }
       const data = await res.json();
@@ -126,14 +126,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           permissions,
         });
       } else {
-        setUser(DEFAULT_ADMIN_USER);
+        setUser(devFallback);
       }
     } catch {
-      setUser(DEFAULT_ADMIN_USER);
+      setUser(devFallback);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [devFallback]);
 
   useEffect(() => {
     fetchCurrentUser();
