@@ -1,13 +1,27 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { ServiceAnimatedVisual } from './service-animated-visual';
 import {
-  Calculator, Receipt, Shield, Building2, BookOpen, Rocket,
-  ArrowRight, ArrowUpRight, CheckCircle2, Phone, Sparkles,
-  Layers, Award, Clock, FileCheck, LayoutGrid,
-  SlidersHorizontal, ChevronRight, UserCheck, Scale, Check
+  Calculator,
+  Receipt,
+  Shield,
+  Building2,
+  BookOpen,
+  Rocket,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Phone,
+  Layers,
+  Clock,
+  FileCheck,
+  LayoutGrid,
+  SlidersHorizontal,
+  ChevronRight,
+  Scale,
+  ListChecks,
 } from 'lucide-react';
 
 interface ServiceItem {
@@ -20,11 +34,6 @@ interface ServiceItem {
   img: string;
   icon: React.ElementType;
   statutoryAct: string;
-  partnerInCharge: {
-    name: string;
-    role: string;
-    credential: string;
-  };
   turnaround: string;
   scopeHighlights: string[];
   statutoryDeliverables: string[];
@@ -41,13 +50,8 @@ const SERVICES_DATA: ServiceItem[] = [
     url: '/services/income-tax-advisory',
     img: '/services/income-tax-advisory.jpg',
     icon: Calculator,
-    statutoryAct: 'Income Tax Act, 1961 • CBDT Guidelines',
-    partnerInCharge: {
-      name: 'CA Deepesh Varshney',
-      role: 'Principal Partner',
-      credential: 'FCA, DISA (ICAI)',
-    },
-    turnaround: '24-48 Hours Turnaround',
+    statutoryAct: 'Income Tax Act, 1961 · CBDT Guidelines',
+    turnaround: '24–48 Hours Turnaround',
     scopeHighlights: [
       'ITR-1 / ITR-2 / ITR-3 & Corporate ITR-6',
       'Old vs. New Tax Regime Mathematical Comparison',
@@ -60,7 +64,7 @@ const SERVICES_DATA: ServiceItem[] = [
       'Advance Tax Challans & Quarterly Schedules',
       'Written Submissions for Faceless Scrutiny',
     ],
-    keyForms: ['ITR 1-6', 'Sec 143(1)', 'Sec 148', 'Form 10-IEA'],
+    keyForms: ['ITR 1–6', 'Sec 143(1)', 'Sec 148', 'Form 10-IEA'],
   },
   {
     id: 'gst-compliance',
@@ -72,11 +76,6 @@ const SERVICES_DATA: ServiceItem[] = [
     img: '/services/gst-compliance.jpg',
     icon: Receipt,
     statutoryAct: 'CGST / SGST / IGST Acts, 2017',
-    partnerInCharge: {
-      name: 'CA Deepesh Varshney',
-      role: 'Taxation Partner',
-      credential: 'FCA, DISA (ICAI)',
-    },
     turnaround: 'Monthly & Annual Schedules',
     scopeHighlights: [
       'Monthly / Quarterly GSTR-1 & 3B Verified Submissions',
@@ -101,12 +100,7 @@ const SERVICES_DATA: ServiceItem[] = [
     url: '/services/audit-assurance',
     img: '/services/audit-assurance.jpg',
     icon: Shield,
-    statutoryAct: 'Companies Act, 2013 • Sec 44AB ITA 1961',
-    partnerInCharge: {
-      name: 'CA Deepesh Varshney',
-      role: 'Lead Audit Partner',
-      credential: 'FCA, DISA (ICAI)',
-    },
+    statutoryAct: 'Companies Act, 2013 · Sec 44AB ITA 1961',
     turnaround: 'Statutory Timeline Governance',
     scopeHighlights: [
       'Company Statutory Audit under Section 139–143',
@@ -132,11 +126,6 @@ const SERVICES_DATA: ServiceItem[] = [
     img: '/services/company-incorporation.jpg',
     icon: Building2,
     statutoryAct: 'Ministry of Corporate Affairs (MCA)',
-    partnerInCharge: {
-      name: 'CS Kavita Parmar',
-      role: 'Corporate Legal Partner',
-      credential: 'FCS, B.Com (ICSI)',
-    },
     turnaround: '5–7 Working Days Fast-Track',
     scopeHighlights: [
       'MCA RUN Name Reservation & SPICe+ Part A/B',
@@ -162,11 +151,6 @@ const SERVICES_DATA: ServiceItem[] = [
     img: '/services/accounting-bookkeeping.jpg',
     icon: BookOpen,
     statutoryAct: 'Indian Accounting Standards (Ind AS) / AS',
-    partnerInCharge: {
-      name: 'CA Deepesh Varshney',
-      role: 'Assurance Partner',
-      credential: 'FCA, DISA (ICAI)',
-    },
     turnaround: 'Monthly & Real-Time Sync',
     scopeHighlights: [
       'Zoho Books, QuickBooks & Tally Prime Cloud Migration',
@@ -191,12 +175,7 @@ const SERVICES_DATA: ServiceItem[] = [
     url: '/services/startup-sme-support',
     img: '/services/startup-sme-support.jpg',
     icon: Rocket,
-    statutoryAct: 'Startup India Initiative • DPIIT Framework',
-    partnerInCharge: {
-      name: 'CA Deepesh Varshney & CS Kavita Parmar',
-      role: 'Strategic Advisory Partners',
-      credential: 'FCA + FCS Institutional Practice',
-    },
+    statutoryAct: 'Startup India Initiative · DPIIT Framework',
     turnaround: 'Dedicated Fractional Retainer',
     scopeHighlights: [
       'DPIIT Startup Recognition & Angel Tax Exemption',
@@ -230,117 +209,131 @@ export function CoreServicesShowcase() {
     SERVICES_DATA.find((s) => s.id === selectedServiceId) || SERVICES_DATA[0];
 
   const ActiveIcon = activeService.icon;
+  const activeIdx = Math.max(
+    0,
+    SERVICES_DATA.findIndex((s) => s.id === activeService.id)
+  );
 
   return (
-    <div className="relative w-full max-w-7xl mx-auto space-y-7 sm:space-y-9 select-none">
-      {/* ── Ambient Theme Gradients ── */}
+    <div className="relative w-full max-w-7xl mx-auto space-y-7 sm:space-y-8">
+      {/* Subtle Theme Glows */}
       <div
-        className="absolute -top-20 left-1/4 w-[42rem] h-[42rem] rounded-full bg-gradient-to-br from-[#003f88]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none"
+        className="absolute -top-24 left-1/4 w-[38rem] h-[38rem] rounded-full bg-[#00509d]/[0.05] blur-3xl pointer-events-none"
         aria-hidden="true"
       />
       <div
-        className="absolute -bottom-20 right-10 w-[38rem] h-[38rem] rounded-full bg-gradient-to-tr from-[#00296b]/8 via-purple-300/10 to-transparent blur-3xl pointer-events-none"
+        className="absolute -bottom-24 right-0 w-[34rem] h-[34rem] rounded-full bg-[#00296b]/[0.05] blur-3xl pointer-events-none"
         aria-hidden="true"
       />
 
-      {/* ── 1. INNOVATIVE SECTION HEADER & CONTROLS ── */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#00296b]/10 pb-6">
-        <div className="space-y-2.5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8EFF7] dark:bg-purple-950/60 text-[#00296b] dark:text-[#4cc9f0] border border-[#003f88]/20 dark:border-purple-800/60 text-[10.5px] font-bold tracking-wider uppercase">
-            <Layers className="h-3.5 w-3.5 text-[#00296b]" />
-            <span>INSTITUTIONAL CA PRACTICE • 9 SPECIALIZED SERVICES</span>
+      {/* ── 1. SECTION HEADER & CONTROLS ── */}
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#00296b]/10 dark:border-white/10 pb-6">
+        <div className="space-y-3 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00296b]/[0.06] dark:bg-white/[0.06] text-[#00296b] dark:text-slate-200 border border-[#00296b]/12 dark:border-white/12 text-[10.5px] font-bold tracking-[0.14em] uppercase">
+            <Layers className="h-3.5 w-3.5" />
+            <span>Institutional CA Practice · 9 Specialized Services</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-tight text-[#00296b] dark:text-white font-display leading-[1.2]">
+          <h2 className="text-[24px] sm:text-[29px] lg:text-[34px] font-medium tracking-[-0.018em] text-[#00296b] dark:text-white font-display leading-[1.24]">
             End-to-End CA &amp; Corporate Services{' '}
-            <span className="bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-[#4cc9f0] dark:via-[#60a5fa] dark:to-[#93c5fd] bg-clip-text text-transparent font-extrabold block sm:inline">
+            <em className="font-editorial font-semibold text-[1.09em] bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-white dark:via-blue-100 dark:to-blue-200 bg-clip-text text-transparent pr-1 block sm:inline">
               Engineered for Compliance.
-            </span>
+            </em>
           </h2>
 
-          <p className="text-xs sm:text-sm text-gray-600 dark:text-purple-200/80 leading-relaxed font-normal">
+          <p className="text-xs sm:text-sm text-gray-600 dark:text-slate-400 leading-relaxed">
             Covering statutory audit, direct tax litigation, GST reconciliation, corporate secretarial compliance, and startup governance under senior partner stewardship.
           </p>
         </div>
 
-        {/* View Switcher & All Services CTA */}
+        {/* View Switcher & CTA */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          {/* Cockpit / Matrix Mode Switcher */}
-          <div className="inline-flex items-center p-1 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 shadow-2xs">
+          <div
+            role="group"
+            aria-label="Service layout mode"
+            className="inline-flex items-center p-1 rounded-xl bg-[#00296b]/[0.05] dark:bg-white/[0.05] border border-[#00296b]/10 dark:border-white/10"
+          >
             <button
               type="button"
               onClick={() => setViewMode('cockpit')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 viewMode === 'cockpit'
-                  ? 'bg-white dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] shadow-xs'
-                  : 'text-gray-500 dark:text-purple-300 hover:text-[#00296b] dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#1a1d24] text-[#00296b] dark:text-white shadow-sm'
+                  : 'text-gray-500 dark:text-slate-400 hover:text-[#00296b] dark:hover:text-white'
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Interactive Cockpit</span>
+              <span>Interactive View</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('matrix')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 viewMode === 'matrix'
-                  ? 'bg-white dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] shadow-xs'
-                  : 'text-gray-500 dark:text-purple-300 hover:text-[#00296b] dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#1a1d24] text-[#00296b] dark:text-white shadow-sm'
+                  : 'text-gray-500 dark:text-slate-400 hover:text-[#00296b] dark:hover:text-white'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              <span>Matrix View</span>
+              <span>Grid View</span>
             </button>
           </div>
 
           <Link
             href="/services"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] text-white text-xs font-bold transition-all shadow-sm hover:shadow hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs font-bold transition-all shadow-sm hover:-translate-y-0.5"
           >
-            <span>View All 9 Services</span>
+            <span>All 9 Services</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
 
-      {/* ── 3. FILTER PILLS (TAXATION / ASSURANCE / CORPORATE) ── */}
+      {/* ── 2. DISCIPLINE FILTER PILLS ── */}
       <div className="flex flex-wrap items-center gap-2 z-10 relative">
-        <span className="text-xs font-bold text-gray-500 mr-1 hidden sm:inline">Filter Discipline:</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:text-slate-400 mr-1.5 hidden sm:inline">
+          Filter:
+        </span>
         {[
           { key: 'all', label: 'All Practices (6)' },
-          { key: 'tax', label: 'Taxation & Litigations (2)' },
+          { key: 'tax', label: 'Taxation & Litigation (2)' },
           { key: 'assurance', label: 'Audit & Assurance (1)' },
           { key: 'corporate', label: 'Corporate, Finance & Startups (3)' },
-        ].map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => {
-              setActiveCategory(item.key as CategoryFilter);
-              // if active service is filtered out, select first available
-              const nextFiltered = SERVICES_DATA.filter((s) =>
-                item.key === 'all' ? true : s.category === item.key
-              );
-              if (nextFiltered.length > 0 && !nextFiltered.some((s) => s.id === selectedServiceId)) {
-                setSelectedServiceId(nextFiltered[0].id);
-              }
-            }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              activeCategory === item.key
-                ? 'bg-[#00296b] text-white shadow-xs'
-                : 'bg-white dark:bg-[#15171c] text-gray-600 dark:text-purple-200 hover:text-[#00296b] dark:hover:text-white border border-purple-100 dark:border-purple-900/50 hover:border-purple-300'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+        ].map((item) => {
+          const isActive = activeCategory === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => {
+                setActiveCategory(item.key as CategoryFilter);
+                const nextFiltered = SERVICES_DATA.filter((s) =>
+                  item.key === 'all' ? true : s.category === item.key
+                );
+                if (
+                  nextFiltered.length > 0 &&
+                  !nextFiltered.some((s) => s.id === selectedServiceId)
+                ) {
+                  setSelectedServiceId(nextFiltered[0].id);
+                }
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                isActive
+                  ? 'bg-[#00296b] text-white border-[#00296b] dark:bg-white dark:text-[#00296b] dark:border-white shadow-sm'
+                  : 'bg-white dark:bg-[#15171c] text-gray-600 dark:text-slate-300 border-[#00296b]/12 dark:border-white/10 hover:border-[#00296b]/35 dark:hover:border-white/30 hover:text-[#00296b] dark:hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* ── 4A. INTERACTIVE COCKPIT VIEW (DEFAULT HIGH-TECH SPLIT INTERACTION) ── */}
+      {/* ── 3A. INTERACTIVE SPLIT VIEW ── */}
       {viewMode === 'cockpit' && (
         <div className="relative z-10 space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 items-stretch">
           {/* Mobile Horizontal Selector (< lg) */}
-          <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none snap-x">
+          <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 snap-x">
             {filteredServices.map((svc, idx) => {
               const Icon = svc.icon;
               const isSelected = svc.id === activeService.id;
@@ -351,30 +344,28 @@ export function CoreServicesShowcase() {
                   onClick={() => setSelectedServiceId(svc.id)}
                   className={`snap-start shrink-0 inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition-all ${
                     isSelected
-                      ? 'bg-white border-[#003f88] shadow-md ring-2 ring-[#003f88]/20'
-                      : 'bg-white/80 border-purple-100 text-gray-700'
+                      ? 'bg-[#00296b] border-[#00296b] text-white dark:bg-white dark:border-white dark:text-[#00296b] shadow-sm'
+                      : 'bg-white dark:bg-[#15171c] border-[#00296b]/12 dark:border-white/10 text-[#00296b] dark:text-slate-200'
                   }`}
                 >
                   <div
                     className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
                       isSelected
-                        ? 'bg-gradient-to-tr from-[#00296b] to-[#003f88] text-white'
-                        : 'bg-purple-100/70 text-[#00296b]'
+                        ? 'bg-white/15 text-white dark:bg-[#00296b]/10 dark:text-[#00296b]'
+                        : 'bg-[#00296b]/[0.06] dark:bg-white/10 text-[#00296b] dark:text-slate-200'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
                   </div>
                   <div>
-                    <span className="text-[9px] font-bold text-[#003f88] uppercase tracking-wider block">
-                      0{idx + 1} • {svc.tag}
-                    </span>
                     <span
-                      className={`text-xs font-bold whitespace-nowrap ${
-                        isSelected ? 'text-[#00296b]' : 'text-[#00296b]'
+                      className={`text-[9px] font-bold uppercase tracking-wider block ${
+                        isSelected ? 'text-blue-100 dark:text-[#00509d]' : 'text-[#00509d] dark:text-slate-400'
                       }`}
                     >
-                      {svc.title}
+                      0{idx + 1} · {svc.tag}
                     </span>
+                    <span className="text-xs font-bold whitespace-nowrap">{svc.title}</span>
                   </div>
                 </button>
               );
@@ -388,213 +379,214 @@ export function CoreServicesShowcase() {
               const isSelected = svc.id === activeService.id;
 
               return (
-                <div
+                <button
                   key={svc.id}
+                  type="button"
                   onClick={() => setSelectedServiceId(svc.id)}
                   onMouseEnter={() => setSelectedServiceId(svc.id)}
-                  className={`group relative cursor-pointer rounded-2xl p-4 transition-all duration-300 border text-left ${
+                  className={`group relative w-full rounded-2xl p-4 transition-all duration-250 border text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${
                     isSelected
-                      ? 'bg-white dark:bg-[#1a1d24] border-[#003f88] dark:border-[#4cc9f0] shadow-[0_10px_30px_rgba(0, 41, 107, 0.12)] -translate-y-0.5 ring-2 ring-[#003f88]/20 dark:ring-[#4cc9f0]/30'
-                      : 'bg-white/80 dark:bg-[#15171c]/80 hover:bg-white dark:hover:bg-[#15171c] border-purple-100/80 dark:border-purple-900/40 hover:border-[#003f88]/40 shadow-xs'
+                      ? 'bg-white dark:bg-[#1a1d24] border-[#00296b]/35 dark:border-white/30 shadow-[0_14px_34px_-16px_rgba(0,41,107,0.28)]'
+                      : 'bg-white/75 dark:bg-[#15171c]/70 hover:bg-white dark:hover:bg-[#1a1d24]/80 border-[#00296b]/10 dark:border-white/8 hover:border-[#00296b]/25 dark:hover:border-white/20'
                   }`}
                 >
-                  {/* Left accent bar when active */}
-                  {isSelected && (
-                    <div className="absolute left-0 top-3 bottom-3 w-1.5 bg-gradient-to-b from-[#00296b] via-[#003f88] to-[#4cc9f0] rounded-r-full" />
-                  )}
-
                   <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3.5 min-w-0">
                       <div
-                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                        className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-200 ${
                           isSelected
-                            ? 'bg-gradient-to-tr from-[#00296b] to-[#003f88] text-white shadow-sm'
-                            : 'bg-[#E8EFF7] text-[#00296b] group-hover:bg-[#00296b] group-hover:text-white'
+                            ? 'bg-[#00296b] text-white dark:bg-white dark:text-[#00296b] shadow-sm'
+                            : 'bg-[#00296b]/[0.06] dark:bg-white/[0.07] text-[#00296b] dark:text-slate-200 group-hover:bg-[#00296b] group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-[#00296b]'
                         }`}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-4.5 w-4.5" />
                       </div>
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-[#003f88] uppercase tracking-wider">
+                          <span className="text-[10px] font-bold text-[#00509d] dark:text-slate-400 uppercase tracking-[0.14em]">
                             {svc.tag}
                           </span>
-                          <span className="text-gray-300 text-xs">•</span>
-                          <span className="text-[10px] text-gray-500 font-mono">
+                          <span className="text-gray-300 dark:text-slate-600 text-[10px]">·</span>
+                          <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tabular-nums">
                             0{idx + 1}
                           </span>
                         </div>
-                        <h4
-                          className={`font-bold text-sm sm:text-[15px] truncate transition-colors ${
-                            isSelected ? 'text-[#00296b] dark:text-[#4cc9f0]' : 'text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0]'
-                          }`}
-                        >
+                        <p className="font-bold text-sm sm:text-[15px] text-[#00296b] dark:text-white truncate font-display">
                           {svc.title}
-                        </h4>
+                        </p>
                       </div>
                     </div>
 
                     <ChevronRight
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                      className={`h-4 w-4 shrink-0 transition-all duration-200 ${
                         isSelected
-                          ? 'text-[#003f88] translate-x-1'
-                          : 'text-gray-400 group-hover:text-[#00296b] group-hover:translate-x-0.5'
+                          ? 'text-[#00296b] dark:text-white translate-x-0.5'
+                          : 'text-gray-300 dark:text-slate-600 group-hover:text-[#00296b] dark:group-hover:text-white group-hover:translate-x-0.5'
                       }`}
                     />
                   </div>
 
-                  {/* Micro Deliverable Pills */}
-                  <div className="mt-2.5 flex flex-wrap gap-1.5 pl-12">
-                    {svc.keyForms.slice(0, 3).map((form, fIdx) => (
+                  {/* Subtle form reference tags */}
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 pl-[54px]">
+                    {svc.keyForms.slice(0, 3).map((form) => (
                       <span
-                        key={fIdx}
-                        className={`text-[10px] px-2 py-0.5 rounded-md font-medium font-mono ${
+                        key={form}
+                        className={`text-[10px] px-2 py-0.5 rounded-md font-mono font-medium transition-colors ${
                           isSelected
-                            ? 'bg-purple-100/70 dark:bg-purple-900/50 text-[#00296b] dark:text-[#4cc9f0] font-semibold'
-                            : 'bg-gray-100 dark:bg-purple-950/40 text-gray-600 dark:text-purple-200'
+                            ? 'bg-[#00296b]/[0.07] dark:bg-white/10 text-[#00296b] dark:text-slate-100'
+                            : 'bg-gray-100/90 dark:bg-white/[0.04] text-gray-500 dark:text-slate-400'
                         }`}
                       >
                         {form}
                       </span>
                     ))}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
 
-          {/* Right Live Stage Cockpit (7 Cols) */}
-          <div className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 shadow-[0_16px_45px_rgba(0, 41, 107, 0.08)] overflow-hidden flex flex-col justify-between">
-            {/* Stage Visual Banner */}
-            <div className="relative aspect-[21/9] sm:aspect-[24/9] w-full overflow-hidden bg-purple-900">
-              <Image
-                src={activeService.img}
-                alt={activeService.title}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-                priority
+          {/* ── RIGHT LIVE DETAIL PANEL (7 Cols — Upgraded) ── */}
+          <div
+            key={activeService.id}
+            className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-[0_24px_60px_-28px_rgba(0,41,107,0.22)] overflow-hidden flex flex-col"
+          >
+            {/* Visual Header Banner */}
+            <div className="relative h-[240px] sm:h-[265px] w-full overflow-hidden bg-[#040e23]">
+              <ServiceAnimatedVisual slug={activeService.id} forceDark />
+              {/* Crisp bottom scrim for razor-sharp overlaid title */}
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-[#040e23]/95 via-[#040e23]/25 to-transparent pointer-events-none"
+                aria-hidden="true"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#00296b] via-[#00296b]/60 to-transparent" />
+              <div
+                className="absolute inset-x-0 bottom-0 h-px bg-white/15 pointer-events-none"
+                aria-hidden="true"
+              />
 
-              {/* Floating Regulatory Act Tag */}
-              <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-md text-[#00296b] dark:text-white text-[11px] font-bold shadow-sm border border-purple-200/80 dark:border-purple-800/60">
-                <Scale className="h-3.5 w-3.5 text-[#00296b]" />
-                <span>{activeService.statutoryAct}</span>
+              {/* Top Metadata Row */}
+              <div className="absolute top-4 left-4 right-4 sm:top-5 sm:left-6 sm:right-6 flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#040e23]/60 backdrop-blur-md text-blue-50 text-[10.5px] font-medium border border-white/15">
+                  <Scale className="h-3 w-3 text-blue-200 shrink-0" />
+                  <span className="truncate max-w-[230px] sm:max-w-none">{activeService.statutoryAct}</span>
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md text-white text-[10.5px] font-semibold border border-white/20">
+                  <Clock className="h-3 w-3 text-blue-100 shrink-0" />
+                  <span>{activeService.turnaround}</span>
+                </div>
               </div>
 
-              {/* Turnaround Badge */}
-              <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/90 text-white text-[10.5px] font-bold shadow-sm">
-                <Clock className="h-3 w-3" />
-                <span>{activeService.turnaround}</span>
-              </div>
-
-              {/* Overlaid Title & Category at bottom of image */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-                <div>
-                  <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block mb-0.5">
-                    {activeService.tag} PRACTICE
-                  </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white font-display">
+              {/* Bottom Overlaid Identity */}
+              <div className="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-7 sm:right-7 flex items-end justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.18em] text-blue-200">
+                    <span className="tabular-nums">0{activeIdx + 1}</span>
+                    <span className="h-px w-4 bg-blue-200/50" aria-hidden="true" />
+                    <span>{activeService.tag} Practice</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-[28px] font-bold !text-white leading-tight tracking-tight font-display">
                     {activeService.title}
                   </h3>
                 </div>
-                <div className="h-11 w-11 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center shadow-md shrink-0">
-                  <ActiveIcon className="h-6 w-6" />
+
+                <div className="hidden sm:flex h-12 w-12 rounded-2xl bg-white/12 backdrop-blur-md border border-white/25 text-white items-center justify-center shrink-0">
+                  <ActiveIcon className="h-5 w-5" />
                 </div>
               </div>
             </div>
 
-            {/* Stage Body */}
-            <div className="p-6 sm:p-7 space-y-6 flex-1 flex flex-col justify-between">
-              <div className="space-y-5">
-                {/* Description */}
-                <p className="text-xs sm:text-[13.5px] text-gray-700 dark:text-purple-200 leading-relaxed font-normal">
-                  {activeService.desc}
-                </p>
+            {/* Clean Structured Body */}
+            <div className="p-6 sm:p-7 lg:p-8 flex-1 flex flex-col justify-between gap-6">
+              <div className="space-y-6">
+                {/* Summary + Key Forms inline */}
+                <div className="space-y-4 pb-5 border-b border-[#00296b]/10 dark:border-white/10">
+                  <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">
+                    {activeService.desc}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400 dark:text-slate-500 mr-1">
+                      Key Filings
+                    </span>
+                    {activeService.keyForms.map((form) => (
+                      <span
+                        key={form}
+                        className="px-2.5 py-1 rounded-md border border-[#00296b]/12 dark:border-white/12 bg-[#F6F8FC] dark:bg-white/[0.04] text-[11px] font-mono font-semibold text-[#00296b] dark:text-slate-200"
+                      >
+                        {form}
+                      </span>
+                    ))}
+                  </div>
+                </div>
 
-                {/* Scope Breakdown (2 Columns) */}
-                <div className="grid sm:grid-cols-2 gap-4 pt-1">
-                  {/* Left Column: Scope Highlights */}
-                  <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#F8F9FE] dark:bg-[#0d0e11]/90 border border-purple-100/80 dark:border-purple-900/40">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-white uppercase tracking-wider">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#003f88]" />
+                {/* Open Hairline 2-Column Breakdown (no nested boxes) */}
+                <div className="grid sm:grid-cols-2 gap-6 sm:gap-0">
+                  {/* Engagement Scope */}
+                  <div className="sm:pr-6 space-y-3">
+                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#00296b] dark:text-white">
+                      <ListChecks className="h-3.5 w-3.5 text-[#00509d] dark:text-slate-300" />
                       <span>Engagement Scope</span>
                     </div>
-                    <ul className="space-y-1.5">
-                      {activeService.scopeHighlights.map((hl, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-gray-700 dark:text-purple-200 leading-snug">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#003f88] mt-1.5 shrink-0" />
+                    <ul className="space-y-2.5">
+                      {activeService.scopeHighlights.map((hl) => (
+                        <li
+                          key={hl}
+                          className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] text-gray-600 dark:text-slate-300 leading-snug"
+                        >
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-[#003f88] dark:bg-slate-400 mt-1.5 shrink-0"
+                            aria-hidden="true"
+                          />
                           <span>{hl}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Right Column: Statutory Deliverables */}
-                  <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#F8F9FE] dark:bg-[#0d0e11]/90 border border-purple-100/80 dark:border-purple-900/40">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-white uppercase tracking-wider">
-                      <FileCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  {/* Statutory Deliverables */}
+                  <div className="pt-5 sm:pt-0 sm:pl-6 border-t sm:border-t-0 sm:border-l border-[#00296b]/10 dark:border-white/10 space-y-3">
+                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#00296b] dark:text-white">
+                      <FileCheck className="h-3.5 w-3.5 text-[#00509d] dark:text-slate-300" />
                       <span>Statutory Deliverables</span>
                     </div>
-                    <ul className="space-y-1.5">
-                      {activeService.statutoryDeliverables.map((deliv, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-gray-700 dark:text-purple-200 leading-snug">
-                          <Check className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                    <ul className="space-y-2.5">
+                      {activeService.statutoryDeliverables.map((deliv) => (
+                        <li
+                          key={deliv}
+                          className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] text-gray-600 dark:text-slate-300 leading-snug"
+                        >
+                          <Check className="h-3.5 w-3.5 text-[#00296b] dark:text-white mt-0.5 shrink-0 stroke-[2.5]" />
                           <span>{deliv}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
-
-                {/* Partner Lead Attribution */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-purple-50/70 dark:bg-[#0d0e11]/80 border border-purple-100 dark:border-purple-900/40 text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-full bg-[#E8EFF7] text-[#00296b] flex items-center justify-center font-bold text-xs shrink-0">
-                      <UserCheck className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-gray-500 uppercase tracking-wider block font-semibold">
-                        Partner In Charge
-                      </span>
-                      <span className="font-bold text-[#00296b] dark:text-white">
-                        {activeService.partnerInCharge.name}
-                      </span>{' '}
-                      <span className="text-gray-500 text-[11px]">
-                        ({activeService.partnerInCharge.credential})
-                      </span>
-                    </div>
-                  </div>
-
-                  <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-white dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] font-bold text-[10.5px] border border-purple-200 dark:border-purple-800/60">
-                    Direct Partner Review
-                  </span>
-                </div>
               </div>
 
-              {/* Stage Actions */}
-              <div className="pt-4 border-t border-purple-100 flex flex-wrap items-center justify-between gap-3">
+              {/* Actions */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-[#00296b]/10 dark:border-white/10">
                 <Link
                   href={activeService.url}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] text-white text-xs sm:text-[13px] font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 group"
+                  className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs sm:text-[13px] font-bold transition-all shadow-md hover:-translate-y-0.5"
                 >
-                  <span>Explore Full Scope &amp; Checklist</span>
-                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  <span>Explore Full Scope</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
 
                 <div className="flex items-center gap-2">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-100/70 dark:bg-purple-900/40 hover:bg-purple-200/70 dark:hover:bg-purple-800/50 text-[#00296b] dark:text-[#4cc9f0] text-xs font-bold transition-all"
+                    className="inline-flex items-center px-4 py-2.5 rounded-xl border border-[#00296b]/20 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white text-[#00296b] dark:text-white text-xs font-bold transition-colors"
                   >
-                    <span>Schedule Consultation</span>
+                    Schedule Consultation
                   </Link>
                   <a
                     href="tel:+919582537692"
-                    className="h-10 w-10 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center transition-colors shadow-2xs"
-                    title="Direct Partner Call"
+                    className="h-10 w-10 rounded-xl border border-[#00296b]/20 dark:border-white/20 hover:bg-[#00296b] hover:border-[#00296b] hover:text-white dark:hover:bg-white dark:hover:border-white dark:hover:text-[#00296b] text-[#00296b] dark:text-white flex items-center justify-center transition-colors"
+                    title="Call Partner"
+                    aria-label="Call partner directly"
                   >
                     <Phone className="h-4 w-4" />
                   </a>
@@ -605,7 +597,7 @@ export function CoreServicesShowcase() {
         </div>
       )}
 
-      {/* ── 4B. MATRIX VIEW (MODERN ASYMMETRIC BENTO GRID) ── */}
+      {/* ── 3B. GRID VIEW ── */}
       {viewMode === 'matrix' && (
         <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {filteredServices.map((svc, sIdx) => {
@@ -613,69 +605,58 @@ export function CoreServicesShowcase() {
             return (
               <div
                 key={svc.id}
-                className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/45 dark:hover:border-[#4cc9f0]/40 shadow-[0_10px_30px_rgba(0, 41, 107, 0.06)] hover:shadow-[0_20px_45px_rgba(0, 41, 107, 0.12)] hover:-translate-y-1.5 transition-all duration-400 flex flex-col justify-between overflow-hidden"
+                className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/30 shadow-[0_12px_30px_-20px_rgba(0,41,107,0.2)] hover:shadow-[0_22px_45px_-22px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
-                {/* Top image header with badge */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-purple-50">
-                  <Image
-                    src={svc.img}
-                    alt={svc.title}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, 50vw"
-                    className="object-cover group-hover:scale-106 transition-transform duration-600"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#00296b]/85 via-[#00296b]/20 to-transparent" />
+                <div className="relative aspect-[480/340] w-full overflow-hidden bg-[#f3f7fd] dark:bg-[#040e23]">
+                  <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
+                    <ServiceAnimatedVisual slug={svc.id} />
+                  </div>
 
-                  {/* Category Pill */}
-                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 dark:bg-[#1a1d24]/95 backdrop-blur-md text-[#00296b] dark:text-[#4cc9f0] font-bold text-[10.5px] uppercase tracking-wider shadow-sm border border-purple-200/60 dark:border-white/10 z-10">
-                    <Icon className="h-3 w-3 text-[#00296b]" />
+                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 dark:bg-[#040e23]/75 backdrop-blur-md text-[#00296b] dark:text-white font-semibold text-[10px] uppercase tracking-[0.14em] border border-[#00296b]/15 dark:border-white/15 z-10">
+                    <Icon className="h-3 w-3 text-[#003f88] dark:text-blue-200" />
                     <span>{svc.tag}</span>
                   </div>
 
-                  {/* Overlapping Icon Badge */}
-                  <div className="absolute -bottom-3.5 right-4 h-10 w-10 rounded-xl bg-gradient-to-tr from-[#00296b] to-[#003f88] group-hover:from-[#003f88] group-hover:to-[#00509d] text-white flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110 z-10">
-                    <Icon className="h-5 w-5" />
+                  <div className="absolute bottom-3.5 right-3.5 h-9 w-9 rounded-xl bg-white/90 dark:bg-white/15 backdrop-blur-md border border-[#00296b]/15 dark:border-white/25 text-[#00296b] dark:text-white flex items-center justify-center z-10 shadow-xs">
+                    <Icon className="h-4 w-4" />
                   </div>
                 </div>
 
-                {/* Card Body */}
-                <div className="p-6 pt-5 flex-1 flex flex-col justify-between space-y-4">
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                   <div className="space-y-1.5">
-                    <span className="text-[10px] text-gray-500 font-mono">PRACTICE 0{sIdx + 1}</span>
-                    <h3 className="font-bold text-lg text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0] transition-colors leading-snug font-display">
+                    <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tracking-wider">
+                      PRACTICE 0{sIdx + 1}
+                    </span>
+                    <h3 className="font-bold text-lg text-[#00296b] dark:text-white leading-snug font-display">
                       {svc.title}
                     </h3>
-                    <p className="text-xs text-gray-600 leading-relaxed pt-1">
+                    <p className="text-xs text-gray-600 dark:text-slate-400 leading-relaxed pt-1">
                       {svc.desc}
                     </p>
                   </div>
 
-                  {/* Scope Chips */}
-                  <div className="grid grid-cols-2 gap-1.5 pt-1">
-                    {svc.keyForms.map((form, fIdx) => (
-                      <div
-                        key={fIdx}
-                        className="flex items-center gap-1.5 p-1.5 rounded-lg bg-[#F8F9FE] dark:bg-[#1a1d24] group-hover:bg-[#E8EFF7] dark:group-hover:bg-purple-900/40 border border-purple-100/70 dark:border-purple-800/40 transition-colors"
+                  <div className="flex flex-wrap gap-1.5">
+                    {svc.keyForms.map((form) => (
+                      <span
+                        key={form}
+                        className="px-2 py-0.5 rounded-md bg-[#F4F7FC] dark:bg-white/[0.05] border border-[#00296b]/10 dark:border-white/10 text-[10.5px] font-mono font-medium text-[#00296b] dark:text-slate-300"
                       >
-                        <CheckCircle2 className="h-3 w-3 text-[#003f88] shrink-0" />
-                        <span className="text-[10.5px] font-semibold text-[#00296b] dark:text-purple-100 truncate">
-                          {form}
-                        </span>
-                      </div>
+                        {form}
+                      </span>
                     ))}
                   </div>
 
-                  {/* Footer link */}
-                  <div className="pt-3 border-t border-purple-100/70 flex items-center justify-between">
+                  <div className="pt-4 border-t border-[#00296b]/10 dark:border-white/10 flex items-center justify-between">
                     <Link
                       href={svc.url}
-                      className="text-xs font-bold text-[#00296b] dark:text-[#4cc9f0] group-hover:text-[#003f88] dark:group-hover:text-white inline-flex items-center gap-1 transition-colors"
+                      className="text-xs font-bold text-[#00296b] dark:text-white hover:text-[#00509d] dark:hover:text-blue-200 transition-colors"
                     >
                       Explore Scope
                     </Link>
                     <Link
                       href={svc.url}
-                      className="h-7 w-7 rounded-full bg-[#E8EFF7] dark:bg-[#1a1d24] group-hover:bg-[#00296b] text-[#00296b] dark:text-[#4cc9f0] group-hover:text-white flex items-center justify-center transition-all duration-300 group-hover:translate-x-1 shadow-2xs"
+                      aria-label={`Explore ${svc.title}`}
+                      className="h-8 w-8 rounded-full bg-[#00296b]/[0.06] dark:bg-white/10 group-hover:bg-[#00296b] dark:group-hover:bg-white text-[#00296b] dark:text-white group-hover:text-white dark:group-hover:text-[#00296b] flex items-center justify-center transition-all duration-250"
                     >
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
@@ -687,11 +668,11 @@ export function CoreServicesShowcase() {
         </div>
       )}
 
-      {/* ── 5. BOTTOM CATALOGUE ANCHOR ── */}
-      <div className="relative text-center pt-3 z-10">
+      {/* ── 4. BOTTOM CATALOGUE ANCHOR ── */}
+      <div className="relative text-center pt-2 z-10">
         <Link
           href="/services"
-          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#E8EFF7] dark:bg-purple-950/60 hover:bg-[#DDD6FE] dark:hover:bg-purple-900/60 text-[#00296b] dark:text-[#4cc9f0] text-xs sm:text-[13px] font-bold transition-all border border-[#003f88]/20 dark:border-purple-800/60 hover:border-[#003f88]/40 group"
+          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white dark:bg-[#15171c] hover:bg-[#00296b] dark:hover:bg-white text-[#00296b] dark:text-white hover:text-white dark:hover:text-[#00296b] text-xs sm:text-[13px] font-bold transition-all border border-[#00296b]/20 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white group shadow-xs"
         >
           <span>View All 9 Specialized CA &amp; Corporate Services</span>
           <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />

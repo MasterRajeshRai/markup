@@ -2,104 +2,120 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import {
-  ArrowRight, ChevronLeft, ChevronRight,
-  Calculator, Receipt, Shield, Building2, Rocket, Landmark,
-  Star
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Calculator,
+  Receipt,
+  Shield,
+  Rocket,
+  Landmark,
+  Globe,
+  Check,
 } from 'lucide-react';
-
-const InteractiveParticleGlobe = dynamic(
-  () => import('./interactive-particle-globe').then((mod) => mod.InteractiveParticleGlobe),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full max-w-[580px] aspect-[640/540] flex items-center justify-center animate-pulse">
-        <div className="w-64 h-64 rounded-full border border-[#003f88]/20 bg-[#E8EFF7]/30" />
-      </div>
-    ),
-  }
-);
+import { ServiceAnimatedVisual } from './service-animated-visual';
+import { InteractiveParticleGlobe } from './interactive-particle-globe';
 
 interface SlideItem {
   key: string;
+  visualSlug: string;
   label: string;
   icon: React.ElementType;
-  badgeCategory: string;
-  eyebrow: string;
+  badge: string;
   headlineLead: string;
   headlineAccent: string;
   headlineTail: string;
   body: string;
+  highlights: string[];
   cta: { label: string; href: string };
   secondary: { label: string; href: string };
 }
 
 const SLIDES: SlideItem[] = [
   {
+    key: 'all-services',
+    visualSlug: 'globe',
+    label: 'All Services',
+    icon: Globe,
+    badge: '9 Integrated Practice Areas · New Delhi & NCR',
+    headlineLead: 'Complete Taxation, Audit &',
+    headlineAccent: 'Corporate Advisory',
+    headlineTail: 'Under One Roof',
+    body: 'Explore our interactive practice globe spanning Income Tax, GST, Statutory Audit, MCA Incorporation, ROC Secretarial, Accounting, Payroll & TDS, Valuations, and Startup Support.',
+    highlights: ['9 Core Practice Disciplines', 'ICAI & ICSI Dual Leadership'],
+    cta: { label: 'Explore All Services', href: '/services' },
+    secondary: { label: 'Book a Consultation', href: '/contact' },
+  },
+  {
     key: 'overview',
+    visualSlug: 'overview',
     label: 'Our Firm',
     icon: Landmark,
-    badgeCategory: 'INSTITUTIONAL CA PRACTICE',
-    eyebrow: 'CA Deepesh Varshney & CS Kavita Parmar',
-    headlineLead: 'Institutional Rigor &',
-    headlineAccent: 'Precision Financial Governance',
+    badge: 'Institutional CA Practice · New Delhi',
+    headlineLead: 'Precision Financial Governance &',
+    headlineAccent: 'Partner-Led Compliance',
     headlineTail: 'for Growing Enterprises',
-    body: 'Deepesh Varshney & Co. unites institutional audit standards with senior corporate secretarial governance under one roof — delivering proactive compliance and risk defense at every corporate milestone.',
-    cta: { label: 'Book Partner Consultation', href: '/contact' },
-    secondary: { label: 'Explore Practice Areas', href: '/services' },
+    body: 'Deepesh Varshney & Co. unites statutory audit rigor with senior corporate secretarial governance under one roof—delivering clarity at every milestone.',
+    highlights: ['ICAI & ICSI Dual Practice', 'Direct Partner Stewardship'],
+    cta: { label: 'Book a Consultation', href: '/contact' },
+    secondary: { label: 'Explore Services', href: '/services' },
   },
   {
     key: 'tax',
+    visualSlug: 'income-tax-advisory',
     label: 'Income Tax',
     icon: Calculator,
-    badgeCategory: 'DIRECT TAXATION',
-    eyebrow: 'Scrutiny Defense & Appellate Representation',
-    headlineLead: 'Algorithmic Scrutiny Shield &',
-    headlineAccent: 'Strategic Direct Tax Defense',
-    headlineTail: 'for Corporate Leaders',
-    body: 'Automated 26AS/AIS reconciliation, high-value capital gains planning, and seasoned faceless representation before Section 148 assessing and appellate tax authorities to eliminate scrutiny exposure.',
+    badge: 'Direct Taxation · CBDT Guidelines',
+    headlineLead: 'Structured Direct Tax Planning &',
+    headlineAccent: 'Faceless Scrutiny Defense',
+    headlineTail: 'for Leaders & Corporates',
+    body: 'Reconciled AIS/26AS verification, capital gains structuring, and documented representation across Section 143(1) and Section 148 proceedings.',
+    highlights: ['Old vs. New Regime Review', 'Written Scrutiny Replies'],
     cta: { label: 'Direct Tax Scope', href: '/services/income-tax-advisory' },
-    secondary: { label: 'Schedule Tax Review', href: '/contact' },
+    secondary: { label: 'Schedule Review', href: '/contact?service=Income+Tax+%26+Advisory' },
   },
   {
     key: 'gst',
-    label: 'GST Portal',
+    visualSlug: 'gst-compliance',
+    label: 'GST',
     icon: Receipt,
-    badgeCategory: 'INDIRECT TAX PRACTICE',
-    eyebrow: 'Rule 37A ITC Protection & Multi-State Filings',
+    badge: 'Indirect Tax · CGST / SGST / IGST',
     headlineLead: 'Multi-State GST Compliance &',
-    headlineAccent: '100% Input Tax Credit Safeguard',
+    headlineAccent: 'Reconciled ITC Protection',
     headlineTail: 'for Indian Businesses',
-    body: 'Automated vendor invoice matching, error-free monthly GSTR-1 & 3B filings, and thorough GSTR-9/9C annual audits that prevent cascading tax liabilities, blocked credits, and department notices.',
+    body: 'Invoice-level GSTR-2B matching, timely monthly GSTR-1 & 3B filings, and annual GSTR-9/9C audits that keep vendor credits clean and defensible.',
+    highlights: ['Rule 37A Verification', 'ASMT-10 Notice Replies'],
     cta: { label: 'GST Practice Scope', href: '/services/gst-compliance' },
-    secondary: { label: 'Resolve GST Notice', href: '/contact' },
+    secondary: { label: 'Discuss GST Query', href: '/contact?service=GST+Compliance' },
   },
   {
     key: 'audit',
-    label: 'Assurance',
+    visualSlug: 'audit-assurance',
+    label: 'Audit & Assurance',
     icon: Shield,
-    badgeCategory: 'STATUTORY ASSURANCE',
-    eyebrow: 'Companies Act 2013 & CARO 2020 Reporting',
+    badge: 'Companies Act 2013 · Sec 44AB',
     headlineLead: 'Statutory & Tax Assurance to',
-    headlineAccent: 'Institutional Quality Standards',
-    headlineTail: 'with Senior Partner Care',
-    body: 'Mandatory Companies Act statutory audits, Section 44AB tax audits, CARO 2020 reporting, and Internal Financial Controls (IFC) testing led personally by CA Deepesh Varshney to global benchmarks.',
-    cta: { label: 'Audit & Assurance Scope', href: '/services/audit-assurance' },
-    secondary: { label: 'Consult Statutory Auditor', href: '/contact' },
+    headlineAccent: 'Rigorous Audit Standards',
+    headlineTail: 'with Partner Sign-Off',
+    body: 'Independent Companies Act statutory audits, Section 44AB tax audits, CARO 2020 reporting, and internal financial controls testing led directly by partners.',
+    highlights: ['Form 3CA/3CB & 3CD', 'UDIN Certified Packs'],
+    cta: { label: 'Audit Scope', href: '/services/audit-assurance' },
+    secondary: { label: 'Consult Auditor', href: '/contact?service=Audit+%26+Assurance' },
   },
   {
     key: 'startup',
+    visualSlug: 'startup-sme-support',
     label: 'Startups & CFO',
     icon: Rocket,
-    badgeCategory: 'STARTUP & CFO ADVISORY',
-    eyebrow: 'SPICe+ Incorporation to Section 80-IAC Tax Exemption',
-    headlineLead: 'Fast-Track SPICe+ Setup &',
-    headlineAccent: 'Section 80-IAC Tax Exemption',
-    headlineTail: 'for Funded Founders',
-    body: 'End-to-end MCA incorporation, DPIIT recognition, 3-year Section 80-IAC angel tax holidays, ESOP policy drafting, and fractional Virtual CFO governance to prepare startups for institutional funding.',
-    cta: { label: 'Startup Advisory Scope', href: '/services/startup-sme-support' },
-    secondary: { label: 'Incorporate Entity', href: '/contact' },
+    badge: 'Startup India · DPIIT & Virtual CFO',
+    headlineLead: 'Fast-Track Entity Setup &',
+    headlineAccent: 'Investor-Ready Governance',
+    headlineTail: 'for Scaling Founders',
+    body: 'From SPICe+ MCA incorporation and DPIIT 80-IAC documentation to ESOP structuring and ongoing Virtual CFO reporting for growing ventures.',
+    highlights: ['SPICe+ Incorporation', 'Board MIS & Runway'],
+    cta: { label: 'Startup Support', href: '/services/startup-sme-support' },
+    secondary: { label: 'Start an Entity', href: '/contact?service=Startup+%26+SME+Support' },
   },
 ];
 
@@ -159,13 +175,11 @@ export function HeroSlider() {
     touchX.current = null;
   };
 
-  const s = SLIDES[index] || SLIDES[0];
-
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Deevars Core Practice Highlights"
-      className="relative bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] overflow-hidden border-b border-[#00296b]/10 dark:border-white/10 select-none transition-colors duration-300"
+      className="relative bg-white dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden transition-colors duration-300"
       onKeyDown={onKeyDown}
       tabIndex={0}
       onMouseEnter={() => setHovered(true)}
@@ -173,154 +187,161 @@ export function HeroSlider() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* ── Background: Ethereal Pearlescent Aurora with Gradient Radiance ── */}
+      {/* Subtle Ambient Background Wash */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        {/* Soft Pearlescent Base Layer */}
-        <div className="absolute inset-0 bg-white/70 dark:bg-[#0d0e11]/85 transition-colors duration-300" />
-
-        {/* Ethereal Super-Light Royal Ultramarine Gradient Glow */}
-        <div
-          className="absolute -top-32 -right-16 w-[52rem] h-[52rem] rounded-full blur-[130px] bg-gradient-to-br from-[#003f88]/12 via-[#00509d]/10 via-[#E8EFF7]/40 dark:from-[#003f88]/25 dark:via-[#00509d]/15 dark:to-transparent to-transparent anim-aurora-1 pointer-events-none"
-        />
-
-        {/* Ethereal Super-Light Deep Indigo Aura (Bottom-Left) */}
-        <div
-          className="absolute -bottom-36 -left-20 w-[46rem] h-[46rem] rounded-full blur-[130px] bg-gradient-to-tr from-[#00296b]/8 via-[#E8EFF7]/50 dark:from-[#00296b]/20 dark:via-[#003f88]/20 dark:to-transparent to-transparent anim-aurora-2 pointer-events-none"
-        />
-
-        {/* Ethereal Center Drift */}
-        <div
-          className="absolute top-1/3 left-1/3 w-[36rem] h-[36rem] rounded-full blur-[120px] bg-gradient-to-r from-[#E8EFF7]/40 via-[#00509d]/8 dark:from-[#00296b]/20 dark:via-[#00509d]/10 dark:to-transparent to-transparent anim-aurora-3 pointer-events-none"
-        />
-
-        {/* Radial Center Diffusion Veil */}
-        <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/70 to-white/90 dark:from-[#0d0e11]/90 dark:via-[#0d0e11]/75 dark:to-[#0d0e11]/90 pointer-events-none transition-colors duration-300" />
-        <div className="absolute inset-0 dot-grid opacity-20 pointer-events-none" />
+        <div className="absolute -top-40 right-0 w-[44rem] h-[44rem] rounded-full bg-[#00509d]/[0.06] dark:bg-[#00509d]/[0.14] blur-3xl" />
+        <div className="absolute -bottom-40 -left-24 w-[38rem] h-[38rem] rounded-full bg-[#00296b]/[0.04] dark:bg-[#00296b]/[0.18] blur-3xl" />
       </div>
 
-      {/* ── 1. HERO SECTION CONTAINER (BALANCED HEIGHT & AMPLE BREATHING ROOM) ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-[34rem] sm:min-h-[32rem] lg:min-h-[34rem] xl:min-h-[35rem] flex items-center pt-8 sm:pt-10 lg:pt-12 pb-16 sm:pb-18 overflow-hidden">
-        <div
-          key={s.key}
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`${index + 1} of ${SLIDES.length}: ${s.label}`}
-          className="w-full grid lg:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center hs-active max-w-full"
-        >
-          {/* ── Left Column: Clean & Elegant Typography ── */}
-          <div className="max-w-xl xl:max-w-2xl relative z-10 flex flex-col justify-center">
-            {/* Eyebrow: Multi-tier interactive badge with pulsating status indicator */}
-            <div className="hs-item inline-flex flex-wrap items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-md text-[#00296b] dark:text-white border border-blue-100/80 dark:border-white/10 shadow-xs self-start mb-4 sm:mb-5">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#003f88] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00296b]"></span>
-              </span>
-              <span className="font-bold text-[10px] sm:text-[10.5px] tracking-wider uppercase text-[#00296b] dark:text-[#4cc9f0] bg-[#E8EFF7] dark:bg-[#1a1d24] px-2 py-0.5 rounded-full">
-                {s.badgeCategory}
-              </span>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
-              <span className="text-gray-600 dark:text-slate-300 font-medium text-[11px] sm:text-[11.5px]">{s.eyebrow}</span>
-            </div>
-
-            {/* 1. Main Title: Slightly increased height and font size for clear impact */}
-            <div className="hs-item min-h-[5.5rem] sm:min-h-[6.2rem] lg:min-h-[6.8rem] flex items-center mb-5 sm:mb-6">
-              <h1 className="text-2xl sm:text-[2rem] lg:text-[2.45rem] xl:text-[2.7rem] font-semibold tracking-[-0.025em] text-[#00296b] dark:text-white leading-[1.24] font-display">
-                <span>{s.headlineLead}</span>{' '}
-                <span className="bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-[#4cc9f0] dark:via-[#60a5fa] dark:to-[#93c5fd] bg-clip-text text-transparent font-bold">
-                  {s.headlineAccent}
-                </span>{' '}
-                <span className="text-gray-700 dark:text-slate-200 font-normal">
-                  {s.headlineTail}
-                </span>
-              </h1>
-            </div>
-
-            {/* 2. Paragraph with generous gap from title */}
-            <div className="hs-item mb-7 sm:mb-8">
-              <p className="text-sm sm:text-base lg:text-[16.5px] text-gray-600 dark:text-slate-300 leading-relaxed font-normal max-w-xl">
-                {s.body}
-              </p>
-            </div>
-
-            {/* 3. Action Bar: Buttons & Trust Rating (No boxes below paragraph) */}
-            <div className="hs-item flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
-              <Link
-                href={s.cta.href}
-                className="btn-primary !px-5 sm:!px-6 !py-3 !text-xs sm:!text-[13.5px] !font-semibold flex items-center gap-2 shadow-md shadow-[#00296b]/20 bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] hover:brightness-105 transition-all text-white rounded-xl shrink-0 whitespace-nowrap"
-              >
-                {s.cta.label} <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href={s.secondary.href}
-                className="btn-outline !px-4 sm:!px-5 !py-3 !text-xs sm:!text-[13.5px] !font-medium flex items-center gap-1.5 bg-white/90 dark:bg-[#15171c] hover:bg-white text-gray-700 dark:text-gray-200 hover:text-[#00296b] dark:hover:text-[#4cc9f0] border border-gray-200/80 dark:border-white/10 hover:border-[#003f88]/40 rounded-xl shadow-2xs shrink-0 whitespace-nowrap"
-              >
-                {s.secondary.label}
-              </Link>
-
-              {/* Micro Trust Rating - Single Line with subtle separator */}
-              <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400 shrink-0 whitespace-nowrap pl-1 sm:border-l sm:border-gray-200 dark:sm:border-white/10 sm:pl-4">
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                  ))}
-                </div>
-                <span className="font-semibold text-gray-800 dark:text-white text-xs">4.9/5</span>
-                <span className="text-gray-300 dark:text-gray-600">·</span>
-                <span className="font-medium text-gray-600 dark:text-slate-300 text-xs">500+ Clients</span>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Right Column: Interactive 3D Particle Globe (Centered & Harmoniously Aligned) ── */}
-          <div
-            className="hs-item hidden lg:flex justify-center items-center relative z-10 w-full"
-            aria-label="Interactive Deevars Services Globe"
-          >
-            <InteractiveParticleGlobe />
-          </div>
-        </div>
-      </div>
-
-      {/* ── 4. MINIMALIST SLIDER NAVIGATION (CLEAN DOTS & CHEVRONS, NO TEXT CLUTTER) ── */}
-      <div className="absolute bottom-5 sm:bottom-6 inset-x-0 z-20 flex items-center justify-between max-w-7xl mx-auto px-4 sm:px-6 pointer-events-none">
-        {/* Minimalist Dot/Dash Indicators */}
-        <div className="flex items-center gap-2 pointer-events-auto bg-white/80 dark:bg-[#15171c]/80 backdrop-blur-md px-3.5 py-2 rounded-full border border-gray-200/60 dark:border-white/10 shadow-xs">
+      {/* Main Split Hero Content — Stacked Crossfade Grid (Zero Jump) */}
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 lg:pt-14 pb-10 sm:pb-12">
+        <div className="grid">
           {SLIDES.map((slide, i) => {
             const isActive = i === index;
+            const isBefore = i < index || (index === 0 && i === SLIDES.length - 1);
+            const slideState = isActive
+              ? 'hs-slide-active'
+              : isBefore
+                ? 'hs-slide-prev'
+                : 'hs-slide-inactive';
+
             return (
-              <button
+              <div
                 key={slide.key}
-                type="button"
-                onClick={() => go(i)}
-                className={`rounded-full transition-all duration-300 ${
-                  isActive
-                    ? 'w-6 h-2 bg-[#00296b] dark:bg-[#4cc9f0]'
-                    : 'w-2 h-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500'
-                }`}
-                aria-label={`Go to slide ${i + 1}`}
-              />
+                role="group"
+                aria-roledescription="slide"
+                aria-hidden={!isActive}
+                aria-label={`${i + 1} of ${SLIDES.length}: ${slide.label}`}
+                className={`col-start-1 row-start-1 grid lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-14 items-center hs-slide ${slideState}`}
+              >
+                {/* Left Column: Refined Editorial Typography */}
+                <div className="lg:col-span-6 space-y-5 sm:space-y-6">
+                  <div className="hs-stagger hs-s1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00296b]/[0.05] dark:bg-white/[0.06] border border-[#00296b]/12 dark:border-white/12 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#003f88] dark:text-slate-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#00296b] dark:bg-white" />
+                    <span>{slide.badge}</span>
+                  </div>
+
+                  <h1 className="hs-stagger hs-s2 text-[26px] sm:text-[32px] lg:text-[38px] xl:text-[42px] tracking-[-0.018em] leading-[1.22] text-[#00296b] dark:text-white font-display">
+                    <span className="font-medium">{slide.headlineLead}</span>{' '}
+                    <em className="font-editorial font-semibold text-[1.09em] tracking-[-0.01em] bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-white dark:via-blue-100 dark:to-blue-200 bg-clip-text text-transparent pr-1">
+                      {slide.headlineAccent}
+                    </em>{' '}
+                    <span className="font-bold text-[#00296b]/90 dark:text-slate-100">
+                      {slide.headlineTail}
+                    </span>
+                  </h1>
+
+                  <p className="hs-stagger hs-s3 text-[13.5px] sm:text-[14.5px] lg:text-[15.5px] font-medium text-slate-600 dark:text-slate-300 leading-[1.68] max-w-[52ch]">
+                    {slide.body}
+                  </p>
+
+                  {/* Clean Action Buttons */}
+                  <div className="hs-stagger hs-s4 flex flex-wrap items-center gap-3 pt-1">
+                    <Link
+                      href={slide.cta.href}
+                      tabIndex={isActive ? 0 : -1}
+                      className="group inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs sm:text-[13px] font-bold shadow-[0_14px_30px_-14px_rgba(0,41,107,0.5)] hover:-translate-y-0.5 transition-all"
+                    >
+                      <span>{slide.cta.label}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                    <Link
+                      href={slide.secondary.href}
+                      tabIndex={isActive ? 0 : -1}
+                      className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl border border-[#00296b]/18 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white text-[#00296b] dark:text-white text-xs sm:text-[13px] font-semibold transition-colors"
+                    >
+                      <span>{slide.secondary.label}</span>
+                    </Link>
+                  </div>
+
+                  {/* Quiet Factual Highlights */}
+                  <div className="hs-stagger hs-s5 flex flex-wrap items-center gap-x-6 gap-y-2 pt-1.5 text-xs font-medium italic text-slate-500 dark:text-slate-400">
+                    {slide.highlights.map((h) => (
+                      <span key={h} className="inline-flex items-center gap-2 not-italic">
+                        <Check className="h-3.5 w-3.5 text-[#003f88] dark:text-blue-200 stroke-[2.5]" />
+                        <span className="italic">{h}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right Column: Interactive 9-Service Globe or Transparent Animated SVG Showcase */}
+                <div className="lg:col-span-6 hs-visual">
+                  {slide.visualSlug === 'globe' ? (
+                    <div className="relative w-full flex items-center justify-center py-1">
+                      <InteractiveParticleGlobe compact />
+                    </div>
+                  ) : (
+                    <div className="relative aspect-[480/340] w-full max-w-[44rem] mx-auto">
+                      <ServiceAnimatedVisual slug={slide.visualSlug} transparent />
+                    </div>
+                  )}
+                </div>
+              </div>
             );
           })}
         </div>
+      </div>
 
-        {/* Minimalist Chevron Arrows */}
-        <div className="flex items-center gap-1 pointer-events-auto bg-white/80 dark:bg-[#15171c]/80 backdrop-blur-md p-1 rounded-full border border-gray-200/60 dark:border-white/10 shadow-xs">
-          <button
-            type="button"
-            onClick={() => go(index - 1)}
-            className="h-7 w-7 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] transition-colors"
-            aria-label="Previous slide"
+      {/* Bottom Interactive Slide Tab Bar */}
+      <div className="relative border-t border-[#00296b]/10 dark:border-white/10 bg-[#F6F8FC]/80 dark:bg-[#0d0e11]/80 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Hero highlight slides"
+            className="flex items-center overflow-x-auto gap-1 sm:gap-2 py-1 min-w-0"
           >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            className="h-7 w-7 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-[#00296b] dark:hover:text-[#4cc9f0] transition-colors"
-            aria-label="Next slide"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+            {SLIDES.map((slide, i) => {
+              const Icon = slide.icon;
+              const isActive = i === index;
+              return (
+                <button
+                  key={slide.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => go(i)}
+                  className={`relative shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-3 text-xs font-bold transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'text-[#00296b] dark:text-white'
+                      : 'text-gray-500 dark:text-slate-400 hover:text-[#00296b] dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{slide.label}</span>
+                  {/* Animated progress indicator */}
+                  {isActive && (
+                    <span className="absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-[#00296b]/15 dark:bg-white/15 overflow-hidden">
+                      <span
+                        key={`${slide.key}-${running}`}
+                        className={`block h-full bg-[#00296b] dark:bg-white ${running ? 'anim-timer-bar' : 'w-full'}`}
+                        style={running ? { animationDuration: `${INTERVAL_MS}ms` } : undefined}
+                      />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="hidden sm:flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => go(index - 1)}
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-slate-400 hover:text-[#00296b] dark:hover:text-white hover:bg-[#00296b]/[0.06] dark:hover:bg-white/10 transition-colors"
+              aria-label="Previous slide"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(index + 1)}
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-gray-500 dark:text-slate-400 hover:text-[#00296b] dark:hover:text-white hover:bg-[#00296b]/[0.06] dark:hover:bg-white/10 transition-colors"
+              aria-label="Next slide"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

@@ -14,6 +14,24 @@ const config: Config = {
       screens: {
         'site': '1440px',
       },
+      opacity: {
+        3: '0.03',
+        4: '0.04',
+        6: '0.06',
+        7: '0.07',
+        8: '0.08',
+        12: '0.12',
+        14: '0.14',
+        16: '0.16',
+        18: '0.18',
+        22: '0.22',
+        28: '0.28',
+        32: '0.32',
+        45: '0.45',
+        55: '0.55',
+        65: '0.65',
+        85: '0.85',
+      },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         display: ['"Outfit"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
@@ -30,7 +48,7 @@ const config: Config = {
           deep: '#00296b',      /* Deep Sapphire Navy */
           royal: '#003f88',     /* Royal Cobalt Blue */
           blue: '#00509d',      /* Cerulean / Aegean Blue */
-          ice: '#4cc9f0',       /* Ice Blue Glow Accent */
+          ice: '#93c5fd',       /* Soft Blue Accent */
           dark: '#00296b',      /* Primary Heading & Strong Text */
           light: '#F8F9FE',     /* Light Tint Background */
           subtle: '#E8EFF7',    /* Soft Blue Pill Background */

@@ -2,6 +2,7 @@ import { SettingCategory } from '@headless/database';
 
 export interface SiteBranding {
   logoUrl?: string;
+  logoDarkUrl?: string;
   faviconUrl?: string;
   primaryColor?: string;
   accentColor?: string;
@@ -11,6 +12,7 @@ export interface SiteSettingsData {
   site_title: string;
   site_tagline: string;
   site_logo?: string;
+  site_logo_dark?: string;
   site_favicon?: string;
   meta_description: string;
   analytics_id: string;
@@ -47,6 +49,7 @@ const globalSiteStore: InMemoSiteState = {
   isDefault: true,
   branding: {
     logoUrl: '',
+    logoDarkUrl: '',
     faviconUrl: '',
     primaryColor: '#0B132B',
     accentColor: '#D4AF37',
@@ -55,6 +58,7 @@ const globalSiteStore: InMemoSiteState = {
     site_title: 'Deevars | Chartered Accountants',
     site_tagline: 'Trusted Financial Clarity, Strategic Taxation & Corporate Governance',
     site_logo: '',
+    site_logo_dark: '',
     site_favicon: '',
     meta_description: 'Deevars is a professional Chartered Accountancy firm in New Delhi providing income tax advisory, GST compliance, statutory audit, and corporate governance.',
     office_address: '74, Street No.54, H-2, Block E-3, Badarpur, New Delhi 110044',
@@ -95,6 +99,9 @@ export function updateMockSiteState(updates: {
     if (updates.branding.logoUrl !== undefined) {
       globalSiteStore.settings.site_logo = updates.branding.logoUrl;
     }
+    if (updates.branding.logoDarkUrl !== undefined) {
+      globalSiteStore.settings.site_logo_dark = updates.branding.logoDarkUrl;
+    }
     if (updates.branding.faviconUrl !== undefined) {
       globalSiteStore.settings.site_favicon = updates.branding.faviconUrl;
     }
@@ -107,6 +114,9 @@ export function updateMockSiteState(updates: {
     // Sync branding mirror
     if (typeof updates.settings.site_logo === 'string') {
       globalSiteStore.branding.logoUrl = updates.settings.site_logo;
+    }
+    if (typeof updates.settings.site_logo_dark === 'string') {
+      globalSiteStore.branding.logoDarkUrl = updates.settings.site_logo_dark;
     }
     if (typeof updates.settings.site_favicon === 'string') {
       globalSiteStore.branding.faviconUrl = updates.settings.site_favicon;

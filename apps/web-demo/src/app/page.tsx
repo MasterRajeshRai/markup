@@ -16,6 +16,8 @@ import { WhoWeServeShowcase } from '@/components/who-we-serve-showcase';
 import { CoreServicesShowcase } from '@/components/core-services-showcase';
 import { PracticePrinciplesShowcase } from '@/components/practice-principles-showcase';
 import { HomeBlogSection } from '@/components/home-blog-section';
+import { ComplianceCalendarShowcase } from '@/components/compliance-calendar-showcase';
+import { getUpcomingDueDates } from '@/lib/compliance-calendar';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,9 +34,6 @@ export default async function HomePage() {
     articles = FALLBACK_ARTICLES;
   }
 
-  // FAQs come from the existing service catalogue
-  const faqs = FALLBACK_SERVICES.slice(0, 4).map((s) => ({ ...s.faqs[0], service: s.title }));
-
   return (
     <div className="overflow-x-hidden bg-[#F8F9FE] dark:bg-[#0d0e11] text-[#00296b] dark:text-[#f1f0fb] transition-colors duration-300">
 
@@ -42,9 +41,9 @@ export default async function HomePage() {
       <HeroSlider />
 
       {/* 2 — HIGHLIGHTED LEADERSHIP DUO (CA DEEPESH VARSHNEY & CS KAVITA PARMAR) */}
-      <section className="relative py-8 sm:py-10 lg:py-12 px-4 sm:px-6 bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
-        {/* Soft Ambient Theme Fluid Gradients (#00296b & #4cc9f0) */}
-        <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-[#003f88]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
+      <section className="relative py-12 sm:py-14 lg:py-16 px-4 sm:px-6 bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden">
+        {/* Soft Ambient Theme Fluid Gradients (#00296b & #00509d) */}
+        <div className="absolute -top-32 -right-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-br from-[#003f88]/8 via-[#00509d]/6 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
         <div className="absolute -bottom-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-gradient-to-tr from-[#00296b]/6 via-[#00509d]/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
 
         <div className="relative max-w-7xl mx-auto">
@@ -53,12 +52,12 @@ export default async function HomePage() {
       </section>
 
       {/* 3 — WHO WE SERVE */}
-      <section className="relative py-14 sm:py-16 lg:py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
+      <section className="relative py-12 sm:py-14 lg:py-16 px-4 sm:px-6 bg-white dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10">
         <WhoWeServeShowcase />
       </section>
 
       {/* 4 — CORE SERVICES SHOWCASE (END-TO-END CA & CORPORATE SERVICES) */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#F0F5FA] via-[#FFFFFF] to-[#F2F7FC] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden">
         <CoreServicesShowcase />
       </section>
 
@@ -105,7 +104,7 @@ export default async function HomePage() {
                 'Firm values rooted in ethics, integrity and service to the nation',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 text-[#003f88] dark:text-[#4cc9f0] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-[#003f88] dark:text-blue-200 shrink-0 mt-0.5" />
                   <span className="text-xs sm:text-sm text-gray-700 dark:text-slate-200 font-medium">{item}</span>
                 </li>
               ))}
@@ -122,8 +121,14 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 5b — COMPLIANCE CALENDAR (UPCOMING STATUTORY DUE DATES) */}
+      <section id="compliance-calendar" className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-white dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden scroll-mt-24">
+        <div className="absolute -top-40 right-0 w-[36rem] h-[36rem] rounded-full bg-[#00509d]/[0.06] blur-3xl pointer-events-none" aria-hidden="true" />
+        <ComplianceCalendarShowcase items={getUpcomingDueDates(new Date(), 12)} />
+      </section>
+
       {/* 6 — OUR PRACTICE PRINCIPLES (WHY DEEPESH VARSHNEY & CO.) */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FFFFFF] via-[#F8F9FE] to-[#FFFFFF] dark:from-[#0d0e11] dark:via-[#15171c] dark:to-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-hidden select-none">
+      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-[#F6F8FC] dark:bg-[#0d0e11] border-y border-[#00296b]/10 dark:border-white/10 transition-colors duration-300">
         <PracticePrinciplesShowcase />
       </section>
 
@@ -132,79 +137,86 @@ export default async function HomePage() {
         <HomeBlogSection articles={articles} />
       </section>
 
-      {/* 8 — FAQ */}
-      <section className="bg-[#F8F9FE] dark:bg-[#0d0e11] py-16 px-4 sm:px-6">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="section-label">Clarifications</span>
-            <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">Frequently Asked Questions</h2>
-          </div>
-          <div className="space-y-3">
-            {faqs.map((f) => (
-              <details key={f.question} className="group dv-card rounded-2xl p-4 sm:p-5 hover:border-[#003f88]/40 transition-colors">
-                <summary className="cursor-pointer select-none flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-[#00296b] dark:text-white">
-                  <span>{f.question}</span>
-                  <span className="text-[#003f88] dark:text-[#4cc9f0] text-lg group-open:rotate-45 transition-transform font-bold">+</span>
-                </summary>
-                <p className="mt-2.5 text-xs sm:text-sm text-gray-600 dark:text-slate-300 leading-relaxed border-t border-blue-50 dark:border-white/10 pt-2.5">{f.answer}</p>
-                <p className="mt-1.5 text-[11px] text-[#00296b] dark:text-[#4cc9f0] font-bold">Related to: {f.service}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 9 — CLOSING CONSULTATION BANNER (FULL WIDTH, IMAGE-FREE) */}
+      <section className="relative w-full overflow-hidden bg-[#040e23] text-white border-t border-[#00296b]/20 dark:border-white/10">
+        {/* Layered theme gradient canvas */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#00509d_0%,#003f88_22%,#00296b_45%,#051129_75%,#040e23_100%)] opacity-95" aria-hidden="true" />
+        {/* Fine grid texture */}
+        <div
+          className="absolute inset-0 opacity-[0.07] pointer-events-none"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+            backgroundSize: '56px 56px',
+            maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
+          }}
+          aria-hidden="true"
+        />
+        {/* Concentric rings */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] sm:w-[820px] sm:h-[820px] rounded-full border border-white/[0.06] pointer-events-none" aria-hidden="true" />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[440px] h-[440px] sm:w-[580px] sm:h-[580px] rounded-full border border-white/[0.08] pointer-events-none" aria-hidden="true" />
+        {/* Soft glows */}
+        <div className="absolute -bottom-40 -left-32 w-[32rem] h-[32rem] rounded-full bg-[#00509d]/25 blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="absolute -top-40 -right-32 w-[32rem] h-[32rem] rounded-full bg-[#003f88]/30 blur-3xl pointer-events-none" aria-hidden="true" />
+        {/* Top hairline accent */}
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" aria-hidden="true" />
 
-      {/* 9 — CLOSING CONSULTATION BANNER (FULL WIDTH SEAMLESS RIGHT BACKGROUND) */}
-      <section className="relative w-full bg-gradient-to-r from-[#001f52] via-[#00296b] to-[#003f88] min-h-[460px] lg:min-h-[500px] flex items-center text-white overflow-hidden border-t border-[#00296b]/20 dark:border-white/10 select-none">
-        {/* Soft Ambient Theme Fluid Glows */}
-        <div className="absolute top-0 left-10 w-[30rem] h-[30rem] rounded-full bg-gradient-to-br from-[#003f88]/20 via-[#4cc9f0]/10 to-transparent blur-3xl pointer-events-none" aria-hidden="true" />
-
-        {/* Right-Hand Background Image fading seamlessly into the navy gradient */}
-        <div className="absolute top-0 right-0 bottom-0 w-full lg:w-[48%] xl:w-[45%] pointer-events-none select-none z-0">
-          <Image
-            src="/team/team-group.jpg"
-            alt="Partners at Deepesh Varshney & Co."
-            fill
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover object-top opacity-60 lg:opacity-90"
-          />
-          {/* Seamless gradient masks to prevent hard edges */}
-          <div className="absolute inset-y-0 left-0 w-32 sm:w-48 lg:w-64 bg-gradient-to-r from-[#00296b] via-[#00296b]/85 to-transparent hidden lg:block" />
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#001f52] via-[#001f52]/60 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#001f52] via-[#001f52]/80 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#001f52] via-[#001f52]/80 to-[#001f52]/40 lg:hidden block" />
-        </div>
-
-        {/* Left-Hand Content Container (No overlap with right-hand image) */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 py-16 sm:py-20 lg:py-24">
-          <div className="max-w-xl lg:max-w-[55%] xl:max-w-[54%] space-y-6">
-            <span className="section-label !text-[#4cc9f0] before:!bg-gradient-to-r before:!from-[#4cc9f0] before:!to-[#003f88]">
-              Connect With Our Partners
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24 lg:py-28 text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-sm px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-white/70 animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold !text-white leading-[1.18] font-display tracking-tight">
-              Need Professional Financial or Corporate Consultation?
-            </h2>
-            <p className="text-blue-100/90 text-sm sm:text-base leading-relaxed font-normal">
-              Reach out directly to CA Deepesh Varshney and CS Kavita Parmar for seasoned counsel on statutory audit standards, direct tax scrutiny defense, GST reconciliation, or company secretarial governance.
-            </p>
+            Connect With Our Partners
+          </span>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2.5 bg-white text-[#00296b] hover:bg-blue-50 text-xs sm:text-[13.5px] py-4 px-8 rounded-xl font-bold transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5 shrink-0"
-              >
-                <span>Book a Consultation</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-blue-200 hover:text-white transition-colors"
-              >
-                <span>About Our Firm</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+          <h2 className="mt-6 text-[26px] sm:text-[34px] lg:text-[40px] font-medium !text-white leading-[1.22] font-display tracking-[-0.018em]">
+            Need Professional Financial
+            <br className="hidden sm:block" />{' '}
+            <em className="font-editorial font-semibold text-[1.09em] bg-gradient-to-r from-white via-blue-100 to-blue-200 bg-clip-text text-transparent pr-1">
+              or Corporate Consultation?
+            </em>
+          </h2>
+
+          <p className="mt-6 mx-auto max-w-2xl text-blue-100/85 text-sm sm:text-lg leading-relaxed">
+            Reach out directly to CA Deepesh Varshney and CS Kavita Parmar for seasoned counsel on statutory audit standards, direct tax scrutiny defense, GST reconciliation, or company secretarial governance.
+          </p>
+
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/contact"
+              style={{ backgroundColor: '#ffffff', color: '#00296b' }}
+              className="group inline-flex items-center gap-2.5 text-sm py-4 px-8 rounded-xl font-bold transition-all shadow-[0_10px_40px_-10px_rgba(255,255,255,0.45)] hover:shadow-[0_14px_50px_-8px_rgba(255,255,255,0.6)] hover:-translate-y-0.5"
+            >
+              <span>Book a Consultation</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+            <Link
+              href="/about"
+              className="group inline-flex items-center gap-2 text-sm py-4 px-7 rounded-xl font-semibold text-white border border-white/25 bg-white/[0.04] hover:bg-white/10 hover:border-white/40 backdrop-blur-sm transition-all"
+            >
+              <span>About Our Firm</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
+          <div className="mt-14 sm:mt-16 grid sm:grid-cols-3 gap-px rounded-2xl overflow-hidden border border-white/10 bg-white/10 text-left">
+            {[
+                { icon: Users, title: 'Partner-Led Engagements', text: 'Every matter is handled directly by CA & CS partners.' },
+                { icon: ShieldCheck, title: 'ICAI & ICSI Registered', text: 'Advice grounded in professional standards & compliance.' },
+                { icon: Award, title: 'Confidential Counsel', text: 'Your financial and corporate matters stay strictly private.' },
+              ].map(({ icon: Icon, title, text }) => (
+              <div key={title} className="bg-[#051129]/70 backdrop-blur-sm p-5 sm:p-6 flex gap-4 items-start hover:bg-[#00296b]/60 transition-colors">
+                <div className="shrink-0 h-10 w-10 rounded-xl bg-gradient-to-br from-[#00509d] to-[#00296b] border border-white/15 flex items-center justify-center shadow-lg">
+                  <Icon className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-white">{title}</p>
+                  <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-blue-100/70">{text}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

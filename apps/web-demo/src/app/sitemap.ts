@@ -26,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/articles`,
+      url: `${baseUrl}/insights`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
@@ -36,6 +36,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/compliance-calendar`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/tools`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/faqs`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/careers`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/privacy`,
@@ -71,7 +95,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
     const articleUrls: MetadataRoute.Sitemap = (articles || []).map((art) => ({
-      url: `${baseUrl}/articles/${art.slug}`,
+      url: `${baseUrl}/insights/${art.slug}`,
       lastModified: new Date(art.publishedAt || Date.now()),
       changeFrequency: 'monthly' as const,
       priority: 0.8,

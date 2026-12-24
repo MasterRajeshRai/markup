@@ -4,17 +4,18 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Clock, Calendar, ArrowRight, ArrowUpRight, BookOpen,
-  Sparkles, CheckCircle2, UserCheck, Tag, ShieldCheck,
-  ChevronRight, Compass, Newspaper
+  Clock,
+  Calendar,
+  ArrowRight,
+  Newspaper,
 } from 'lucide-react';
 import { ArticleItem } from '@/lib/cms-client';
+import { InsightCoverPlaceholder } from '@/components/insight-cover-placeholder';
 
 interface HomeBlogSectionProps {
   articles: ArticleItem[];
 }
 
-// Maps slugs or categories to high-definition featured images
 export function getArticleFeaturedImage(slug: string, category: string): string {
   const s = (slug || '').toLowerCase();
   const c = (category || '').toLowerCase();
@@ -62,64 +63,51 @@ function formatDate(isoString: string): string {
 export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // Filter articles based on selected category
   const filtered = articles.filter((art) => {
     if (selectedCategory === 'all') return true;
     const cat = (art.category || '').toLowerCase();
     return cat.includes(selectedCategory);
   });
 
-  // Use the first filtered article as the featured hero article, rest as companion articles
   const featuredArticle = filtered[0] || articles[0];
   const companionArticles = filtered.slice(1, 5);
 
-  const heroImage = getArticleFeaturedImage(featuredArticle.slug, featuredArticle.category);
   const heroAvatar = getAuthorAvatar(featuredArticle.byline);
 
   return (
     <div className="relative w-full max-w-7xl mx-auto space-y-9 sm:space-y-11 select-none">
-      {/* ── Soft Ambient Glows ── */}
-      <div
-        className="absolute -top-24 left-1/3 w-96 h-96 rounded-full bg-gradient-to-br from-[#003f88]/8 via-[#4cc9f0]/6 to-transparent blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-24 right-10 w-96 h-96 rounded-full bg-gradient-to-tr from-[#00296b]/8 via-purple-300/10 to-transparent blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* ── 1. SECTION HEADER (THEME BRAND ALIGNMENT) ── */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#00296b]/10 pb-6">
+      {/* Header */}
+      <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#00296b]/10 dark:border-white/10 pb-6">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8EFF7] dark:bg-purple-950/60 text-[#00296b] dark:text-[#4cc9f0] border border-[#003f88]/20 dark:border-purple-800/60 text-[10.5px] font-bold tracking-wider uppercase">
-            <Newspaper className="h-3.5 w-3.5 text-[#00296b]" />
-            <span>THOUGHT LEADERSHIP • TAX &amp; REGULATORY INTELLIGENCE</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00296b]/[0.06] dark:bg-white/[0.06] text-[#003f88] dark:text-blue-200 border border-[#00296b]/12 dark:border-white/12 text-[10.5px] font-bold tracking-[0.14em] uppercase">
+            <Newspaper className="h-3.5 w-3.5" />
+            <span>Insights &amp; Regulatory Updates</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-tight text-[#00296b] dark:text-white font-display leading-[1.2]">
+          <h2 className="text-[24px] sm:text-[29px] lg:text-[34px] font-medium tracking-[-0.018em] text-[#00296b] dark:text-white font-display leading-[1.24]">
             Tax Insights &amp; Regulatory Guides{' '}
-            <span className="bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-[#4cc9f0] dark:via-[#60a5fa] dark:to-[#93c5fd] bg-clip-text text-transparent font-extrabold block sm:inline">
+            <em className="font-editorial font-semibold text-[1.09em] bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-white dark:via-blue-100 dark:to-blue-200 bg-clip-text text-transparent pr-1 block sm:inline">
               Direct from Partners.
-            </span>
+            </em>
           </h2>
 
-          <p className="text-xs sm:text-sm text-gray-600 dark:text-purple-200/80 leading-relaxed font-normal">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
             Practical statutory analysis, mathematical regime comparisons, and procedural checklists authored by CA Deepesh Varshney and CS Kavita Parmar.
           </p>
         </div>
 
         <Link
-          href="/articles"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] text-white text-xs font-bold transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 shrink-0 self-start md:self-auto group"
+          href="/insights"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#00296b] text-xs font-bold transition-all shadow-sm hover:-translate-y-0.5 shrink-0 self-start md:self-auto group"
         >
           <span>Browse All Insights ({articles.length})</span>
           <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
 
-      {/* ── 2. CATEGORY PILLS FILTER BAR ── */}
+      {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center gap-2 z-10 relative">
-        <span className="text-xs font-bold text-gray-500 mr-1 hidden sm:inline">Topics:</span>
+        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">Topics:</span>
         {[
           { key: 'all', label: 'All Articles' },
           { key: 'income', label: 'Income Tax' },
@@ -131,10 +119,10 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             key={tab.key}
             type="button"
             onClick={() => setSelectedCategory(tab.key)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
               selectedCategory === tab.key
-                ? 'bg-[#00296b] text-white shadow-xs'
-                : 'bg-white dark:bg-[#15171c] text-gray-600 dark:text-purple-200 hover:text-[#00296b] dark:hover:text-white border border-purple-100 dark:border-purple-900/50 hover:border-purple-300'
+                ? 'bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] shadow-sm'
+                : 'bg-white dark:bg-[#15171c] text-slate-600 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-white border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25'
             }`}
           >
             {tab.label}
@@ -142,90 +130,71 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
         ))}
       </div>
 
-      {/* ── 3. ASYMMETRIC EDITORIAL SHOWCASE (HERO LEAD + COMPANION GRID) ── */}
+      {/* Asymmetric Editorial Showcase */}
       <div className="relative z-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-        {/* ── A. HERO FEATURED ARTICLE (7 COLS) ── */}
-        <div className="lg:col-span-7 flex flex-col">
+        {/* Featured Article (7 cols) */}
+        <div className="lg:col-span-7 flex flex-col h-full">
           <Link
-            href={`/articles/${featuredArticle.slug}`}
-            className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/15 dark:border-purple-900/40 hover:border-[#003f88]/50 dark:hover:border-[#4cc9f0]/40 shadow-[0_12px_36px_rgba(0, 41, 107, 0.08)] hover:shadow-[0_24px_55px_rgba(0, 41, 107, 0.15)] hover:-translate-y-1.5 transition-all duration-400 overflow-hidden flex flex-col justify-between flex-1"
+            href={`/insights/${featuredArticle.slug}`}
+            className="group relative h-full rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 shadow-[0_12px_36px_rgba(0,41,107,0.08)] dark:shadow-none hover:shadow-[0_24px_55px_rgba(0,41,107,0.14)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col flex-1"
           >
-            {/* Top Featured Image Banner */}
-            <div className="relative aspect-[16/9] sm:aspect-[16/10] w-full overflow-hidden bg-purple-900">
-              <Image
-                src={heroImage}
-                alt={featuredArticle.title}
-                fill
-                sizes="(min-width: 1024px) 55vw, 100vw"
-                className="object-cover group-hover:scale-106 transition-transform duration-700 ease-out"
-                priority
+            <div className="relative aspect-[16/9] lg:aspect-auto lg:flex-1 min-h-[260px] w-full overflow-hidden">
+              <InsightCoverPlaceholder
+                category={featuredArticle.category}
+                slug={featuredArticle.slug}
+                title={featuredArticle.title}
+                coverImage={featuredArticle.coverImage}
+                variant="featured"
+                badgeText="Featured Analysis"
+                className="w-full h-full min-h-[260px]"
               />
+            </div>
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#00296b] via-[#00296b]/40 to-transparent" />
-
-              {/* Top Badges */}
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-[#00296b] font-bold text-[11px] uppercase tracking-wider shadow-sm">
-                  <Sparkles className="h-3 w-3" />
-                  <span>Featured Analysis</span>
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[#00296b] font-semibold text-[11px] shadow-sm">
-                  <Calendar className="h-3 w-3 text-[#003f88]" />
-                  <span>{formatDate(featuredArticle.publishedAt)}</span>
-                </span>
-              </div>
-
-              {/* Bottom Overlaid Metadata in Image */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold uppercase tracking-wider text-purple-200">
-                    {featuredArticle.category}
+            <div className="p-6 sm:p-7 shrink-0 flex flex-col justify-between space-y-4">
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-[#003f88] dark:text-blue-200" />
+                    {formatDate(featuredArticle.publishedAt)}
                   </span>
-                  <span className="text-white/60 text-xs">•</span>
-                  <span className="text-xs text-purple-200 flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-[#4cc9f0]" />
+                  <span className="opacity-40">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5 text-[#003f88] dark:text-blue-200" />
                     {featuredArticle.readTime || 6} min read
                   </span>
                 </div>
-              </div>
-            </div>
 
-            {/* Article Content Body */}
-            <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
-              <div className="space-y-2.5">
-                <h3 className="text-xl sm:text-2xl font-bold text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0] transition-colors leading-snug font-display">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#00296b] dark:text-white group-hover:text-[#00509d] dark:group-hover:text-blue-200 transition-colors leading-snug font-display">
                   {featuredArticle.title}
                 </h3>
 
-                <p className="text-xs sm:text-[13.5px] text-gray-600 dark:text-purple-200/80 leading-relaxed font-normal">
+                <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                   {featuredArticle.summary}
                 </p>
               </div>
 
-              {/* Author & Read Action Footer */}
-              <div className="pt-4 border-t border-purple-100 flex items-center justify-between gap-4">
+              <div className="pt-4 border-t border-[#00296b]/10 dark:border-white/10 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-[#003f88]/30 shrink-0 shadow-2xs">
+                  <div className="relative h-10 w-10 rounded-full overflow-hidden border border-[#00296b]/20 dark:border-white/20 shrink-0">
                     <Image
                       src={heroAvatar}
                       alt={featuredArticle.byline}
                       fill
-                      className="object-cover"
+                      className="object-cover object-top"
                       sizes="40px"
                     />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0] transition-colors leading-tight">
+                    <h4 className="text-xs font-bold text-[#00296b] dark:text-white leading-tight">
                       {featuredArticle.byline}
                     </h4>
-                    <span className="text-[11px] text-gray-500 dark:text-purple-300 leading-tight block">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight block">
                       {featuredArticle.authorRole}
                     </span>
                   </div>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-[#4cc9f0] group-hover:text-[#003f88] group-hover:translate-x-1 transition-all">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-blue-200 group-hover:translate-x-1 transition-all">
                   <span>Read Analysis</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </div>
@@ -234,69 +203,63 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
           </Link>
         </div>
 
-        {/* ── B. COMPANION ARTICLES LIST (5 COLS) ── */}
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          {companionArticles.slice(0, 3).map((art, idx) => {
-            const artImage = getArticleFeaturedImage(art.slug, art.category);
+        {/* Companion Articles List (5 cols) */}
+        <div className="lg:col-span-5 flex flex-col gap-4 h-full">
+          {companionArticles.slice(0, 3).map((art) => {
             const artAvatar = getAuthorAvatar(art.byline);
 
             return (
               <Link
                 key={art.id}
-                href={`/articles/${art.slug}`}
-                className="group relative rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-purple-900/40 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 p-4 sm:p-5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
+                href={`/insights/${art.slug}`}
+                className="group relative flex-1 rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-4 sm:p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
               >
-                {/* Thumbnail Featured Image */}
-                <div className="relative aspect-[16/10] sm:aspect-square sm:w-32 rounded-xl overflow-hidden bg-purple-100 shrink-0">
-                  <Image
-                    src={artImage}
-                    alt={art.title}
-                    fill
-                    sizes="(min-width: 640px) 130px, 100vw"
-                    className="object-cover group-hover:scale-108 transition-transform duration-500"
+                <div className="relative aspect-[16/10] sm:aspect-auto sm:w-32 sm:self-stretch rounded-xl overflow-hidden shrink-0 min-h-[112px]">
+                  <InsightCoverPlaceholder
+                    category={art.category}
+                    slug={art.slug}
+                    title={art.title}
+                    coverImage={art.coverImage}
+                    variant="thumb"
+                    className="w-full h-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#00296b]/60 to-transparent sm:hidden" />
-                  <span className="absolute top-2 left-2 text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/95 text-[#00296b] shadow-xs sm:hidden">
-                    {art.category}
-                  </span>
                 </div>
 
-                {/* Content Details */}
                 <div className="flex-1 flex flex-col justify-between space-y-2 min-w-0">
                   <div className="space-y-1">
                     <div className="hidden sm:flex items-center justify-between text-[11px]">
-                      <span className="font-bold uppercase tracking-wider text-[#00296b] dark:text-[#4cc9f0] text-[10px]">
+                      <span className="font-bold uppercase tracking-wider text-[#003f88] dark:text-blue-200 text-[10px]">
                         {art.category}
                       </span>
-                      <span className="text-gray-400 font-mono text-[10.5px]">
+                      <span className="text-slate-400 dark:text-slate-500 font-mono text-[10.5px]">
                         {art.readTime || 5} min read
                       </span>
                     </div>
 
-                    <h4 className="font-bold text-sm sm:text-[14.5px] text-[#00296b] dark:text-white group-hover:text-[#00296b] dark:group-hover:text-[#4cc9f0] transition-colors leading-snug line-clamp-2 font-display">
+                    <h4 className="font-bold text-sm sm:text-[14.5px] text-[#00296b] dark:text-white group-hover:text-[#00509d] dark:group-hover:text-blue-200 transition-colors leading-snug line-clamp-2 font-display">
                       {art.title}
                     </h4>
 
-                    <p className="text-[11.5px] text-gray-500 dark:text-purple-300/80 line-clamp-2 leading-relaxed">
+                    <p className="text-[11.5px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                       {art.summary}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-purple-50 text-[11px] text-gray-500">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#00296b]/8 dark:border-white/8 text-[11px] text-slate-500 dark:text-slate-400">
                     <div className="flex items-center gap-1.5 truncate">
                       <div className="relative h-5 w-5 rounded-full overflow-hidden shrink-0">
                         <Image
                           src={artAvatar}
                           alt={art.byline}
                           fill
-                          className="object-cover"
+                          className="object-cover object-top"
                           sizes="20px"
                         />
                       </div>
                       <span className="truncate">{art.byline.split(',')[0]}</span>
                     </div>
 
-                    <span className="text-[#00296b] dark:text-[#4cc9f0] group-hover:translate-x-1 transition-transform font-bold text-xs shrink-0 flex items-center gap-0.5">
+                    <span className="text-[#00296b] dark:text-blue-200 group-hover:translate-x-1 transition-transform font-bold text-xs shrink-0 flex items-center gap-0.5">
                       <span>Read</span>
                       <ArrowRight className="h-3 w-3" />
                     </span>
@@ -306,11 +269,10 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             );
           })}
 
-          {/* Quick Regulatory Briefing CTA Card */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#E8EFF7] to-purple-100/60 dark:from-[#1a1d24] dark:to-[#1a1d24] border border-[#003f88]/20 dark:border-purple-800/50 p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
+          <div className="shrink-0 rounded-2xl bg-[#F6F8FC] dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-[#00296b] dark:text-[#4cc9f0] uppercase tracking-wider block">
-                STATUTORY NOTICES &amp; ADVISORY
+              <span className="text-[10px] font-bold text-[#003f88] dark:text-blue-200 uppercase tracking-[0.14em] block">
+                Statutory Notices &amp; Advisory
               </span>
               <p className="text-xs font-bold text-[#00296b] dark:text-white">
                 Need custom advice on tax regime selection or audit prep?
@@ -318,7 +280,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             </div>
             <Link
               href="/contact"
-              className="px-3.5 py-2 rounded-xl bg-[#00296b] hover:bg-[#003f88] text-white text-xs font-bold shrink-0 shadow-xs hover:shadow transition-all"
+              className="px-3.5 py-2 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#00296b] text-xs font-bold shrink-0 shadow-sm transition-all"
             >
               Consult Partners
             </Link>

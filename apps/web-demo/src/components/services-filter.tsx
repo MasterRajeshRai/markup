@@ -28,7 +28,7 @@ export function ServicesFilter({ services }: { services: ServiceItem[] }) {
               className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
                 isSelected
                   ? 'bg-gradient-to-r from-[#00296b] to-[#003f88] text-white shadow-md shadow-[#00296b]/20'
-                  : 'bg-white border border-purple-100 text-gray-700 hover:border-[#003f88] hover:text-[#00296b] hover:bg-[#E8EFF7]'
+                  : 'bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-[#003f88] dark:hover:border-white/30 hover:text-[#00296b] dark:hover:text-white hover:bg-[#E8EFF7] dark:hover:bg-white/[0.06]'
               }`}
             >
               {cat === 'ALL' ? `All Services (${services.length})` : cat}

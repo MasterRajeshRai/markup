@@ -85,7 +85,7 @@ const SERVICE_PARTICLES: ServiceParticle[] = [
     lon: 205,
     shortText: 'DPIIT recognition, Section 80-IAC 3-year tax holiday filings, and fractional Virtual CFO.',
     statutoryPills: ['80-IAC Tax Holiday', 'Virtual CFO'],
-    accentColor: '#4cc9f0',
+    accentColor: '#93c5fd',
   },
   {
     id: 'roc',
@@ -158,7 +158,7 @@ const GLOBE_R = 225;
 const TILT_RAD = (-18 * Math.PI) / 180; // axial tilt
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-export function InteractiveParticleGlobe() {
+export function InteractiveParticleGlobe({ compact = false }: { compact?: boolean } = {}) {
   const [rotation, setRotation] = useState(0);
   // Show only on hover: null by default
   const [hoveredParticleId, setHoveredParticleId] = useState<string | null>(null);
@@ -280,7 +280,9 @@ export function InteractiveParticleGlobe() {
 
   return (
     <div
-      className="relative w-full max-w-[32rem] lg:max-w-[36rem] xl:max-w-[39rem] flex flex-col items-center justify-center select-none"
+      className={`relative w-full mx-auto flex flex-col items-center justify-center select-none ${
+        compact ? 'max-w-[28rem] lg:max-w-[33rem] xl:max-w-[36rem]' : 'max-w-[34rem] lg:max-w-[38rem] xl:max-w-[42rem]'
+      }`}
       onMouseEnter={() => setIsHoveringGlobe(true)}
       onMouseLeave={() => {
         setIsHoveringGlobe(false);
@@ -289,7 +291,7 @@ export function InteractiveParticleGlobe() {
     >
       {/* ── Soft Ethereal Radial Light Gradient Behind Globe ── */}
       <div
-        className="absolute inset-2 rounded-full bg-[radial-gradient(circle_at_center,rgba(0,63,136,0.08)_0%,rgba(76,201,240,0.05)_45%,transparent_72%)] dark:bg-[radial-gradient(circle_at_center,rgba(0,80,157,0.18)_0%,rgba(76,201,240,0.08)_45%,transparent_72%)] pointer-events-none"
+        className="absolute inset-2 rounded-full bg-[radial-gradient(circle_at_center,rgba(0,63,136,0.08)_0%,rgba(147,197,253,0.06)_45%,transparent_72%)] dark:bg-[radial-gradient(circle_at_center,rgba(0,80,157,0.18)_0%,rgba(147,197,253,0.09)_45%,transparent_72%)] pointer-events-none"
         aria-hidden="true"
       />
 
@@ -306,7 +308,7 @@ export function InteractiveParticleGlobe() {
             {/* Ambient Atmosphere Glow */}
             <radialGradient id="globeAtmosphereLarge" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#003f88" stopOpacity="0.12" />
-              <stop offset="55%" stopColor="#4cc9f0" stopOpacity="0.06" />
+              <stop offset="55%" stopColor="#93c5fd" stopOpacity="0.06" />
               <stop offset="100%" stopColor="#00296b" stopOpacity="0" />
             </radialGradient>
 
@@ -342,7 +344,7 @@ export function InteractiveParticleGlobe() {
             cy={GLOBE_CY}
             r={GLOBE_R}
             stroke="currentColor"
-            className="text-[#003f88] dark:text-[#4cc9f0]"
+            className="text-[#003f88] dark:text-[#93c5fd]"
             strokeWidth="1.5"
             strokeOpacity="0.2"
           />
@@ -353,16 +355,16 @@ export function InteractiveParticleGlobe() {
               cx={GLOBE_CX}
               cy={GLOBE_CY}
               r={GLOBE_R + 28}
-              stroke="#4cc9f0"
+              stroke="#93c5fd"
               strokeWidth="1.2"
               strokeOpacity="0.22"
               strokeDasharray="4 8"
             />
             {/* Orbiting Satellites with larger radii */}
-            <circle cx={GLOBE_CX + GLOBE_R + 28} cy={GLOBE_CY} r="4.5" fill="#4cc9f0" fillOpacity="0.85" filter="url(#nodeSoftGlow)" />
+            <circle cx={GLOBE_CX + GLOBE_R + 28} cy={GLOBE_CY} r="4.5" fill="#93c5fd" fillOpacity="0.85" filter="url(#nodeSoftGlow)" />
             <circle cx={GLOBE_CX - GLOBE_R - 28} cy={GLOBE_CY} r="4" fill="#00509d" fillOpacity="0.8" />
             <circle cx={GLOBE_CX} cy={GLOBE_CY - GLOBE_R - 28} r="3.5" fill="#003f88" fillOpacity="0.75" />
-            <circle cx={GLOBE_CX} cy={GLOBE_CY + GLOBE_R + 28} r="3.5" fill="#4cc9f0" fillOpacity="0.7" />
+            <circle cx={GLOBE_CX} cy={GLOBE_CY + GLOBE_R + 28} r="3.5" fill="#93c5fd" fillOpacity="0.7" />
           </g>
 
           {/* ── Tilted Spherical Coordinate Latitude Rings ── */}
@@ -374,7 +376,7 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R}
               ry={GLOBE_R * 0.35}
               stroke="currentColor"
-              className="text-[#003f88] dark:text-[#4cc9f0]"
+              className="text-[#003f88] dark:text-[#93c5fd]"
               strokeWidth="1.4"
               strokeOpacity="0.25"
             />
@@ -409,7 +411,7 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
               stroke="currentColor"
-              className="text-[#003f88] dark:text-[#4cc9f0]"
+              className="text-[#003f88] dark:text-[#93c5fd]"
               strokeWidth="0.9"
               strokeOpacity="0.16"
               strokeDasharray="2 7"
@@ -421,7 +423,7 @@ export function InteractiveParticleGlobe() {
               rx={GLOBE_R * 0.62}
               ry={GLOBE_R * 0.20}
               stroke="currentColor"
-              className="text-[#003f88] dark:text-[#4cc9f0]"
+              className="text-[#003f88] dark:text-[#93c5fd]"
               strokeWidth="0.9"
               strokeOpacity="0.16"
               strokeDasharray="2 7"
@@ -466,8 +468,8 @@ export function InteractiveParticleGlobe() {
             .filter((p) => !p.isFront)
             .map((p) => (
               <g key={`back-${p.id}`} opacity={p.opacity * 0.75}>
-                <circle cx={p.screenX} cy={p.screenY} r="4.5" fill="currentColor" className="text-[#003f88] dark:text-[#4cc9f0]" fillOpacity="0.45" />
-                <circle cx={p.screenX} cy={p.screenY} r="8.5" stroke="currentColor" className="text-[#003f88] dark:text-[#4cc9f0]" strokeWidth="0.9" strokeOpacity="0.25" strokeDasharray="2 4" />
+                <circle cx={p.screenX} cy={p.screenY} r="4.5" fill="currentColor" className="text-[#003f88] dark:text-[#93c5fd]" fillOpacity="0.45" />
+                <circle cx={p.screenX} cy={p.screenY} r="8.5" stroke="currentColor" className="text-[#003f88] dark:text-[#93c5fd]" strokeWidth="0.9" strokeOpacity="0.25" strokeDasharray="2 4" />
               </g>
             ))}
 
@@ -494,7 +496,7 @@ export function InteractiveParticleGlobe() {
                         cy={p.screenY}
                         r={radius + 14}
                         fill="none"
-                        stroke="#4cc9f0"
+                        stroke="#93c5fd"
                         strokeWidth="1.5"
                         strokeOpacity="0.75"
                         className="animate-ping origin-center"
@@ -503,7 +505,7 @@ export function InteractiveParticleGlobe() {
                         cx={p.screenX}
                         cy={p.screenY}
                         r={radius + 7}
-                        fill="#4cc9f0"
+                        fill="#93c5fd"
                         fillOpacity="0.28"
                       />
                     </>
@@ -535,7 +537,7 @@ export function InteractiveParticleGlobe() {
                     cx={p.screenX}
                     cy={p.screenY}
                     r={isHovered ? 5 : 3.5}
-                    fill="#4cc9f0"
+                    fill="#93c5fd"
                   />
 
                   {/* Particle Name: Clean Typography without Outer Glow or Outline */}
@@ -549,7 +551,7 @@ export function InteractiveParticleGlobe() {
                     fontFamily="Plus Jakarta Sans, sans-serif"
                     className={`pointer-events-none select-none transition-colors duration-200 ${
                       isHovered
-                        ? 'text-[#00509d] dark:text-[#4cc9f0]'
+                        ? 'text-[#00509d] dark:text-[#93c5fd]'
                         : 'text-[#00296b] dark:text-slate-200'
                     }`}
                   >
@@ -570,12 +572,12 @@ export function InteractiveParticleGlobe() {
           >
             <div className="relative bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-xl border border-blue-100/80 dark:border-white/10 shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] rounded-xl p-3 sm:p-3.5 w-64 sm:w-72">
               {/* Subtle top ambient highlight */}
-              <div className="absolute top-0 left-3 right-3 h-[1px] bg-gradient-to-r from-transparent via-[#003f88]/40 dark:via-[#4cc9f0]/40 to-transparent" />
+              <div className="absolute top-0 left-3 right-3 h-[1px] bg-gradient-to-r from-transparent via-[#003f88]/40 dark:via-[#93c5fd]/40 to-transparent" />
 
               {/* Header with Icon & Category */}
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold tracking-wider uppercase text-[#003f88] dark:text-[#4cc9f0]">
+                  <span className="inline-flex items-center gap-1.5 text-[9.5px] font-semibold tracking-wider uppercase text-[#003f88] dark:text-[#93c5fd]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse" />
                     {hoveredParticle.category}
                   </span>
@@ -583,7 +585,7 @@ export function InteractiveParticleGlobe() {
                     {hoveredParticle.name}
                   </h3>
                 </div>
-                <div className="p-1.5 rounded-lg bg-[#E8EFF7] dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] shrink-0 border border-blue-100/50 dark:border-white/10">
+                <div className="p-1.5 rounded-lg bg-[#E8EFF7] dark:bg-[#1a1d24] text-[#00296b] dark:text-[#93c5fd] shrink-0 border border-blue-100/50 dark:border-white/10">
                   <ActiveIcon className="h-3.5 w-3.5" />
                 </div>
               </div>
@@ -608,7 +610,7 @@ export function InteractiveParticleGlobe() {
 
                 <Link
                   href={`/services/${hoveredParticle.slug}`}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00296b] dark:text-[#4cc9f0] hover:text-[#003f88] dark:hover:text-[#60a5fa] transition-colors shrink-0"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#00296b] dark:text-[#93c5fd] hover:text-[#003f88] dark:hover:text-[#60a5fa] transition-colors shrink-0"
                 >
                   Explore <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -618,9 +620,9 @@ export function InteractiveParticleGlobe() {
         )}
 
         {/* Floating Instruction Hint Badge at Bottom */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 dark:bg-[#15171c]/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-blue-100/80 dark:border-white/10 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#00296b] dark:text-slate-200 pointer-events-none z-10">
-          <Eye className="h-3 w-3 text-[#003f88] dark:text-[#4cc9f0] animate-pulse" />
-          <span>Hover particles to inspect practice areas</span>
+        <div className={`absolute left-1/2 -translate-x-1/2 bg-white/90 dark:bg-[#15171c]/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-[#00296b]/12 dark:border-white/10 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#00296b] dark:text-slate-200 pointer-events-none z-10 whitespace-nowrap ${compact ? 'bottom-1' : 'bottom-4'}`}>
+          <Eye className="h-3 w-3 text-[#003f88] dark:text-[#93c5fd] animate-pulse" />
+          <span>Hover particles to inspect all 9 services</span>
         </div>
       </div>
     </div>

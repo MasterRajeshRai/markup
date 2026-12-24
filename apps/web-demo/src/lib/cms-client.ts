@@ -1,5 +1,17 @@
-const CMS_BASE_URL = process.env.NEXT_PUBLIC_CMS_API_URL || process.env.CMS_BASE_URL || 'http://localhost:3000/api/v1';
+const CMS_BASE_URL = (process.env.NEXT_PUBLIC_CMS_API_URL || process.env.CMS_BASE_URL || 'http://localhost:3000/api/v1').trim().replace(/\/+$/, '');
 const CMS_API_KEY = process.env.CMS_API_KEY || 'cms_live_caadf19cfe32247af2e4bf793e445c135990f319b9398a99';
+
+/** Resolves relative CMS media paths (e.g. /api/v1/media/...) against the CMS origin. */
+export function resolveCmsMediaUrl(url?: string | null): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
+  const origin = CMS_BASE_URL.replace(/\/api\/v1\/?$/i, '').replace(/\/+$/, '');
+  return `${origin}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+}
 
 export async function fetchCmsApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${CMS_BASE_URL}${endpoint}`;
@@ -63,6 +75,7 @@ export interface ArticleItem {
   byline: string;
   authorRole: string;
   summary: string;
+  coverImage?: string;
   taxonomies: { id: string; name: string; slug: string }[];
   content?: string;
   blocks: any[];
@@ -139,6 +152,26 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
         question: 'What happens if my AIS/TIS shows transactions I did not conduct?',
         answer: 'Discrepancies in AIS can trigger automated scrutiny notices. We help you submit online feedback on the portal and obtain reconciliation documentation from the reporting financial entities.',
       },
+      {
+        question: 'What documents are typically required before filing my Income Tax Return?',
+        answer: 'Commonly required records include Form 16/16A, bank interest certificates, capital gains statements from brokers or registrars, home loan interest certificates, proof of deductions under Chapter VI-A (if opting for the Old Regime), and details of any foreign assets or directorships.',
+      },
+      {
+        question: 'Who must pay Advance Tax, and what if an instalment is missed?',
+        answer: 'If your estimated net tax liability for a financial year (after TDS/TCS) is ₹10,000 or more, Advance Tax is payable in four instalments — 15% by 15th June, 45% by 15th September, 75% by 15th December, and 100% by 15th March. Shortfalls or delays may attract interest under Sections 234B and 234C. Senior citizens without business or professional income are exempt.',
+      },
+      {
+        question: 'How are capital gains on shares, mutual funds, and real estate reported?',
+        answer: 'Gains are classified as short-term or long-term based on the holding period and asset class, and each carries distinct tax rates and indexation or exemption rules (such as Sections 54 and 54EC for property reinvestments). We reconcile broker and property statements accurately against AIS/TIS to prevent mismatches.',
+      },
+      {
+        question: 'What should I do if I receive a Section 143(1) intimation or a Section 148 notice?',
+        answer: 'First verify the notice on the Income Tax e-filing portal to confirm authenticity and note the response deadline. Section 143(1) intimations often stem from TDS or deduction mismatches that can be resolved via rectification, while Section 148 reassessment notices require a careful, evidence-backed written submission within the prescribed timeline.',
+      },
+      {
+        question: 'Can I still file my return if I miss the 31st July due date?',
+        answer: 'Yes. A belated return can generally be filed up to 31st December of the Assessment Year, subject to applicable late fees under Section 234F and interest on unpaid tax. Certain losses cannot be carried forward in a belated return. For earlier years, an Updated Return (ITR-U) may be available in eligible cases.',
+      },
     ],
     seo: {
       title: 'Income Tax Advisory & ITR Filing Services in Delhi | Deevars',
@@ -188,6 +221,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
       {
         question: 'When is GST audit or GSTR-9C required?',
         answer: 'GSTR-9 annual return is mandatory for taxpayers with aggregate turnover exceeding ₹2 Crores. Self-certified reconciliation statement in GSTR-9C is required for taxpayers whose turnover exceeds ₹5 Crores.',
+      },
+      {
+        question: 'What is the QRMP scheme and who can opt for it?',
+        answer: 'The Quarterly Return Monthly Payment (QRMP) scheme is available to registered taxpayers with aggregate annual turnover up to ₹5 Crores. It allows filing GSTR-1 and GSTR-3B quarterly while paying tax monthly through a simple challan (PMT-06).',
+      },
+      {
+        question: 'When is GST registration mandatory for a business?',
+        answer: 'In most states, GST registration is mandatory once annual aggregate turnover exceeds ₹40 Lakhs for goods or ₹20 Lakhs for services (lower thresholds apply in special category states). Registration is compulsory regardless of turnover for interstate taxable supplies of goods, e-commerce sellers, and certain notified categories.',
+      },
+      {
+        question: 'What happens under Rule 37A if a supplier fails to file GSTR-3B?',
+        answer: 'If a supplier reports an invoice in GSTR-1 but does not file GSTR-3B for that tax period by 30th September following the financial year, the recipient must reverse the corresponding ITC in their GSTR-3B by 30th November. Credit can be re-availed later once the supplier files the return.',
+      },
+      {
+        question: 'How should we respond to a GST ASMT-10 or DRC-01 notice?',
+        answer: 'Verify the discrepancy highlighted in the portal notice against your GSTR-1, GSTR-2B, GSTR-3B, and purchase register. A structured, documentary reply reconciling each variance should be submitted within the specified deadline to prevent escalation into an adjudication order.',
       },
     ],
     seo: {
@@ -239,6 +288,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
         question: 'What is included in a monthly MIS report?',
         answer: 'Our standard MIS package includes a Profit & Loss statement, Balance Sheet, Cash Flow summary, aged debtors/creditors analysis, budget vs. actual variance, and statutory compliance status.',
       },
+      {
+        question: 'What is the MCA audit trail (edit log) rule for accounting software?',
+        answer: 'Since 1st April 2023, every company using accounting software to maintain books of account must ensure the software records a non-editable audit trail (edit log) of every transaction and change made, and that this log is preserved as part of statutory records.',
+      },
+      {
+        question: 'How long must a company retain its accounting records?',
+        answer: 'Under Section 128 of the Companies Act, 2013, books of account together with relevant vouchers must be preserved in good order for a period of not less than 8 immediately preceding financial years.',
+      },
+      {
+        question: 'Can you clean up backlog or unreconciled books from previous months?',
+        answer: 'Yes. We routinely reconstruct and reconcile historical ledgers, bank statements, GST returns, and TDS records to bring books up to date and ready for statutory or tax audits.',
+      },
+      {
+        question: 'How often will our books and reconciliations be updated?',
+        answer: 'Depending on transaction volume, we can maintain entries on a weekly, bi-weekly, or monthly schedule, with formal bank, gateway, and statutory reconciliations closed after every month-end.',
+      },
     ],
     seo: {
       title: 'Professional Accounting, Bookkeeping & MIS Services | Deevars',
@@ -289,6 +354,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
         question: 'What is CARO 2020 and does it apply to all companies?',
         answer: 'The Companies (Auditor’s Report) Order (CARO 2020) applies to all companies except one-person companies, small companies (turnover under ₹40 Cr, paid-up capital under ₹4 Cr), banking/insurance companies, and Section 8 companies.',
       },
+      {
+        question: 'What is the difference between Statutory Audit and Tax Audit?',
+        answer: 'A Statutory Audit under the Companies Act, 2013 examines whether the financial statements give a true and fair view for shareholders and ROC filings. A Tax Audit under Section 44AB of the Income Tax Act verifies accounting records and tax disclosures in Form 3CA/3CB-3CD for income tax compliance.',
+      },
+      {
+        question: 'When does the ₹10 Crore Tax Audit threshold apply for businesses?',
+        answer: 'For businesses, the Section 44AB tax audit limit increases from ₹1 Crore to ₹10 Crores provided both aggregate cash receipts and aggregate cash payments do not exceed 5% of total receipts and total payments respectively during the financial year.',
+      },
+      {
+        question: 'What is a UDIN and why is it mandatory on audit reports?',
+        answer: 'The Unique Document Identification Number (UDIN) is an 18-digit number generated by a practicing Chartered Accountant on the ICAI portal for every audit report and certificate. It verifies authenticity and ensures traceability of certified documents.',
+      },
+      {
+        question: 'What records should management prepare before an audit begins?',
+        answer: 'Key documents include the final trial balance, general ledger dumps, bank statements and reconciliations, fixed asset register, inventory valuation, loan agreements, GST and TDS returns with reconciliations, and statutory board minutes.',
+      },
     ],
     seo: {
       title: 'Statutory Audit & Tax Audit Under Section 44AB | Deevars',
@@ -338,6 +419,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
       {
         question: 'How long does the entire incorporation process take?',
         answer: 'With proper KYC documents in order, the end-to-end incorporation generally takes between 5 to 10 working days, subject to MCA portal processing timelines.',
+      },
+      {
+        question: 'Should I choose a Private Limited Company, LLP, or OPC?',
+        answer: 'A Private Limited Company suits founders planning to raise equity funding or issue ESOPs. An LLP works well for service firms and joint ventures seeking lower compliance overhead and no dividend distribution complexities. An OPC suits a solo founder who wants limited liability without co-founders.',
+      },
+      {
+        question: 'What documents are required for directors and the registered office?',
+        answer: 'Directors need PAN, Aadhaar, a recent passport-size photograph, and identity/address proof (such as a passport, driving licence, or latest bank statement). For the registered office, a recent electricity/utility bill, rent agreement (if rented), and a signed No Objection Certificate (NOC) from the property owner are required.',
+      },
+      {
+        question: 'What mandatory filings are required right after incorporation?',
+        answer: 'Within 30 days, the company must hold its first Board Meeting and appoint its first statutory auditor (Form ADT-1). Within 180 days, subscribers must deposit share capital into the company bank account and file Form INC-20A (Commencement of Business) before starting operations.',
+      },
+      {
+        question: 'Can foreign nationals or NRIs incorporate a company in India?',
+        answer: 'Yes. Foreign nationals and NRIs can be shareholders and directors of an Indian company, provided at least one director is a resident in India (having stayed in India for at least 182 days during the financial year). Foreign KYC documents generally require apostilling or notarisation.',
       },
     ],
     seo: {
@@ -390,6 +487,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
         question: 'Is DIR-3 KYC required even if a director holds no active directorship?',
         answer: 'Yes. Any individual holding an approved DIN (Director Identification Number) must complete annual DIR-3 KYC by 30th September, even if they currently do not hold a directorship.',
       },
+      {
+        question: 'What are the annual ROC filings required for an LLP?',
+        answer: 'Every registered LLP must file Form 11 (Annual Return) by 30th May and Form 8 (Statement of Account & Solvency) by 30th October each year, even if there was no business activity during the year.',
+      },
+      {
+        question: 'What is Form DPT-3 and who needs to file it?',
+        answer: 'Form DPT-3 is an annual return filed by companies (except government companies) by 30th June to disclose deposits as well as exempted loans, advances, and outstanding receipts not treated as deposits as at 31st March.',
+      },
+      {
+        question: 'How many Board Meetings must a Private Limited Company hold every year?',
+        answer: 'Generally, a Private Limited Company must hold at least 4 Board Meetings per financial year with a maximum gap of 120 days between two consecutive meetings. Small companies, OPCs, and dormant companies may hold at least one meeting in each half of a calendar year with a minimum gap of 90 days.',
+      },
+      {
+        question: 'Are ROC filings required for a company with zero turnover?',
+        answer: 'Yes. Even a non-operational or zero-revenue company must maintain statutory compliance — including appointing an auditor, conducting the AGM, and filing annual forms such as AOC-4, MGT-7/7A, and DIR-3 KYC — unless it obtains dormant status or completes strike-off.',
+      },
     ],
     seo: {
       title: 'ROC Filing & Corporate Secretarial Compliance | Deevars',
@@ -440,6 +553,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
         question: 'Can TDS returns be revised if there is an error in PAN or challan amount?',
         answer: 'Yes, correction statements can be filed on the TRACES portal for PAN updates, challan corrections, and addition of unmapped deductees.',
       },
+      {
+        question: 'What is the difference between Form 24Q, Form 26Q, and Form 27Q?',
+        answer: 'Form 24Q reports TDS deducted on employee salaries, Form 26Q covers non-salary payments to Indian residents (such as professional fees, rent, and contractor payments), and Form 27Q reports TDS on specified payments made to non-residents.',
+      },
+      {
+        question: 'When must Form 16 and Form 16A be issued?',
+        answer: 'Employers must issue Form 16 (Parts A and B) to employees by 15th June following the financial year. Form 16A for non-salary TDS deductions must be issued within 15 days from the due date of furnishing the corresponding quarterly TDS return.',
+      },
+      {
+        question: 'What is the late fee for delayed quarterly TDS return filing?',
+        answer: 'Under Section 234E, delayed filing of a quarterly TDS return attracts a mandatory late fee of ₹200 per day of default until the return is filed, capped at the total TDS amount for that return. Additional penalties under Section 271H may also apply for prolonged non-filing.',
+      },
+      {
+        question: 'Do you handle TDS defaults and short-deduction notices on TRACES?',
+        answer: 'Yes. We download and analyse justification reports from TRACES, identify short-deduction, interest, or unconsumed challan mismatches, file correction statements, and help close pending demand notices accurately.',
+      },
     ],
     seo: {
       title: 'TDS Return Filing (24Q & 26Q) and Payroll Services | Deevars',
@@ -489,6 +618,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
         question: 'How is business valuation determined for startup fundraising?',
         answer: 'For statutory compliance under Section 56(2)(viib) of the Income Tax Act and Rule 11UA, the Discounted Cash Flow (DCF) method is widely utilized to establish the fair market value of shares.',
       },
+      {
+        question: 'What is the difference between a DPR and CMA Data?',
+        answer: 'A Detailed Project Report (DPR) outlines the business model, market opportunity, capital expenditure, promoters, and execution roadmap for a project or term loan. CMA Data focuses specifically on structured historical and projected financial statements, working capital cycles, and key banking ratios.',
+      },
+      {
+        question: 'When is financial due diligence (FDD) recommended?',
+        answer: 'FDD is typically undertaken before an equity investment, business acquisition, or partner buyout. It validates the quality of earnings, working capital health, contingent liabilities, and tax or statutory compliance risks so stakeholders negotiate on verified numbers.',
+      },
+      {
+        question: 'What FEMA compliance applies when receiving foreign equity investment?',
+        answer: 'Foreign Direct Investment (FDI) must comply with sectoral caps and pricing guidelines supported by a valuation certificate. Once shares are allotted, Form FC-GPR must be filed on the RBI FIRMS portal within 30 days of allotment to avoid compounding penalties.',
+      },
+      {
+        question: 'What documents are needed to start a valuation or CMA engagement?',
+        answer: 'Typically we review 3–5 years of audited financial statements, latest provisional financials, income tax and GST filings, loan sanction letters, cap table details, and realistic business assumptions for revenue and operating costs.',
+      },
     ],
     seo: {
       title: 'Financial Advisory, CMA Data & Business Valuation | Deevars',
@@ -537,6 +682,22 @@ export const FALLBACK_SERVICES: ServiceItem[] = [
       {
         question: 'How does DPIIT Startup recognition benefit my company?',
         answer: 'DPIIT recognized startups receive access to fast-track patent applications, self-certification under labor and environmental laws, eligibility for 80-IAC tax holidays, and exemption from angel tax regulations.',
+      },
+      {
+        question: 'Who is eligible for the Section 80-IAC 3-year tax exemption?',
+        answer: 'A Private Limited Company or LLP incorporated on or after 1st April 2016 (within the applicable sunset window), recognised by DPIIT, with turnover not exceeding ₹100 Crores, and certified by the Inter-Ministerial Board (IMB) as an innovative venture may claim a 100% tax deduction on profits for 3 consecutive assessment years out of its first 10 years.',
+      },
+      {
+        question: 'When should a startup put an ESOP policy in place?',
+        answer: 'Putting a formal ESOP scheme in place before key senior hires or a priced funding round ensures clean cap-table hygiene, clear vesting and cliff rules, and proper board/shareholder approval under the Companies Act, 2013.',
+      },
+      {
+        question: 'Is Udyam (MSME) registration helpful for startups?',
+        answer: 'Yes. Udyam registration is free, quick, and gives eligible startups and SMEs access to priority lending frameworks, government tender relaxations, and delayed-payment protection under the MSMED Act.',
+      },
+      {
+        question: 'How do monthly founder reviews work under Virtual CFO support?',
+        answer: 'We close monthly books and deliver a concise executive MIS pack covering revenue, burn rate, cash runway, receivables aging, and upcoming statutory deadlines—followed by a focused review call with the founding team.',
       },
     ],
     seo: {
@@ -1225,7 +1386,7 @@ export const cmsClient = {
         { title: 'Home', url: '/' },
         { title: 'Services', url: '/services' },
         { title: 'About Firm', url: '/about' },
-        { title: 'Insights', url: '/articles' },
+        { title: 'Insights', url: '/insights' },
         { title: 'Contact', url: '/contact' },
         { title: 'Privacy Policy', url: '/privacy' },
         { title: 'Terms of Use', url: '/terms' },
@@ -1236,7 +1397,7 @@ export const cmsClient = {
       { title: 'Home', url: '/' },
       { title: 'Services', url: '/services' },
       { title: 'About', url: '/about' },
-      { title: 'Insights', url: '/articles' },
+      { title: 'Insights', url: '/insights' },
       { title: 'Contact', url: '/contact' },
     ];
   },
@@ -1244,8 +1405,8 @@ export const cmsClient = {
   async getSettings() {
     try {
       const res = await fetchCmsApi<{
-        site?: { name?: string; domain?: string; branding?: { logoUrl?: string; faviconUrl?: string; primaryColor?: string } };
-        branding?: { logoUrl?: string; faviconUrl?: string; primaryColor?: string };
+        site?: { name?: string; domain?: string; branding?: { logoUrl?: string; logoDarkUrl?: string; faviconUrl?: string; primaryColor?: string } };
+        branding?: { logoUrl?: string; logoDarkUrl?: string; faviconUrl?: string; primaryColor?: string };
         settings?: Record<string, any>;
       }>('/settings');
       return res;
@@ -1255,21 +1416,29 @@ export const cmsClient = {
           name: DEEVARS_FIRM_INFO.name,
           domain: 'deevars.com',
           branding: {
+            logoUrl: '' as string | undefined,
+            logoDarkUrl: '' as string | undefined,
+            faviconUrl: '' as string | undefined,
             primaryColor: '#0B132B',
             accentColor: '#D4AF37',
           },
         },
         branding: {
+          logoUrl: '' as string | undefined,
+          logoDarkUrl: '' as string | undefined,
+          faviconUrl: '' as string | undefined,
           primaryColor: '#0B132B',
           accentColor: '#D4AF37',
         },
         settings: {
           site_title: 'Deevars | Chartered Accountants',
           site_tagline: DEEVARS_FIRM_INFO.tagline,
+          site_logo: '',
+          site_logo_dark: '',
           office_address: DEEVARS_FIRM_INFO.registeredOffice,
           phone: DEEVARS_FIRM_INFO.phonePrimary,
           email: DEEVARS_FIRM_INFO.emailPrimary,
-        },
+        } as Record<string, any>,
       };
     }
   },

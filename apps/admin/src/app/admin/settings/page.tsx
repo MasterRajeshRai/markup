@@ -65,14 +65,17 @@ export default function SettingsPage() {
   const [domain, setDomain] = useState('http://localhost:3000');
   const [siteTagline, setSiteTagline] = useState('Enterprise Universal Content Operating System');
   const [logoUrl, setLogoUrl] = useState('');
+  const [logoDarkUrl, setLogoDarkUrl] = useState('');
   const [faviconUrl, setFaviconUrl] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#3b82f6');
 
   // Logo upload state
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isUploadingLogoDark, setIsUploadingLogoDark] = useState(false);
   const [isUploadingFavicon, setIsUploadingFavicon] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const logoDarkInputRef = useRef<HTMLInputElement>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
 
   // SEO & Analytics
@@ -109,14 +112,16 @@ export default function SettingsPage() {
           if (data.site.domain) setDomain(data.site.domain);
           if (data.site.branding) {
             if (data.site.branding.logoUrl) setLogoUrl(data.site.branding.logoUrl);
+            if (data.site.branding.logoDarkUrl) setLogoDarkUrl(data.site.branding.logoDarkUrl);
             if (data.site.branding.faviconUrl) setFaviconUrl(data.site.branding.faviconUrl);
             if (data.site.branding.primaryColor) setPrimaryColor(data.site.branding.primaryColor);
           }
         }
         if (data.settings) {
           if (data.settings.site_tagline) setSiteTagline(String(data.settings.site_tagline));
-          if (data.settings.site_logo && !logoUrl) setLogoUrl(String(data.settings.site_logo));
-          if (data.settings.site_favicon && !faviconUrl) setFaviconUrl(String(data.settings.site_favicon));
+          if (data.settings.site_logo && !data.site?.branding?.logoUrl) setLogoUrl(String(data.settings.site_logo));
+          if (data.settings.site_logo_dark && !data.site?.branding?.logoDarkUrl) setLogoDarkUrl(String(data.settings.site_logo_dark));
+          if (data.settings.site_favicon && !data.site?.branding?.faviconUrl) setFaviconUrl(String(data.settings.site_favicon));
           if (data.settings.meta_description) setMetaDesc(String(data.settings.meta_description));
           if (data.settings.analytics_id) setAnalyticsId(String(data.settings.analytics_id));
           if (data.settings.robots) setRobotsDirective(String(data.settings.robots));
@@ -134,8 +139,8 @@ export default function SettingsPage() {
   }, []);
 
   // Broadcast branding update to Sidebar and other components
-  const broadcastBranding = (name: string, logo: string, favicon: string) => {
-    const detail = { name, logoUrl: logo, faviconUrl: favicon, primaryColor };
+  const broadcastBranding = (name: string, logo: string, favicon: string, logoDark: string = logoDarkUrl) => {
+    const detail = { name, logoUrl: logo, logoDarkUrl: logoDark, faviconUrl: favicon, primaryColor };
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('cms-settings-updated', { detail }));
       localStorage.setItem('cms_site_branding', JSON.stringify(detail));
@@ -143,7 +148,7 @@ export default function SettingsPage() {
   };
 
   // Auto-persist branding immediately to backend
-  const autoSaveBranding = async (name: string, logo: string, favicon: string) => {
+  const autoSaveBranding = async (name: string, logo: string, favicon: string, logoDark: string = logoDarkUrl) => {
     try {
       await fetch('/api/v1/settings', {
         method: 'PATCH',
@@ -153,12 +158,14 @@ export default function SettingsPage() {
           domain,
           branding: {
             logoUrl: logo,
+            logoDarkUrl: logoDark,
             faviconUrl: favicon,
             primaryColor,
           },
           settings: {
             site_title: name,
             site_logo: logo,
+            site_logo_dark: logoDark,
             site_favicon: favicon,
           },
         }),
@@ -207,6 +214,46 @@ export default function SettingsPage() {
     } finally {
       setIsUploadingLogo(false);
       if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  // Handle Dark Mode Logo Upload
+  const handleLogoDarkUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingLogoDark(true);
+    setUploadError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('seoName', 'site-logo-dark');
+
+      const res = await fetch('/api/v1/media/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to upload dark mode logo');
+      }
+
+      const uploadedUrl = data.assets?.[0]?.publicUrl || data.assets?.[0]?.variants?.[0]?.publicUrl;
+      if (uploadedUrl) {
+        setLogoDarkUrl(uploadedUrl);
+        broadcastBranding(siteName, logoUrl, faviconUrl, uploadedUrl);
+        await autoSaveBranding(siteName, logoUrl, faviconUrl, uploadedUrl);
+      } else {
+        throw new Error('No public URL returned from upload');
+      }
+    } catch (err: any) {
+      console.error('Dark logo upload error:', err);
+      setUploadError(err.message || 'Dark logo upload failed');
+    } finally {
+      setIsUploadingLogoDark(false);
+      if (logoDarkInputRef.current) logoDarkInputRef.current.value = '';
     }
   };
 
@@ -259,6 +306,7 @@ export default function SettingsPage() {
         domain,
         branding: {
           logoUrl,
+          logoDarkUrl,
           faviconUrl,
           primaryColor,
         },
@@ -266,6 +314,7 @@ export default function SettingsPage() {
           site_title: siteName,
           site_tagline: siteTagline,
           site_logo: logoUrl,
+          site_logo_dark: logoDarkUrl,
           site_favicon: faviconUrl,
           meta_description: metaDesc,
           analytics_id: analyticsId,
@@ -407,6 +456,13 @@ export default function SettingsPage() {
             />
             <input
               type="file"
+              ref={logoDarkInputRef}
+              accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"
+              onChange={handleLogoDarkUpload}
+              className="hidden"
+            />
+            <input
+              type="file"
               ref={faviconInputRef}
               accept="image/png,image/x-icon,image/svg+xml"
               onChange={handleFaviconUpload}
@@ -508,6 +564,72 @@ export default function SettingsPage() {
                             broadcastBranding(siteName, e.target.value, faviconUrl);
                           }}
                           placeholder="https://cdn.example.com/logo.svg or /uploads/..."
+                          className="h-8 text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+                  </Field>
+
+                  {/* SITE DARK MODE LOGO UPLOAD */}
+                  <Field label="Dark Mode Logo (Optional)" hint="Optional light/white logo variant shown when visitors switch the site to Dark Mode. Leave blank to reuse the main logo or show DEEVARS text.">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center gap-4">
+                        <div className="h-14 w-28 rounded-xl border border-dashed border-slate-700 bg-[#0d0e11] flex items-center justify-center overflow-hidden shrink-0 shadow-2xs relative">
+                          {logoDarkUrl ? (
+                            <img
+                              src={logoDarkUrl}
+                              alt="Dark Mode Site Logo"
+                              className="h-full w-full object-contain p-1.5"
+                              onError={() => setUploadError('Failed to display dark logo preview from URL')}
+                            />
+                          ) : (
+                            <span className="text-[10px] font-bold tracking-wider uppercase text-white/75">
+                              DEEVARS
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={isUploadingLogoDark}
+                            onClick={() => logoDarkInputRef.current?.click()}
+                            className="text-xs gap-1.5 h-8 font-medium cursor-pointer"
+                          >
+                            <Upload className={cn('h-3.5 w-3.5', isUploadingLogoDark ? 'animate-spin' : '')} />
+                            <span>{isUploadingLogoDark ? 'Uploading...' : logoDarkUrl ? 'Change Dark Logo' : 'Upload Dark Logo'}</span>
+                          </Button>
+
+                          {logoDarkUrl && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={async () => {
+                                setLogoDarkUrl('');
+                                broadcastBranding(siteName, logoUrl, faviconUrl, '');
+                                await autoSaveBranding(siteName, logoUrl, faviconUrl, '');
+                              }}
+                              className="text-xs text-destructive hover:bg-destructive/10 gap-1.5 h-8 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>Remove</span>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-medium text-muted-foreground">Or Direct URL / CDN Path</label>
+                        <Input
+                          value={logoDarkUrl}
+                          onChange={(e) => {
+                            setLogoDarkUrl(e.target.value);
+                            broadcastBranding(siteName, logoUrl, faviconUrl, e.target.value);
+                          }}
+                          placeholder="https://cdn.example.com/logo-white.svg or /uploads/..."
                           className="h-8 text-xs font-mono"
                         />
                       </div>

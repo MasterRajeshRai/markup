@@ -3,7 +3,7 @@ import './globals.css';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ThemeProvider, themeInitScript } from '@/components/theme-provider';
-import { cmsClient, DEEVARS_FIRM_INFO } from '@/lib/cms-client';
+import { cmsClient, DEEVARS_FIRM_INFO, resolveCmsMediaUrl } from '@/lib/cms-client';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://deevars.com'),
@@ -65,20 +65,68 @@ export default async function RootLayout({
     { title: 'Home', url: '/' },
     { title: 'Services', url: '/services' },
     { title: 'About Firm', url: '/about' },
-    { title: 'Insights', url: '/articles' },
+    { title: 'Insights', url: '/insights' },
     { title: 'Contact', url: '/contact' },
   ];
 
+  let logoUrl = '';
+  let logoDarkUrl = '';
+  let searchData: {
+    services?: { slug: string; title: string; category: string; shortDescription: string; faqs?: { question: string; answer: string }[] }[];
+    articles?: { slug: string; title: string; category: string; summary: string }[];
+  } = {};
+
   try {
-    const navRes = await cmsClient.getNavigation('main-navigation');
+    const [navRes, settingsRes, servicesRes, articlesRes] = await Promise.all([
+      cmsClient.getNavigation('main-navigation').catch(() => null),
+      cmsClient.getSettings().catch(() => null),
+      cmsClient.getServices().catch(() => []),
+      cmsClient.getArticles().catch(() => []),
+    ]);
+
+    if (servicesRes?.length || articlesRes?.length) {
+      searchData = {
+        services: (servicesRes || []).map((s) => ({
+          slug: s.slug,
+          title: s.title,
+          category: s.category,
+          shortDescription: s.shortDescription,
+          faqs: s.faqs,
+        })),
+        articles: (articlesRes || []).map((a) => ({
+          slug: a.slug,
+          title: a.title,
+          category: a.category,
+          summary: a.summary,
+        })),
+      };
+    }
+
     if (navRes?.data?.items && navRes.data.items.length > 0) {
       navItems = navRes.data.items.map((item: any) => ({
         title: item.label || item.title,
-        url: item.url,
+        url: typeof item.url === 'string' && item.url.startsWith('/articles')
+          ? item.url.replace(/^\/articles/, '/insights')
+          : item.url,
       }));
     }
+
+    if (settingsRes) {
+      const rawLight =
+        settingsRes.site?.branding?.logoUrl ||
+        settingsRes.branding?.logoUrl ||
+        settingsRes.settings?.site_logo ||
+        '';
+      const rawDark =
+        settingsRes.site?.branding?.logoDarkUrl ||
+        settingsRes.branding?.logoDarkUrl ||
+        settingsRes.settings?.site_logo_dark ||
+        '';
+      logoUrl = resolveCmsMediaUrl(typeof rawLight === 'string' ? rawLight : '');
+      logoDarkUrl = resolveCmsMediaUrl(typeof rawDark === 'string' ? rawDark : '');
+    }
   } catch {
-    // Graceful fallback to default navItems
+    // Graceful fallback to defaults
   }
 
   const organizationSchema = {
@@ -129,9 +177,9 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen bg-[#F8F9FE] dark:bg-[#0d0e11] text-[#00296b] dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-[#003f88]/20 selection:text-[#00296b] transition-colors duration-300">
         <ThemeProvider>
-          <Header navItems={navItems} />
+          <Header navItems={navItems} logoUrl={logoUrl} logoDarkUrl={logoDarkUrl} searchData={searchData} />
           <main className="flex-1">{children}</main>
-          <Footer />
+          <Footer logoUrl={logoUrl} logoDarkUrl={logoDarkUrl} />
         </ThemeProvider>
       </body>
     </html>

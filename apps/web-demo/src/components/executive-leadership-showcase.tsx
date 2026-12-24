@@ -1,143 +1,113 @@
-'use client';
-
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {
-  Shield, Landmark, ArrowRight, Award,
-  CheckCircle2, Sparkles
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+
+interface Partner {
+  role: string;
+  pedigree: string;
+  name: string;
+  credentials: string;
+  bio: string;
+  img: string;
+  alt: string;
+}
+
+const PARTNERS: Partner[] = [
+  {
+    role: 'Founder & Principal Partner',
+    pedigree: 'Ex-PwC',
+    name: 'CA Deepesh Varshney',
+    credentials: 'FCA · B.Com (Hons) · MFC (AMU)',
+    bio: '15+ years in statutory audits, Ind AS reporting, IFC controls, and Section 148 scrutiny defense.',
+    img: '/team/ca-deepesh-varshney.jpg',
+    alt: 'CA Deepesh Varshney, Founder & Principal Partner',
+  },
+  {
+    role: 'Partner — Corporate Laws',
+    pedigree: 'Ex-PSU Head',
+    name: 'CS Kavita Parmar',
+    credentials: 'Associate Member, ICSI',
+    bio: '15+ years in secretarial compliance, SPICe+ incorporations, SEBI governance, and PSU restructurings.',
+    img: '/team/cs-kavita-parmar.jpg',
+    alt: 'CS Kavita Parmar, Partner – Corporate Laws',
+  },
+];
 
 export function ExecutiveLeadershipShowcase() {
   return (
-    <div className="relative w-full max-w-7xl mx-auto space-y-10 sm:space-y-12 select-none">
-      {/* ── 1. Minimal Header ── */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#003f88] dark:text-[#4cc9f0]">
-          PARTNER STEWARDSHIP
-        </p>
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#00296b] dark:text-white font-display">
-          Direct Senior Partner Leadership.{' '}
-          <span className="bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-[#4cc9f0] dark:via-[#60a5fa] dark:to-[#93c5fd] bg-clip-text text-transparent">
-            Zero Delegation.
-          </span>
-        </h2>
-        <p className="text-xs sm:text-sm text-gray-600 dark:text-slate-300 leading-relaxed font-normal">
-          Every client mandate is steered directly by our founding partners—uniting 15+ years of Big-Four audit standards and Central PSU corporate secretarial governance.
+    <div className="w-full max-w-7xl mx-auto">
+      {/* Compact Split Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 sm:mb-9">
+        <div className="max-w-2xl">
+          <span className="section-label">Partner Stewardship</span>
+          <h2 className="mt-1.5 text-[24px] sm:text-[29px] lg:text-[34px] font-medium tracking-[-0.018em] leading-[1.24] text-[#00296b] dark:text-white font-display">
+            Direct Senior Partner Leadership.{' '}
+            <em className="font-editorial font-semibold text-[1.09em] bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-white dark:via-blue-100 dark:to-blue-200 bg-clip-text text-transparent pr-1">
+              Zero Delegation.
+            </em>
+          </h2>
+        </div>
+        <p className="text-xs sm:text-sm text-gray-600 dark:text-slate-400 max-w-md lg:text-right leading-relaxed">
+          Every mandate is led directly by our founding partners—Big-Four audit rigor paired with Central PSU corporate governance.
         </p>
       </div>
 
-      {/* ── 2. Minimal Dual Partner Grid ── */}
-      <div className="grid md:grid-cols-2 gap-8 lg:gap-12 items-stretch">
-        {/* Partner 1: CA Deepesh Varshney */}
-        <div className="group rounded-2xl bg-white dark:bg-[#15171c] border border-blue-100/80 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-start transition-all duration-300 hover:shadow-lg">
-          {/* Portrait */}
-          <div className="relative w-28 h-36 sm:w-36 sm:h-44 rounded-xl overflow-hidden shrink-0 border border-blue-100 dark:border-white/10 bg-[#F0F5FA] dark:bg-[#1a1d24]">
-            <Image
-              src="/team/ca-deepesh-varshney.jpg"
-              alt="CA Deepesh Varshney, Founder & Principal Partner"
-              fill
-              sizes="150px"
-              className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-            />
-          </div>
-
-          {/* Details */}
-          <div className="flex-1 flex flex-col justify-between space-y-3 min-w-0">
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#003f88] dark:text-[#4cc9f0]">
-                FOUNDER &amp; PRINCIPAL PARTNER
-              </span>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#00296b] dark:text-white font-display tracking-tight">
-                CA Deepesh Varshney
-              </h3>
-              <p className="text-xs font-semibold text-gray-500 dark:text-slate-400">
-                FCA · B.Com (Hons) · MFC (AMU)
-              </p>
+      {/* Compact Horizontal Dual Partner Cards */}
+      <div className="grid md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+        {PARTNERS.map((partner) => (
+          <article
+            key={partner.name}
+            className="group relative overflow-hidden rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 transition-all duration-300 shadow-[0_10px_30px_-22px_rgba(0,41,107,0.22)] hover:shadow-[0_18px_40px_-22px_rgba(0,41,107,0.3)]"
+          >
+            {/* Clean Square Portrait — natural proportions, zero overlays */}
+            <div className="relative h-32 w-32 sm:h-36 sm:w-36 shrink-0 overflow-hidden rounded-xl border border-[#00296b]/10 dark:border-white/10 bg-[#EDF2F8] dark:bg-[#1a1d24]">
+              <Image
+                src={partner.img}
+                alt={partner.alt}
+                fill
+                sizes="144px"
+                className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+              />
             </div>
 
-            <p className="text-xs sm:text-[13px] text-gray-600 dark:text-slate-300 leading-relaxed font-normal">
-              15+ years delivering statutory audits, Ind AS financial reporting, internal controls (IFC), and Section 148 faceless scrutiny defense.
-            </p>
+            {/* Tight, Refined Bio */}
+            <div className="flex-1 flex flex-col justify-between self-stretch min-w-0 text-center sm:text-left">
+              <div>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#00509d] dark:text-slate-400">
+                    {partner.role}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#00296b]/[0.06] dark:bg-white/[0.08] text-[10px] font-bold text-[#00296b] dark:text-slate-200">
+                    {partner.pedigree}
+                  </span>
+                </div>
 
-            {/* Subtle Pedigree Badges */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-medium text-gray-500 dark:text-slate-400">
-              <span className="px-2 py-0.5 rounded-md bg-[#F0F5FA] dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] border border-blue-100/60 dark:border-white/10">
-                Ex-PwC
-              </span>
-              <span>·</span>
-              <span>Statutory Audit</span>
-              <span>·</span>
-              <span>Direct Tax Defense</span>
+                <h3 className="mt-1.5 text-xl font-bold tracking-tight text-[#00296b] dark:text-white font-display leading-snug">
+                  {partner.name}
+                </h3>
+
+                <p className="text-[11.5px] font-semibold text-gray-500 dark:text-slate-400 mt-0.5">
+                  {partner.credentials}
+                </p>
+
+                <p className="mt-2.5 text-xs sm:text-[13px] text-gray-600 dark:text-slate-300 leading-relaxed">
+                  {partner.bio}
+                </p>
+              </div>
+
+              <div className="mt-3.5 pt-3 border-t border-[#00296b]/8 dark:border-white/8 flex items-center justify-center sm:justify-start">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#00296b] dark:text-white hover:text-[#00509d] dark:hover:text-blue-200 transition-colors group/link"
+                >
+                  <span>View Profile</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                </Link>
+              </div>
             </div>
-
-            {/* Minimal Link */}
-            <div className="pt-2">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-[#4cc9f0] hover:text-[#003f88] dark:hover:text-white transition-colors group/link"
-              >
-                <span>View Full Profile</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Partner 2: CS Kavita Parmar */}
-        <div className="group rounded-2xl bg-white dark:bg-[#15171c] border border-blue-100/80 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-[#4cc9f0]/40 p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-start transition-all duration-300 hover:shadow-lg">
-          {/* Portrait */}
-          <div className="relative w-28 h-36 sm:w-36 sm:h-44 rounded-xl overflow-hidden shrink-0 border border-blue-100 dark:border-white/10 bg-[#F0F5FA] dark:bg-[#1a1d24]">
-            <Image
-              src="/team/cs-kavita-parmar.jpg"
-              alt="CS Kavita Parmar, Partner – Corporate Laws"
-              fill
-              sizes="150px"
-              className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-            />
-          </div>
-
-          {/* Details */}
-          <div className="flex-1 flex flex-col justify-between space-y-3 min-w-0">
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-[#003f88] dark:text-[#4cc9f0]">
-                PARTNER – CORPORATE LAWS
-              </span>
-              <h3 className="text-xl sm:text-2xl font-bold text-[#00296b] dark:text-white font-display tracking-tight">
-                CS Kavita Parmar
-              </h3>
-              <p className="text-xs font-semibold text-gray-500 dark:text-slate-400">
-                Associate Member, ICSI
-              </p>
-            </div>
-
-            <p className="text-xs sm:text-[13px] text-gray-600 dark:text-slate-300 leading-relaxed font-normal">
-              15+ years heading secretarial compliance, MCA SPICe+ incorporations, SEBI governance, and Central PSU corporate restructurings.
-            </p>
-
-            {/* Subtle Pedigree Badges */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-medium text-gray-500 dark:text-slate-400">
-              <span className="px-2 py-0.5 rounded-md bg-[#F0F5FA] dark:bg-[#1a1d24] text-[#00296b] dark:text-[#4cc9f0] border border-blue-100/60 dark:border-white/10">
-                Ex-PSU Head
-              </span>
-              <span>·</span>
-              <span>MCA Governance</span>
-              <span>·</span>
-              <span>M&amp;A Protocols</span>
-            </div>
-
-            {/* Minimal Link */}
-            <div className="pt-2">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-[#4cc9f0] hover:text-[#003f88] dark:hover:text-white transition-colors group/link"
-              >
-                <span>View Full Profile</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-        </div>
+          </article>
+        ))}
       </div>
     </div>
   );

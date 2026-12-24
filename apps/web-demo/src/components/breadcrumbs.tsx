@@ -45,12 +45,12 @@ export function Breadcrumbs({
         }}
       />
 
-      <nav aria-label="Breadcrumb" className={`py-3 text-xs ${light ? 'text-gray-500' : 'text-slate-400'}`}>
+      <nav aria-label="Breadcrumb" className={`py-4 text-xs ${light ? 'text-gray-500 dark:text-slate-400' : 'text-slate-400'}`}>
         <ol className="flex items-center flex-wrap gap-1.5">
           <li className="flex items-center">
             <Link
               href="/"
-              className={`flex items-center gap-1 transition-colors ${light ? 'hover:text-[#00296b]' : 'hover:text-amber-400'}`}
+              className={`flex items-center gap-1 transition-colors ${light ? 'hover:text-[#00296b] dark:hover:text-white' : 'hover:text-white'}`}
             >
               <Home className="h-3.5 w-3.5" />
               <span className="sr-only">Home</span>
@@ -61,17 +61,17 @@ export function Breadcrumbs({
             const isLast = idx === items.length - 1;
             return (
               <li key={idx} className="flex items-center gap-1.5">
-                <ChevronRight className={`h-3 w-3 shrink-0 ${light ? 'text-gray-300' : 'text-slate-600'}`} />
+                <ChevronRight className={`h-3 w-3 shrink-0 ${light ? 'text-gray-300 dark:text-slate-600' : 'text-slate-600'}`} />
                 {item.url && !isLast ? (
                   <Link
                     href={item.url}
-                    className={`transition-colors ${light ? 'hover:text-[#00296b]' : 'hover:text-amber-400'}`}
+                    className={`transition-colors ${light ? 'hover:text-[#00296b] dark:hover:text-white' : 'hover:text-white'}`}
                   >
                     {item.label}
                   </Link>
                 ) : (
                   <span
-                    className={`font-medium line-clamp-1 ${light ? 'text-[#00296b]' : 'text-slate-200'}`}
+                    className={`font-semibold line-clamp-1 ${light ? 'text-[#00296b] dark:text-white' : 'text-slate-200'}`}
                     aria-current="page"
                   >
                     {item.label}
