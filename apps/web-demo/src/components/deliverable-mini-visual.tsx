@@ -43,13 +43,15 @@ function CalendarClockSvg() {
       <circle cx="38" cy="33" r="2.5" style={{ fill: 'var(--sv-secondary)' }} className="svg-beacon" />
       <circle cx="20" cy="42" r="2.2" style={{ fill: 'var(--sv-soft-strong)' }} />
       <circle cx="29" cy="42" r="2.2" style={{ fill: 'var(--sv-soft-strong)' }} />
-      {/* Small spinning clock */}
-      <g transform="translate(46 46)">
-        <circle r="11" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-secondary)' }} strokeWidth="2" />
-        <line x1="0" y1="0" x2="0" y2="-5.5" style={{ stroke: 'var(--sv-text)' }} strokeWidth="2" strokeLinecap="round" className="svg-spin-med" />
-        <line x1="0" y1="0" x2="4.2" y2="1.5" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="2" strokeLinecap="round" />
-        <circle r="1.4" style={{ fill: 'var(--sv-primary)' }} />
+      {/* Small spinning clock pivoted at exact dial center (46, 46) */}
+      <circle cx="46" cy="46" r="11" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-secondary)' }} strokeWidth="2" />
+      <g className="svg-clock-minute" style={{ transformBox: 'view-box', transformOrigin: '46px 46px' }}>
+        <line x1="46" y1="46" x2="46" y2="39.5" style={{ stroke: 'var(--sv-text)' }} strokeWidth="1.9" strokeLinecap="round" />
       </g>
+      <g className="svg-clock-hour" style={{ transformBox: 'view-box', transformOrigin: '46px 46px' }}>
+        <line x1="46" y1="46" x2="50.4" y2="46" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="2" strokeLinecap="round" />
+      </g>
+      <circle cx="46" cy="46" r="1.5" style={{ fill: 'var(--sv-primary)' }} />
     </svg>
   );
 }

@@ -1000,6 +1000,9 @@ html.dark .sv-transparent {
 .svg-spin-slow { animation: svg-spin-slow 28s linear infinite; transform-box: fill-box; transform-origin: center; }
 .svg-spin-med { animation: svg-spin-slow 16s linear infinite; transform-box: fill-box; transform-origin: center; }
 .svg-spin-rev { animation: svg-spin-rev 22s linear infinite; transform-box: fill-box; transform-origin: center; }
+.svg-orbit-center { animation: svg-spin-slow 28s linear infinite; }
+.svg-clock-minute { animation: svg-spin-slow 10s linear infinite; }
+.svg-clock-hour { animation: svg-spin-slow 60s linear infinite; }
 .svg-dash-flow { animation: svg-dash-flow 2.2s linear infinite; }
 .svg-draw-line { stroke-dasharray: 360; animation: svg-draw-line 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
 .svg-scan-y { animation: svg-scan-y 3.6s ease-in-out infinite; }
@@ -1044,6 +1047,9 @@ html.dark .sv-transparent {
   .svg-spin-slow,
   .svg-spin-med,
   .svg-spin-rev,
+  .svg-orbit-center,
+  .svg-clock-minute,
+  .svg-clock-hour,
   .svg-dash-flow,
   .svg-draw-line,
   .svg-scan-y,
