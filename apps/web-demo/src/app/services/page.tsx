@@ -1,12 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowRight, Phone, Mail, MapPin, Clock, MessageSquare, FileSearch, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, Phone, Mail, MapPin, Clock, MessageSquare, FileSearch, ClipboardCheck, ShieldCheck } from 'lucide-react';
 import { cmsClient, DEEVARS_FIRM_INFO } from '@/lib/cms-client';
-import { getServiceImage } from '@/lib/service-images';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ServicesFilter } from '@/components/services-filter';
+import { ServiceAnimatedVisual } from '@/components/service-animated-visual';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,71 +30,86 @@ const STEPS = [
 
 export default async function ServicesPage() {
   const services = await cmsClient.getServices();
-  const heroImages = services
-    .map((s) => ({ slug: s.slug, title: s.title, src: getServiceImage(s.slug) }))
-    .filter((s) => s.src)
-    .slice(0, 3);
 
   return (
     <div className="bg-[#F6F8FC] dark:bg-[#0d0e11] text-[#00296b] dark:text-[#f1f0fb] transition-colors duration-300">
       {/* HERO */}
       <section className="bg-white dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 relative overflow-hidden">
-        <div className="absolute inset-0 dot-grid opacity-30 pointer-events-none" />
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <div className="absolute -top-36 right-0 w-[38rem] h-[38rem] rounded-full bg-[#00509d]/[0.06] dark:bg-[#00509d]/[0.14] blur-3xl" />
+          <div className="absolute -bottom-36 -left-24 w-[32rem] h-[32rem] rounded-full bg-[#00296b]/[0.04] dark:bg-[#00296b]/[0.16] blur-3xl" />
+        </div>
+        <div className="absolute inset-0 dot-grid opacity-25 dark:opacity-15 pointer-events-none" aria-hidden="true" />
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
           <Breadcrumbs tone="light" items={[{ label: 'Services' }]} />
-          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center pt-6 pb-16 lg:pb-20">
-            <div className="space-y-6">
-              <span className="section-label">Our Services</span>
-              <h1 className="text-[26px] sm:text-[32px] lg:text-[38px] xl:text-[42px] font-medium tracking-[-0.018em] leading-[1.22] text-[#00296b] dark:text-white font-display">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-5 sm:pt-7 pb-12 sm:pb-16 lg:pb-20">
+            <div className="lg:col-span-6 space-y-5 sm:space-y-6 min-w-0">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00296b]/[0.05] dark:bg-white/[0.06] border border-[#00296b]/12 dark:border-white/12 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#003f88] dark:text-slate-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#00296b] dark:bg-white shrink-0" />
+                <span>Our Services · {services.length} Practice Areas</span>
+              </div>
+
+              <h1 className="text-[28px] sm:text-[34px] lg:text-[40px] xl:text-[44px] font-medium tracking-[-0.018em] leading-[1.2] text-[#00296b] dark:text-white font-display">
                 Tax, audit and compliance,{' '}
-                <em className="font-editorial font-semibold text-[1.09em] bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-white dark:via-blue-100 dark:to-blue-200 bg-clip-text text-transparent pr-1 block mt-1">
+                <em className="font-editorial font-semibold text-[1.09em] bg-gradient-to-r from-[#00296b] via-[#003f88] to-[#00509d] dark:from-white dark:via-blue-100 dark:to-blue-200 bg-clip-text text-transparent pr-1 block mt-0.5">
                   under one roof
                 </em>
               </h1>
-              <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
+
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
                 From return filing to statutory audit, Deevars supports individuals, startups and
                 businesses with {services.length} practice areas. Choose a service to see what we do,
                 who it is for and how we work.
               </p>
-              <div className="flex flex-wrap gap-4">
-                <Link href="/contact" className="btn-primary !px-7 !py-3.5">
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link href="/contact" className="btn-primary !px-6 !py-3 text-xs sm:text-sm">
                   Book a Consultation <ArrowRight className="h-4 w-4" />
                 </Link>
-                <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`} className="btn-outline !px-7 !py-3.5">
+                <a
+                  href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-[#00296b]/18 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white text-[#00296b] dark:text-white text-xs sm:text-sm font-semibold transition-colors bg-white/70 dark:bg-white/[0.04]"
+                >
                   <Phone className="h-4 w-4" /> {DEEVARS_FIRM_INFO.phonePrimary}
                 </a>
               </div>
+
+              <div className="pt-4 border-t border-[#00296b]/10 dark:border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#003f88] dark:text-blue-200 shrink-0" />
+                  <span>Guided by ICAI &amp; ICSI Standards</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-[#003f88] dark:text-blue-200 shrink-0" />
+                  <span>{DEEVARS_FIRM_INFO.workingHours}</span>
+                </span>
+              </div>
             </div>
 
-            {/* Image collage */}
-            <div className="relative h-[22rem] sm:h-[26rem] hidden md:block" aria-hidden="true">
-              {heroImages.map((img, i) => (
-                <div
-                  key={img.slug}
-                  className="absolute rounded-2xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#15171c] bg-[#E8EFF7] dark:bg-[#15171c]"
-                  style={{
-                    width: i === 0 ? '62%' : '52%',
-                    aspectRatio: '4 / 3',
-                    top: ['0%', '34%', '58%'][i],
-                    left: ['0%', '46%', '8%'][i],
-                    transform: `rotate(${[-3, 3, -2][i]}deg)`,
-                    zIndex: 3 - i,
-                  }}
-                >
-                  <Image src={img.src!} alt="" fill sizes="(min-width: 1024px) 28vw, 50vw" className="object-cover" priority={i === 0} />
-                </div>
-              ))}
+            {/* Right: Animated Integrated Practice SVG Visual */}
+            <div className="lg:col-span-6 w-full min-w-0">
+              <div className="relative aspect-[480/340] w-full max-w-[38rem] mx-auto">
+                <ServiceAnimatedVisual slug="overview" transparent />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* GRID */}
-      <section className="py-16 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto space-y-10">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="section-label">Practice Areas</span>
-            <h2 className="heading-lg mt-2 font-display">Find the service you need</h2>
+      <section className="py-14 sm:py-20 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <span className="section-label">Practice Areas</span>
+              <h2 className="heading-lg mt-2 font-display dark:text-white">
+                Find the service you need
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md md:text-right leading-relaxed">
+              Filter by practice area, search by compliance form or requirement, or switch between visual grid and compact list views.
+            </p>
           </div>
           <ServicesFilter services={services} />
         </div>

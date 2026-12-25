@@ -57,7 +57,7 @@ export function ServiceAnchorNav({
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-[4.75rem] z-40 bg-white/95 dark:bg-[#0d0e11]/95 backdrop-blur-md border-b border-[#00296b]/10 dark:border-white/10"
+      className="sticky top-[4.5rem] z-40 bg-white/95 dark:bg-[#0d0e11]/95 backdrop-blur-md border-b border-[#00296b]/10 dark:border-white/10"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 h-14">
         {/* Segmented pill tabs */}

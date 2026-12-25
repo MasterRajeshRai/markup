@@ -429,8 +429,8 @@ export function CoreServicesShowcase() {
             )}
           </div>
 
-          {/* Desktop Left Service Selector Rail (5 Cols) */}
-          <div className="hidden lg:flex lg:col-span-5 flex-col gap-2.5">
+          {/* Desktop Left Service Selector Rail (5 Cols — matched height with right panel) */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col gap-3 h-full">
             {filteredServices.map((svc, idx) => {
               const Icon = svc.icon;
               const isSelected = svc.id === activeService.id;
@@ -441,7 +441,7 @@ export function CoreServicesShowcase() {
                   type="button"
                   onClick={() => setSelectedServiceId(svc.id)}
                   onMouseEnter={() => setSelectedServiceId(svc.id)}
-                  className={`group relative w-full rounded-2xl p-4 transition-all duration-250 border text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${
+                  className={`group relative w-full ${filteredServices.length >= 4 ? 'flex-1' : ''} flex flex-col justify-center rounded-2xl p-4 lg:px-5 transition-all duration-250 border text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${
                     isSelected
                       ? 'bg-white dark:bg-[#1a1d24] border-[#00296b]/35 dark:border-white/30 shadow-[0_14px_34px_-16px_rgba(0,41,107,0.28)]'
                       : 'bg-white/75 dark:bg-[#15171c]/70 hover:bg-white dark:hover:bg-[#1a1d24]/80 border-[#00296b]/10 dark:border-white/8 hover:border-[#00296b]/25 dark:hover:border-white/20'
@@ -523,56 +523,51 @@ export function CoreServicesShowcase() {
             }}
             className="lg:col-span-7 w-full min-w-0 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-[0_24px_60px_-28px_rgba(0,41,107,0.22)] overflow-hidden flex flex-col"
           >
-            {/* Visual Header Banner */}
-            <div className="relative h-[215px] sm:h-[265px] w-full overflow-hidden bg-[#040e23]">
-              <ServiceAnimatedVisual slug={activeService.id} forceDark />
-              {/* Crisp bottom scrim for razor-sharp overlaid title */}
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-[#040e23]/95 via-[#040e23]/30 to-transparent pointer-events-none"
-                aria-hidden="true"
-              />
-              <div
-                className="absolute inset-x-0 bottom-0 h-px bg-white/15 pointer-events-none"
-                aria-hidden="true"
-              />
-
-              {/* Top Metadata Row */}
-              <div className="absolute top-3.5 left-3.5 right-3.5 sm:top-5 sm:left-6 sm:right-6 flex items-center justify-between gap-2 min-w-0">
-                <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#040e23]/65 backdrop-blur-md text-blue-50 text-[10px] sm:text-[10.5px] font-medium border border-white/15 min-w-0 max-w-full">
-                  <Scale className="h-3 w-3 text-blue-200 shrink-0" />
-                  <span className="truncate">{activeService.statutoryAct}</span>
+            {/* Clean Compact Header Strip + Full-Width Theme-Matched Animated SVG Stage */}
+            <div className="w-full border-b border-[#00296b]/10 dark:border-white/10">
+              {/* Compact Title & Statutory Meta Header */}
+              <div className="px-5 sm:px-7 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#15171c] border-b border-[#00296b]/[0.07] dark:border-white/[0.07]">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="h-10 w-10 rounded-xl bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] flex items-center justify-center shrink-0 shadow-sm">
+                    <ActiveIcon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#00509d] dark:text-blue-200">
+                      <span className="tabular-nums">0{activeIdx + 1}</span>
+                      <span className="h-px w-3 bg-[#00509d]/40 dark:bg-blue-200/40 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{activeService.tag} Practice</span>
+                    </div>
+                    <h3 className="text-lg sm:text-[22px] font-bold text-[#00296b] dark:text-white leading-tight tracking-tight font-display truncate">
+                      {activeService.title}
+                    </h3>
+                  </div>
                 </div>
 
-                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md text-white text-[10.5px] font-semibold border border-white/20 shrink-0">
-                  <Clock className="h-3 w-3 text-blue-100 shrink-0" />
-                  <span>{activeService.turnaround}</span>
+                <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-medium text-slate-600 dark:text-slate-300">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F6F8FC] dark:bg-white/[0.06] border border-[#00296b]/10 dark:border-white/10">
+                    <Scale className="h-3 w-3 text-[#003f88] dark:text-blue-200 shrink-0" />
+                    <span className="truncate max-w-[200px] sm:max-w-none">{activeService.statutoryAct}</span>
+                  </span>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F6F8FC] dark:bg-white/[0.06] border border-[#00296b]/10 dark:border-white/10">
+                    <Clock className="h-3 w-3 text-[#003f88] dark:text-blue-200 shrink-0" />
+                    <span>{activeService.turnaround}</span>
+                  </span>
                 </div>
               </div>
 
-              {/* Bottom Overlaid Identity */}
-              <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-7 sm:right-7 flex items-end justify-between gap-4 min-w-0">
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] text-blue-200">
-                    <span className="tabular-nums">0{activeIdx + 1}</span>
-                    <span className="h-px w-4 bg-blue-200/50" aria-hidden="true" />
-                    <span className="truncate">{activeService.tag} Practice</span>
-                  </div>
-                  <h3 className="text-xl sm:text-[28px] font-bold !text-white leading-tight tracking-tight font-display">
-                    {activeService.title}
-                  </h3>
-                </div>
-
-                <div className="hidden sm:flex h-12 w-12 rounded-2xl bg-white/12 backdrop-blur-md border border-white/25 text-white items-center justify-center shrink-0">
-                  <ActiveIcon className="h-5 w-5" />
+              {/* Generous Full-Width Animated SVG Stage (matches Light & Dark mode naturally) */}
+              <div className="relative w-full bg-[#f3f7fd] dark:bg-[#040e23] px-2 sm:px-4 py-2">
+                <div className="relative w-full aspect-[480/340] max-h-[290px] mx-auto">
+                  <ServiceAnimatedVisual slug={activeService.id} transparent />
                 </div>
               </div>
             </div>
 
             {/* Clean Structured Body */}
-            <div className="p-5 sm:p-7 lg:p-8 flex-1 flex flex-col justify-between gap-5 sm:gap-6">
-              <div className="space-y-6">
+            <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
+              <div className="space-y-4 sm:space-y-5">
                 {/* Summary + Key Forms inline */}
-                <div className="space-y-4 pb-5 border-b border-[#00296b]/10 dark:border-white/10">
+                <div className="space-y-3 pb-4 border-b border-[#00296b]/10 dark:border-white/10">
                   <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">
                     {activeService.desc}
                   </p>
@@ -678,26 +673,23 @@ export function CoreServicesShowcase() {
                 key={svc.id}
                 className="snap-start shrink-0 w-[85%] max-w-[330px] md:w-auto md:max-w-none min-w-0 group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/30 shadow-[0_12px_30px_-20px_rgba(0,41,107,0.2)] hover:shadow-[0_22px_45px_-22px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
-                <div className="relative aspect-[480/340] w-full overflow-hidden bg-[#f3f7fd] dark:bg-[#040e23]">
+                <div className="relative aspect-[480/340] w-full overflow-hidden bg-[#f3f7fd] dark:bg-[#040e23] border-b border-[#00296b]/[0.06] dark:border-white/[0.06]">
                   <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
                     <ServiceAnimatedVisual slug={svc.id} />
-                  </div>
-
-                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 dark:bg-[#040e23]/75 backdrop-blur-md text-[#00296b] dark:text-white font-semibold text-[10px] uppercase tracking-[0.14em] border border-[#00296b]/15 dark:border-white/15 z-10">
-                    <Icon className="h-3 w-3 text-[#003f88] dark:text-blue-200" />
-                    <span>{svc.tag}</span>
-                  </div>
-
-                  <div className="absolute bottom-3.5 right-3.5 h-9 w-9 rounded-xl bg-white/90 dark:bg-white/15 backdrop-blur-md border border-[#00296b]/15 dark:border-white/25 text-[#00296b] dark:text-white flex items-center justify-center z-10 shadow-xs">
-                    <Icon className="h-4 w-4" />
                   </div>
                 </div>
 
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tracking-wider">
-                      PRACTICE 0{sIdx + 1}
-                    </span>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#00509d] dark:text-blue-200">
+                        <Icon className="h-3 w-3 shrink-0" />
+                        <span>{svc.tag}</span>
+                      </span>
+                      <span className="text-[10px] text-gray-400 dark:text-slate-500 font-mono tracking-wider tabular-nums">
+                        0{sIdx + 1}
+                      </span>
+                    </div>
                     <h3 className="font-bold text-lg text-[#00296b] dark:text-white leading-snug font-display">
                       {svc.title}
                     </h3>

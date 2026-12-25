@@ -881,19 +881,20 @@ html.dark .sv-canvas,
   background: transparent;
 }
 
-html.dark .sv-transparent {
+html.dark .sv-transparent,
+.sv-canvas-dark.sv-transparent {
   --sv-bg-a: transparent;
   --sv-bg-b: transparent;
   --sv-bg-c: transparent;
   --sv-grid: transparent;
   --sv-glow: rgba(0, 80, 157, 0.22);
   --sv-glow-2: rgba(147, 197, 253, 0.08);
-  --sv-card: rgba(21, 23, 28, 0.94);
-  --sv-card-alt: rgba(255, 255, 255, 0.07);
-  --sv-card-border: rgba(255, 255, 255, 0.14);
-  --sv-accent-border: rgba(147, 197, 253, 0.42);
-  --sv-ring: rgba(147, 197, 253, 0.2);
-  --sv-shadow-color: #000000;
+  --sv-card: rgba(5, 17, 41, 0.88);
+  --sv-card-alt: rgba(255, 255, 255, 0.08);
+  --sv-card-border: rgba(255, 255, 255, 0.2);
+  --sv-accent-border: rgba(147, 197, 253, 0.5);
+  --sv-ring: rgba(147, 197, 253, 0.26);
+  --sv-shadow-color: #020817;
   --sv-shadow-opacity: 0.45;
   background: transparent;
 }

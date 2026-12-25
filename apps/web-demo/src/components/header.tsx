@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Menu, X, ChevronDown, Phone, ArrowRight, ArrowUpRight, Search,
+  Menu, X, ChevronDown, Phone, Mail, ArrowRight, ArrowUpRight, Search,
   Shield, Calculator, Receipt, BookOpen, CalendarClock,
   Building2, Briefcase, Users, TrendingUp, Rocket,
 } from 'lucide-react';
@@ -93,43 +93,55 @@ export function Header({
   return (
     <>
       {/* Top bar */}
-      <div className="bg-[#040e23] text-[11px] sm:text-xs text-slate-300 py-2 px-4 sm:px-6 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 min-w-0">
+      <div className="bg-[#040e23] text-[11px] sm:text-[11.5px] text-slate-300/90 py-1.5 px-4 sm:px-6 border-b border-white/[0.08]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 min-w-0">
           <span className="flex items-center gap-2 font-medium tracking-wide min-w-0">
-            <span className="h-2 w-2 rounded-full bg-blue-200 inline-block shrink-0" />
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-200 inline-block shrink-0" />
             <span className="truncate">
-              Deevars &amp; Co. · Chartered Accountants · FRN: 032436N<span className="hidden sm:inline"> · New Delhi</span>
+              Deevars &amp; Co. · Chartered Accountants · FRN: 032436N<span className="hidden lg:inline"> · New Delhi</span>
             </span>
           </span>
-          <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
-             className="hidden sm:flex items-center gap-2 font-mono text-white/90 hover:text-blue-200 transition-colors">
-            <Phone className="h-3.5 w-3.5 text-blue-200" />
-            <span>{DEEVARS_FIRM_INFO.phonePrimary}</span>
-          </a>
+          <div className="hidden sm:flex items-center gap-4 shrink-0">
+            <a
+              href={`mailto:${DEEVARS_FIRM_INFO.emailPrimary}`}
+              className="hidden md:inline-flex items-center gap-1.5 text-slate-300/85 hover:text-white transition-colors"
+            >
+              <Mail className="h-3 w-3 text-blue-200/90" />
+              <span>{DEEVARS_FIRM_INFO.emailPrimary}</span>
+            </a>
+            <span className="hidden md:inline-block h-3 w-px bg-white/15" aria-hidden="true" />
+            <a
+              href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
+              className="inline-flex items-center gap-1.5 font-mono text-white/95 hover:text-blue-200 transition-colors"
+            >
+              <Phone className="h-3 w-3 text-blue-200" />
+              <span>{DEEVARS_FIRM_INFO.phonePrimary}</span>
+            </a>
+          </div>
         </div>
       </div>
 
       {/* Main nav */}
       <header className={`sticky top-0 z-50 transition-all duration-300 border-b ${
         scrolled
-          ? 'bg-white/95 dark:bg-[#0d0e11]/95 backdrop-blur-md border-[#00296b]/12 dark:border-white/12 shadow-md shadow-black/5 dark:shadow-black/30'
-          : 'bg-white dark:bg-[#0d0e11] border-[#00296b]/10 dark:border-white/10'
+          ? 'bg-white/90 dark:bg-[#0d0e11]/90 backdrop-blur-xl border-[#00296b]/12 dark:border-white/12 shadow-[0_8px_30px_-18px_rgba(0,41,107,0.22)] dark:shadow-black/40'
+          : 'bg-white dark:bg-[#0d0e11] border-[#00296b]/[0.08] dark:border-white/[0.08]'
       }`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[4.75rem] flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[4.5rem] flex items-center justify-between gap-4">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center group py-1" aria-label="DEEVARS Home">
+          <Link href="/" className="flex items-center group py-1 shrink-0" aria-label="DEEVARS Home">
             <BrandLogo
               logoUrl={logoUrl}
               logoDarkUrl={logoDarkUrl}
               alt="DEEVARS"
-              textClassName="text-xl sm:text-[23px] group-hover:text-[#003f88] dark:group-hover:text-blue-200"
-              imgClassName="h-9 sm:h-10 w-auto max-w-[190px]"
+              textClassName="text-xl sm:text-[22px] tracking-[0.06em] group-hover:text-[#003f88] dark:group-hover:text-blue-200"
+              imgClassName="h-8 sm:h-9 w-auto max-w-[180px]"
             />
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden lg:flex h-full items-center gap-3 xl:gap-5">
+          <nav className="hidden lg:flex h-full items-center gap-1.5 xl:gap-3" aria-label="Primary navigation">
             {navItems.map((item) => {
               const isServices = item.url === '/services';
               const isActive = item.url === '/' ? pathname === '/' : pathname.startsWith(item.url);
@@ -141,10 +153,10 @@ export function Header({
                     onMouseLeave={() => setDropOpen(false)}>
                     <Link href="/services"
                       onFocus={() => setDropOpen(true)}
-                      className={`px-4 py-2 text-sm font-bold rounded-lg flex items-center gap-1 transition-colors ${
+                      className={`relative px-3.5 py-2 text-[13.5px] font-semibold rounded-full flex items-center gap-1 transition-all whitespace-nowrap ${
                         isActive || dropOpen
-                          ? 'text-[#00296b] dark:text-white bg-[#00296b]/[0.06] dark:bg-white/10'
-                          : 'text-gray-700 dark:text-gray-200 hover:text-[#00296b] dark:hover:text-white hover:bg-[#00296b]/[0.04] dark:hover:bg-white/5'
+                          ? 'text-[#00296b] dark:text-white bg-[#00296b]/[0.06] dark:bg-white/[0.09]'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-white hover:bg-[#00296b]/[0.04] dark:hover:bg-white/[0.05]'
                       }`}
                       aria-expanded={dropOpen}>
                       Services <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${dropOpen ? 'rotate-180 text-[#00296b] dark:text-white' : ''}`} />
@@ -287,10 +299,10 @@ export function Header({
               }
               return (
                 <Link key={item.url} href={item.url}
-                  className={`px-4 py-2 text-sm font-bold rounded-lg transition-colors ${
+                  className={`relative px-3.5 py-2 text-[13.5px] font-semibold rounded-full transition-all whitespace-nowrap ${
                     isActive
-                      ? 'text-[#00296b] dark:text-white bg-[#00296b]/[0.06] dark:bg-white/10'
-                      : 'text-slate-700 dark:text-slate-200 hover:text-[#00296b] dark:hover:text-white hover:bg-[#00296b]/[0.04] dark:hover:bg-white/5'
+                      ? 'text-[#00296b] dark:text-white bg-[#00296b]/[0.06] dark:bg-white/[0.09]'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-white hover:bg-[#00296b]/[0.04] dark:hover:bg-white/[0.05]'
                   }`}>
                   {item.title}
                 </Link>
@@ -298,8 +310,10 @@ export function Header({
             })}
           </nav>
 
+          {/* Right Controls Group (keeps tablet controls flush-right beside menu button) */}
+          <div className="flex items-center gap-2 shrink-0">
           {/* Search, CTA & Theme Toggle */}
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => { setDropOpen(false); setSearchOpen(true); }}
@@ -307,34 +321,39 @@ export function Header({
               className="group inline-flex items-center gap-2 h-9 px-3 rounded-xl border border-[#00296b]/12 dark:border-white/12 bg-[#F6F8FC] dark:bg-white/[0.04] hover:border-[#00296b]/28 dark:hover:border-white/25 hover:bg-white dark:hover:bg-white/[0.08] text-slate-600 dark:text-slate-300 transition-colors"
             >
               <Search className="h-3.5 w-3.5 text-[#00296b] dark:text-blue-200 shrink-0" />
-              <span className="hidden xl:inline text-xs font-semibold pr-1">Search</span>
-              <kbd className="hidden md:inline-flex items-center rounded-md border border-[#00296b]/12 dark:border-white/14 bg-white dark:bg-[#0d0e11] px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+              <span className="hidden xl:inline text-xs font-medium pr-0.5">Search</span>
+              <kbd className="hidden md:inline-flex items-center rounded-md border border-[#00296b]/10 dark:border-white/12 bg-white dark:bg-[#0d0e11] px-1.5 py-0.5 text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400">
                 Ctrl K
               </kbd>
             </button>
             <ThemeToggle />
+            <span className="hidden md:inline-block h-5 w-px bg-[#00296b]/12 dark:bg-white/12 mx-0.5" aria-hidden="true" />
             <Link href="/contact"
-              className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] transition-all shadow-md shadow-[#00296b]/20 flex items-center gap-2">
-              Book Consultation <ArrowRight className="h-4 w-4" />
+              className="group h-9 px-4 xl:px-5 rounded-xl text-[13px] font-semibold text-white bg-gradient-to-r from-[#00296b] to-[#003f88] hover:from-[#003f88] hover:to-[#00509d] transition-all shadow-[0_8px_20px_-10px_rgba(0,41,107,0.45)] hover:-translate-y-0.5 inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span>Book Consultation</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
           {/* Mobile buttons */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => { setMobileOpen(false); setSearchOpen(true); }}
               aria-label="Search site (Ctrl+K)"
-              className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#00296b]/15 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:bg-[#F6F8FC] dark:hover:bg-white/5 transition-colors"
+              className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-xl border border-[#00296b]/15 dark:border-white/15 bg-[#F6F8FC] dark:bg-white/[0.04] text-[#00296b] dark:text-slate-200 hover:bg-[#E8EFF7] dark:hover:bg-white/10 transition-colors"
             >
               <Search className="h-4 w-4" />
             </button>
-            <ThemeToggle />
+            <div className="sm:hidden">
+              <ThemeToggle />
+            </div>
             <button onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 rounded-lg border border-[#00296b]/15 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:bg-[#F6F8FC] dark:hover:bg-white/5"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-[#00296b]/15 dark:border-white/15 bg-[#F6F8FC] dark:bg-white/[0.04] text-[#00296b] dark:text-slate-200 hover:bg-[#E8EFF7] dark:hover:bg-white/10 transition-colors"
               aria-label="Toggle menu" aria-expanded={mobileOpen}>
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? <X className="h-[18px] w-[18px]" /> : <Menu className="h-[18px] w-[18px]" />}
             </button>
+          </div>
           </div>
         </div>
       </header>

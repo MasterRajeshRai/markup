@@ -81,68 +81,112 @@ function Backdrop({ id, gx = 240, gy = 170 }: { id: string; gx?: number; gy?: nu
 
 function OverviewScene({ id }: { id: string }) {
   const paths = [
-    'M 148 86 Q 190 112 204 148',
-    'M 332 86 Q 290 112 276 148',
-    'M 148 254 Q 190 228 204 192',
-    'M 332 254 Q 290 228 276 192',
+    'M 148 82 Q 192 108 206 144',
+    'M 332 82 Q 288 108 274 144',
+    'M 148 250 Q 192 224 206 196',
+    'M 332 250 Q 288 224 274 196',
+    'M 240 54 L 240 124',
+    'M 86 170 L 194 170',
+    'M 394 170 L 286 170',
   ];
   return (
     <svg viewBox="0 0 480 340" className="w-full h-full block" role="img" aria-label="Deevars integrated CA and corporate governance network">
       <SceneDefs id={id} />
-      <Backdrop id={id} />
+      <Backdrop id={id} gx={240} gy={170} />
 
-      {/* Rotating Governance Orbits */}
-      <g className="svg-spin-slow">
-        <circle cx="240" cy="170" r="118" fill="none" style={{ stroke: 'var(--sv-ring)' }} strokeWidth="1.2" strokeDasharray="6 10" />
-        <circle cx="358" cy="170" r="4.5" style={{ fill: 'var(--sv-primary)' }} />
-        <circle cx="122" cy="170" r="4" style={{ fill: 'var(--sv-secondary)' }} />
+      {/* Concentric Governance Orbits (dead-center view-box pivots) */}
+      <circle cx="240" cy="170" r="142" fill="none" style={{ stroke: 'var(--sv-ring)' }} strokeWidth="1" opacity="0.4" />
+      <g className="svg-orbit-center" style={{ transformBox: 'view-box', transformOrigin: '240px 170px' }}>
+        <circle cx="240" cy="170" r="120" fill="none" style={{ stroke: 'var(--sv-ring)' }} strokeWidth="1.2" strokeDasharray="6 10" />
+        <circle cx="360" cy="170" r="4.2" style={{ fill: 'var(--sv-primary)' }} />
+        <circle cx="120" cy="170" r="3.8" style={{ fill: 'var(--sv-secondary)' }} />
+        <circle cx="240" cy="50" r="3.2" style={{ fill: 'var(--sv-secondary)' }} opacity="0.7" />
       </g>
-      <g className="svg-spin-rev">
-        <circle cx="240" cy="170" r="84" fill="none" style={{ stroke: 'var(--sv-ring)' }} strokeWidth="1.2" strokeDasharray="22 14" />
-        <circle cx="240" cy="86" r="4" style={{ fill: 'var(--sv-accent)' }} />
+      <g className="svg-orbit-center" style={{ transformBox: 'view-box', transformOrigin: '240px 170px', animationDirection: 'reverse', animationDuration: '22s' }}>
+        <circle cx="240" cy="170" r="84" fill="none" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="1.2" strokeDasharray="20 12" opacity="0.55" />
+        <circle cx="240" cy="86" r="3.6" style={{ fill: 'var(--sv-primary)' }} />
+        <circle cx="240" cy="254" r="3" style={{ fill: 'var(--sv-secondary)' }} opacity="0.75" />
       </g>
 
       {/* Connector Paths + Traveling Data Packets */}
-      <g fill="none" style={{ stroke: 'var(--sv-line)' }} strokeWidth="1.5" strokeOpacity="0.45" strokeDasharray="5 7" className="svg-dash-flow">
+      <g fill="none" style={{ stroke: 'var(--sv-line)' }} strokeWidth="1.5" strokeOpacity="0.42" strokeDasharray="5 7" className="svg-dash-flow">
         {paths.map((p) => <path key={p} d={p} />)}
       </g>
-      {paths.map((p, i) => (
-        <DataPacket key={`pkt-${i}`} path={p} dur={`${2.8 + i * 0.35}s`} begin={`${i * 0.6}s`} />
+      {paths.slice(0, 4).map((p, i) => (
+        <DataPacket key={`pkt-${i}`} path={p} dur={`${2.6 + i * 0.3}s`} begin={`${i * 0.55}s`} r={3.2} />
       ))}
 
-      {/* Pulsing Core Rings */}
-      <circle cx="240" cy="170" r="44" fill="none" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="1.4" className="svg-pulse-ring" />
-      <circle cx="240" cy="170" r="44" fill="none" style={{ stroke: 'var(--sv-primary)', animationDelay: '1.3s' }} strokeWidth="1" className="svg-pulse-ring" />
-
-      {/* Central Shield Emblem */}
-      <g transform="translate(240 170)" filter={`url(#${id}-shadow)`}>
-        <circle r="44" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-accent-border)' }} strokeWidth="1.5" />
-        <path d="M0 -24 L18 -16 V-2 C18 11 10 21 0 25 C-10 21 -18 11 -18 -2 V-16 Z" style={{ fill: 'var(--sv-chip-bg)', stroke: 'var(--sv-text)' }} strokeWidth="2" strokeLinejoin="round" />
-        <path d="M-7 -9 H0 C5 -9 8 -5 8 0 C8 5 5 9 0 9 H-7 Z" fill="none" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="2" strokeLinejoin="round" />
-        <line x1="-7" y1="0" x2="7" y2="0" style={{ stroke: 'var(--sv-text)' }} strokeWidth="1.6" strokeLinecap="round" />
-      </g>
-
-      {/* 4 Orbiting Practice Cards */}
+      {/* Subtle Satellite Dots for Additional Practice Areas */}
       {[
-        { x: 34, y: 62, sub: 'DIRECT', title: 'Income Tax', cls: 'svg-float' },
-        { x: 332, y: 62, sub: 'INDIRECT', title: 'GST Filing', cls: 'svg-float-alt' },
-        { x: 34, y: 232, sub: 'STATUTORY', title: 'Tax Audit', cls: 'svg-float-alt' },
-        { x: 332, y: 232, sub: 'CORPORATE', title: 'ROC & CFO', cls: 'svg-float' },
-      ].map((c) => (
-        <g key={c.title} className={c.cls} filter={`url(#${id}-shadow)`}>
-          <rect x={c.x} y={c.y} width="114" height="48" rx="13" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-card-border)' }} strokeWidth="1.1" />
-          <circle cx={c.x + 21} cy={c.y + 24} r="10" style={{ fill: 'var(--sv-chip-bg)' }} />
-          <circle cx={c.x + 21} cy={c.y + 24} r="3.5" style={{ fill: 'var(--sv-secondary)' }} className="svg-beacon" />
-          <text x={c.x + 38} y={c.y + 21} style={{ fill: 'var(--sv-text-muted)' }} fontSize="7.5" fontWeight="700" letterSpacing="1">{c.sub}</text>
-          <text x={c.x + 38} y={c.y + 34} style={{ fill: 'var(--sv-text)' }} fontSize="11.5" fontWeight="700">{c.title}</text>
+        { x: 240, y: 40, label: 'STARTUP' },
+        { x: 64, y: 170, label: 'TDS' },
+        { x: 416, y: 170, label: 'MIS' },
+      ].map((sat) => (
+        <g key={sat.label} transform={`translate(${sat.x} ${sat.y})`}>
+          <g className="svg-float-alt" filter={`url(#${id}-shadow)`}>
+            <rect x="-32" y="-12" width="64" height="24" rx="12" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-card-border)' }} strokeWidth="1" />
+            <text x="0" y="3.2" textAnchor="middle" style={{ fill: 'var(--sv-text-muted)' }} fontSize="7" fontWeight="800" letterSpacing="0.8">
+              {sat.label}
+            </text>
+          </g>
         </g>
       ))}
 
-      {/* Bottom Status Pill */}
-      <g transform="translate(240 310)" filter={`url(#${id}-shadow)`}>
-        <rect x="-82" y="-13" width="164" height="26" rx="13" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-card-border)' }} />
-        <circle cx="-64" cy="0" r="3" style={{ fill: 'var(--sv-secondary)' }} className="svg-beacon" />
-        <text x="-53" y="3.5" style={{ fill: 'var(--sv-text)' }} fontSize="9" fontWeight="700" letterSpacing="1">ICAI · ICSI · NEW DELHI</text>
+      {/* Pulsing Core Rings */}
+      <circle cx="240" cy="170" r="46" fill="none" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="1.4" className="svg-pulse-ring" />
+      <circle cx="240" cy="170" r="46" fill="none" style={{ stroke: 'var(--sv-primary)', animationDelay: '1.3s' }} strokeWidth="1" className="svg-pulse-ring" />
+
+      {/* Central Shield Emblem with Official Geometric ₹ Symbol */}
+      <g transform="translate(240 170)" filter={`url(#${id}-shadow)`}>
+        <circle r="46" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-accent-border)' }} strokeWidth="1.6" />
+        <circle r="37" fill="none" style={{ stroke: 'var(--sv-ring)' }} strokeWidth="0.9" opacity="0.65" />
+        <path d="M0 -24 L19 -15.5 V-1.5 C19 11.5 10.5 21.5 0 25.5 C-10.5 21.5 -19 11.5 -19 -1.5 V-15.5 Z" style={{ fill: 'var(--sv-chip-bg)', stroke: 'var(--sv-text)' }} strokeWidth="1.9" strokeLinejoin="round" />
+        <g transform="translate(0 -0.5)">
+          <path
+            d="M-6.5 -9.5 H6.5 M-6.5 -4 H6.5 M-1 -9.5 C3 -9.5 4.8 -7.2 4.8 -4.2 C4.8 -1.2 2.4 1.2 -2.6 1.2 H-6.2 L4.2 10.2"
+            fill="none"
+            style={{ stroke: 'var(--sv-primary)' }}
+            strokeWidth="2.35"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </g>
+
+      {/* 4 Primary Orbiting Practice Cards with Crisp Icons */}
+      {[
+        { x: 28, y: 58, sub: 'DIRECT TAX', title: 'Income Tax', cls: 'svg-float', icon: 'calc' },
+        { x: 332, y: 58, sub: 'INDIRECT TAX', title: 'GST Filing', cls: 'svg-float-alt', icon: 'up' },
+        { x: 28, y: 230, sub: 'ASSURANCE', title: 'Tax Audit', cls: 'svg-float-alt', icon: 'check' },
+        { x: 332, y: 230, sub: 'CORPORATE', title: 'ROC & CFO', cls: 'svg-float', icon: 'trend' },
+      ].map((c) => (
+        <g key={c.title} transform={`translate(${c.x} ${c.y})`}>
+          <g className={c.cls} filter={`url(#${id}-shadow)`}>
+            <rect width="120" height="52" rx="14" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-card-border)' }} strokeWidth="1.2" />
+            <circle cx="24" cy="26" r="11" style={{ fill: 'var(--sv-chip-bg)' }} />
+            {c.icon === 'calc' && (
+              <rect x="19" y="20.5" width="10" height="11" rx="2" fill="none" style={{ stroke: 'var(--sv-primary)' }} strokeWidth="1.5" />
+            )}
+            {c.icon === 'up' && (
+              <path d="M24 30 v-8 M20.5 25.5 l3.5 -3.5 l3.5 3.5" fill="none" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            )}
+            {c.icon === 'check' && (
+              <path d="M19.8 26 l2.8 2.9 l5.4 -5.6" fill="none" style={{ stroke: 'var(--sv-primary)' }} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            )}
+            {c.icon === 'trend' && (
+              <path d="M19 30 l3.5 -4.2 l2.8 2.2 l4.2 -5.2" fill="none" style={{ stroke: 'var(--sv-secondary)' }} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            )}
+            <text x="42" y="21.5" style={{ fill: 'var(--sv-text-muted)' }} fontSize="6.9" fontWeight="700" letterSpacing="0.9">{c.sub}</text>
+            <text x="42" y="36.5" style={{ fill: 'var(--sv-text)' }} fontSize="11.5" fontWeight="800">{c.title}</text>
+          </g>
+        </g>
+      ))}
+
+      {/* Bottom Unified Status Pill */}
+      <g transform="translate(240 312)" filter={`url(#${id}-shadow)`}>
+        <rect x="-102" y="-14" width="204" height="28" rx="14" style={{ fill: 'var(--sv-card)', stroke: 'var(--sv-accent-border)' }} strokeWidth="1.1" />
+        <circle cx="-84" cy="0" r="3.4" style={{ fill: 'var(--sv-secondary)' }} className="svg-beacon" />
+        <text x="4" y="3.4" textAnchor="middle" style={{ fill: 'var(--sv-text)' }} fontSize="8.2" fontWeight="800" letterSpacing="0.9">9 PRACTICE AREAS · ICAI &amp; ICSI</text>
       </g>
     </svg>
   );
@@ -153,7 +197,7 @@ function IncomeTaxScene({ id }: { id: string }) {
   const outPath = 'M 432 198 C 466 198, 464 134, 498 134';
 
   return (
-    <svg viewBox="0 0 640 452" preserveAspectRatio="xMidYMid slice" className="w-full h-full block" role="img" aria-label="Animated income tax reconciliation, regime optimization, and scrutiny shield visual">
+    <svg viewBox="0 0 640 452" preserveAspectRatio="xMidYMid meet" className="w-full h-full block" role="img" aria-label="Animated income tax reconciliation, regime optimization, and scrutiny shield visual">
       <defs>
         <radialGradient id={`${id}-bg`} cx="72%" cy="18%" r="90%">
           <stop offset="0%" style={{ stopColor: 'var(--sv-bg-a)' }} />
