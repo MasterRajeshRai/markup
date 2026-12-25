@@ -75,7 +75,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
   const heroAvatar = getAuthorAvatar(featuredArticle.byline);
 
   return (
-    <div className="relative w-full max-w-7xl mx-auto space-y-9 sm:space-y-11 select-none">
+    <div className="relative w-full max-w-7xl mx-auto min-w-0 space-y-8 sm:space-y-11 select-none">
       {/* Header */}
       <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#00296b]/10 dark:border-white/10 pb-6">
         <div className="space-y-2.5 max-w-2xl">
@@ -106,7 +106,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
       </div>
 
       {/* Category Filter Pills — swipeable single row on mobile */}
-      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 z-10 relative overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 z-10 relative w-full min-w-0 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
         <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">Topics:</span>
         {[
           { key: 'all', label: 'All Articles' },
@@ -130,15 +130,15 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
         ))}
       </div>
 
-      {/* Asymmetric Editorial Showcase */}
-      <div className="relative z-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+      {/* Asymmetric Editorial Showcase — flex-col on mobile avoids grid min-width blowout */}
+      <div className="relative z-10 flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch w-full min-w-0">
         {/* Featured Article (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col h-full">
+        <div className="lg:col-span-7 flex flex-col h-full w-full min-w-0">
           <Link
             href={`/insights/${featuredArticle.slug}`}
-            className="group relative h-full rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 shadow-[0_12px_36px_rgba(0,41,107,0.08)] dark:shadow-none hover:shadow-[0_24px_55px_rgba(0,41,107,0.14)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col flex-1"
+            className="group relative h-full w-full min-w-0 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 shadow-[0_12px_36px_rgba(0,41,107,0.08)] dark:shadow-none hover:shadow-[0_24px_55px_rgba(0,41,107,0.14)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col flex-1"
           >
-            <div className="relative aspect-[16/9] lg:aspect-auto lg:flex-1 min-h-[260px] w-full overflow-hidden">
+            <div className="relative aspect-[16/9] lg:aspect-auto lg:flex-1 min-h-[200px] sm:min-h-[260px] w-full overflow-hidden">
               <InsightCoverPlaceholder
                 category={featuredArticle.category}
                 slug={featuredArticle.slug}
@@ -146,11 +146,11 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                 coverImage={featuredArticle.coverImage}
                 variant="featured"
                 badgeText="Featured Analysis"
-                className="w-full h-full min-h-[260px]"
+                className="w-full h-full min-h-[200px] sm:min-h-[260px]"
               />
             </div>
 
-            <div className="p-6 sm:p-7 shrink-0 flex flex-col justify-between space-y-4">
+            <div className="p-5 sm:p-7 shrink-0 flex flex-col justify-between space-y-4 min-w-0">
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
@@ -173,8 +173,8 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#00296b]/10 dark:border-white/10 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
+              <div className="pt-4 border-t border-[#00296b]/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="relative h-10 w-10 rounded-full overflow-hidden border border-[#00296b]/20 dark:border-white/20 shrink-0">
                     <Image
                       src={heroAvatar}
@@ -184,17 +184,17 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
                       sizes="40px"
                     />
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-[#00296b] dark:text-white leading-tight">
+                  <div className="min-w-0">
+                    <h4 className="text-xs font-bold text-[#00296b] dark:text-white leading-tight truncate">
                       {featuredArticle.byline}
                     </h4>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight block">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight block truncate">
                       {featuredArticle.authorRole}
                     </span>
                   </div>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-blue-200 group-hover:translate-x-1 transition-all">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00296b] dark:text-blue-200 group-hover:translate-x-1 transition-all shrink-0">
                   <span>Read Analysis</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </div>
@@ -204,8 +204,8 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
         </div>
 
         {/* Companion Articles List (5 cols — horizontal swipe carousel on mobile) */}
-        <div className="lg:col-span-5 flex flex-col gap-4 h-full">
-          <div className="flex flex-row lg:flex-col overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-3.5 pb-1 lg:mx-0 lg:px-0 lg:pb-0 lg:gap-4 lg:overflow-visible lg:flex-1">
+        <div className="lg:col-span-5 flex flex-col gap-4 h-full w-full min-w-0">
+          <div className="flex flex-row lg:flex-col w-full min-w-0 overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3.5 pb-1 lg:pb-0 lg:gap-4 lg:overflow-visible lg:flex-1">
           {companionArticles.slice(0, 3).map((art) => {
             const artAvatar = getAuthorAvatar(art.byline);
 
@@ -213,7 +213,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
               <Link
                 key={art.id}
                 href={`/insights/${art.slug}`}
-                className="snap-start shrink-0 w-[82%] max-w-[320px] lg:w-auto lg:max-w-none group relative lg:flex-1 rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-4 sm:p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
+                className="snap-start shrink-0 w-[82%] max-w-[300px] lg:w-full lg:max-w-none group relative lg:flex-1 rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-4 sm:p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
               >
                 <div className="relative aspect-[16/10] sm:aspect-auto sm:w-32 sm:self-stretch rounded-xl overflow-hidden shrink-0 min-h-[112px]">
                   <InsightCoverPlaceholder
@@ -274,7 +274,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             Swipe to read more insights →
           </p>
 
-          <div className="shrink-0 rounded-2xl bg-[#F6F8FC] dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
+          <div className="shrink-0 w-full min-w-0 rounded-2xl bg-[#F6F8FC] dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
             <div className="space-y-1">
               <span className="text-[10px] font-bold text-[#003f88] dark:text-blue-200 uppercase tracking-[0.14em] block">
                 Statutory Notices &amp; Advisory

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   CalendarClock,
@@ -74,6 +74,7 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
   const [selectedId, setSelectedId] = useState<string | null>(items[0]?.id ?? null);
   const calTouchX = useRef<number | null>(null);
   const calTouchY = useRef<number | null>(null);
+  const listTrackRef = useRef<HTMLUListElement>(null);
 
   const filtered = useMemo(
     () => (filter === 'All' ? items : items.filter((i) => i.category === filter)).slice(0, 6),
@@ -89,6 +90,16 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
   const active = filtered[activeIdx] ?? items[0];
   const activeParts = active ? parts(active.date) : null;
   const ActiveIcon = active ? CATEGORY_ICON[active.category] : CalendarClock;
+
+  // Keep active mobile deadline card scrolled into view when flipping calendar
+  useEffect(() => {
+    const track = listTrackRef.current;
+    if (!track || window.innerWidth >= 1024 || !active) return;
+    const target = track.querySelector(`[data-cal-id="${active.id}"]`) as HTMLElement | null;
+    if (!target) return;
+    const left = target.offsetLeft - track.offsetLeft - 8;
+    track.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [active]);
 
   // Map day-of-month -> first matching due date item inside the active month
   const monthDueMap = useMemo(() => {
@@ -132,21 +143,21 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
   };
 
   return (
-    <div className="relative max-w-7xl mx-auto">
+    <div className="relative max-w-7xl mx-auto w-full min-w-0">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
-        <div className="max-w-2xl">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 lg:gap-6 mb-8 lg:mb-10 min-w-0">
+        <div className="max-w-2xl min-w-0">
           <span className="section-label">Compliance Calendar</span>
           <h2 className="heading-lg mt-1 font-display text-[#00296b] dark:text-white">
             Upcoming Statutory Due Dates
           </h2>
           <p className="mt-3 text-sm text-gray-600 dark:text-slate-400 leading-relaxed">
-            Key GST, TDS, advance tax, income tax and ROC deadlines for the months ahead — click any date or filing to flip the calendar.
+            Key GST, TDS, advance tax, income tax and ROC deadlines for the months ahead — swipe or tap any date to flip the calendar.
           </p>
         </div>
 
         {/* Filter tabs — swipeable single row on mobile */}
-        <div role="tablist" aria-label="Filter due dates by category" className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+        <div role="tablist" aria-label="Filter due dates by category" className="flex flex-nowrap sm:flex-wrap gap-2 w-full lg:w-auto min-w-0 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {FILTERS.map((f) => {
             const isActive = f === filter;
             return (
@@ -169,10 +180,10 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+      <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 items-stretch w-full min-w-0">
         {/* ── LEFT: ANIMATED INTERACTIVE DESK CALENDAR ── */}
         {active && activeParts && (
-          <div className="relative lg:col-span-5 flex flex-col">
+          <div className="relative lg:col-span-5 flex flex-col w-full min-w-0 pb-3 lg:pb-0">
             {/* Subtle stacked paper-sheet depth layers behind calendar */}
             <div
               className="absolute inset-x-5 -bottom-2 top-8 rounded-3xl bg-[#00296b]/[0.06] border border-[#00296b]/[0.08] dark:bg-white/10 dark:border-transparent pointer-events-none"
@@ -259,23 +270,23 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
               </div>
 
               {/* Animated Flip Content */}
-              <div key={active.id} className="relative flex-1 flex flex-col justify-between anim-cal-flip p-6 sm:p-7 gap-5">
-                <div className="space-y-5">
+              <div key={active.id} className="relative flex-1 flex flex-col justify-between anim-cal-flip p-5 sm:p-7 gap-4 sm:gap-5 min-w-0">
+                <div className="space-y-4 sm:space-y-5 min-w-0">
                   {/* Giant Date Display */}
-                <div className="flex items-end justify-between gap-4">
-                  <div className="flex items-end gap-4">
-                    <span className="text-6xl sm:text-7xl font-bold leading-none font-display tracking-tight tabular-nums text-[#00296b] dark:text-white drop-shadow-sm">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="flex items-end gap-3 sm:gap-4 min-w-0">
+                    <span className="text-5xl sm:text-7xl font-bold leading-none font-display tracking-tight tabular-nums text-[#00296b] dark:text-white drop-shadow-sm">
                       {String(activeParts.day).padStart(2, '0')}
                     </span>
-                    <div className="pb-1.5">
-                      <p className="text-lg sm:text-xl font-bold leading-tight text-[#00296b] dark:text-white">
+                    <div className="pb-1 min-w-0">
+                      <p className="text-base sm:text-xl font-bold leading-tight text-[#00296b] dark:text-white whitespace-nowrap">
                         {activeParts.month} {activeParts.year}
                       </p>
                       <p className="text-xs sm:text-sm text-slate-500 dark:text-blue-100/80">{activeParts.weekday}</p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00296b] text-white dark:bg-white px-3 py-1 text-[11px] font-bold dark:text-[#00296b] shadow-sm shrink-0">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00296b] text-white dark:bg-white px-2.5 sm:px-3 py-1 text-[10.5px] sm:text-[11px] font-bold dark:text-[#00296b] shadow-sm shrink-0">
                     <span className="h-1.5 w-1.5 rounded-full bg-blue-200 dark:bg-[#00296b] animate-pulse" />
                     {daysLabel(active.daysLeft)}
                   </span>
@@ -312,7 +323,7 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
                 </div>
 
                 {/* Interactive Mini Month Grid */}
-                <div className="rounded-2xl bg-white/90 dark:!bg-[#040e23]/35 border border-[#00296b]/12 dark:border-white/10 shadow-sm dark:shadow-none p-3.5">
+                <div className="rounded-2xl bg-white/90 dark:!bg-[#040e23]/35 border border-[#00296b]/12 dark:border-white/10 shadow-sm dark:shadow-none p-3 sm:p-3.5 w-full min-w-0">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#00296b] dark:text-blue-100">
                       {activeParts.monthFull} {activeParts.year}
@@ -381,8 +392,11 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
         )}
 
         {/* ── RIGHT: INTERACTIVE UPCOMING LIST (Swipeable cards on mobile) ── */}
-        <div className="lg:col-span-7 flex flex-col lg:rounded-3xl lg:border lg:border-[#00296b]/10 dark:lg:border-white/10 lg:bg-white dark:lg:bg-[#15171c] lg:shadow-sm lg:overflow-hidden">
-          <ul className="flex-1 flex flex-row lg:flex-col overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-3 pb-2 lg:mx-0 lg:px-0 lg:gap-0 lg:pb-0 lg:overflow-visible lg:divide-y lg:divide-[#00296b]/[0.07] dark:lg:divide-white/[0.06]">
+        <div className="lg:col-span-7 flex flex-col w-full min-w-0 lg:rounded-3xl lg:border lg:border-[#00296b]/10 dark:lg:border-white/10 lg:bg-white dark:lg:bg-[#15171c] lg:shadow-sm lg:overflow-hidden">
+          <ul
+            ref={listTrackRef}
+            className="flex-1 flex flex-row lg:flex-col w-full min-w-0 overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-2 lg:gap-0 lg:pb-0 lg:overflow-visible lg:divide-y lg:divide-[#00296b]/[0.07] dark:lg:divide-white/[0.06]"
+          >
             {filtered.length === 0 && (
               <li className="flex-1 flex items-center justify-center p-8 text-center text-sm text-gray-500 dark:text-slate-400">
                 No upcoming dates in this category.
@@ -394,7 +408,7 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
               const urgent = item.daysLeft <= 7;
               const isSelected = active?.id === item.id;
               return (
-                <li key={item.id} className="snap-start shrink-0 w-[82%] max-w-[310px] lg:w-auto lg:max-w-none lg:flex-1 flex">
+                <li key={item.id} data-cal-id={item.id} className="snap-start shrink-0 w-[82%] max-w-[300px] lg:w-full lg:max-w-none lg:flex-1 flex min-w-0">
                   <button
                     type="button"
                     onClick={() => setSelectedId(item.id)}

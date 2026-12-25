@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ServiceAnimatedVisual } from './service-animated-visual';
 import {
@@ -19,6 +19,7 @@ import {
   FileCheck,
   LayoutGrid,
   SlidersHorizontal,
+  ChevronLeft,
   ChevronRight,
   Scale,
   ListChecks,
@@ -199,6 +200,9 @@ export function CoreServicesShowcase() {
   const [selectedServiceId, setSelectedServiceId] = useState<string>('income-tax-advisory');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [viewMode, setViewMode] = useState<'cockpit' | 'matrix'>('cockpit');
+  const chipTrackRef = useRef<HTMLDivElement>(null);
+  const cardTouchX = useRef<number | null>(null);
+  const cardTouchY = useRef<number | null>(null);
 
   const filteredServices = SERVICES_DATA.filter((svc) => {
     if (activeCategory === 'all') return true;
@@ -206,16 +210,37 @@ export function CoreServicesShowcase() {
   });
 
   const activeService =
-    SERVICES_DATA.find((s) => s.id === selectedServiceId) || SERVICES_DATA[0];
+    filteredServices.find((s) => s.id === selectedServiceId) ||
+    SERVICES_DATA.find((s) => s.id === selectedServiceId) ||
+    SERVICES_DATA[0];
 
   const ActiveIcon = activeService.icon;
   const activeIdx = Math.max(
     0,
     SERVICES_DATA.findIndex((s) => s.id === activeService.id)
   );
+  const filteredIdx = Math.max(
+    0,
+    filteredServices.findIndex((s) => s.id === activeService.id)
+  );
+
+  const stepService = (dir: -1 | 1) => {
+    if (filteredServices.length <= 1) return;
+    const next = (filteredIdx + dir + filteredServices.length) % filteredServices.length;
+    setSelectedServiceId(filteredServices[next].id);
+  };
+
+  useEffect(() => {
+    const track = chipTrackRef.current;
+    if (!track || window.innerWidth >= 1024) return;
+    const activeBtn = track.querySelector(`[data-svc-id="${activeService.id}"]`) as HTMLElement | null;
+    if (!activeBtn) return;
+    const left = activeBtn.offsetLeft - track.clientWidth / 2 + activeBtn.clientWidth / 2;
+    track.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [activeService.id]);
 
   return (
-    <div className="relative w-full max-w-7xl mx-auto space-y-7 sm:space-y-8">
+    <div className="relative w-full max-w-7xl mx-auto min-w-0 space-y-6 sm:space-y-8">
       {/* Subtle Theme Glows */}
       <div
         className="absolute -top-24 left-1/4 w-[38rem] h-[38rem] rounded-full bg-[#00509d]/[0.05] blur-3xl pointer-events-none"
@@ -290,7 +315,7 @@ export function CoreServicesShowcase() {
       </div>
 
       {/* ── 2. DISCIPLINE FILTER PILLS ── */}
-      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 z-10 relative overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 z-10 relative w-full min-w-0 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:text-slate-400 mr-1.5 hidden sm:inline">
           Filter:
         </span>
@@ -331,45 +356,77 @@ export function CoreServicesShowcase() {
 
       {/* ── 3A. INTERACTIVE SPLIT VIEW ── */}
       {viewMode === 'cockpit' && (
-        <div className="relative z-10 space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 items-stretch">
+        <div className="relative z-10 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6 items-stretch w-full min-w-0">
           {/* Mobile Horizontal Selector (< lg) */}
-          <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-2 snap-x snap-mandatory">
-            {filteredServices.map((svc, idx) => {
-              const Icon = svc.icon;
-              const isSelected = svc.id === activeService.id;
-              return (
-                <button
-                  key={svc.id}
-                  type="button"
-                  onClick={() => setSelectedServiceId(svc.id)}
-                  className={`snap-start shrink-0 inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition-all ${
-                    isSelected
-                      ? 'bg-[#00296b] border-[#00296b] text-white dark:bg-white dark:border-white dark:text-[#00296b] shadow-sm'
-                      : 'bg-white dark:bg-[#15171c] border-[#00296b]/12 dark:border-white/10 text-[#00296b] dark:text-slate-200'
-                  }`}
-                >
-                  <div
-                    className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+          <div className="lg:hidden space-y-2 w-full min-w-0">
+            <div
+              ref={chipTrackRef}
+              className="flex items-center gap-2 w-full min-w-0 overflow-x-auto no-scrollbar pb-1 snap-x snap-mandatory"
+            >
+              {filteredServices.map((svc, idx) => {
+                const Icon = svc.icon;
+                const isSelected = svc.id === activeService.id;
+                return (
+                  <button
+                    key={svc.id}
+                    data-svc-id={svc.id}
+                    type="button"
+                    onClick={() => setSelectedServiceId(svc.id)}
+                    className={`snap-start shrink-0 inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition-all ${
                       isSelected
-                        ? 'bg-white/15 text-white dark:bg-[#00296b]/10 dark:text-[#00296b]'
-                        : 'bg-[#00296b]/[0.06] dark:bg-white/10 text-[#00296b] dark:text-slate-200'
+                        ? 'bg-[#00296b] border-[#00296b] text-white dark:bg-white dark:border-white dark:text-[#00296b] shadow-sm'
+                        : 'bg-white dark:bg-[#15171c] border-[#00296b]/12 dark:border-white/10 text-[#00296b] dark:text-slate-200'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
-                  </div>
-                  <div>
-                    <span
-                      className={`text-[9px] font-bold uppercase tracking-wider block ${
-                        isSelected ? 'text-blue-100 dark:text-[#00509d]' : 'text-[#00509d] dark:text-slate-400'
+                    <div
+                      className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                        isSelected
+                          ? 'bg-white/15 text-white dark:bg-[#00296b]/10 dark:text-[#00296b]'
+                          : 'bg-[#00296b]/[0.06] dark:bg-white/10 text-[#00296b] dark:text-slate-200'
                       }`}
                     >
-                      0{idx + 1} · {svc.tag}
-                    </span>
-                    <span className="text-xs font-bold whitespace-nowrap">{svc.title}</span>
-                  </div>
-                </button>
-              );
-            })}
+                      <Icon className="h-3.5 w-3.5" />
+                    </div>
+                    <div>
+                      <span
+                        className={`text-[9px] font-bold uppercase tracking-wider block ${
+                          isSelected ? 'text-blue-100 dark:text-[#00509d]' : 'text-[#00509d] dark:text-slate-400'
+                        }`}
+                      >
+                        0{idx + 1} · {svc.tag}
+                      </span>
+                      <span className="text-xs font-bold whitespace-nowrap">{svc.title}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            {filteredServices.length > 1 && (
+              <div className="flex items-center justify-between text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 px-0.5">
+                <span className="uppercase tracking-[0.12em]">Swipe card to switch service</span>
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => stepService(-1)}
+                    aria-label="Previous service"
+                    className="h-7 w-7 rounded-full border border-[#00296b]/15 dark:border-white/15 bg-white dark:bg-[#15171c] text-[#00296b] dark:text-white flex items-center justify-center"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="tabular-nums font-mono text-[11px] min-w-[32px] text-center">
+                    {filteredIdx + 1}/{filteredServices.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => stepService(1)}
+                    aria-label="Next service"
+                    className="h-7 w-7 rounded-full border border-[#00296b]/15 dark:border-white/15 bg-white dark:bg-[#15171c] text-[#00296b] dark:text-white flex items-center justify-center"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Desktop Left Service Selector Rail (5 Cols) */}
@@ -447,17 +504,31 @@ export function CoreServicesShowcase() {
             })}
           </div>
 
-          {/* ── RIGHT LIVE DETAIL PANEL (7 Cols — Upgraded) ── */}
+          {/* ── RIGHT LIVE DETAIL PANEL (7 Cols — Swipeable on mobile) ── */}
           <div
             key={activeService.id}
-            className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-[0_24px_60px_-28px_rgba(0,41,107,0.22)] overflow-hidden flex flex-col"
+            onTouchStart={(e) => {
+              cardTouchX.current = e.touches[0]?.clientX ?? null;
+              cardTouchY.current = e.touches[0]?.clientY ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (cardTouchX.current === null || cardTouchY.current === null) return;
+              const dx = (e.changedTouches[0]?.clientX ?? cardTouchX.current) - cardTouchX.current;
+              const dy = (e.changedTouches[0]?.clientY ?? cardTouchY.current) - cardTouchY.current;
+              if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                stepService(dx < 0 ? 1 : -1);
+              }
+              cardTouchX.current = null;
+              cardTouchY.current = null;
+            }}
+            className="lg:col-span-7 w-full min-w-0 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-[0_24px_60px_-28px_rgba(0,41,107,0.22)] overflow-hidden flex flex-col"
           >
             {/* Visual Header Banner */}
-            <div className="relative h-[240px] sm:h-[265px] w-full overflow-hidden bg-[#040e23]">
+            <div className="relative h-[215px] sm:h-[265px] w-full overflow-hidden bg-[#040e23]">
               <ServiceAnimatedVisual slug={activeService.id} forceDark />
               {/* Crisp bottom scrim for razor-sharp overlaid title */}
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#040e23]/95 via-[#040e23]/25 to-transparent pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-t from-[#040e23]/95 via-[#040e23]/30 to-transparent pointer-events-none"
                 aria-hidden="true"
               />
               <div
@@ -466,27 +537,27 @@ export function CoreServicesShowcase() {
               />
 
               {/* Top Metadata Row */}
-              <div className="absolute top-4 left-4 right-4 sm:top-5 sm:left-6 sm:right-6 flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#040e23]/60 backdrop-blur-md text-blue-50 text-[10.5px] font-medium border border-white/15">
+              <div className="absolute top-3.5 left-3.5 right-3.5 sm:top-5 sm:left-6 sm:right-6 flex items-center justify-between gap-2 min-w-0">
+                <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#040e23]/65 backdrop-blur-md text-blue-50 text-[10px] sm:text-[10.5px] font-medium border border-white/15 min-w-0 max-w-full">
                   <Scale className="h-3 w-3 text-blue-200 shrink-0" />
-                  <span className="truncate max-w-[230px] sm:max-w-none">{activeService.statutoryAct}</span>
+                  <span className="truncate">{activeService.statutoryAct}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md text-white text-[10.5px] font-semibold border border-white/20">
+                <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 backdrop-blur-md text-white text-[10.5px] font-semibold border border-white/20 shrink-0">
                   <Clock className="h-3 w-3 text-blue-100 shrink-0" />
                   <span>{activeService.turnaround}</span>
                 </div>
               </div>
 
               {/* Bottom Overlaid Identity */}
-              <div className="absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-7 sm:right-7 flex items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.18em] text-blue-200">
+              <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-7 sm:right-7 flex items-end justify-between gap-4 min-w-0">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] text-blue-200">
                     <span className="tabular-nums">0{activeIdx + 1}</span>
                     <span className="h-px w-4 bg-blue-200/50" aria-hidden="true" />
-                    <span>{activeService.tag} Practice</span>
+                    <span className="truncate">{activeService.tag} Practice</span>
                   </div>
-                  <h3 className="text-2xl sm:text-[28px] font-bold !text-white leading-tight tracking-tight font-display">
+                  <h3 className="text-xl sm:text-[28px] font-bold !text-white leading-tight tracking-tight font-display">
                     {activeService.title}
                   </h3>
                 </div>
@@ -566,19 +637,19 @@ export function CoreServicesShowcase() {
               </div>
 
               {/* Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-[#00296b]/10 dark:border-white/10">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-[#00296b]/10 dark:border-white/10">
                 <Link
                   href={activeService.url}
-                  className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs sm:text-[13px] font-bold transition-all shadow-md hover:-translate-y-0.5"
+                  className="group w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs sm:text-[13px] font-bold transition-all shadow-md hover:-translate-y-0.5"
                 >
                   <span>Explore Full Scope</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center px-4 py-2.5 rounded-xl border border-[#00296b]/20 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white text-[#00296b] dark:text-white text-xs font-bold transition-colors"
+                    className="flex-1 sm:flex-none justify-center inline-flex items-center px-4 py-2.5 rounded-xl border border-[#00296b]/20 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white text-[#00296b] dark:text-white text-xs font-bold transition-colors whitespace-nowrap"
                   >
                     Schedule Consultation
                   </Link>
@@ -599,13 +670,13 @@ export function CoreServicesShowcase() {
 
       {/* ── 3B. GRID VIEW (Swipeable carousel on mobile) ── */}
       {viewMode === 'matrix' && (
-        <div className="relative z-10 flex overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 items-stretch">
+        <div className="relative z-10 flex w-full min-w-0 overflow-x-auto no-scrollbar snap-x snap-mandatory gap-4 pb-2 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 items-stretch">
           {filteredServices.map((svc, sIdx) => {
             const Icon = svc.icon;
             return (
               <div
                 key={svc.id}
-                className="snap-start shrink-0 w-[85%] max-w-[340px] md:w-auto md:max-w-none group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/30 shadow-[0_12px_30px_-20px_rgba(0,41,107,0.2)] hover:shadow-[0_22px_45px_-22px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                className="snap-start shrink-0 w-[85%] max-w-[330px] md:w-auto md:max-w-none min-w-0 group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/30 shadow-[0_12px_30px_-20px_rgba(0,41,107,0.2)] hover:shadow-[0_22px_45px_-22px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 <div className="relative aspect-[480/340] w-full overflow-hidden bg-[#f3f7fd] dark:bg-[#040e23]">
                   <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
