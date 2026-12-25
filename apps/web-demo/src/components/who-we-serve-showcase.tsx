@@ -63,12 +63,12 @@ export function WhoWeServeShowcase() {
         </p>
       </div>
 
-      {/* Single-Row 4-Column Hairline Strip */}
-      <div className="border-y border-[#00296b]/12 dark:border-white/10 grid sm:grid-cols-2 lg:grid-cols-4">
+      {/* Swipeable Strip on Mobile / 4-Column Hairline Strip on Desktop */}
+      <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-3.5 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:gap-0 sm:border-y sm:border-[#00296b]/12 dark:sm:border-white/10 sm:grid sm:grid-cols-2 lg:grid-cols-4">
         {PROFILES.map((profile, idx) => {
           const Icon = profile.icon;
           const dividers = [
-            idx > 0 ? 'border-t border-[#00296b]/12 dark:border-white/10' : '',
+            idx > 0 ? 'sm:border-t sm:border-[#00296b]/12 dark:sm:border-white/10' : '',
             idx === 1 ? 'sm:border-t-0' : '',
             idx >= 2 ? 'lg:border-t-0' : '',
             idx % 2 === 1 ? 'sm:border-l sm:border-[#00296b]/12 dark:sm:border-white/10' : '',
@@ -79,7 +79,7 @@ export function WhoWeServeShowcase() {
             <Link
               key={profile.num}
               href={profile.href}
-              className={`group relative flex flex-col justify-between py-7 sm:py-8 px-4 sm:px-6 transition-colors duration-300 hover:bg-[#00296b]/[0.025] dark:hover:bg-white/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${dividers}`}
+              className={`snap-start shrink-0 w-[80%] max-w-[290px] sm:w-auto sm:max-w-none rounded-2xl sm:rounded-none border border-[#00296b]/12 dark:border-white/10 sm:border-0 bg-[#F8FAFD] dark:bg-[#15171c] sm:bg-transparent dark:sm:bg-transparent group relative flex flex-col justify-between py-6 px-5 sm:py-8 sm:px-6 transition-colors duration-300 hover:bg-[#00296b]/[0.025] dark:hover:bg-white/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${dividers}`}
             >
               {/* Subtle top hover accent */}
               <span
@@ -112,6 +112,9 @@ export function WhoWeServeShowcase() {
           );
         })}
       </div>
+      <p className="sm:hidden mt-2 text-center text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+        Swipe to browse client profiles →
+      </p>
     </div>
   );
 }

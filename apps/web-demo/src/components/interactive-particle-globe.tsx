@@ -296,10 +296,10 @@ export function InteractiveParticleGlobe({ compact = false }: { compact?: boolea
       />
 
       {/* ── Main Interactive Large & Dense SVG Sphere Stage ── */}
-      <div className="relative w-full aspect-[640/540] flex items-center justify-center">
+      <div className="relative w-full aspect-[640/540] flex items-center justify-center overflow-hidden">
         <svg
           viewBox="0 0 640 540"
-          className="w-full h-full overflow-visible"
+          className="w-full h-full"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           suppressHydrationWarning
@@ -570,7 +570,7 @@ export function InteractiveParticleGlobe({ compact = false }: { compact?: boolea
             onMouseEnter={() => setHoveredParticleId(hoveredParticle.id)}
             onMouseLeave={() => setHoveredParticleId(null)}
           >
-            <div className="relative bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-xl border border-blue-100/80 dark:border-white/10 shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] rounded-xl p-3 sm:p-3.5 w-64 sm:w-72">
+            <div className="relative bg-white/95 dark:bg-[#15171c]/95 backdrop-blur-xl border border-blue-100/80 dark:border-white/10 shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] rounded-xl p-3 sm:p-3.5 w-64 max-w-[calc(100vw-2rem)] sm:w-72">
               {/* Subtle top ambient highlight */}
               <div className="absolute top-0 left-3 right-3 h-[1px] bg-gradient-to-r from-transparent via-[#003f88]/40 dark:via-[#93c5fd]/40 to-transparent" />
 
@@ -620,9 +620,10 @@ export function InteractiveParticleGlobe({ compact = false }: { compact?: boolea
         )}
 
         {/* Floating Instruction Hint Badge at Bottom */}
-        <div className={`absolute left-1/2 -translate-x-1/2 bg-white/90 dark:bg-[#15171c]/90 backdrop-blur-md px-3.5 py-1 rounded-full border border-[#00296b]/12 dark:border-white/10 shadow-xs flex items-center gap-2 text-[11px] font-medium text-[#00296b] dark:text-slate-200 pointer-events-none z-10 whitespace-nowrap ${compact ? 'bottom-1' : 'bottom-4'}`}>
-          <Eye className="h-3 w-3 text-[#003f88] dark:text-[#93c5fd] animate-pulse" />
-          <span>Hover particles to inspect all 9 services</span>
+        <div className={`absolute left-1/2 -translate-x-1/2 bg-white/90 dark:bg-[#15171c]/90 backdrop-blur-md px-3 sm:px-3.5 py-1 rounded-full border border-[#00296b]/12 dark:border-white/10 shadow-xs flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-medium text-[#00296b] dark:text-slate-200 pointer-events-none z-10 whitespace-nowrap max-w-[calc(100%-1rem)] ${compact ? 'bottom-1' : 'bottom-4'}`}>
+          <Eye className="h-3 w-3 text-[#003f88] dark:text-[#93c5fd] animate-pulse shrink-0" />
+          <span className="hidden sm:inline">Hover particles to inspect all 9 services</span>
+          <span className="sm:hidden truncate">Tap nodes to explore services</span>
         </div>
       </div>
     </div>

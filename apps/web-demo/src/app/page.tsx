@@ -52,7 +52,7 @@ export default async function HomePage() {
       </section>
 
       {/* 3 — WHO WE SERVE */}
-      <section className="relative py-12 sm:py-14 lg:py-16 px-4 sm:px-6 bg-white dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10">
+      <section className="relative py-12 sm:py-14 lg:py-16 px-4 sm:px-6 bg-white dark:bg-[#0d0e11] border-b border-[#00296b]/10 dark:border-white/10 overflow-x-clip">
         <WhoWeServeShowcase />
       </section>
 
@@ -63,7 +63,7 @@ export default async function HomePage() {
 
 
       {/* 5 — OUR APPROACH */}
-      <section className="bg-white dark:bg-[#0d0e11] py-16 px-4 sm:px-6 border-y border-[#00296b]/10 dark:border-white/10">
+      <section className="bg-white dark:bg-[#0d0e11] py-14 sm:py-16 px-4 sm:px-6 border-y border-[#00296b]/10 dark:border-white/10 overflow-x-clip">
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
           <div className="relative">
             <div className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-[#1a1d24] bg-[#E8EFF7]/40 dark:bg-[#15171c]">
@@ -128,7 +128,7 @@ export default async function HomePage() {
       </section>
 
       {/* 6 — OUR PRACTICE PRINCIPLES (WHY DEEPESH VARSHNEY & CO.) */}
-      <section className="relative py-16 sm:py-20 lg:py-24 px-4 sm:px-6 bg-[#F6F8FC] dark:bg-[#0d0e11] border-y border-[#00296b]/10 dark:border-white/10 transition-colors duration-300">
+      <section className="relative py-14 sm:py-20 lg:py-24 px-4 sm:px-6 bg-[#F6F8FC] dark:bg-[#0d0e11] border-y border-[#00296b]/10 dark:border-white/10 transition-colors duration-300 overflow-x-clip">
         <PracticePrinciplesShowcase />
       </section>
 
@@ -201,17 +201,17 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-14 sm:mt-16 grid sm:grid-cols-3 gap-px rounded-2xl overflow-hidden border border-white/10 bg-white/10 text-left">
+          <div className="mt-10 sm:mt-16 flex overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-3 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 sm:gap-px sm:rounded-2xl sm:overflow-hidden sm:border sm:border-white/10 sm:bg-white/10 text-left">
             {[
                 { icon: Users, title: 'Partner-Led Engagements', text: 'Every matter is handled directly by CA & CS partners.' },
                 { icon: ShieldCheck, title: 'ICAI & ICSI Registered', text: 'Advice grounded in professional standards & compliance.' },
                 { icon: Award, title: 'Confidential Counsel', text: 'Your financial and corporate matters stay strictly private.' },
               ].map(({ icon: Icon, title, text }) => (
-              <div key={title} className="bg-[#051129]/70 backdrop-blur-sm p-5 sm:p-6 flex gap-4 items-start hover:bg-[#00296b]/60 transition-colors">
+              <div key={title} className="snap-start shrink-0 w-[82%] max-w-[300px] sm:w-auto sm:max-w-none rounded-2xl sm:rounded-none border border-white/12 sm:border-0 bg-[#051129]/75 backdrop-blur-sm p-5 sm:p-6 flex gap-3.5 sm:gap-4 items-start hover:bg-[#00296b]/60 transition-colors">
                 <div className="shrink-0 h-10 w-10 rounded-xl bg-gradient-to-br from-[#00509d] to-[#00296b] border border-white/15 flex items-center justify-center shadow-lg">
                   <Icon className="h-5 w-5 text-white" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-bold text-white">{title}</p>
                   <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-blue-100/70">{text}</p>
                 </div>

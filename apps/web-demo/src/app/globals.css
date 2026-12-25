@@ -35,6 +35,8 @@
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html.dark {
@@ -48,6 +50,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   html.dark body {
@@ -1017,6 +1021,17 @@ html.dark .sv-transparent {
 .svg-row-1 { animation: svg-row-highlight 4.2s ease-in-out infinite; }
 .svg-row-2 { animation: svg-row-highlight 4.2s ease-in-out 0.6s infinite; }
 .svg-row-3 { animation: svg-row-highlight 4.2s ease-in-out 1.2s infinite; }
+
+/* ── Mobile App-Like Swipe Rails ────────────────────────── */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .anim-cal-flip,

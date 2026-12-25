@@ -290,7 +290,7 @@ export function CoreServicesShowcase() {
       </div>
 
       {/* ── 2. DISCIPLINE FILTER PILLS ── */}
-      <div className="flex flex-wrap items-center gap-2 z-10 relative">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 z-10 relative overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
         <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500 dark:text-slate-400 mr-1.5 hidden sm:inline">
           Filter:
         </span>
@@ -317,7 +317,7 @@ export function CoreServicesShowcase() {
                   setSelectedServiceId(nextFiltered[0].id);
                 }
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+              className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                 isActive
                   ? 'bg-[#00296b] text-white border-[#00296b] dark:bg-white dark:text-[#00296b] dark:border-white shadow-sm'
                   : 'bg-white dark:bg-[#15171c] text-gray-600 dark:text-slate-300 border-[#00296b]/12 dark:border-white/10 hover:border-[#00296b]/35 dark:hover:border-white/30 hover:text-[#00296b] dark:hover:text-white'
@@ -333,7 +333,7 @@ export function CoreServicesShowcase() {
       {viewMode === 'cockpit' && (
         <div className="relative z-10 space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 items-stretch">
           {/* Mobile Horizontal Selector (< lg) */}
-          <div className="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 snap-x">
+          <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-2 snap-x snap-mandatory">
             {filteredServices.map((svc, idx) => {
               const Icon = svc.icon;
               const isSelected = svc.id === activeService.id;
@@ -498,7 +498,7 @@ export function CoreServicesShowcase() {
             </div>
 
             {/* Clean Structured Body */}
-            <div className="p-6 sm:p-7 lg:p-8 flex-1 flex flex-col justify-between gap-6">
+            <div className="p-5 sm:p-7 lg:p-8 flex-1 flex flex-col justify-between gap-5 sm:gap-6">
               <div className="space-y-6">
                 {/* Summary + Key Forms inline */}
                 <div className="space-y-4 pb-5 border-b border-[#00296b]/10 dark:border-white/10">
@@ -597,15 +597,15 @@ export function CoreServicesShowcase() {
         </div>
       )}
 
-      {/* ── 3B. GRID VIEW ── */}
+      {/* ── 3B. GRID VIEW (Swipeable carousel on mobile) ── */}
       {viewMode === 'matrix' && (
-        <div className="relative z-10 grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <div className="relative z-10 flex overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 items-stretch">
           {filteredServices.map((svc, sIdx) => {
             const Icon = svc.icon;
             return (
               <div
                 key={svc.id}
-                className="group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/30 shadow-[0_12px_30px_-20px_rgba(0,41,107,0.2)] hover:shadow-[0_22px_45px_-22px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                className="snap-start shrink-0 w-[85%] max-w-[340px] md:w-auto md:max-w-none group relative rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/30 shadow-[0_12px_30px_-20px_rgba(0,41,107,0.2)] hover:shadow-[0_22px_45px_-22px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
               >
                 <div className="relative aspect-[480/340] w-full overflow-hidden bg-[#f3f7fd] dark:bg-[#040e23]">
                   <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">

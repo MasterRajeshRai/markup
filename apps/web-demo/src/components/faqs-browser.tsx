@@ -84,11 +84,11 @@ export function FaqsBrowser({ services }: { services: ServiceItem[] }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-4 border-t border-[#00296b]/8 dark:border-white/8">
+        <div className="flex flex-nowrap sm:flex-wrap gap-2 pt-4 border-t border-[#00296b]/8 dark:border-white/8 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setSelectedSlug('all')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               selectedSlug === 'all'
                 ? 'bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] border-[#00296b] dark:border-white shadow-sm'
                 : 'bg-[#F6F8FC] dark:bg-[#0d0e11] text-slate-600 dark:text-slate-300 border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/40'
@@ -108,7 +108,7 @@ export function FaqsBrowser({ services }: { services: ServiceItem[] }) {
                 key={g.slug}
                 type="button"
                 onClick={() => setSelectedSlug(g.slug)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                   active
                     ? 'bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] border-[#00296b] dark:border-white shadow-sm'
                     : 'bg-[#F6F8FC] dark:bg-[#0d0e11] text-slate-600 dark:text-slate-300 border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/40'

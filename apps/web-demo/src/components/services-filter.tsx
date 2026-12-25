@@ -16,7 +16,7 @@ export function ServicesFilter({ services }: { services: ServiceItem[] }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filter services by category">
+      <div className="flex flex-nowrap sm:flex-wrap items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0" role="group" aria-label="Filter services by category">
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat;
           return (
@@ -25,7 +25,7 @@ export function ServicesFilter({ services }: { services: ServiceItem[] }) {
               type="button"
               onClick={() => setSelectedCategory(cat)}
               aria-pressed={isSelected}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+              className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all ${
                 isSelected
                   ? 'bg-gradient-to-r from-[#00296b] to-[#003f88] text-white shadow-md shadow-[#00296b]/20'
                   : 'bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-[#003f88] dark:hover:border-white/30 hover:text-[#00296b] dark:hover:text-white hover:bg-[#E8EFF7] dark:hover:bg-white/[0.06]'

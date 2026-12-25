@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   CalendarClock,
@@ -72,6 +72,8 @@ function buildMonthGrid(year: number, monthIndex: number): (number | null)[] {
 export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate[] }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const [selectedId, setSelectedId] = useState<string | null>(items[0]?.id ?? null);
+  const calTouchX = useRef<number | null>(null);
+  const calTouchY = useRef<number | null>(null);
 
   const filtered = useMemo(
     () => (filter === 'All' ? items : items.filter((i) => i.category === filter)).slice(0, 6),
@@ -143,8 +145,8 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
           </p>
         </div>
 
-        {/* Filter tabs */}
-        <div role="tablist" aria-label="Filter due dates by category" className="flex flex-wrap gap-2">
+        {/* Filter tabs — swipeable single row on mobile */}
+        <div role="tablist" aria-label="Filter due dates by category" className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
           {FILTERS.map((f) => {
             const isActive = f === filter;
             return (
@@ -154,7 +156,7 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectFilter(f)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                   isActive
                     ? 'bg-[#00296b] text-white border-[#00296b] dark:bg-white dark:text-[#00296b] dark:border-white shadow-md'
                     : 'bg-white/70 text-[#00296b] border-[#00296b]/15 hover:border-[#00296b]/40 dark:bg-white/5 dark:text-slate-300 dark:border-white/10 dark:hover:border-white/30'
@@ -182,7 +184,23 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
             />
 
             {/* Flipping Calendar Sheet (Light mode crisp white/slate, Dark mode signature blue) */}
-            <div className="relative z-10 flex-1 flex flex-col overflow-hidden rounded-3xl text-[#00296b] dark:text-white bg-gradient-to-br from-[#FFFFFF] via-[#F6F8FC] to-[#E8EFF7] dark:from-[#003f88] dark:via-[#00296b] dark:to-[#051129] shadow-[0_26px_65px_-28px_rgba(0,41,107,0.22)] dark:shadow-[0_26px_65px_-22px_rgba(0,41,107,0.62)] border border-[#00296b]/15 dark:border-white/15 transition-transform duration-300 hover:-translate-y-0.5">
+            <div
+              onTouchStart={(e) => {
+                calTouchX.current = e.touches[0]?.clientX ?? null;
+                calTouchY.current = e.touches[0]?.clientY ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (calTouchX.current === null || calTouchY.current === null) return;
+                const dx = (e.changedTouches[0]?.clientX ?? calTouchX.current) - calTouchX.current;
+                const dy = (e.changedTouches[0]?.clientY ?? calTouchY.current) - calTouchY.current;
+                if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                  stepCalendar(dx < 0 ? 1 : -1);
+                }
+                calTouchX.current = null;
+                calTouchY.current = null;
+              }}
+              className="relative z-10 flex-1 flex flex-col overflow-hidden rounded-3xl text-[#00296b] dark:text-white bg-gradient-to-br from-[#FFFFFF] via-[#F6F8FC] to-[#E8EFF7] dark:from-[#003f88] dark:via-[#00296b] dark:to-[#051129] shadow-[0_26px_65px_-28px_rgba(0,41,107,0.22)] dark:shadow-[0_26px_65px_-22px_rgba(0,41,107,0.62)] border border-[#00296b]/15 dark:border-white/15 transition-transform duration-300 hover:-translate-y-0.5"
+            >
               {/* Binding Rings nestled cleanly along top header */}
               <div
                 className="relative z-20 flex justify-around px-10 sm:px-14 pt-3.5 pb-1 pointer-events-none"
@@ -362,9 +380,9 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
           </div>
         )}
 
-        {/* ── RIGHT: INTERACTIVE UPCOMING LIST ── */}
-        <div className="lg:col-span-7 flex flex-col rounded-3xl border border-[#00296b]/10 dark:border-white/10 bg-white dark:bg-[#15171c] shadow-sm overflow-hidden">
-          <ul className="flex-1 flex flex-col divide-y divide-[#00296b]/[0.07] dark:divide-white/[0.06]">
+        {/* ── RIGHT: INTERACTIVE UPCOMING LIST (Swipeable cards on mobile) ── */}
+        <div className="lg:col-span-7 flex flex-col lg:rounded-3xl lg:border lg:border-[#00296b]/10 dark:lg:border-white/10 lg:bg-white dark:lg:bg-[#15171c] lg:shadow-sm lg:overflow-hidden">
+          <ul className="flex-1 flex flex-row lg:flex-col overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-3 pb-2 lg:mx-0 lg:px-0 lg:gap-0 lg:pb-0 lg:overflow-visible lg:divide-y lg:divide-[#00296b]/[0.07] dark:lg:divide-white/[0.06]">
             {filtered.length === 0 && (
               <li className="flex-1 flex items-center justify-center p-8 text-center text-sm text-gray-500 dark:text-slate-400">
                 No upcoming dates in this category.
@@ -376,14 +394,14 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
               const urgent = item.daysLeft <= 7;
               const isSelected = active?.id === item.id;
               return (
-                <li key={item.id} className="flex-1 flex">
+                <li key={item.id} className="snap-start shrink-0 w-[82%] max-w-[310px] lg:w-auto lg:max-w-none lg:flex-1 flex">
                   <button
                     type="button"
                     onClick={() => setSelectedId(item.id)}
-                    className={`w-full h-full text-left flex items-center gap-4 sm:gap-5 px-5 py-4 sm:px-6 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${
+                    className={`w-full h-full text-left flex items-center gap-3.5 sm:gap-5 px-4 py-4 sm:px-6 rounded-2xl lg:rounded-none border lg:border-0 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${
                       isSelected
-                        ? 'bg-[#00296b]/[0.045] dark:bg-white/[0.05]'
-                        : 'hover:bg-[#00296b]/[0.02] dark:hover:bg-white/[0.025]'
+                        ? 'bg-[#00296b]/[0.06] border-[#00296b]/30 dark:bg-white/[0.08] dark:border-white/25 lg:bg-[#00296b]/[0.045] dark:lg:bg-white/[0.05]'
+                        : 'bg-white border-[#00296b]/12 dark:bg-[#15171c] dark:border-white/10 lg:bg-transparent dark:lg:bg-transparent hover:bg-[#00296b]/[0.02] dark:hover:bg-white/[0.025]'
                     }`}
                   >
                     <div
@@ -435,6 +453,9 @@ export function ComplianceCalendarShowcase({ items }: { items: ComplianceDueDate
               );
             })}
           </ul>
+          <p className="lg:hidden mt-1.5 text-center text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+            Swipe deadlines &amp; tap to flip calendar →
+          </p>
         </div>
       </div>
 

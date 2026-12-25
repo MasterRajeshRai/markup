@@ -1,5 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ThemeProvider, themeInitScript } from '@/components/theme-provider';
@@ -175,7 +181,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
-      <body className="min-h-screen bg-[#F8F9FE] dark:bg-[#0d0e11] text-[#00296b] dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-[#003f88]/20 selection:text-[#00296b] transition-colors duration-300">
+      <body className="min-h-screen overflow-x-clip bg-[#F8F9FE] dark:bg-[#0d0e11] text-[#00296b] dark:text-slate-100 flex flex-col font-sans antialiased selection:bg-[#003f88]/20 selection:text-[#00296b] transition-colors duration-300">
         <ThemeProvider>
           <Header navItems={navItems} logoUrl={logoUrl} logoDarkUrl={logoDarkUrl} searchData={searchData} />
           <main className="flex-1">{children}</main>

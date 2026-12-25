@@ -61,11 +61,11 @@ export function ServiceAnchorNav({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 h-14">
         {/* Segmented pill tabs */}
-        <ul className="flex items-center gap-1 overflow-x-auto py-1 min-w-0">
+        <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 py-1 min-w-0">
           {items.map((n) => {
             const isActive = activeId === n.id;
             return (
-              <li key={n.id} className="shrink-0">
+              <li key={n.id} className="shrink-0 snap-start">
                 <a
                   href={`#${n.id}`}
                   onClick={() => setActiveId(n.id)}

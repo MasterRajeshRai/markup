@@ -258,7 +258,7 @@ export function TaxToolsHub() {
   return (
     <div className="space-y-8">
       {/* Segmented Tool Switcher */}
-      <div className="inline-flex flex-wrap p-1.5 rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-sm gap-1 print:hidden">
+      <div className="flex sm:inline-flex flex-nowrap overflow-x-auto no-scrollbar max-w-full p-1.5 rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-sm gap-1 print:hidden">
         {[
           { id: 'regime' as ToolTab, label: 'Old vs. New Tax Regime', icon: Scale },
           { id: 'advance' as ToolTab, label: 'Advance Tax Schedule', icon: CalendarClock },
@@ -271,7 +271,7 @@ export function TaxToolsHub() {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all cursor-pointer ${
                 active
                   ? 'bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-[#00296b] dark:hover:text-white'

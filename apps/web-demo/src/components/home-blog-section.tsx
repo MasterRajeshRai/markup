@@ -105,8 +105,8 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
         </Link>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2 z-10 relative">
+      {/* Category Filter Pills — swipeable single row on mobile */}
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 z-10 relative overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
         <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">Topics:</span>
         {[
           { key: 'all', label: 'All Articles' },
@@ -119,7 +119,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
             key={tab.key}
             type="button"
             onClick={() => setSelectedCategory(tab.key)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
               selectedCategory === tab.key
                 ? 'bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] shadow-sm'
                 : 'bg-white dark:bg-[#15171c] text-slate-600 dark:text-slate-300 hover:text-[#00296b] dark:hover:text-white border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25'
@@ -203,8 +203,9 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
           </Link>
         </div>
 
-        {/* Companion Articles List (5 cols) */}
+        {/* Companion Articles List (5 cols — horizontal swipe carousel on mobile) */}
         <div className="lg:col-span-5 flex flex-col gap-4 h-full">
+          <div className="flex flex-row lg:flex-col overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-3.5 pb-1 lg:mx-0 lg:px-0 lg:pb-0 lg:gap-4 lg:overflow-visible lg:flex-1">
           {companionArticles.slice(0, 3).map((art) => {
             const artAvatar = getAuthorAvatar(art.byline);
 
@@ -212,7 +213,7 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
               <Link
                 key={art.id}
                 href={`/insights/${art.slug}`}
-                className="group relative flex-1 rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-4 sm:p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
+                className="snap-start shrink-0 w-[82%] max-w-[320px] lg:w-auto lg:max-w-none group relative lg:flex-1 rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-4 sm:p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col sm:flex-row gap-4 items-stretch overflow-hidden"
               >
                 <div className="relative aspect-[16/10] sm:aspect-auto sm:w-32 sm:self-stretch rounded-xl overflow-hidden shrink-0 min-h-[112px]">
                   <InsightCoverPlaceholder
@@ -268,8 +269,12 @@ export function HomeBlogSection({ articles }: HomeBlogSectionProps) {
               </Link>
             );
           })}
+          </div>
+          <p className="lg:hidden -mt-2 text-center text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+            Swipe to read more insights →
+          </p>
 
-          <div className="shrink-0 rounded-2xl bg-[#F6F8FC] dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
+          <div className="shrink-0 rounded-2xl bg-[#F6F8FC] dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
             <div className="space-y-1">
               <span className="text-[10px] font-bold text-[#003f88] dark:text-blue-200 uppercase tracking-[0.14em] block">
                 Statutory Notices &amp; Advisory

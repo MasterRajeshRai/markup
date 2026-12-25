@@ -93,11 +93,13 @@ export function Header({
   return (
     <>
       {/* Top bar */}
-      <div className="bg-[#040e23] text-xs text-slate-300 py-2 px-4 sm:px-6 border-b border-white/10">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <span className="flex items-center gap-2 font-medium tracking-wide">
-            <span className="h-2 w-2 rounded-full bg-blue-200 inline-block" />
-            <span>Deevars &amp; Co. · Chartered Accountants · FRN: 032436N · New Delhi</span>
+      <div className="bg-[#040e23] text-[11px] sm:text-xs text-slate-300 py-2 px-4 sm:px-6 border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 min-w-0">
+          <span className="flex items-center gap-2 font-medium tracking-wide min-w-0">
+            <span className="h-2 w-2 rounded-full bg-blue-200 inline-block shrink-0" />
+            <span className="truncate">
+              Deevars &amp; Co. · Chartered Accountants · FRN: 032436N<span className="hidden sm:inline"> · New Delhi</span>
+            </span>
           </span>
           <a href={`tel:${DEEVARS_FIRM_INFO.phonePrimary.replace(/\s+/g, '')}`}
              className="hidden sm:flex items-center gap-2 font-mono text-white/90 hover:text-blue-200 transition-colors">

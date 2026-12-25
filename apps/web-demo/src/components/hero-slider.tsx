@@ -127,6 +127,8 @@ export function HeroSlider() {
   const [hovered, setHovered] = useState(false);
   const [reduced, setReduced] = useState(false);
   const touchX = useRef<number | null>(null);
+  const touchY = useRef<number | null>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -143,6 +145,16 @@ export function HeroSlider() {
   const go = useCallback((i: number) => {
     setIndex((i + SLIDES.length) % SLIDES.length);
   }, []);
+
+  // Auto-center active tab pill on mobile when swiping slides
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list) return;
+    const activeTab = list.querySelector('[aria-selected="true"]') as HTMLElement | null;
+    if (!activeTab) return;
+    const targetLeft = activeTab.offsetLeft - list.clientWidth / 2 + activeTab.clientWidth / 2;
+    list.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [index]);
 
   const running = playing && !hovered && !reduced;
 
@@ -166,13 +178,18 @@ export function HeroSlider() {
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchX.current = e.touches[0]?.clientX ?? null;
+    touchY.current = e.touches[0]?.clientY ?? null;
   };
 
   const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchX.current === null) return;
+    if (touchX.current === null || touchY.current === null) return;
     const dx = (e.changedTouches[0]?.clientX ?? touchX.current) - touchX.current;
-    if (Math.abs(dx) > 40) go(dx < 0 ? index + 1 : index - 1);
+    const dy = (e.changedTouches[0]?.clientY ?? touchY.current) - touchY.current;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      go(dx < 0 ? index + 1 : index - 1);
+    }
     touchX.current = null;
+    touchY.current = null;
   };
 
   return (
@@ -194,7 +211,7 @@ export function HeroSlider() {
       </div>
 
       {/* Main Split Hero Content — Stacked Crossfade Grid (Zero Jump) */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 lg:pt-14 pb-10 sm:pb-12">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-7 sm:pt-12 lg:pt-14 pb-7 sm:pb-12 overflow-x-clip">
         <div className="grid">
           {SLIDES.map((slide, i) => {
             const isActive = i === index;
@@ -212,13 +229,13 @@ export function HeroSlider() {
                 aria-roledescription="slide"
                 aria-hidden={!isActive}
                 aria-label={`${i + 1} of ${SLIDES.length}: ${slide.label}`}
-                className={`col-start-1 row-start-1 grid lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-14 items-center hs-slide ${slideState}`}
+                className={`col-start-1 row-start-1 min-w-0 grid lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 xl:gap-14 items-center hs-slide ${slideState}`}
               >
                 {/* Left Column: Refined Editorial Typography */}
-                <div className="lg:col-span-6 space-y-5 sm:space-y-6">
-                  <div className="hs-stagger hs-s1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00296b]/[0.05] dark:bg-white/[0.06] border border-[#00296b]/12 dark:border-white/12 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#003f88] dark:text-slate-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#00296b] dark:bg-white" />
-                    <span>{slide.badge}</span>
+                <div className="lg:col-span-6 space-y-4 sm:space-y-6 min-w-0">
+                  <div className="hs-stagger hs-s1 inline-flex items-center gap-2 max-w-full px-3 py-1 rounded-full bg-[#00296b]/[0.05] dark:bg-white/[0.06] border border-[#00296b]/12 dark:border-white/12 text-[9.5px] sm:text-[10.5px] font-bold uppercase tracking-[0.13em] sm:tracking-[0.15em] text-[#003f88] dark:text-slate-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#00296b] dark:bg-white shrink-0" />
+                    <span className="truncate">{slide.badge}</span>
                   </div>
 
                   <h1 className="hs-stagger hs-s2 text-[26px] sm:text-[32px] lg:text-[38px] xl:text-[42px] tracking-[-0.018em] leading-[1.22] text-[#00296b] dark:text-white font-display">
@@ -236,11 +253,11 @@ export function HeroSlider() {
                   </p>
 
                   {/* Clean Action Buttons */}
-                  <div className="hs-stagger hs-s4 flex flex-wrap items-center gap-3 pt-1">
+                  <div className="hs-stagger hs-s4 flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                     <Link
                       href={slide.cta.href}
                       tabIndex={isActive ? 0 : -1}
-                      className="group inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs sm:text-[13px] font-bold shadow-[0_14px_30px_-14px_rgba(0,41,107,0.5)] hover:-translate-y-0.5 transition-all"
+                      className="group flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs sm:text-[13px] font-bold shadow-[0_14px_30px_-14px_rgba(0,41,107,0.5)] hover:-translate-y-0.5 transition-all whitespace-nowrap"
                     >
                       <span>{slide.cta.label}</span>
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -248,7 +265,7 @@ export function HeroSlider() {
                     <Link
                       href={slide.secondary.href}
                       tabIndex={isActive ? 0 : -1}
-                      className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl border border-[#00296b]/18 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white text-[#00296b] dark:text-white text-xs sm:text-[13px] font-semibold transition-colors"
+                      className="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-xl border border-[#00296b]/18 dark:border-white/20 hover:border-[#00296b] dark:hover:border-white text-[#00296b] dark:text-white text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap"
                     >
                       <span>{slide.secondary.label}</span>
                     </Link>
@@ -283,13 +300,31 @@ export function HeroSlider() {
         </div>
       </div>
 
+      {/* Mobile Swipe Dots Hint */}
+      <div className="sm:hidden flex items-center justify-center gap-1.5 pb-3" aria-hidden="true">
+        {SLIDES.map((slide, i) => (
+          <button
+            key={`dot-${slide.key}`}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={`Go to slide ${i + 1}: ${slide.label}`}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              i === index
+                ? 'w-6 bg-[#00296b] dark:bg-white'
+                : 'w-1.5 bg-[#00296b]/20 dark:bg-white/25'
+            }`}
+          />
+        ))}
+      </div>
+
       {/* Bottom Interactive Slide Tab Bar */}
       <div className="relative border-t border-[#00296b]/10 dark:border-white/10 bg-[#F6F8FC]/80 dark:bg-[#0d0e11]/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
           <div
+            ref={tabListRef}
             role="tablist"
             aria-label="Hero highlight slides"
-            className="flex items-center overflow-x-auto gap-1 sm:gap-2 py-1 min-w-0"
+            className="flex items-center overflow-x-auto no-scrollbar snap-x snap-mandatory gap-1 sm:gap-2 py-1 min-w-0 -mx-4 px-4 sm:mx-0 sm:px-0"
           >
             {SLIDES.map((slide, i) => {
               const Icon = slide.icon;

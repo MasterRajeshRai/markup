@@ -87,12 +87,12 @@ export function RelatedServicesCarousel({
       <div
         ref={trackRef}
         onScroll={updateScrollState}
-        className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0 pb-3 -mb-3"
       >
         {services.map((svc) => (
           <div
             key={svc.id}
-            className="snap-start shrink-0 w-[86%] sm:w-[47%] lg:w-[calc((100%-48px)/3)] flex flex-col"
+            className="snap-start shrink-0 w-[84%] max-w-[330px] sm:max-w-none sm:w-[47%] lg:w-[calc((100%-48px)/3)] flex flex-col"
           >
             <ServiceCard service={svc} variant="compact" />
           </div>

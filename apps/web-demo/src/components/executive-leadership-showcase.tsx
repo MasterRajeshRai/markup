@@ -53,12 +53,12 @@ export function ExecutiveLeadershipShowcase() {
         </p>
       </div>
 
-      {/* Compact Horizontal Dual Partner Cards */}
-      <div className="grid md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
+      {/* Compact Horizontal Dual Partner Cards — swipeable deck on mobile */}
+      <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 md:gap-5 lg:gap-6 items-stretch">
         {PARTNERS.map((partner) => (
           <article
             key={partner.name}
-            className="group relative overflow-hidden rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 transition-all duration-300 shadow-[0_10px_30px_-22px_rgba(0,41,107,0.22)] hover:shadow-[0_18px_40px_-22px_rgba(0,41,107,0.3)]"
+            className="snap-start shrink-0 w-[86%] max-w-[360px] md:w-auto md:max-w-none group relative overflow-hidden rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 hover:border-[#003f88]/40 dark:hover:border-white/25 p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 transition-all duration-300 shadow-[0_10px_30px_-22px_rgba(0,41,107,0.22)] hover:shadow-[0_18px_40px_-22px_rgba(0,41,107,0.3)]"
           >
             {/* Clean Square Portrait — natural proportions, zero overlays */}
             <div className="relative h-32 w-32 sm:h-36 sm:w-36 shrink-0 overflow-hidden rounded-xl border border-[#00296b]/10 dark:border-white/10 bg-[#EDF2F8] dark:bg-[#1a1d24]">
@@ -109,6 +109,9 @@ export function ExecutiveLeadershipShowcase() {
           </article>
         ))}
       </div>
+      <p className="md:hidden mt-2 text-center text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+        Swipe left or right to meet both partners
+      </p>
     </div>
   );
 }

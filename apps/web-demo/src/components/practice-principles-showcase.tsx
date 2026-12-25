@@ -65,14 +65,14 @@ export function PracticePrinciplesShowcase() {
         </p>
       </div>
 
-      {/* 4 Crisp Equal-Height Cards in a Single Row */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
+      {/* 4 Crisp Equal-Height Cards — swipeable deck on mobile */}
+      <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 gap-4 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 lg:gap-6 items-stretch">
         {PRINCIPLES.map((item) => {
           const Icon = item.icon;
           return (
             <article
               key={item.num}
-              className="group relative rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/35 dark:hover:border-white/25 p-6 sm:p-7 flex flex-col shadow-[0_10px_30px_-22px_rgba(0,41,107,0.2)] hover:shadow-[0_20px_42px_-24px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300"
+              className="snap-start shrink-0 w-[82%] max-w-[310px] sm:w-auto sm:max-w-none group relative rounded-2xl bg-white dark:bg-[#15171c] border border-[#00296b]/10 dark:border-white/10 hover:border-[#003f88]/35 dark:hover:border-white/25 p-5 sm:p-7 flex flex-col shadow-[0_10px_30px_-22px_rgba(0,41,107,0.2)] hover:shadow-[0_20px_42px_-24px_rgba(0,41,107,0.3)] hover:-translate-y-1 transition-all duration-300"
             >
               {/* Top Row: Icon + Number */}
               <div className="flex items-center justify-between gap-3 mb-6">
@@ -104,6 +104,9 @@ export function PracticePrinciplesShowcase() {
           );
         })}
       </div>
+      <p className="sm:hidden mt-2 text-center text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+        Swipe to view all 4 pillars →
+      </p>
 
       {/* Clean Bottom Links */}
       <div className="mt-9 flex flex-wrap items-center justify-center gap-6">

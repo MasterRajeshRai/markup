@@ -68,7 +68,7 @@ export function InsightsBrowser({ articles }: { articles: ArticleItem[] }) {
     <div className="space-y-10">
       {/* Filter & Search Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#00296b]/10 dark:border-white/10">
-        <div role="tablist" aria-label="Filter insights by category" className="flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Filter insights by category" className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
           {categories.map((c) => {
             const active = c.label === category;
             return (
@@ -78,7 +78,7 @@ export function InsightsBrowser({ articles }: { articles: ArticleItem[] }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setCategory(c.label)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                   active
                     ? 'bg-[#00296b] text-white border-[#00296b] dark:bg-white dark:text-[#00296b] dark:border-white shadow-sm'
                     : 'bg-white dark:bg-[#15171c] text-gray-600 dark:text-slate-300 border-[#00296b]/12 dark:border-white/10 hover:border-[#00296b]/35 dark:hover:border-white/30 hover:text-[#00296b] dark:hover:text-white'
