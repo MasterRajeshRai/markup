@@ -356,7 +356,7 @@ export function CoreServicesShowcase() {
 
       {/* ── 3A. INTERACTIVE SPLIT VIEW ── */}
       {viewMode === 'cockpit' && (
-        <div className="relative z-10 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6 items-stretch w-full min-w-0">
+        <div className="relative z-10 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-5 items-stretch w-full min-w-0 lg:h-[740px]">
           {/* Mobile Horizontal Selector (< lg) */}
           <div className="lg:hidden space-y-2 w-full min-w-0">
             <div
@@ -430,7 +430,7 @@ export function CoreServicesShowcase() {
           </div>
 
           {/* Desktop Left Service Selector Rail (5 Cols — matched height with right panel) */}
-          <div className="hidden lg:flex lg:col-span-5 flex-col gap-3 h-full">
+          <div className="hidden lg:flex lg:col-span-5 flex-col gap-2.5 h-full">
             {filteredServices.map((svc, idx) => {
               const Icon = svc.icon;
               const isSelected = svc.id === activeService.id;
@@ -441,7 +441,7 @@ export function CoreServicesShowcase() {
                   type="button"
                   onClick={() => setSelectedServiceId(svc.id)}
                   onMouseEnter={() => setSelectedServiceId(svc.id)}
-                  className={`group relative w-full ${filteredServices.length >= 4 ? 'flex-1' : ''} flex flex-col justify-center rounded-2xl p-4 lg:px-5 transition-all duration-250 border text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${
+                  className={`group relative w-full ${filteredServices.length >= 4 ? 'flex-1' : ''} flex flex-col justify-center rounded-2xl px-4 py-3 lg:px-5 transition-all duration-250 border text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003f88] dark:focus-visible:ring-white ${
                     isSelected
                       ? 'bg-white dark:bg-[#1a1d24] border-[#00296b]/35 dark:border-white/30 shadow-[0_14px_34px_-16px_rgba(0,41,107,0.28)]'
                       : 'bg-white/75 dark:bg-[#15171c]/70 hover:bg-white dark:hover:bg-[#1a1d24]/80 border-[#00296b]/10 dark:border-white/8 hover:border-[#00296b]/25 dark:hover:border-white/20'
@@ -521,32 +521,32 @@ export function CoreServicesShowcase() {
               cardTouchX.current = null;
               cardTouchY.current = null;
             }}
-            className="lg:col-span-7 w-full min-w-0 rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-[0_24px_60px_-28px_rgba(0,41,107,0.22)] overflow-hidden flex flex-col"
+            className="lg:col-span-7 w-full min-w-0 lg:h-full rounded-3xl bg-white dark:bg-[#15171c] border border-[#00296b]/12 dark:border-white/10 shadow-[0_24px_60px_-28px_rgba(0,41,107,0.22)] overflow-hidden flex flex-col"
           >
             {/* Clean Compact Header Strip + Full-Width Theme-Matched Animated SVG Stage */}
-            <div className="w-full border-b border-[#00296b]/10 dark:border-white/10">
+            <div className="w-full flex-1 flex flex-col min-h-0 border-b border-[#00296b]/10 dark:border-white/10">
               {/* Compact Title & Statutory Meta Header */}
-              <div className="px-5 sm:px-7 py-4 sm:py-5 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#15171c] border-b border-[#00296b]/[0.07] dark:border-white/[0.07]">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="h-10 w-10 rounded-xl bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] flex items-center justify-center shrink-0 shadow-sm">
-                    <ActiveIcon className="h-5 w-5" />
+              <div className="shrink-0 px-5 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5 bg-white dark:bg-[#15171c] border-b border-[#00296b]/[0.07] dark:border-white/[0.07]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="h-9 w-9 rounded-xl bg-[#00296b] dark:bg-white text-white dark:text-[#00296b] flex items-center justify-center shrink-0 shadow-sm">
+                    <ActiveIcon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#00509d] dark:text-blue-200">
+                    <div className="flex items-center gap-1.5 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.15em] text-[#00509d] dark:text-blue-200">
                       <span className="tabular-nums">0{activeIdx + 1}</span>
-                      <span className="h-px w-3 bg-[#00509d]/40 dark:bg-blue-200/40 shrink-0" aria-hidden="true" />
+                      <span className="h-px w-2.5 bg-[#00509d]/40 dark:bg-blue-200/40 shrink-0" aria-hidden="true" />
                       <span className="truncate">{activeService.tag} Practice</span>
                     </div>
-                    <h3 className="text-lg sm:text-[22px] font-bold text-[#00296b] dark:text-white leading-tight tracking-tight font-display truncate">
+                    <h3 className="text-base sm:text-[19px] font-bold text-[#00296b] dark:text-white leading-tight tracking-tight font-display truncate">
                       {activeService.title}
                     </h3>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-medium text-slate-600 dark:text-slate-300">
+                <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F6F8FC] dark:bg-white/[0.06] border border-[#00296b]/10 dark:border-white/10">
                     <Scale className="h-3 w-3 text-[#003f88] dark:text-blue-200 shrink-0" />
-                    <span className="truncate max-w-[200px] sm:max-w-none">{activeService.statutoryAct}</span>
+                    <span className="truncate max-w-[190px] sm:max-w-none">{activeService.statutoryAct}</span>
                   </span>
                   <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F6F8FC] dark:bg-white/[0.06] border border-[#00296b]/10 dark:border-white/10">
                     <Clock className="h-3 w-3 text-[#003f88] dark:text-blue-200 shrink-0" />
@@ -555,30 +555,30 @@ export function CoreServicesShowcase() {
                 </div>
               </div>
 
-              {/* Generous Full-Width Animated SVG Stage (matches Light & Dark mode naturally) */}
-              <div className="relative w-full bg-[#f3f7fd] dark:bg-[#040e23] px-2 sm:px-4 py-2">
-                <div className="relative w-full aspect-[480/340] max-h-[290px] mx-auto">
+              {/* Generous Full-Width Animated SVG Stage (absorbs spare height so zero white gap & 0px jump) */}
+              <div className="relative flex-1 flex items-center w-full bg-[#f3f7fd] dark:bg-[#040e23] px-2 sm:px-3 py-2 min-h-[215px] sm:min-h-[285px]">
+                <div className="relative w-full h-[215px] sm:h-full min-h-[215px] sm:min-h-[270px] mx-auto">
                   <ServiceAnimatedVisual slug={activeService.id} transparent />
                 </div>
               </div>
             </div>
 
             {/* Clean Structured Body */}
-            <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
-              <div className="space-y-4 sm:space-y-5">
+            <div className="shrink-0 p-4 sm:p-5 flex flex-col gap-3">
+              <div className="space-y-3.5">
                 {/* Summary + Key Forms inline */}
-                <div className="space-y-3 pb-4 border-b border-[#00296b]/10 dark:border-white/10">
-                  <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">
+                <div className="space-y-2.5 pb-3 border-b border-[#00296b]/10 dark:border-white/10">
+                  <p className="text-[13px] text-gray-700 dark:text-slate-300 leading-snug lg:min-h-[36px]">
                     {activeService.desc}
                   </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-gray-400 dark:text-slate-500 mr-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-gray-400 dark:text-slate-500 mr-1">
                       Key Filings
                     </span>
                     {activeService.keyForms.map((form) => (
                       <span
                         key={form}
-                        className="px-2.5 py-1 rounded-md border border-[#00296b]/12 dark:border-white/12 bg-[#F6F8FC] dark:bg-white/[0.04] text-[11px] font-mono font-semibold text-[#00296b] dark:text-slate-200"
+                        className="px-2 py-0.5 rounded-md border border-[#00296b]/12 dark:border-white/12 bg-[#F6F8FC] dark:bg-white/[0.04] text-[10.5px] font-mono font-semibold text-[#00296b] dark:text-slate-200"
                       >
                         {form}
                       </span>
@@ -587,18 +587,18 @@ export function CoreServicesShowcase() {
                 </div>
 
                 {/* Open Hairline 2-Column Breakdown (no nested boxes) */}
-                <div className="grid sm:grid-cols-2 gap-6 sm:gap-0">
+                <div className="grid sm:grid-cols-2 gap-4 sm:gap-0">
                   {/* Engagement Scope */}
-                  <div className="sm:pr-6 space-y-3">
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#00296b] dark:text-white">
+                  <div className="sm:pr-5 space-y-2">
+                    <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#00296b] dark:text-white">
                       <ListChecks className="h-3.5 w-3.5 text-[#00509d] dark:text-slate-300" />
                       <span>Engagement Scope</span>
                     </div>
-                    <ul className="space-y-2.5">
+                    <ul className="space-y-1.5">
                       {activeService.scopeHighlights.map((hl) => (
                         <li
                           key={hl}
-                          className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] text-gray-600 dark:text-slate-300 leading-snug"
+                          className="flex items-start gap-2 text-[12px] text-gray-600 dark:text-slate-300 leading-snug"
                         >
                           <span
                             className="h-1.5 w-1.5 rounded-full bg-[#003f88] dark:bg-slate-400 mt-1.5 shrink-0"
@@ -611,16 +611,16 @@ export function CoreServicesShowcase() {
                   </div>
 
                   {/* Statutory Deliverables */}
-                  <div className="pt-5 sm:pt-0 sm:pl-6 border-t sm:border-t-0 sm:border-l border-[#00296b]/10 dark:border-white/10 space-y-3">
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#00296b] dark:text-white">
+                  <div className="pt-4 sm:pt-0 sm:pl-5 border-t sm:border-t-0 sm:border-l border-[#00296b]/10 dark:border-white/10 space-y-2">
+                    <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#00296b] dark:text-white">
                       <FileCheck className="h-3.5 w-3.5 text-[#00509d] dark:text-slate-300" />
                       <span>Statutory Deliverables</span>
                     </div>
-                    <ul className="space-y-2.5">
+                    <ul className="space-y-1.5">
                       {activeService.statutoryDeliverables.map((deliv) => (
                         <li
                           key={deliv}
-                          className="flex items-start gap-2.5 text-[12.5px] sm:text-[13px] text-gray-600 dark:text-slate-300 leading-snug"
+                          className="flex items-start gap-2 text-[12px] text-gray-600 dark:text-slate-300 leading-snug"
                         >
                           <Check className="h-3.5 w-3.5 text-[#00296b] dark:text-white mt-0.5 shrink-0 stroke-[2.5]" />
                           <span>{deliv}</span>
@@ -632,10 +632,10 @@ export function CoreServicesShowcase() {
               </div>
 
               {/* Actions */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-[#00296b]/10 dark:border-white/10">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3.5 border-t border-[#00296b]/10 dark:border-white/10">
                 <Link
                   href={activeService.url}
-                  className="group w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs sm:text-[13px] font-bold transition-all shadow-md hover:-translate-y-0.5"
+                  className="group w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00296b] hover:bg-[#003f88] dark:bg-white dark:hover:bg-blue-50 text-white dark:text-[#00296b] text-xs font-bold transition-all shadow-md hover:-translate-y-0.5"
                 >
                   <span>Explore Full Scope</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
