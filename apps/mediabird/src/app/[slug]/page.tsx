@@ -20,6 +20,7 @@ import {
   getRelatedArticles,
 } from '@/lib/cms';
 import { formatShortDate, formatDate, calculateReadingTime, cleanExcerpt, normalizeImageUrl } from '@/lib/utils';
+import { getAuthorHref } from '@/lib/authors';
 import { BlockRenderer } from '@/components/article/BlockRenderer';
 import { InstitutionalPageView } from '@/components/institutional/InstitutionalPageView';
 import { ArticleOutline } from '@/components/article/ArticleOutline';
@@ -260,9 +261,12 @@ export default async function DynamicSlugPage({
           {/* 1.3 Horizontal Author Meta Box (Minimal, Sleek Rounded Container Matching Screenshot) */}
           <div className="bg-stone-50/80 dark:bg-slate-800/40 border border-stone-200/60 dark:border-slate-800/70 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2.5 relative z-10 transition-colors">
             {/* Left: Author Profile */}
-            <div className="flex items-center space-x-2.5">
+            <Link
+              href={getAuthorHref(authorName)}
+              className="flex items-center space-x-2.5 group/author"
+            >
               {article.author?.avatarUrl ? (
-                <div className="relative w-8 h-8 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shrink-0">
+                <div className="relative w-8 h-8 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shrink-0 group-hover/author:border-editorial-crimson transition-colors">
                   <Image
                     src={article.author.avatarUrl}
                     alt={authorName}
@@ -277,14 +281,14 @@ export default async function DynamicSlugPage({
                 </div>
               )}
               <div className="flex flex-col sm:flex-row sm:items-baseline sm:space-x-2">
-                <h4 className="font-sans font-bold text-stone-900 dark:text-white text-xs leading-tight">
+                <h4 className="font-sans font-bold text-stone-900 dark:text-white group-hover/author:text-editorial-crimson dark:group-hover/author:text-red-400 transition-colors text-xs leading-tight">
                   {authorName}
                 </h4>
                 <p className="font-sans text-[11px] text-stone-500 dark:text-slate-400 leading-tight">
                   {authorRole}
                 </p>
               </div>
-            </div>
+            </Link>
 
             {/* Right: Meta Indicators */}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 text-[11px] font-sans text-stone-500 dark:text-slate-400">
@@ -400,25 +404,40 @@ export default async function DynamicSlugPage({
 
               {/* Author Bio Card */}
               <div className="mt-12 p-6 bg-stone-50 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 rounded-2xl flex items-start space-x-4 shadow-xs transition-colors">
-                {article.author?.avatarUrl ? (
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shadow-xs shrink-0">
-                    <Image
-                      src={article.author.avatarUrl}
-                      alt={authorName}
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
+                <Link href={getAuthorHref(authorName)} className="shrink-0 group/bioavatar">
+                  {article.author?.avatarUrl ? (
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden border border-editorial-crimson/30 dark:border-editorial-crimson/40 shadow-xs group-hover/bioavatar:border-editorial-crimson transition-colors">
+                      <Image
+                        src={article.author.avatarUrl}
+                        alt={authorName}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 font-sans font-bold text-xl flex items-center justify-center select-none">
+                      {authorInitials.charAt(0)}
+                    </div>
+                  )}
+                </Link>
+                <div className="space-y-1 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-sans text-base sm:text-lg font-bold text-stone-900 dark:text-white">
+                      <Link
+                        href={getAuthorHref(authorName)}
+                        className="hover:text-editorial-crimson dark:hover:text-red-400 transition-colors"
+                      >
+                        {authorName}
+                      </Link>
+                    </h4>
+                    <Link
+                      href={getAuthorHref(authorName)}
+                      className="text-[11px] font-sans font-bold uppercase tracking-wider text-editorial-crimson dark:text-red-400 hover:underline underline-offset-4"
+                    >
+                      View all stories →
+                    </Link>
                   </div>
-                ) : (
-                  <div className="w-12 h-12 rounded-full bg-editorial-crimson/15 dark:bg-editorial-crimson/25 text-editorial-crimson dark:text-red-300 border border-editorial-crimson/30 dark:border-editorial-crimson/40 font-sans font-bold text-xl flex items-center justify-center shrink-0 select-none">
-                    {authorInitials.charAt(0)}
-                  </div>
-                )}
-                <div className="space-y-1">
-                  <h4 className="font-sans text-base sm:text-lg font-bold text-stone-900 dark:text-white">
-                    {authorName}
-                  </h4>
                   <p className="font-sans text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
                     {article.author?.bio ||
                       'Contributing writer for Media Bird Magazine. Covering cultural shifts, investigative journalism, and intellectual inquiry with depth and slow deliberation.'}

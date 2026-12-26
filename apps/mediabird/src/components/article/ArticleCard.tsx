@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Clock, User } from 'lucide-react';
 import { CmsArticle } from '@/types';
 import { formatShortDate, normalizeImageUrl } from '@/lib/utils';
+import { getAuthorHref } from '@/lib/authors';
 
 interface ArticleCardProps {
   article: CmsArticle;
@@ -28,6 +29,8 @@ export function ArticleCard({
   const imageUrl = normalizeImageUrl(article.data?.featured_image);
   const imageAlt = article.data?.featured_image_alt || article.title;
   const summary = article.data?.summary || '';
+  const authorName = article.data?.byline || article.author?.name || 'Team Mediabird Magazine';
+  const authorHref = getAuthorHref(authorName);
 
   // 1. LEAD HERO VARIANT
   if (variant === 'lead') {
@@ -83,10 +86,13 @@ export function ArticleCard({
           )}
 
           <div className="pt-2 flex items-center justify-between border-t border-stone-100 dark:border-slate-800/80">
-            <div className="flex items-center space-x-2 text-xs font-sans font-medium text-stone-700 dark:text-slate-300">
+            <Link
+              href={authorHref}
+              className="flex items-center space-x-2 text-xs font-sans font-medium text-stone-700 dark:text-slate-300 hover:text-editorial-crimson dark:hover:text-red-400 transition-colors"
+            >
               <User className="w-3.5 h-3.5 text-editorial-crimson dark:text-red-400" />
-              <span>{article.data?.byline || article.author?.name || 'Editorial Team'}</span>
-            </div>
+              <span className="hover:underline underline-offset-4">{authorName}</span>
+            </Link>
             <Link
               href={`/${article.slug}`}
               className="font-sans text-xs uppercase font-bold tracking-wider text-editorial-crimson dark:text-red-400 hover:underline underline-offset-4"
@@ -149,8 +155,13 @@ export function ArticleCard({
           </div>
 
           <div className="pt-2 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-sans text-stone-500 dark:text-slate-400">
-            <span>{article.data?.byline || article.author?.name || 'Media Bird'}</span>
-            <span className="text-editorial-crimson dark:text-red-400 font-semibold group-hover:underline">Read →</span>
+            <Link
+              href={authorHref}
+              className="hover:text-editorial-crimson dark:hover:text-red-400 hover:underline underline-offset-2 transition-colors truncate max-w-[70%]"
+            >
+              {authorName}
+            </Link>
+            <Link href={`/${article.slug}`} className="text-editorial-crimson dark:text-red-400 font-semibold hover:underline">Read →</Link>
           </div>
         </div>
       </article>
@@ -239,7 +250,12 @@ export function ArticleCard({
           <div className="flex items-center space-x-2 text-[10px] font-sans text-stone-400 dark:text-slate-500 pt-0.5">
             <span>{publishedDate}</span>
             <span>•</span>
-            <span className="truncate">{article.data?.byline || article.author?.name || 'Media Bird'}</span>
+            <Link
+              href={authorHref}
+              className="truncate hover:text-editorial-crimson dark:hover:text-red-400 hover:underline underline-offset-2 transition-colors"
+            >
+              {authorName}
+            </Link>
           </div>
         </div>
       </article>
@@ -318,8 +334,13 @@ export function ArticleCard({
         </div>
 
         <div className="pt-2 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-sans text-stone-500 dark:text-slate-400">
-          <span>{article.data?.byline || article.author?.name || 'Media Bird'}</span>
-          <span className="text-editorial-crimson dark:text-red-400 font-semibold group-hover:underline">Read →</span>
+          <Link
+            href={authorHref}
+            className="hover:text-editorial-crimson dark:hover:text-red-400 hover:underline underline-offset-2 transition-colors truncate max-w-[70%]"
+          >
+            {authorName}
+          </Link>
+          <Link href={`/${article.slug}`} className="text-editorial-crimson dark:text-red-400 font-semibold hover:underline">Read →</Link>
         </div>
       </div>
     </article>

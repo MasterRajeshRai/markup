@@ -124,7 +124,28 @@ export async function GET(req: NextRequest) {
     if (resolvedAuthorId) {
       where.authorId = resolvedAuthorId;
     } else if (resolvedAuthorFilter) {
-      where.authorId = resolvedAuthorFilter;
+      const normalizedFilter = resolvedAuthorFilter.toLowerCase().trim();
+      const readableName = normalizedFilter.replace(/-/g, ' ');
+      const matchingUsers = (await withTimeout(
+        prisma.user.findMany({
+          where: {
+            OR: [
+              { id: resolvedAuthorFilter },
+              { name: { equals: resolvedAuthorFilter, mode: 'insensitive' } },
+              { name: { equals: readableName, mode: 'insensitive' } },
+              { email: { equals: resolvedAuthorFilter, mode: 'insensitive' } },
+            ],
+          },
+          select: { id: true },
+        })
+      ).catch(() => [])) as Array<{ id: string }>;
+
+      const userIds = matchingUsers.map((u) => u.id);
+      if (userIds.length > 0) {
+        where.authorId = { in: userIds };
+      } else {
+        where.authorId = resolvedAuthorFilter;
+      }
     }
 
     if (effectiveLocale) {

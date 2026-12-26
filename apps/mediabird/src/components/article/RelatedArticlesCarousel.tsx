@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Clock, Sparkles, ArrowRight } from 'lucide-react';
 import { CmsArticle } from '@/types';
 import { formatShortDate, normalizeImageUrl } from '@/lib/utils';
+import { getAuthorHref } from '@/lib/authors';
 
 interface RelatedArticlesCarouselProps {
   articles: CmsArticle[];
@@ -139,9 +140,12 @@ export function RelatedArticlesCarousel({
 
                 {/* Card Footer */}
                 <div className="mt-4 pt-3.5 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-sans">
-                  <span className="text-stone-500 dark:text-slate-400 font-medium truncate max-w-[180px]">
+                  <Link
+                    href={getAuthorHref(author)}
+                    className="text-stone-500 dark:text-slate-400 hover:text-editorial-crimson dark:hover:text-red-400 hover:underline underline-offset-2 font-medium truncate max-w-[180px] transition-colors"
+                  >
                     {author}
-                  </span>
+                  </Link>
                   <Link
                     href={`/${art.slug}`}
                     className="text-editorial-crimson dark:text-red-400 font-bold inline-flex items-center space-x-1 group-hover:translate-x-1 transition-transform"

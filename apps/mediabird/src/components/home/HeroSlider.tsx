@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CmsArticle } from '@/types';
 import { formatShortDate, formatDate } from '@/lib/utils';
+import { getAuthorHref } from '@/lib/authors';
 import { AdUnit, fetchClientAdsConfig } from '@/components/monetization/AdUnit';
 import { ClientAdsResponse, resolveAdSpec } from '@/lib/ad-helpers';
 
@@ -314,10 +315,15 @@ export function HeroSlider({
 
               {/* Centered Byline & Metadata Bar */}
               <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs sm:text-sm font-sans text-stone-300 drop-shadow pt-0.5">
-                <div className="flex items-center space-x-1.5 font-medium text-stone-200">
+                <Link
+                  href={getAuthorHref(activeArticle.data?.byline || activeArticle.author?.name || 'Team Mediabird Magazine')}
+                  className="flex items-center space-x-1.5 font-medium text-stone-200 hover:text-white transition-colors"
+                >
                   <User className="w-3.5 h-3.5 text-editorial-crimson" />
-                  <span>{activeArticle.data?.byline || activeArticle.author?.name || 'Editorial Team'}</span>
-                </div>
+                  <span className="hover:underline underline-offset-4">
+                    {activeArticle.data?.byline || activeArticle.author?.name || 'Team Mediabird Magazine'}
+                  </span>
+                </Link>
                 <span>•</span>
                 <div className="flex items-center space-x-1.5">
                   <Calendar className="w-3.5 h-3.5 text-stone-400" />

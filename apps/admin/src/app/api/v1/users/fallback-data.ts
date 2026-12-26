@@ -13,6 +13,18 @@ export interface FallbackUser {
 
 export const fallbackUsers: FallbackUser[] = [
   {
+    id: 'author_team_mediabird',
+    email: 'team@mediabirdmag.com',
+    name: 'Team Mediabird Magazine',
+    avatarUrl: 'https://media.mediabirdmag.com/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png',
+    isActive: true,
+    isEmailVerified: true,
+    mfaEnabled: false,
+    lastLoginAt: new Date().toISOString(),
+    createdAt: new Date('2022-09-01').toISOString(),
+    roles: [{ id: 'role_author', name: 'Staff Author', slug: 'author' }],
+  },
+  {
     id: 'author_1',
     email: 'mediabirdmag@gmail.com',
     name: 'Ankita Mishra',

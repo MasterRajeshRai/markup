@@ -10,6 +10,15 @@ import articlesSnapshot from '@/data/articles-snapshot.json';
 import goldenSnapshot from '@/data/golden/articles-snapshot.golden.json';
 import { getDeletedOrTrashedIds } from '@/lib/mock-content-store';
 import { sanitizeEditorialHtml, normalizeImageUrl } from '@/lib/utils';
+import {
+  DEFAULT_AUTHOR_AVATAR,
+  DEFAULT_AUTHOR_BIO,
+  DEFAULT_AUTHOR_NAME,
+  DEFAULT_AUTHOR_SLUG,
+  getDisplayAuthorName,
+  matchesAuthorSlug,
+  slugifyAuthor,
+} from '@/lib/authors';
 import { isImmuneSlug } from '@headless/core';
 
 const CMS_BASE_URL = process.env.CMS_BASE_URL || 'http://localhost:3000/api/v1';
@@ -460,4 +469,145 @@ export async function getEditorsPicks(limit = 4): Promise<CmsArticle[]> {
   );
 
   return candidates.slice(0, limit);
+}
+
+export interface AuthorArchiveProfile {
+  id: string;
+  slug: string;
+  name: string;
+  role: string;
+  avatarUrl: string | null;
+  bio: string;
+  totalArticles: number;
+  totalReadMinutes: number;
+}
+
+export async function getAuthorArchiveData(
+  rawSlug: string,
+  page = 1,
+  limit = 12
+): Promise<{
+  author: AuthorArchiveProfile | null;
+  articles: CmsArticle[];
+  meta: CmsArticleListResponse['meta'];
+}> {
+  const targetSlug = slugifyAuthor(decodeURIComponent(rawSlug || ''));
+  const currentPage = Math.max(1, page);
+
+  // 1. Fetch public author directory from CMS Users API
+  let directoryAuthors: Array<{
+    id: string;
+    slug?: string;
+    name: string;
+    avatarUrl?: string | null;
+    roles?: Array<{ name: string; slug: string }>;
+  }> = [];
+
+  try {
+    const usersRes = await fetchFromCms<{ data: typeof directoryAuthors }>('/users?authors=true');
+    if (usersRes?.data && Array.isArray(usersRes.data)) {
+      directoryAuthors = usersRes.data;
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  const matchedUser = directoryAuthors.find(
+    (u) => slugifyAuthor(u.slug || u.name) === targetSlug || u.id.toLowerCase() === rawSlug.toLowerCase()
+  );
+
+  // 2. Gather matching articles from CMS API (large batch to paginate accurately across byline & author.name)
+  const cmsBatch = await fetchFromCms<{ data: CmsArticle[]; meta: any }>(
+    `/content?type=articles&limit=250&sortBy=publishedAt&sortOrder=desc`
+  );
+
+  let allPool: CmsArticle[] = [];
+  if (cmsBatch?.data && Array.isArray(cmsBatch.data) && cmsBatch.data.length > 0) {
+    allPool = cmsBatch.data.map(sanitizeArticle);
+  } else {
+    const { deleted, trashed } = getDeletedOrTrashedIds();
+    allPool = snapshotArticles
+      .filter(
+        (art) =>
+          !deleted.has(art.slug.toLowerCase()) &&
+          !deleted.has(art.id.toLowerCase()) &&
+          !trashed.has(art.slug.toLowerCase()) &&
+          !trashed.has(art.id.toLowerCase())
+      )
+      .map(sanitizeArticle);
+  }
+
+  const matchedArticles = allPool
+    .filter((art) => matchesAuthorSlug(art, targetSlug))
+    .sort((a, b) => {
+      const dateA = new Date(a.publishedAt || a.createdAt).getTime();
+      const dateB = new Date(b.publishedAt || b.createdAt).getTime();
+      return dateB - dateA;
+    });
+
+  // If neither a CMS user nor any article matches this slug, return null (404)
+  if (!matchedUser && matchedArticles.length === 0 && targetSlug !== DEFAULT_AUTHOR_SLUG) {
+    return {
+      author: null,
+      articles: [],
+      meta: { total: 0, page: currentPage, limit, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+    };
+  }
+
+  const sampleArticle = matchedArticles[0];
+  const resolvedName =
+    targetSlug === DEFAULT_AUTHOR_SLUG
+      ? DEFAULT_AUTHOR_NAME
+      : matchedUser?.name ||
+        (sampleArticle ? getDisplayAuthorName(sampleArticle) : rawSlug.replace(/-/g, ' '));
+
+  const roleName =
+    targetSlug === DEFAULT_AUTHOR_SLUG
+      ? 'Editorial Desk'
+      : matchedUser?.roles?.[0]?.name ||
+        sampleArticle?.data?.author_role ||
+        'Contributing Author';
+
+  const avatarUrl =
+    targetSlug === DEFAULT_AUTHOR_SLUG
+      ? matchedUser?.avatarUrl || DEFAULT_AUTHOR_AVATAR
+      : matchedUser?.avatarUrl || sampleArticle?.author?.avatarUrl || null;
+
+  const bio =
+    targetSlug === DEFAULT_AUTHOR_SLUG
+      ? DEFAULT_AUTHOR_BIO
+      : sampleArticle?.author?.bio ||
+        `${resolvedName} writes for Media Bird Magazine, exploring culture, ideas, and contemporary affairs with depth and slow deliberation.`;
+
+  const totalReadMinutes = matchedArticles.reduce(
+    (sum, a) => sum + (Number(a.data?.read_time) || 4),
+    0
+  );
+
+  const total = matchedArticles.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const start = (currentPage - 1) * limit;
+  const paginated = matchedArticles.slice(start, start + limit);
+
+  return {
+    author: {
+      id: matchedUser?.id || sampleArticle?.author?.id || targetSlug,
+      slug: targetSlug,
+      name: resolvedName,
+      role: roleName,
+      avatarUrl,
+      bio,
+      totalArticles: total,
+      totalReadMinutes,
+    },
+    articles: paginated,
+    meta: {
+      total,
+      page: currentPage,
+      limit,
+      totalPages,
+      hasNextPage: currentPage < totalPages,
+      hasPrevPage: currentPage > 1,
+    },
+  };
 }

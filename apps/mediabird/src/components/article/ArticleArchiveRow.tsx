@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Clock, Calendar, MessageSquare, ArrowRight, User } from 'lucide-react';
 import { CmsArticle } from '@/types';
 import { formatShortDate, normalizeImageUrl } from '@/lib/utils';
+import { getAuthorHref } from '@/lib/authors';
 
 interface ArticleArchiveRowProps {
   article: CmsArticle;
@@ -95,12 +96,17 @@ export function ArticleArchiveRow({
 
         {/* Footer Meta Row */}
         <div className="pt-3 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-sans">
-          <div className="flex items-center space-x-2 text-stone-700 dark:text-slate-300 font-medium">
+          <Link
+            href={getAuthorHref(authorName)}
+            className="flex items-center space-x-2 text-stone-700 dark:text-slate-300 hover:text-editorial-crimson dark:hover:text-red-400 font-medium transition-colors group/author"
+          >
             <div className="w-5 h-5 rounded-full bg-stone-100 dark:bg-slate-800 flex items-center justify-center text-stone-500 dark:text-slate-400">
               <User className="w-3 h-3 text-editorial-crimson dark:text-red-400" />
             </div>
-            <span className="text-[12px] truncate max-w-[180px] sm:max-w-none">{authorName}</span>
-          </div>
+            <span className="text-[12px] truncate max-w-[180px] sm:max-w-none group-hover/author:underline underline-offset-2">
+              {authorName}
+            </span>
+          </Link>
 
           <Link
             href={`/${article.slug}`}
