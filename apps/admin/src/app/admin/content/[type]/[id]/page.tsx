@@ -279,7 +279,7 @@ export default function EntryEditorPage() {
       titleTextareaRef.current.style.height = 'auto';
       titleTextareaRef.current.style.height = `${titleTextareaRef.current.scrollHeight}px`;
     }
-  }, [title, activeCanvasTab, isFocusMode, isSidebarOpen]);
+  }, [title, activeCanvasTab, isFocusMode, isSidebarOpen, loading]);
 
   const slugify = (text: string) =>
     text
@@ -1033,7 +1033,7 @@ export default function EntryEditorPage() {
                           }
                         }}
                         placeholder="Write a compelling headline…"
-                        className="editor-headline-input w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 font-extrabold tracking-tight placeholder:text-muted-foreground/35 resize-none text-foreground p-0"
+                        className="editor-headline-input w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 font-extrabold tracking-tight placeholder:text-muted-foreground/35 resize-none overflow-hidden text-foreground p-0"
                       />
 
                       {/* Clean Permalink Bar */}
