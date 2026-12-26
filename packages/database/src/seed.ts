@@ -570,7 +570,7 @@ async function main() {
       const teamAuthorId = userMap.get('author_team_mediabird') || adminUserId;
 
       for (const art of evArticles) {
-        const entry = await prisma.contentEntry.upsert({
+        const existing = await prisma.contentEntry.findUnique({
           where: {
             siteId_contentTypeId_slug_locale: {
               siteId: mediabirdSite.id,
@@ -579,21 +579,46 @@ async function main() {
               locale: art.locale || 'en-US',
             },
           },
-          update: {},
-          create: {
-            siteId: mediabirdSite.id,
-            contentTypeId: mbModels.articleType.id,
-            slug: art.slug,
-            title: art.title,
-            locale: art.locale || 'en-US',
-            status: EntryStatus.DRAFT,
-            authorId: teamAuthorId,
-            data: art.data || {},
-            blocks: art.blocks || [],
-            seo: art.seo || {},
-            publishedAt: null,
-          },
+          select: { id: true, status: true, blocks: true },
         });
+
+        let entry: { id: string };
+        if (!existing) {
+          entry = await prisma.contentEntry.create({
+            data: {
+              siteId: mediabirdSite.id,
+              contentTypeId: mbModels.articleType.id,
+              slug: art.slug,
+              title: art.title,
+              locale: art.locale || 'en-US',
+              status: EntryStatus.DRAFT,
+              authorId: teamAuthorId,
+              data: art.data || {},
+              blocks: art.blocks || [],
+              seo: art.seo || {},
+              publishedAt: null,
+            },
+            select: { id: true },
+          });
+        } else {
+          // If still an untouched DRAFT with legacy single HTML block, upgrade blocks & SEO cleanly
+          const isLegacySingleHtml =
+            existing.status === EntryStatus.DRAFT &&
+            Array.isArray(existing.blocks) &&
+            existing.blocks.length <= 1 &&
+            ((existing.blocks[0] as any)?.type === 'html' || existing.blocks.length === 0);
+
+          if (isLegacySingleHtml) {
+            await prisma.contentEntry.update({
+              where: { id: existing.id },
+              data: {
+                blocks: art.blocks || [],
+                seo: art.seo || {},
+              },
+            });
+          }
+          entry = { id: existing.id };
+        }
 
         const catSlug = art.categorySlug || art.taxonomies?.[0]?.slug;
         if (catSlug) {

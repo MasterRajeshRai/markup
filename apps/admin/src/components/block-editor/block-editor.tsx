@@ -280,12 +280,12 @@ function highlightCodeTokens(lineText: string, theme: CodeThemeStyle) {
 }
 
 /**
- * Inline Markdown Parser: renders neat & clean inline code `code`, **bold**, *italic*, and links
+ * Inline Markdown Parser: renders neat & clean inline code `code`, links [text](url), **bold**, and *italic*
  */
 function renderInlineMarkdown(content: string): React.ReactNode {
   if (!content) return null;
 
-  // Split content by inline code backticks
+  // Split content by inline code backticks first
   const parts = content.split(/(`[^`]+`)/g);
 
   return parts.map((part, idx) => {
@@ -298,15 +298,31 @@ function renderInlineMarkdown(content: string): React.ReactNode {
       );
     }
 
-    // Process bold (**...**) and italic (*...*) in non-code parts
-    const subParts = part.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    // Process markdown links [label](url), bold (**...**), and italic (*...*)
+    const subParts = part.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g);
     return (
       <span key={idx}>
         {subParts.map((sub, sIdx) => {
-          if (sub.startsWith('**') && sub.endsWith('**')) {
+          const linkMatch = sub.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+          if (linkMatch) {
+            const [, label, href] = linkMatch;
+            const isExternal = /^https?:\/\//i.test(href);
+            return (
+              <a
+                key={sIdx}
+                href={href}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+                className="text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary font-medium"
+              >
+                {label}
+              </a>
+            );
+          }
+          if (sub.startsWith('**') && sub.endsWith('**') && sub.length > 4) {
             return <strong key={sIdx} className="font-semibold text-foreground">{sub.slice(2, -2)}</strong>;
           }
-          if (sub.startsWith('*') && sub.endsWith('*')) {
+          if (sub.startsWith('*') && sub.endsWith('*') && sub.length > 2) {
             return <em key={sIdx} className="italic text-foreground/90">{sub.slice(1, -1)}</em>;
           }
           return sub;
@@ -1542,7 +1558,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
               {/* Quote */}
               {block.type === 'quote' && (
                 <blockquote className="border-l-4 border-primary pl-4 py-2 italic text-foreground/80 bg-muted/20 rounded-r-lg">
-                  <p className="text-base sm:text-lg">“{String(block.data.quote || '')}”</p>
+                  <p className="text-base sm:text-lg">“{renderInlineMarkdown(String(block.data.quote || ''))}”</p>
                   {Boolean(block.data.author || block.data.role) && (
                     <footer className="text-xs font-semibold not-italic text-muted-foreground mt-1.5">
                       — {String(block.data.author || '')} {block.data.role ? `(${block.data.role})` : ''}
@@ -1574,13 +1590,17 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                 block.data.ordered ? (
                   <ol className="list-decimal pl-6 space-y-1.5 text-[15px] sm:text-[16px] text-foreground/90">
                     {((block.data.items as any[]) || []).map((item, idx) => (
-                      <li key={idx}>{typeof item === 'string' ? item : item?.title || item?.text || ''}</li>
+                      <li key={idx}>
+                        {renderInlineMarkdown(typeof item === 'string' ? item : item?.title || item?.text || '')}
+                      </li>
                     ))}
                   </ol>
                 ) : (
                   <ul className="list-disc pl-6 space-y-1.5 text-[15px] sm:text-[16px] text-foreground/90">
                     {((block.data.items as any[]) || []).map((item, idx) => (
-                      <li key={idx}>{typeof item === 'string' ? item : item?.title || item?.text || ''}</li>
+                      <li key={idx}>
+                        {renderInlineMarkdown(typeof item === 'string' ? item : item?.title || item?.text || '')}
+                      </li>
                     ))}
                   </ul>
                 )
@@ -1639,13 +1659,32 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                         <tr key={rIdx} className="border-b last:border-b-0 even:bg-muted/20">
                           {row.map((cell, cIdx) => (
                             <td key={cIdx} className="px-4 py-2.5 text-foreground/90">
-                              {cell}
+                              {renderInlineMarkdown(cell)}
                             </td>
                           ))}
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+
+              {/* Accordion / FAQ */}
+              {block.type === 'accordion' && (
+                <div className="rounded-xl border border-border overflow-hidden divide-y divide-border bg-card">
+                  <div className="px-4 py-2.5 bg-muted/40 text-xs font-semibold text-foreground">
+                    {String(block.data.title || 'Frequently Asked Questions')}
+                  </div>
+                  {((block.data.items as any[]) || []).map((item, idx) => (
+                    <div key={idx} className="p-4 space-y-1.5">
+                      <div className="font-semibold text-sm text-foreground">
+                        {String(item?.title || item?.question || '')}
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        {renderInlineMarkdown(String(item?.content || item?.answer || ''))}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               )}
 

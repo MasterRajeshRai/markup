@@ -115,6 +115,76 @@ const proseClasses = `prose max-w-none leading-relaxed font-sans text-[17px] sm:
   [&_:is(p,li,td,blockquote,figcaption)_a:not([class*='btn']):not([class*='badge']):not([class*='rounded']):not([href^='#']):hover]:decoration-[2px]
   [&>pre]:bg-stone-900 dark:[&>pre]:bg-slate-950 [&>pre]:border [&>pre]:border-stone-800 dark:[&>pre]:border-slate-800 [&>pre]:text-stone-100 dark:[&>pre]:text-slate-200 [&>pre]:rounded-xl [&>pre]:p-4 [&>code]:text-editorial-crimson dark:[&>code]:text-red-300 [&>code]:bg-stone-100 dark:[&>code]:bg-slate-800/80 [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:rounded`;
 
+const INLINE_LINK_CLASSES =
+  'text-editorial-crimson dark:text-red-400 font-semibold underline decoration-editorial-crimson/35 dark:decoration-red-400/40 underline-offset-[3.5px] decoration-[1.5px] transition-all duration-200 hover:text-red-800 dark:hover:text-red-300 hover:decoration-editorial-crimson dark:hover:decoration-red-400 hover:decoration-[2px]';
+
+/**
+ * Renders inline markdown (**bold**, *italic*, `code`, and [label](url)) cleanly
+ * for structured modular CMS blocks on the MediaBird Magazine frontend.
+ */
+function renderEditorialInline(text?: string): React.ReactNode {
+  if (!text) return null;
+  const codeParts = text.split(/(`[^`]+`)/g);
+  return codeParts.map((part, idx) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+      return (
+        <code
+          key={idx}
+          className="text-editorial-crimson dark:text-red-300 bg-stone-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded font-mono text-[0.9em]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+
+    const tokens = part.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    return (
+      <React.Fragment key={idx}>
+        {tokens.map((tok, tIdx) => {
+          const linkMatch = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+          if (linkMatch) {
+            const [, label, href] = linkMatch;
+            const isExternal = /^https?:\/\//i.test(href);
+            if (isExternal) {
+              return (
+                <a
+                  key={tIdx}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={INLINE_LINK_CLASSES}
+                >
+                  {label}
+                </a>
+              );
+            }
+            return (
+              <Link key={tIdx} href={href} className={INLINE_LINK_CLASSES}>
+                {label}
+              </Link>
+            );
+          }
+          if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
+            return (
+              <strong key={tIdx} className="font-semibold text-stone-900 dark:text-white">
+                {tok.slice(2, -2)}
+              </strong>
+            );
+          }
+          if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
+            return (
+              <em key={tIdx} className="italic">
+                {tok.slice(1, -1)}
+              </em>
+            );
+          }
+          return tok;
+        })}
+      </React.Fragment>
+    );
+  });
+}
+
 export function BlockRenderer({
   blocks,
   fallbackHtml,
@@ -239,10 +309,24 @@ export function BlockRenderer({
 
           // 2. PARAGRAPH BLOCK
           case 'paragraph': {
+            const showMidAd =
+              blocks.length >= 8 &&
+              index === Math.floor(blocks.length * 0.4) &&
+              !blocks.some((b) => b.type === 'html' || b.type === 'richtext' || b.type === 'rich_text');
             return (
-              <p key={key} className="text-stone-800 dark:text-slate-300 leading-[1.8] text-[17px] sm:text-[18px] mb-5">
-                {block.data?.text}
-              </p>
+              <React.Fragment key={key}>
+                <p className="text-stone-800 dark:text-slate-300 leading-[1.8] text-[17px] sm:text-[18px] mb-5">
+                  {renderEditorialInline(block.data?.text)}
+                </p>
+                {showMidAd && (
+                  <AdUnit
+                    slotId={ADSENSE_CONFIG.slots.articleInContent1}
+                    placementKey="in_article"
+                    minHeight="280px"
+                    label="Editorial Advertisement"
+                  />
+                )}
+              </React.Fragment>
             );
           }
 
@@ -289,7 +373,7 @@ export function BlockRenderer({
               >
                 <Quote className="w-5 h-5 text-editorial-crimson/50 dark:text-red-400/60 mb-2" />
                 <p className="font-sans text-xl sm:text-2xl italic text-stone-900 dark:text-slate-100 leading-snug">
-                  “{block.data?.quote || block.data?.text}”
+                  “{renderEditorialInline(block.data?.quote || block.data?.text)}”
                 </p>
                 {(block.data?.author || block.data?.role) && (
                   <footer className="mt-3 text-sm font-sans text-stone-500 dark:text-slate-400 font-medium">
@@ -325,7 +409,7 @@ export function BlockRenderer({
               return (
                 <ol key={key} className="list-decimal pl-6 space-y-2 my-5 text-stone-800 dark:text-slate-300 leading-[1.75] font-sans text-[17px] sm:text-[18px]">
                   {listItems.map((item: string, i: number) => (
-                    <li key={i}>{item}</li>
+                    <li key={i}>{renderEditorialInline(item)}</li>
                   ))}
                 </ol>
               );
@@ -333,7 +417,7 @@ export function BlockRenderer({
             return (
               <ul key={key} className="list-disc pl-6 space-y-2 my-5 text-stone-800 dark:text-slate-300 leading-[1.75] font-sans text-[17px] sm:text-[18px]">
                 {listItems.map((item: string, i: number) => (
-                  <li key={i}>{item}</li>
+                  <li key={i}>{renderEditorialInline(item)}</li>
                 ))}
               </ul>
             );
@@ -448,7 +532,7 @@ export function BlockRenderer({
                             key={cIdx}
                             className="px-4 py-3.5 sm:px-5 sm:py-4 text-[14.5px] sm:text-[15.5px] font-sans text-stone-700 dark:text-slate-300 leading-relaxed"
                           >
-                            {cell}
+                            {renderEditorialInline(cell)}
                           </td>
                         ))}
                       </tr>

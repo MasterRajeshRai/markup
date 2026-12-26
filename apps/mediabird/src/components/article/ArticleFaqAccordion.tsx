@@ -1,7 +1,38 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ChevronDown, HelpCircle } from 'lucide-react';
+
+function renderFaqInline(text: string): React.ReactNode {
+  const tokens = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return tokens.map((tok, i) => {
+    const linkMatch = tok.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      const [, label, href] = linkMatch;
+      const cls = 'text-editorial-crimson dark:text-red-400 font-semibold underline underline-offset-2';
+      if (/^https?:\/\//i.test(href)) {
+        return (
+          <a key={i} href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+            {label}
+          </a>
+        );
+      }
+      return (
+        <Link key={i} href={href} className={cls}>
+          {label}
+        </Link>
+      );
+    }
+    if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
+      return <strong key={i} className="font-semibold text-stone-900 dark:text-white">{tok.slice(2, -2)}</strong>;
+    }
+    if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
+      return <em key={i} className="italic">{tok.slice(1, -1)}</em>;
+    }
+    return tok;
+  });
+}
 
 export interface FaqItem {
   question: string;
@@ -120,7 +151,7 @@ export function ArticleFaqAccordion({
                       dangerouslySetInnerHTML={{ __html: aText }}
                     />
                   ) : (
-                    <p>{aText}</p>
+                    <p>{renderFaqInline(aText)}</p>
                   )}
                 </div>
               )}
