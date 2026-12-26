@@ -994,7 +994,7 @@ function ContentListPageContent() {
                     setCurrentPage(1);
                   }
                 }}
-                className="h-8.5 pl-8.5 pr-8 text-xs bg-background border-border/80 rounded-lg"
+                className="h-9 pl-9 pr-8 text-xs bg-background border-border/80 rounded-lg"
               />
               {searchInputValue && (
                 <button
