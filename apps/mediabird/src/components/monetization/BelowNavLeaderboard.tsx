@@ -2,7 +2,11 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { ClientAdsResponse, resolveAdSpec } from '@/lib/ad-helpers';
+import {
+  ClientAdsResponse,
+  doesViewportMatchDevice,
+  resolveAdSpec,
+} from '@/lib/ad-helpers';
 import { fetchClientAdsConfig, trackAdEvent } from './AdUnit';
 import { ExecutableAdHtml } from './ExecutableAdHtml';
 
@@ -22,10 +26,19 @@ export function BelowNavLeaderboard({
   const pathname = usePathname() || '/';
   const [adsData, setAdsData] = useState<ClientAdsResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState<number>(0);
   const insRef = useRef<HTMLModElement>(null);
   const pushedKeyRef = useRef<string | null>(null);
   const trackedKeyRef = useRef<string | null>(null);
   const [unfilled, setUnfilled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const update = () => setViewportWidth(window.innerWidth);
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   useEffect(() => {
     setUnfilled(false);
@@ -56,8 +69,21 @@ export function BelowNavLeaderboard({
     [adsData, pathname, slotId]
   );
 
-  const shouldRender = loaded && resolved.isAllowed && resolved.renderMode !== 'none';
+  const deviceMatches =
+    viewportWidth > 0 &&
+    doesViewportMatchDevice(
+      viewportWidth,
+      resolved.placement?.devices,
+      resolved.linkedUnit?.deviceTargeting
+    );
+
+  const shouldRender =
+    loaded && deviceMatches && resolved.isAllowed && resolved.renderMode !== 'none';
   const renderInstanceKey = `below_nav_${resolved.publisherId}_${resolved.effectiveSlotId}_${resolved.unitId || 'none'}_${pathname}`;
+
+  const fitsFixedWidth =
+    !resolved.fixedWidth || viewportWidth === 0 || viewportWidth - 32 >= resolved.fixedWidth;
+  const isFixedDimension = Boolean(fitsFixedWidth && resolved.fixedWidth && resolved.fixedHeight);
 
   useEffect(() => {
     if (!shouldRender || resolved.renderMode !== 'adsense' || !resolved.effectiveSlotId) return;
@@ -74,12 +100,15 @@ export function BelowNavLeaderboard({
       if (!insEl) {
         if (attempts < 15) {
           attempts += 1;
-          timer = setTimeout(tryPush, 350);
+          timer = setTimeout(tryPush, 300);
         }
         return;
       }
 
-      if (insEl.getAttribute('data-adsbygoogle-status') === 'done') {
+      if (
+        insEl.getAttribute('data-adsbygoogle-status') === 'done' ||
+        insEl.getAttribute('data-ad-pushed') === '1'
+      ) {
         pushedKeyRef.current = renderInstanceKey;
         return;
       }
@@ -88,28 +117,31 @@ export function BelowNavLeaderboard({
       if (availableWidth === 0) {
         if (attempts < 10) {
           attempts += 1;
-          timer = setTimeout(tryPush, 400);
+          timer = setTimeout(tryPush, 350);
         }
         return;
       }
 
       try {
+        insEl.setAttribute('data-ad-pushed', '1');
         const w = window as any;
         w.adsbygoogle = w.adsbygoogle || [];
         w.adsbygoogle.push({});
         pushedKeyRef.current = renderInstanceKey;
-      } catch {
+      } catch (err) {
+        insEl.removeAttribute('data-ad-pushed');
+        console.warn('[BelowNavLeaderboard] adsbygoogle.push error:', err);
         attempts += 1;
-        if (attempts < 15) timer = setTimeout(tryPush, 450);
+        if (attempts < 10) timer = setTimeout(tryPush, 500);
       }
     };
 
-    tryPush();
+    timer = setTimeout(tryPush, 60);
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [shouldRender, resolved.renderMode, resolved.effectiveSlotId, renderInstanceKey]);
+  }, [shouldRender, resolved.renderMode, resolved.effectiveSlotId, renderInstanceKey, isFixedDimension]);
 
   useEffect(() => {
     if (!shouldRender || resolved.renderMode === 'preview') return;
@@ -130,30 +162,32 @@ export function BelowNavLeaderboard({
 
     const checkStatus = () => {
       const status = insEl.getAttribute('data-ad-status');
-      if (status === 'unfilled') setUnfilled(true);
+      const hiddenByGoogle = insEl.style.display === 'none';
+      if (status === 'unfilled' || hiddenByGoogle) setUnfilled(true);
       else if (status === 'filled') setUnfilled(false);
     };
 
     checkStatus();
     const mo = new MutationObserver(checkStatus);
-    mo.observe(insEl, { attributes: true, attributeFilter: ['data-ad-status'] });
+    mo.observe(insEl, { attributes: true, attributeFilter: ['data-ad-status', 'style'] });
     return () => mo.disconnect();
   }, [shouldRender, resolved.renderMode, resolved.testMode, renderInstanceKey]);
 
   if (!shouldRender || (unfilled && !resolved.testMode)) return null;
 
-  const maxWidth = resolved.fixedWidth
-    ? `${resolved.fixedWidth}px`
-    : defaultSize === '728x90'
-    ? '728px'
-    : '970px';
-  const minHeight = resolved.fixedHeight ? `${resolved.fixedHeight}px` : '90px';
+  const maxWidth =
+    isFixedDimension && resolved.fixedWidth
+      ? `${resolved.fixedWidth}px`
+      : defaultSize === '728x90'
+      ? '728px'
+      : '970px';
+  const minHeight = isFixedDimension && resolved.fixedHeight ? `${resolved.fixedHeight}px` : '90px';
   const displayLabel = resolved.labelOverride !== undefined ? resolved.labelOverride : 'Advertisement';
 
   return (
     <aside
       aria-label="Header Advertisement"
-      className={`w-full bg-[#fcfbfa] dark:bg-[#070c18] border-b border-stone-200/70 dark:border-slate-800/80 py-2.5 sm:py-3 transition-colors ${resolved.deviceClasses} ${className}`}
+      className={`w-full bg-[#fcfbfa] dark:bg-[#070c18] border-b border-stone-200/70 dark:border-slate-800/80 py-2.5 sm:py-3 transition-colors ${className}`}
       data-ad-placement="below_nav_leaderboard"
       onClick={() =>
         trackAdEvent({
@@ -176,12 +210,12 @@ export function BelowNavLeaderboard({
         <div
           className={
             resolved.renderMode === 'adsense'
-              ? 'relative w-full mx-auto overflow-hidden rounded block text-center'
+              ? 'relative w-full mx-auto overflow-visible block text-center'
               : 'relative w-full mx-auto overflow-hidden rounded flex items-center justify-center'
           }
           style={{
-            maxWidth,
-            minHeight: resolved.renderMode === 'adsense' && !resolved.fixedHeight ? undefined : minHeight,
+            maxWidth: isFixedDimension ? maxWidth : '100%',
+            minHeight: resolved.renderMode === 'adsense' && !isFixedDimension ? undefined : minHeight,
           }}
         >
           {resolved.renderMode === 'custom_html' && (
@@ -204,25 +238,20 @@ export function BelowNavLeaderboard({
 
           {resolved.renderMode === 'adsense' && (
             <ins
-              key={renderInstanceKey}
+              key={`${renderInstanceKey}_${isFixedDimension ? 'fixed' : 'fluid'}`}
               ref={insRef}
               className="adsbygoogle"
               style={{
-                display: resolved.fixedWidth && resolved.fixedHeight ? 'inline-block' : 'block',
-                width: resolved.fixedWidth ? `${resolved.fixedWidth}px` : '100%',
+                display: isFixedDimension ? 'inline-block' : 'block',
+                width: isFixedDimension && resolved.fixedWidth ? `${resolved.fixedWidth}px` : '100%',
                 maxWidth: '100%',
-                height: resolved.fixedHeight ? `${resolved.fixedHeight}px` : undefined,
+                height: isFixedDimension && resolved.fixedHeight ? `${resolved.fixedHeight}px` : undefined,
               }}
               data-ad-client={resolved.publisherId}
               data-ad-slot={resolved.effectiveSlotId}
-              {...(resolved.adFormat
-                ? { 'data-ad-format': resolved.adFormat }
-                : resolved.fixedWidth && resolved.fixedHeight
-                ? {}
-                : { 'data-ad-format': 'auto' })}
-              data-full-width-responsive={
-                resolved.fixedWidth && resolved.fixedHeight ? 'false' : 'true'
-              }
+              {...(!isFixedDimension
+                ? { 'data-ad-format': resolved.adFormat || 'auto', 'data-full-width-responsive': 'true' }
+                : {})}
               {...(resolved.testMode ? { 'data-adtest': 'on' } : {})}
             />
           )}

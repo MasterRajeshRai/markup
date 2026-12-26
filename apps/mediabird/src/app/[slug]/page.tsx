@@ -380,14 +380,14 @@ export default async function DynamicSlugPage({
               )}
 
               {/* In-Article Mid/Bottom AdSense Placement */}
-              <div className="my-10">
-                <AdUnit
-                  slotId={ADSENSE_CONFIG.slots.articleInContent2}
-                  placementKey="article_in_content_2"
-                  minHeight="250px"
-                  label="Advertisement"
-                />
-              </div>
+              <AdUnit
+                slotId={ADSENSE_CONFIG.slots.articleInContent2}
+                placementKey="article_in_content_2"
+                minHeight="250px"
+                className="my-10"
+                cardClassName=""
+                label="Advertisement"
+              />
 
               {/* Article Footer Bottom Ad Placement */}
               <AdUnit

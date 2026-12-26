@@ -126,6 +126,34 @@ export function getDeviceClasses(
   return '';
 }
 
+/**
+ * Matches Tailwind responsive breakpoints (mobile < 768, tablet 768–1023, desktop >= 1024)
+ * so non-matching AdSense `<ins>` elements are NEVER mounted into the DOM where they
+ * would hijack Google's FIFO `adsbygoogle.push({})` queue with availableWidth=0.
+ */
+export function doesViewportMatchDevice(
+  viewportWidth: number,
+  devices?: { desktop?: boolean; tablet?: boolean; mobile?: boolean },
+  deviceTargeting?: string
+): boolean {
+  const isMobile = viewportWidth < 768;
+  const isTablet = viewportWidth >= 768 && viewportWidth < 1024;
+  const isDesktop = viewportWidth >= 1024;
+
+  if (deviceTargeting === 'desktop_only') return isDesktop;
+  if (deviceTargeting === 'mobile_only') return isMobile;
+  if (deviceTargeting === 'tablet_only') return isTablet;
+  if (deviceTargeting === 'desktop_tablet') return isDesktop || isTablet;
+  if (deviceTargeting === 'mobile_tablet') return isMobile || isTablet;
+
+  if (!devices) return true;
+  const { desktop = true, tablet = true, mobile = true } = devices;
+  if (isMobile) return mobile;
+  if (isTablet) return tablet;
+  if (isDesktop) return desktop;
+  return true;
+}
+
 export interface ClientAdsResponse {
   settings?: {
     publisherId?: string;
@@ -315,8 +343,10 @@ export function resolveAdSpec({
   if (parsedIns && (parsedIns.slot || parsedIns.client)) {
     // Pasted AdSense <ins> snippet -> always render cleanly through native AdSense renderer
     renderMode = 'adsense';
-    effectiveSlotId = parsedIns.slot || String(linkedUnit?.slotId || '').replace(/\D+/g, '');
-    adFormat = parsedIns.format;
+    const unitNumericSlot = String(linkedUnit?.slotId || '').replace(/\D+/g, '');
+    effectiveSlotId = parsedIns.slot || unitNumericSlot;
+    // Also infer format if snippet omitted data-ad-format (e.g. multiplex units)
+    adFormat = parsedIns.format || (linkedUnit?.format === 'multiplex' ? 'autorelaxed' : undefined);
     adLayout = parsedIns.layout;
     adLayoutKey = parsedIns.layoutKey;
     fullWidthResponsive = parsedIns.fullWidthResponsive !== 'false';

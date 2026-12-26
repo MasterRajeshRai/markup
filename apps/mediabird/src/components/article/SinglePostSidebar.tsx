@@ -53,16 +53,15 @@ export function SinglePostSidebar({
 
       {/* 2. STICKY 300 × 600 PX HALF-PAGE ADSENSE BILLBOARD */}
       <div className="sticky top-24 z-20 space-y-4">
-        <div className="ad-slot-wrapper bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-2.5 sm:p-3 shadow-sm dark:shadow-lg text-center transition-colors flex flex-col items-center justify-center">
-          <AdUnit
-            slotId={ADSENSE_CONFIG.slots.articleSidebar}
-            placementKey="article_sidebar"
-            width={300}
-            height={600}
-            className="my-0 w-full"
-            label="Advertisement • 300 × 600 Half-Page"
-          />
-        </div>
+        <AdUnit
+          slotId={ADSENSE_CONFIG.slots.articleSidebar}
+          placementKey="article_sidebar"
+          width={300}
+          height={600}
+          className="my-0 w-full"
+          cardClassName="bg-white dark:bg-[#0e1626]/95 border border-stone-200/90 dark:border-slate-800/80 rounded-2xl p-2 shadow-sm dark:shadow-lg text-center transition-colors flex flex-col items-center justify-center"
+          label="Advertisement • 300 × 600 Half-Page"
+        />
       </div>
     </aside>
   );

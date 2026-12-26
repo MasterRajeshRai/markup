@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   ClientAdsResponse,
+  doesViewportMatchDevice,
   resolveAdSpec,
 } from '@/lib/ad-helpers';
 import { ExecutableAdHtml } from './ExecutableAdHtml';
@@ -13,6 +14,8 @@ interface AdUnitProps {
   slotId?: string;
   format?: 'auto' | 'fluid' | 'rectangle' | 'horizontal';
   className?: string;
+  /** Optional outer card/wrapper styling that disappears cleanly whenever the ad collapses or is empty. */
+  cardClassName?: string;
   label?: string;
   minHeight?: string;
   width?: number | string;
@@ -82,6 +85,7 @@ export function AdUnit({
   slotId,
   format = 'auto',
   className = '',
+  cardClassName = '',
   label = 'Advertisement',
   minHeight = '90px',
   width,
@@ -90,11 +94,22 @@ export function AdUnit({
   const pathname = usePathname() || '/';
   const [adsData, setAdsData] = useState<ClientAdsResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState<number>(0);
+  const [parentWidth, setParentWidth] = useState<number>(0);
   const adRef = useRef<HTMLDivElement>(null);
   const insRef = useRef<HTMLModElement>(null);
   const pushedKeyRef = useRef<string | null>(null);
   const trackedKeyRef = useRef<string | null>(null);
   const [unfilled, setUnfilled] = useState(false);
+
+  // Track viewport width so non-matching devices never mount hidden `<ins>` elements
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const update = () => setViewportWidth(window.innerWidth);
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   useEffect(() => {
     setUnfilled(false);
@@ -125,12 +140,62 @@ export function AdUnit({
     [adsData, placementKey, slotId, pathname, label]
   );
 
-  const shouldRender = loaded && resolved.isAllowed && resolved.renderMode !== 'none';
-  const renderInstanceKey = `${resolved.publisherId}_${resolved.effectiveSlotId}_${resolved.unitId || 'none'}_${pathname}`;
+  const deviceMatches =
+    viewportWidth > 0 &&
+    doesViewportMatchDevice(
+      viewportWidth,
+      resolved.placement?.devices,
+      resolved.linkedUnit?.deviceTargeting
+    );
 
-  // Push AdSense slot safely once `<ins>` is mounted with non-zero width
+  const shouldRender =
+    loaded && deviceMatches && resolved.isAllowed && resolved.renderMode !== 'none';
+  const baseInstanceKey = `${resolved.publisherId}_${resolved.effectiveSlotId}_${resolved.unitId || 'none'}_${pathname}`;
+
+  // Measure rendered container width so fixed ads wider than their column (e.g. 970px in a 640px article column)
+  // gracefully adapt to responsive sizing instead of getting clipped/rejected by AdSense.
   useEffect(() => {
-    if (!shouldRender || resolved.renderMode !== 'adsense' || !resolved.effectiveSlotId) return;
+    if (!shouldRender) return;
+    const el = adRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const parent = el.parentElement;
+      const w = el.clientWidth || parent?.clientWidth || 0;
+      if (w > 0) setParentWidth(w);
+    };
+    measure();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el.parentElement || el);
+    return () => ro.disconnect();
+  }, [shouldRender, baseInstanceKey]);
+
+  const effectiveWidth = resolved.fixedWidth ?? width;
+  const effectiveHeight = resolved.fixedHeight ?? height;
+  const numericFixedWidth =
+    typeof resolved.fixedWidth === 'number'
+      ? resolved.fixedWidth
+      : typeof width === 'number'
+      ? width
+      : undefined;
+
+  // Wait until parentWidth is known before locking a fixed pixel width > 0
+  const widthReady = !numericFixedWidth || parentWidth > 0;
+  const fitsContainer = !numericFixedWidth || parentWidth + 4 >= numericFixedWidth;
+  const isFixedDimension = Boolean(
+    widthReady &&
+      fitsContainer &&
+      effectiveWidth &&
+      effectiveHeight &&
+      (resolved.fixedWidth || !resolved.fullWidthResponsive)
+  );
+  const renderInstanceKey = `${baseInstanceKey}_${isFixedDimension ? 'fixed' : 'fluid'}`;
+
+  // Push AdSense slot safely once `<ins>` is mounted, visible, measured, and fits container width
+  useEffect(() => {
+    if (!shouldRender || !widthReady || resolved.renderMode !== 'adsense' || !resolved.effectiveSlotId) return;
     if (typeof window === 'undefined') return;
     if (pushedKeyRef.current === renderInstanceKey) return;
 
@@ -145,18 +210,20 @@ export function AdUnit({
       if (!insEl) {
         if (attempts < 15) {
           attempts += 1;
-          timer = setTimeout(tryPush, 350);
+          timer = setTimeout(tryPush, 300);
         }
         return;
       }
 
-      // Skip if AdSense already filled this exact node
-      if (insEl.getAttribute('data-adsbygoogle-status') === 'done') {
+      // Guard against duplicate pushes across React StrictMode / client transitions
+      if (
+        insEl.getAttribute('data-adsbygoogle-status') === 'done' ||
+        insEl.getAttribute('data-ad-pushed') === '1'
+      ) {
         pushedKeyRef.current = renderInstanceKey;
         return;
       }
 
-      // AdSense throws availableWidth=0 if the container is hidden or collapsed
       const availableWidth = insEl.offsetWidth || insEl.parentElement?.offsetWidth || 0;
       if (availableWidth === 0) {
         if (typeof ResizeObserver !== 'undefined' && !observer) {
@@ -171,47 +238,51 @@ export function AdUnit({
         }
         if (attempts < 10) {
           attempts += 1;
-          timer = setTimeout(tryPush, 400);
+          timer = setTimeout(tryPush, 350);
         }
         return;
       }
 
       try {
+        insEl.setAttribute('data-ad-pushed', '1');
         const w = window as any;
         w.adsbygoogle = w.adsbygoogle || [];
         w.adsbygoogle.push({});
         pushedKeyRef.current = renderInstanceKey;
-      } catch {
+      } catch (err) {
+        insEl.removeAttribute('data-ad-pushed');
+        console.warn('[AdUnit] adsbygoogle.push error for', placementKey, err);
         attempts += 1;
-        if (attempts < 15) {
-          timer = setTimeout(tryPush, 450);
+        if (attempts < 10) {
+          timer = setTimeout(tryPush, 500);
         }
       }
     };
 
-    tryPush();
+    // Defer slightly by one frame so layout width measurement settles before AdSense inspects availableWidth
+    timer = setTimeout(tryPush, 60);
 
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);
       if (observer) observer.disconnect();
     };
-  }, [shouldRender, resolved.renderMode, resolved.effectiveSlotId, renderInstanceKey]);
+  }, [shouldRender, widthReady, resolved.renderMode, resolved.effectiveSlotId, placementKey, renderInstanceKey, isFixedDimension]);
 
   // Track real impression once per rendered unit + pathname
   useEffect(() => {
-    if (!shouldRender || resolved.renderMode === 'preview') return;
-    if (trackedKeyRef.current === renderInstanceKey) return;
-    trackedKeyRef.current = renderInstanceKey;
+    if (!shouldRender || !widthReady || resolved.renderMode === 'preview') return;
+    if (trackedKeyRef.current === baseInstanceKey) return;
+    trackedKeyRef.current = baseInstanceKey;
     trackAdEvent({
       placementKey: placementKey || 'direct_slot',
       unitId: resolved.unitId,
       eventType: 'impression',
       pagePath: pathname,
     });
-  }, [shouldRender, resolved.renderMode, resolved.unitId, placementKey, pathname, renderInstanceKey]);
+  }, [shouldRender, widthReady, resolved.renderMode, resolved.unitId, placementKey, pathname, baseInstanceKey]);
 
-  // Observe Google AdSense `data-ad-status="unfilled"` so empty boxes collapse cleanly
+  // Observe Google AdSense `data-ad-status="unfilled"` or inline `display: none` so empty boxes & labels collapse cleanly
   useEffect(() => {
     if (!shouldRender || resolved.renderMode !== 'adsense' || resolved.testMode) return;
     const insEl = insRef.current;
@@ -219,7 +290,8 @@ export function AdUnit({
 
     const checkStatus = () => {
       const status = insEl.getAttribute('data-ad-status');
-      if (status === 'unfilled') {
+      const hiddenByGoogle = insEl.style.display === 'none';
+      if (status === 'unfilled' || hiddenByGoogle) {
         setUnfilled(true);
       } else if (status === 'filled') {
         setUnfilled(false);
@@ -228,28 +300,25 @@ export function AdUnit({
 
     checkStatus();
     const mo = new MutationObserver(checkStatus);
-    mo.observe(insEl, { attributes: true, attributeFilter: ['data-ad-status'] });
+    mo.observe(insEl, { attributes: true, attributeFilter: ['data-ad-status', 'style'] });
     return () => mo.disconnect();
   }, [shouldRender, resolved.renderMode, resolved.testMode, renderInstanceKey]);
 
-  // Collapse cleanly if paused, page-excluded, unconfigured, or unfilled by AdSense
+  // Collapse completely (including any card border and label) if paused, wrong device, unconfigured, or unfilled
   if (!shouldRender || (unfilled && !resolved.testMode)) return null;
 
-  const effectiveWidth = resolved.fixedWidth ?? width;
-  const effectiveHeight = resolved.fixedHeight ?? height;
-  const isFixedDimension = Boolean(
-    effectiveWidth && effectiveHeight && (resolved.fixedWidth || !resolved.fullWidthResponsive)
-  );
-  const containerMaxWidth = effectiveWidth
-    ? typeof effectiveWidth === 'number'
-      ? `${effectiveWidth}px`
-      : effectiveWidth
-    : '100%';
-  const containerHeight = effectiveHeight
-    ? typeof effectiveHeight === 'number'
-      ? `${effectiveHeight}px`
-      : effectiveHeight
-    : undefined;
+  const containerMaxWidth =
+    isFixedDimension && effectiveWidth
+      ? typeof effectiveWidth === 'number'
+        ? `${effectiveWidth}px`
+        : effectiveWidth
+      : '100%';
+  const containerHeight =
+    isFixedDimension && effectiveHeight
+      ? typeof effectiveHeight === 'number'
+        ? `${effectiveHeight}px`
+        : effectiveHeight
+      : undefined;
   const effectiveMinHeight = containerHeight || minHeight;
   const defaultMargin = className.includes('my-') || className.includes('m-') ? '' : 'my-6';
 
@@ -262,12 +331,16 @@ export function AdUnit({
     });
   };
 
-  const finalFormat = resolved.adFormat || (isFixedDimension ? undefined : format);
+  const finalFormat = isFixedDimension
+    ? undefined
+    : resolved.adFormat || (resolved.linkedUnit?.format === 'multiplex' ? 'autorelaxed' : format);
   const displayLabel = resolved.labelOverride !== undefined ? resolved.labelOverride : label;
 
-  return (
+  const innerContent = (
     <div
-      className={`${defaultMargin} text-center overflow-hidden transition-all mx-auto ${resolved.deviceClasses} ${className}`.trim()}
+      className={`${cardClassName ? '' : defaultMargin} text-center transition-all mx-auto ${
+        resolved.renderMode === 'adsense' ? 'overflow-visible' : 'overflow-hidden'
+      } ${cardClassName ? '' : className}`.trim()}
       style={{
         width: '100%',
         maxWidth: containerMaxWidth,
@@ -285,7 +358,7 @@ export function AdUnit({
       <div
         className={
           resolved.renderMode === 'adsense'
-            ? 'bg-white dark:bg-[#090e18] rounded block mx-auto overflow-hidden text-center'
+            ? 'bg-transparent block mx-auto text-center overflow-visible'
             : 'bg-white dark:bg-[#090e18] border border-stone-200/70 dark:border-slate-800/80 rounded flex items-center justify-center relative mx-auto overflow-hidden'
         }
         style={{
@@ -318,7 +391,7 @@ export function AdUnit({
           </a>
         )}
 
-        {resolved.renderMode === 'adsense' && (
+        {resolved.renderMode === 'adsense' && widthReady && (
           <ins
             key={renderInstanceKey}
             ref={insRef}
@@ -334,9 +407,9 @@ export function AdUnit({
             {...(finalFormat ? { 'data-ad-format': finalFormat } : {})}
             {...(resolved.adLayout ? { 'data-ad-layout': resolved.adLayout } : {})}
             {...(resolved.adLayoutKey ? { 'data-ad-layout-key': resolved.adLayoutKey } : {})}
-            data-full-width-responsive={
-              isFixedDimension ? 'false' : resolved.fullWidthResponsive ? 'true' : 'false'
-            }
+            {...(!isFixedDimension
+              ? { 'data-full-width-responsive': resolved.fullWidthResponsive ? 'true' : 'false' }
+              : {})}
             {...(resolved.testMode ? { 'data-adtest': 'on' } : {})}
           />
         )}
@@ -352,4 +425,14 @@ export function AdUnit({
       </div>
     </div>
   );
+
+  if (cardClassName) {
+    return (
+      <div className={`${cardClassName} ${className}`.trim()} data-ad-card={placementKey || 'direct_slot'}>
+        {innerContent}
+      </div>
+    );
+  }
+
+  return innerContent;
 }

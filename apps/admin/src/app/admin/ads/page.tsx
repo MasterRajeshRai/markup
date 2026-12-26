@@ -208,9 +208,20 @@ export default function AdsPage() {
   // Inline quick-save Slot ID for a unit & sync every placement referencing it
   const handleQuickSaveSlotId = async (unitId: string) => {
     const newSlot = (slotDrafts[unitId] ?? '').trim();
-    const updatedUnits = adUnits.map((u) =>
-      u.id === unitId ? { ...u, slotId: newSlot } : u
-    );
+    const updatedUnits = adUnits.map((u) => {
+      if (u.id !== unitId) return u;
+      // Clear stale pasted <ins> snippet if the admin changed the numeric Slot ID inline
+      const snippetHasDifferentSlot =
+        u.adCodeSnippet &&
+        /data-ad-slot=["'](\d+)["']/i.test(u.adCodeSnippet) &&
+        !u.adCodeSnippet.includes(`data-ad-slot="${newSlot}"`) &&
+        !u.adCodeSnippet.includes(`data-ad-slot='${newSlot}'`);
+      return {
+        ...u,
+        slotId: newSlot,
+        ...(snippetHasDifferentSlot ? { adCodeSnippet: undefined } : {}),
+      };
+    });
     const updatedUnit = updatedUnits.find((u) => u.id === unitId);
     const updatedPlacements = placements.map((p) => ({
       ...p,
@@ -487,41 +498,69 @@ export default function AdsPage() {
           </div>
         )}
 
-        {/* ── Actionable Slot ID Hint Banner ──────────────────────────────── */}
-        {!loading && missingSlotCount > 0 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs">
-            <div className="flex items-start sm:items-center gap-2.5">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
-              <span>
-                <strong>{missingSlotCount}</strong> of your <strong>{adUnits.length}</strong> ad units still need a real Google AdSense <strong>Slot ID</strong> (or custom HTML banner) before Google can serve ads into them.
-              </span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {activeTab !== 'units' && (
+        {/* ── Actionable Slot ID & Unassigned Placement Banner ────────────── */}
+        {!loading &&
+          (missingSlotCount > 0 ||
+            placements.some((p) => p.status === 'ACTIVE' && !p.assignedUnitId && (!p.waterfall || p.waterfall.length === 0))) && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs">
+              <div className="flex items-start sm:items-center gap-2.5">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
+                <span>
+                  {missingSlotCount > 0 && (
+                    <>
+                      <strong>{missingSlotCount}</strong> of your <strong>{adUnits.length}</strong> ad units still need a real Google AdSense <strong>Slot ID</strong>.{' '}
+                    </>
+                  )}
+                  {(() => {
+                    const unassigned = placements.filter(
+                      (p) => p.status === 'ACTIVE' && !p.assignedUnitId && (!p.waterfall || p.waterfall.length === 0)
+                    );
+                    if (unassigned.length === 0) return null;
+                    return (
+                      <>
+                        <strong>{unassigned.length}</strong> active placement{unassigned.length === 1 ? '' : 's'} ({unassigned.map((u) => u.name).join(', ')}) {unassigned.length === 1 ? 'has' : 'have'} no ad unit assigned yet.
+                      </>
+                    );
+                  })()}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {missingSlotCount > 0 && activeTab !== 'units' && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setActiveTab('units')}
+                    className="h-7 px-2.5 text-[11px] border-amber-500/40 cursor-pointer"
+                  >
+                    Enter Slot IDs
+                  </Button>
+                )}
+                {placements.some((p) => p.status === 'ACTIVE' && !p.assignedUnitId && (!p.waterfall || p.waterfall.length === 0)) &&
+                  activeTab !== 'placements' && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setActiveTab('placements')}
+                      className="h-7 px-2.5 text-[11px] border-amber-500/40 cursor-pointer"
+                    >
+                      Assign Placements
+                    </Button>
+                  )}
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setActiveTab('units')}
+                  onClick={() => {
+                    const nextSettings = { ...settings, testMode: !settings.testMode };
+                    setSettings(nextSettings);
+                    persistAll({ settings: nextSettings });
+                  }}
                   className="h-7 px-2.5 text-[11px] border-amber-500/40 cursor-pointer"
                 >
-                  Enter Slot IDs
+                  {settings.testMode ? 'Disable Test Mode' : 'Enable Test Mode'}
                 </Button>
-              )}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  const nextSettings = { ...settings, testMode: !settings.testMode };
-                  setSettings(nextSettings);
-                  persistAll({ settings: nextSettings });
-                }}
-                className="h-7 px-2.5 text-[11px] border-amber-500/40 cursor-pointer"
-              >
-                {settings.testMode ? 'Disable Test Mode' : 'Enable Test Mode'}
-              </Button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* ── Real Telemetry KPIs ─────────────────────────────────────────── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

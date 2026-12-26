@@ -394,26 +394,26 @@ export function AutoLoadNextArticle({
                   />
 
                   {/* Dynamic in-content ad for this post */}
-                  <div className="ad-slot-wrapper my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
-                    <AdUnit
-                      key={`ad-stream-incontent-${art.slug}`}
-                      slotId={ADSENSE_CONFIG.slots.articleInContent1}
-                      placementKey="in_article"
-                      minHeight="280px"
-                      label={`Advertisement • Story #${artIdx + 2}`}
-                    />
-                  </div>
+                  <AdUnit
+                    key={`ad-stream-incontent-${art.slug}`}
+                    slotId={ADSENSE_CONFIG.slots.articleInContent1}
+                    placementKey="in_article"
+                    minHeight="280px"
+                    className="my-10"
+                    cardClassName="p-3 sm:p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors"
+                    label={`Advertisement • Story #${artIdx + 2}`}
+                  />
 
                   {/* Bottom Ad Unit for this post */}
-                  <div className="ad-slot-wrapper my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
-                    <AdUnit
-                      key={`ad-stream-bottom-${art.slug}`}
-                      slotId={ADSENSE_CONFIG.slots.articleInContent2}
-                      placementKey="article_in_content_2"
-                      minHeight="280px"
-                      label="Sponsored Content"
-                    />
-                  </div>
+                  <AdUnit
+                    key={`ad-stream-bottom-${art.slug}`}
+                    slotId={ADSENSE_CONFIG.slots.articleInContent2}
+                    placementKey="article_in_content_2"
+                    minHeight="280px"
+                    className="my-10"
+                    cardClassName="p-3 sm:p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors"
+                    label="Sponsored Content"
+                  />
 
                   {/* Author Bio Card */}
                   <div className="mt-12 p-6 bg-stone-50 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 rounded-2xl flex items-start space-x-4 shadow-xs transition-colors">
