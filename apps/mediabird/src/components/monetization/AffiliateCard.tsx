@@ -1,6 +1,9 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Check, X, ShieldAlert } from 'lucide-react';
 import { AffiliateProduct } from '@/types';
+import { detectRegionFromBrowser, localizeExternalMerchantUrl } from '@/lib/amazon-geo';
 
 interface AffiliateCardProps {
   product: AffiliateProduct;
@@ -8,6 +11,33 @@ interface AffiliateCardProps {
 }
 
 export function AffiliateCard({ product, className = '' }: AffiliateCardProps) {
+  const [regionCode, setRegionCode] = useState('IN');
+
+  useEffect(() => {
+    try {
+      const override = localStorage.getItem('mb_amazon_region_override');
+      const detected = override || detectRegionFromBrowser();
+      if (detected) setRegionCode(detected);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const localized = useMemo(
+    () =>
+      localizeExternalMerchantUrl(
+        product.merchantUrl,
+        product.name,
+        regionCode,
+        regionCode === 'IN' ? 'mediabird-21' : ''
+      ),
+    [product.merchantUrl, product.name, regionCode]
+  );
+
+  const buttonLabel = localized.isAmazon
+    ? `View on ${localized.meta.flag} ${localized.meta.name}`
+    : `View on ${product.merchant}`;
+
   return (
     <div
       className={`my-8 rounded-2xl border border-stone-200 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-900/60 p-6 shadow-sm transition-all hover:border-stone-300 dark:hover:border-slate-700 ${className}`}
@@ -20,7 +50,7 @@ export function AffiliateCard({ product, className = '' }: AffiliateCardProps) {
           </span>
         )}
         <span className="text-[11px] font-sans text-stone-500 dark:text-slate-400 uppercase tracking-wider">
-          Merchant: {product.merchant}
+          Merchant: {localized.isAmazon ? localized.meta.name : product.merchant}
         </span>
       </div>
 
@@ -92,12 +122,12 @@ export function AffiliateCard({ product, className = '' }: AffiliateCardProps) {
         </div>
 
         <a
-          href={product.merchantUrl}
+          href={localized.url}
           target="_blank"
           rel="sponsored noopener noreferrer"
           className="inline-flex items-center justify-center px-4 py-2 bg-stone-900 hover:bg-editorial-crimson dark:bg-editorial-crimson dark:hover:bg-red-700 text-white text-xs font-sans font-semibold rounded-lg transition-colors group"
         >
-          <span>View on {product.merchant}</span>
+          <span>{buttonLabel}</span>
           <ExternalLink className="w-3.5 h-3.5 ml-1.5 text-stone-300 group-hover:text-white transition-colors" />
         </a>
       </div>

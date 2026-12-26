@@ -15,6 +15,7 @@ import {
   Star,
 } from 'lucide-react';
 import { AmazonAffiliateProduct } from '@/lib/affiliate/types';
+import { extractAsinFromUrl, MARKETPLACE_LIST } from '@/lib/affiliate/geo';
 
 interface ProductFormState {
   id?: string;
@@ -27,6 +28,11 @@ interface ProductFormState {
   rating: string;
   imageUrl: string;
   affiliateUrl: string;
+  primaryRegion: string;
+  targetRegionMode: string; // 'GLOBAL' or specific code like 'IN', 'US', 'UK', 'AE'
+  regionalUsUrl: string;
+  regionalUkUrl: string;
+  regionalInUrl: string;
   isActive: boolean;
   isPrime: boolean;
   isDealOfTheDay: boolean;
@@ -42,6 +48,11 @@ const EMPTY_FORM: ProductFormState = {
   rating: '4.6',
   imageUrl: '',
   affiliateUrl: '',
+  primaryRegion: 'IN',
+  targetRegionMode: 'GLOBAL',
+  regionalUsUrl: '',
+  regionalUkUrl: '',
+  regionalInUrl: '',
   isActive: true,
   isPrime: true,
   isDealOfTheDay: false,
@@ -90,6 +101,12 @@ export default function AffiliateProductsPage() {
       rating: String(prod.rating ?? 4.5),
       imageUrl: prod.imageUrl || '',
       affiliateUrl: prod.affiliateUrl || '',
+      primaryRegion: prod.primaryRegion || 'IN',
+      targetRegionMode:
+        prod.targetRegions && prod.targetRegions.length === 1 ? prod.targetRegions[0] : 'GLOBAL',
+      regionalUsUrl: prod.regionalLinks?.US?.url || prod.regionalLinks?.US?.asin || '',
+      regionalUkUrl: prod.regionalLinks?.UK?.url || prod.regionalLinks?.UK?.asin || '',
+      regionalInUrl: prod.regionalLinks?.IN?.url || prod.regionalLinks?.IN?.asin || '',
       isActive: prod.isActive !== false,
       isPrime: prod.isPrime ?? true,
       isDealOfTheDay: Boolean(prod.isDealOfTheDay),
@@ -113,9 +130,22 @@ export default function AffiliateProductsPage() {
       const mrpNum = Number(form.originalPrice) || priceNum;
       const ratingNum = Math.min(5, Math.max(0, Number(form.rating) || 4.5));
 
+      const buildRegionalEntry = (val: string) => {
+        const t = val.trim();
+        if (!t) return undefined;
+        return /^https?:\/\//i.test(t) ? { url: t } : { asin: t.toUpperCase() };
+      };
+      const regionalLinks: Record<string, { asin?: string; url?: string }> = {};
+      const inEntry = buildRegionalEntry(form.regionalInUrl);
+      const usEntry = buildRegionalEntry(form.regionalUsUrl);
+      const ukEntry = buildRegionalEntry(form.regionalUkUrl);
+      if (inEntry) regionalLinks.IN = inEntry;
+      if (usEntry) regionalLinks.US = usEntry;
+      if (ukEntry) regionalLinks.UK = ukEntry;
+
       const payload: Partial<AmazonAffiliateProduct> = {
         ...(form.id ? { id: form.id } : {}),
-        asin: form.asin.trim().toUpperCase(),
+        asin: (form.asin.trim() || extractAsinFromUrl(form.affiliateUrl) || '').toUpperCase(),
         title: form.title.trim(),
         brand: form.brand.trim() || 'Featured Brand',
         category: form.category,
@@ -124,6 +154,9 @@ export default function AffiliateProductsPage() {
         rating: ratingNum,
         imageUrl: form.imageUrl.trim() || undefined,
         affiliateUrl: form.affiliateUrl.trim() || undefined,
+        primaryRegion: form.primaryRegion || 'IN',
+        targetRegions: [form.targetRegionMode || 'GLOBAL'],
+        regionalLinks: Object.keys(regionalLinks).length > 0 ? regionalLinks : undefined,
         isActive: form.isActive,
         isPrime: form.isPrime,
         isDealOfTheDay: form.isDealOfTheDay,
@@ -529,15 +562,91 @@ export default function AffiliateProductsPage() {
 
               <div>
                 <label className="font-bold text-stone-700 dark:text-stone-300 block mb-1">
-                  Custom Affiliate URL (Optional — auto-built from ASIN & tag if blank)
+                  Custom Affiliate URL (Optional — auto-extracts ASIN &amp; builds localized link)
                 </label>
                 <input
                   type="url"
-                  placeholder="https://www.amazon.in/dp/..."
+                  placeholder="https://www.amazon.in/dp/... or https://amzn.to/..."
                   value={form.affiliateUrl}
-                  onChange={(e) => setForm({ ...form, affiliateUrl: e.target.value })}
+                  onChange={(e) => {
+                    const url = e.target.value;
+                    const extracted = extractAsinFromUrl(url);
+                    setForm((prev) => ({
+                      ...prev,
+                      affiliateUrl: url,
+                      asin: prev.asin || extracted || '',
+                    }));
+                  }}
                   className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-stone-700 dark:text-stone-300 block mb-1">
+                    Primary Storefront
+                  </label>
+                  <select
+                    value={form.primaryRegion}
+                    onChange={(e) => setForm({ ...form, primaryRegion: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white"
+                  >
+                    {MARKETPLACE_LIST.map((m) => (
+                      <option key={m.code} value={m.code}>
+                        {m.flag} {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-stone-700 dark:text-stone-300 block mb-1">
+                    Region Visibility
+                  </label>
+                  <select
+                    value={form.targetRegionMode}
+                    onChange={(e) => setForm({ ...form, targetRegionMode: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white"
+                  >
+                    <option value="GLOBAL">🌍 Global (All Regions)</option>
+                    {MARKETPLACE_LIST.map((m) => (
+                      <option key={m.code} value={m.code}>
+                        {m.flag} Only {m.shortLabel}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/40 border border-stone-200/70 dark:border-stone-800 space-y-2">
+                <p className="font-bold text-[11px] text-stone-700 dark:text-stone-300">
+                  Regional ASIN or URL Overrides (Optional)
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="🇮🇳 IN ASIN or URL"
+                    value={form.regionalInUrl}
+                    onChange={(e) => setForm({ ...form, regionalInUrl: e.target.value })}
+                    className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-[11px] font-mono text-stone-900 dark:text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="🇺🇸 US ASIN or URL"
+                    value={form.regionalUsUrl}
+                    onChange={(e) => setForm({ ...form, regionalUsUrl: e.target.value })}
+                    className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-[11px] font-mono text-stone-900 dark:text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="🇬🇧 UK ASIN or URL"
+                    value={form.regionalUkUrl}
+                    onChange={(e) => setForm({ ...form, regionalUkUrl: e.target.value })}
+                    className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-[11px] font-mono text-stone-900 dark:text-white"
+                  />
+                </div>
+                <p className="text-[10px] text-stone-400">
+                  Visitors in other countries automatically get a working search link on their local Amazon store (never a 404).
+                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-5 pt-1">

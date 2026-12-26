@@ -16,9 +16,13 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get('q') || undefined;
     const dealsOnly = searchParams.get('dealsOnly') === 'true';
     const activeOnly = searchParams.get('activeOnly') === 'true';
+    const region = searchParams.get('region') || undefined;
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!, 10) : undefined;
 
-    const products = amazonAffiliateStore.getProducts({ category, search, dealsOnly, activeOnly, limit });
+    const site = await resolveSiteContext(req);
+    await amazonAffiliateStore.loadConfigFromDb(site?.id || 'site_default_01');
+
+    const products = amazonAffiliateStore.getProducts({ category, search, dealsOnly, activeOnly, region, limit });
     return NextResponse.json({
       success: true,
       data: products,
@@ -41,8 +45,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Title and ASIN are required' }, { status: 400 });
     }
 
-    const saved = amazonAffiliateStore.saveProduct(body);
     const site = await resolveSiteContext(req);
+    await amazonAffiliateStore.loadConfigFromDb(site?.id || 'site_default_01');
+    const saved = amazonAffiliateStore.saveProduct(body);
+    await amazonAffiliateStore.persistProductsToDb(site?.id || 'site_default_01');
     await recordAuditLog({
       siteId: site?.id,
       actorId: g.session?.user.id,
@@ -72,12 +78,13 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Product id or ASIN is required' }, { status: 400 });
     }
 
+    const site = await resolveSiteContext(req);
+    await amazonAffiliateStore.loadConfigFromDb(site?.id || 'site_default_01');
     const updated = amazonAffiliateStore.updateProduct(id, body);
     if (!updated) {
       return NextResponse.json({ error: 'Affiliate product not found' }, { status: 404 });
     }
-
-    const site = await resolveSiteContext(req);
+    await amazonAffiliateStore.persistProductsToDb(site?.id || 'site_default_01');
     await recordAuditLog({
       siteId: site?.id,
       actorId: g.session?.user.id,
@@ -116,12 +123,13 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Product id or ASIN is required' }, { status: 400 });
     }
 
+    const site = await resolveSiteContext(req);
+    await amazonAffiliateStore.loadConfigFromDb(site?.id || 'site_default_01');
     const deleted = amazonAffiliateStore.deleteProduct(id);
     if (!deleted) {
       return NextResponse.json({ error: 'Affiliate product not found' }, { status: 404 });
     }
-
-    const site = await resolveSiteContext(req);
+    await amazonAffiliateStore.persistProductsToDb(site?.id || 'site_default_01');
     await recordAuditLog({
       siteId: site?.id,
       actorId: g.session?.user.id,

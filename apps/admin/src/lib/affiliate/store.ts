@@ -7,15 +7,36 @@ import {
   AmazonAffiliateMetrics,
   AmazonAffiliateSyncJob,
 } from './types';
+import {
+  formatRegionPrice,
+  getMarketplaceMeta,
+  normalizeMarketplaceCode,
+  resolveLocalizedAmazonLink,
+  resolvePartnerTagForRegion,
+} from './geo';
 
 const STATE_FILE_PATH = path.resolve(process.cwd(), 'data/amazon-affiliate-store.json');
 const SETTING_KEY = 'amazon_affiliate_config';
+const PRODUCTS_SETTING_KEY = 'amazon_affiliate_products';
 const MASK_TOKEN = '••••••••••••••••';
 
 const DEFAULT_CONFIG: AmazonAffiliateConfig = {
   partnerTag: 'mediabird-21',
   marketplace: 'IN',
   secondaryMarketplace: 'US',
+  autoGeoRedirect: true,
+  partnerTagsByRegion: {
+    IN: 'mediabird-21',
+    US: '',
+    UK: '',
+    CA: '',
+    AU: '',
+    DE: '',
+    FR: '',
+    AE: '',
+    SG: '',
+    JP: '',
+  },
   apiStatus: 'CONNECTED',
   lastSyncAt: undefined,
   autoSyncEnabled: true,
@@ -122,17 +143,58 @@ class AmazonAffiliateStore {
   async loadConfigFromDb(siteId: string): Promise<AmazonAffiliateConfig> {
     const s = this.loadState();
     try {
-      const row = await prisma.setting.findUnique({
-        where: { siteId_key: { siteId, key: SETTING_KEY } },
-      });
-      if (row && row.value && typeof row.value === 'object') {
-        const dbVal = row.value as Partial<AmazonAffiliateConfig>;
-        s.config = { ...DEFAULT_CONFIG, ...s.config, ...dbVal };
+      const [cfgRow, prodRow] = await Promise.all([
+        prisma.setting.findUnique({
+          where: { siteId_key: { siteId, key: SETTING_KEY } },
+        }),
+        prisma.setting.findUnique({
+          where: { siteId_key: { siteId, key: PRODUCTS_SETTING_KEY } },
+        }),
+      ]);
+      if (cfgRow && cfgRow.value && typeof cfgRow.value === 'object') {
+        const dbVal = cfgRow.value as Partial<AmazonAffiliateConfig>;
+        s.config = {
+          ...DEFAULT_CONFIG,
+          ...s.config,
+          ...dbVal,
+          partnerTagsByRegion: {
+            ...(DEFAULT_CONFIG.partnerTagsByRegion || {}),
+            ...(s.config.partnerTagsByRegion || {}),
+            ...(dbVal.partnerTagsByRegion || {}),
+          },
+        };
+      }
+      if (prodRow && Array.isArray(prodRow.value) && prodRow.value.length > 0) {
+        s.products = (prodRow.value as unknown as AmazonAffiliateProduct[]).map((p) => ({
+          ...p,
+          isActive: p.isActive !== false,
+        }));
       }
     } catch {
       // Fallback to local store if DB is unavailable
     }
     return s.config;
+  }
+
+  async persistProductsToDb(siteId = 'site_default_01'): Promise<void> {
+    const s = this.loadState();
+    try {
+      await prisma.setting.upsert({
+        where: { siteId_key: { siteId, key: PRODUCTS_SETTING_KEY } },
+        create: {
+          siteId,
+          key: PRODUCTS_SETTING_KEY,
+          value: s.products as unknown as Prisma.InputJsonValue,
+          category: SettingCategory.GENERAL,
+          isPublic: false,
+        },
+        update: {
+          value: s.products as unknown as Prisma.InputJsonValue,
+        },
+      });
+    } catch (err) {
+      console.error('[AffiliateStore] Failed to persist products to prisma.setting:', err);
+    }
   }
 
   updateConfig(partial: Partial<AmazonAffiliateConfig>): AmazonAffiliateConfig {
@@ -235,10 +297,12 @@ class AmazonAffiliateStore {
       search?: string;
       dealsOnly?: boolean;
       activeOnly?: boolean;
+      region?: string;
       limit?: number;
     } = {}
   ): AmazonAffiliateProduct[] {
     const s = this.loadState();
+    const config = s.config;
     let res = [...s.products];
 
     if (options.activeOnly) {
@@ -263,6 +327,59 @@ class AmazonAffiliateStore {
           p.asin.toLowerCase().includes(q) ||
           (p.categoryLabel && p.categoryLabel.toLowerCase().includes(q))
       );
+    }
+
+    if (options.region) {
+      const targetRegion = normalizeMarketplaceCode(options.region, config.marketplace || 'IN');
+      const regionMatched = res.filter((p) => {
+        const regions = Array.isArray(p.targetRegions)
+          ? p.targetRegions.map((r) => r.toUpperCase())
+          : [];
+        if (regions.length === 0 || regions.includes('GLOBAL') || regions.includes('ALL')) {
+          return true;
+        }
+        return (
+          regions.includes(targetRegion) ||
+          (targetRegion === 'UK' && regions.includes('GB')) ||
+          Boolean(p.regionalLinks?.[targetRegion])
+        );
+      });
+      // Fall back to full list only if no product matches the visitor's region
+      const pool = regionMatched.length > 0 ? regionMatched : res;
+
+      // Prioritize native-region & regional-override products first
+      res = pool
+        .map((p) => {
+          const localized = resolveLocalizedAmazonLink(
+            p,
+            targetRegion,
+            config.marketplace || 'IN',
+            config.partnerTag || 'mediabird-21',
+            config.partnerTagsByRegion
+          );
+          const meta = getMarketplaceMeta(targetRegion);
+          return {
+            ...p,
+            affiliateUrl: localized.url,
+            resolvedRegion: localized.region,
+            resolvedDomain: localized.domain,
+            resolvedTag: localized.partnerTag,
+            linkType: localized.linkType,
+            matchesNativeRegion: localized.matchesNativeRegion,
+            ...(localized.formattedPriceOverride
+              ? {
+                  formattedPrice: localized.formattedPriceOverride,
+                  currency: meta.symbol,
+                }
+              : !localized.matchesNativeRegion
+              ? {
+                  formattedPrice: `See on ${meta.domain.replace(/^www\./, '')}`,
+                  formattedOriginalPrice: undefined,
+                }
+              : {}),
+          };
+        })
+        .sort((a, b) => Number(b.matchesNativeRegion) - Number(a.matchesNativeRegion));
     }
 
     if (options.limit && options.limit > 0) {
@@ -309,18 +426,38 @@ class AmazonAffiliateStore {
         ? Math.round(((originalPrice - price) / originalPrice) * 100)
         : Number(product.discountPercent) || 0;
 
-    const currency = product.currency || existing?.currency || (config.marketplace === 'US' ? '$' : '₹');
-    const formattedPrice =
-      currency === '₹' ? `₹${price.toLocaleString('en-IN')}` : `$${price.toFixed(2)}`;
+    const primaryRegion = normalizeMarketplaceCode(
+      product.primaryRegion || existing?.primaryRegion || config.marketplace || 'IN',
+      config.marketplace || 'IN'
+    );
+    const meta = getMarketplaceMeta(primaryRegion, config.marketplace || 'IN');
+    const currency = product.currency || existing?.currency || meta.symbol;
+    const formattedPrice = formatRegionPrice(price, primaryRegion) || `${currency}${price}`;
     const formattedOriginalPrice =
       originalPrice > price
-        ? currency === '₹'
-          ? `₹${originalPrice.toLocaleString('en-IN')}`
-          : `$${originalPrice.toFixed(2)}`
+        ? formatRegionPrice(originalPrice, primaryRegion) || `${currency}${originalPrice}`
         : undefined;
 
+    const regionalTag = resolvePartnerTagForRegion(
+      primaryRegion,
+      config.partnerTag,
+      config.partnerTagsByRegion
+    );
     const affiliateUrl =
-      product.affiliateUrl?.trim() || this.buildAffiliateUrl(cleanAsin, config.marketplace, config.partnerTag);
+      product.affiliateUrl?.trim() ||
+      resolveLocalizedAmazonLink(
+        {
+          asin: cleanAsin,
+          title: product.title,
+          brand: product.brand || existing?.brand,
+          primaryRegion,
+          regionalLinks: product.regionalLinks ?? existing?.regionalLinks,
+        },
+        primaryRegion,
+        config.marketplace || 'IN',
+        regionalTag,
+        config.partnerTagsByRegion
+      ).url;
 
     const category = product.category || existing?.category || 'tech-gadgets';
     const newProd: AmazonAffiliateProduct = {
@@ -348,6 +485,11 @@ class AmazonAffiliateStore {
         product.isDealOfTheDay !== undefined ? Boolean(product.isDealOfTheDay) : Boolean(existing?.isDealOfTheDay),
       isActive: product.isActive !== undefined ? Boolean(product.isActive) : existing?.isActive ?? true,
       affiliateUrl,
+      primaryRegion,
+      targetRegions: Array.isArray(product.targetRegions)
+        ? product.targetRegions
+        : existing?.targetRegions || ['GLOBAL'],
+      regionalLinks: product.regionalLinks !== undefined ? product.regionalLinks : existing?.regionalLinks,
       features: product.features || existing?.features || [],
       lastSyncedAt: new Date().toISOString(),
       clicksCount: existing?.clicksCount ?? product.clicksCount ?? 0,
@@ -393,10 +535,16 @@ class AmazonAffiliateStore {
     return false;
   }
 
-  recordClick(asin: string, _referrer?: string, _userAgent?: string): { success: boolean; targetUrl: string } {
+  recordClick(
+    asin: string,
+    _referrer?: string,
+    _userAgent?: string,
+    region?: string
+  ): { success: boolean; targetUrl: string; region: string } {
     const s = this.loadState();
     const config = this.getConfig();
     const prod = this.getProductByAsin(asin);
+    const resolvedRegion = normalizeMarketplaceCode(region || config.marketplace, config.marketplace || 'IN');
 
     s.metrics.totalClicks = (s.metrics.totalClicks || 0) + 1;
     s.metrics.lastUpdated = new Date().toISOString();
@@ -407,21 +555,23 @@ class AmazonAffiliateStore {
 
     this.saveState();
 
-    const targetUrl = prod?.affiliateUrl || this.buildAffiliateUrl(asin, config.marketplace, config.partnerTag);
-    return { success: true, targetUrl };
+    const targetUrl = prod
+      ? resolveLocalizedAmazonLink(
+          prod,
+          resolvedRegion,
+          config.marketplace || 'IN',
+          config.partnerTag || 'mediabird-21',
+          config.partnerTagsByRegion
+        ).url
+      : this.buildAffiliateUrl(asin, resolvedRegion, resolvePartnerTagForRegion(resolvedRegion, config.partnerTag, config.partnerTagsByRegion));
+    return { success: true, targetUrl, region: resolvedRegion };
   }
 
   buildAffiliateUrl(asin: string, marketplace = 'IN', partnerTag = 'mediabird-21'): string {
     const cleanAsin = asin.trim().toUpperCase();
-    const domain =
-      marketplace === 'US'
-        ? 'www.amazon.com'
-        : marketplace === 'UK'
-        ? 'www.amazon.co.uk'
-        : marketplace === 'AE'
-        ? 'www.amazon.ae'
-        : 'www.amazon.in';
-    return `https://${domain}/dp/${cleanAsin}?tag=${encodeURIComponent(partnerTag)}&linkCode=ll1&ref_=as_li_ss_tl`;
+    const meta = getMarketplaceMeta(marketplace, 'IN');
+    const qTag = partnerTag ? `?tag=${encodeURIComponent(partnerTag)}&linkCode=ll1&ref_=as_li_ss_tl` : '';
+    return `https://${meta.domain}/dp/${cleanAsin}${qTag}`;
   }
 
   runAutomatedSync(

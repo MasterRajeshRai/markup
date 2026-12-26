@@ -14,10 +14,13 @@ import {
   Lock,
 } from 'lucide-react';
 import { AmazonAffiliateConfig } from '@/lib/affiliate/types';
+import { MARKETPLACE_LIST } from '@/lib/affiliate/geo';
 
 export default function AmazonAffiliateSettingsPage() {
   const [partnerTag, setPartnerTag] = useState('mediabird-21');
-  const [marketplace, setMarketplace] = useState<'IN' | 'US' | 'UK' | 'AE'>('IN');
+  const [marketplace, setMarketplace] = useState<string>('IN');
+  const [autoGeoRedirect, setAutoGeoRedirect] = useState(true);
+  const [partnerTagsByRegion, setPartnerTagsByRegion] = useState<Record<string, string>>({});
   const [commissionRate, setCommissionRate] = useState(4.5);
   const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
   const [syncFrequencyHours, setSyncFrequencyHours] = useState(6);
@@ -35,7 +38,9 @@ export default function AmazonAffiliateSettingsPage() {
         if (json.data?.config) {
           const cfg: AmazonAffiliateConfig = json.data.config;
           setPartnerTag(cfg.partnerTag || 'mediabird-21');
-          setMarketplace((cfg.marketplace as 'IN' | 'US' | 'UK' | 'AE') || 'IN');
+          setMarketplace(cfg.marketplace || 'IN');
+          setAutoGeoRedirect(cfg.autoGeoRedirect !== false);
+          setPartnerTagsByRegion(cfg.partnerTagsByRegion || {});
           setCommissionRate(cfg.commissionRate ?? 4.5);
           setAutoSyncEnabled(cfg.autoSyncEnabled !== false);
           setSyncFrequencyHours(cfg.syncFrequencyHours || 6);
@@ -59,6 +64,8 @@ export default function AmazonAffiliateSettingsPage() {
       const payload: Record<string, unknown> = {
         partnerTag: partnerTag.trim(),
         marketplace,
+        autoGeoRedirect,
+        partnerTagsByRegion,
         commissionRate: Number(commissionRate) || 0,
         autoSyncEnabled,
         syncFrequencyHours,
@@ -164,13 +171,14 @@ export default function AmazonAffiliateSettingsPage() {
               </label>
               <select
                 value={marketplace}
-                onChange={(e) => setMarketplace(e.target.value as 'IN' | 'US' | 'UK' | 'AE')}
+                onChange={(e) => setMarketplace(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white"
               >
-                <option value="IN">Amazon India (amazon.in)</option>
-                <option value="US">Amazon United States (amazon.com)</option>
-                <option value="UK">Amazon United Kingdom (amazon.co.uk)</option>
-                <option value="AE">Amazon United Arab Emirates (amazon.ae)</option>
+                {MARKETPLACE_LIST.map((m) => (
+                  <option key={m.code} value={m.code}>
+                    {m.flag} {m.name} ({m.domain.replace(/^www\./, '')})
+                  </option>
+                ))}
               </select>
               <p className="text-[11px] text-stone-400 mt-1">
                 Default domain for ASIN links and currency formatting.
@@ -197,7 +205,50 @@ export default function AmazonAffiliateSettingsPage() {
           </div>
         </div>
 
-        {/* Card 2: Automatic Synchronization Schedule */}
+        {/* Card 2: Automatic Geo-Detection & Regional Associate Tags */}
+        <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-4 shadow-2xs">
+          <div className="flex items-center justify-between pb-3 border-b border-stone-100 dark:border-stone-800">
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4 text-emerald-500" />
+              <h3 className="font-bold text-sm text-stone-900 dark:text-white">
+                Country / Region Detection &amp; Regional Tracking IDs
+              </h3>
+            </div>
+            <label className="inline-flex items-center gap-2 cursor-pointer font-semibold text-stone-700 dark:text-stone-300">
+              <input
+                type="checkbox"
+                checked={autoGeoRedirect}
+                onChange={(e) => setAutoGeoRedirect(e.target.checked)}
+                className="w-4 h-4 text-emerald-600 rounded"
+              />
+              <span>Auto-detect visitor region</span>
+            </label>
+          </div>
+          <p className="text-[11px] text-stone-500 dark:text-stone-400">
+            Visitors are automatically routed to their local Amazon store (using Cloudflare GeoIP, Accept-Language, and browser timezone) and only see products available in their region or marked Global. Unverified/cross-region ASINs automatically open a safe Amazon search link on the visitor&apos;s store instead of a 404 page.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {MARKETPLACE_LIST.slice(0, 9).map((m) => (
+              <div key={m.code} className="space-y-1">
+                <label className="font-semibold text-stone-700 dark:text-stone-300 block">
+                  {m.flag} {m.shortLabel}{' '}
+                  <span className="font-normal text-stone-400">({m.domain.replace(/^www\./, '')})</span>
+                </label>
+                <input
+                  type="text"
+                  value={partnerTagsByRegion[m.code] || ''}
+                  onChange={(e) =>
+                    setPartnerTagsByRegion((prev) => ({ ...prev, [m.code]: e.target.value.trim() }))
+                  }
+                  placeholder={`Fallback: ${partnerTag || 'primary tag'}`}
+                  className="w-full px-3 py-1.5 rounded-lg bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white font-mono text-[11px]"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Card 3: Automatic Synchronization Schedule */}
         <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-4 shadow-2xs">
           <div className="flex items-center gap-2 pb-3 border-b border-stone-100 dark:border-stone-800">
             <Clock className="w-4 h-4 text-blue-500" />

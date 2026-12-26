@@ -1,3 +1,10 @@
+export interface RegionalAmazonOffer {
+  asin?: string;
+  url?: string;
+  price?: number;
+  formattedPrice?: string;
+}
+
 export interface AmazonAffiliateProduct {
   id: string;
   asin: string;
@@ -19,6 +26,14 @@ export interface AmazonAffiliateProduct {
   isDealOfTheDay?: boolean;
   isActive?: boolean;
   affiliateUrl: string;
+  primaryRegion?: string;
+  targetRegions?: string[]; // e.g. ['GLOBAL'] or ['IN', 'US']
+  regionalLinks?: Record<string, RegionalAmazonOffer>;
+  resolvedRegion?: string;
+  resolvedDomain?: string;
+  resolvedTag?: string;
+  linkType?: 'custom_url' | 'direct_dp' | 'regional_search';
+  matchesNativeRegion?: boolean;
   features?: string[];
   lastSyncedAt?: string;
   clicksCount?: number;
@@ -28,6 +43,8 @@ export interface AmazonAffiliateConfig {
   partnerTag: string;
   marketplace: 'IN' | 'US' | 'UK' | 'AE' | string;
   secondaryMarketplace?: string;
+  autoGeoRedirect?: boolean;
+  partnerTagsByRegion?: Record<string, string>;
   apiStatus: 'CONNECTED' | 'SYNCING' | 'ERROR' | 'IDLE';
   lastSyncAt?: string;
   autoSyncEnabled: boolean;
