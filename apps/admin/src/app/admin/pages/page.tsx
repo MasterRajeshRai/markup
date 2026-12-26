@@ -375,10 +375,10 @@ export default function PagesManagementPage() {
                               )}
                             </Button>
                             <a
-                              href={buildPublicEntryUrl(publicSiteUrl, p.slug, 'pages')}
+                              href={`/api/v1/preview?id=${encodeURIComponent(p.id)}&slug=${encodeURIComponent(p.slug)}&type=pages`}
                               target="_blank"
                               rel="noreferrer"
-                              title="View on Website"
+                              title={isPublished ? 'View on Website' : 'Preview Unpublished Page'}
                             >
                               <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground">
                                 <ExternalLink className="h-3.5 w-3.5" />

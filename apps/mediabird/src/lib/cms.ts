@@ -290,16 +290,18 @@ export async function getArticleBySlug(slug: string, previewToken?: string): Pro
 
   if (previewToken) {
     const previewRes = await fetchFromCms<{ data: CmsArticle }>(
-      `/content/${cleanSlug}?previewToken=${previewToken}`,
+      `/content/${encodeURIComponent(cleanSlug)}?previewToken=${encodeURIComponent(previewToken)}`,
       { cache: 'no-store' }
     );
     if (previewRes?.data) return sanitizeArticle(previewRes.data);
   }
 
   // Try CMS Delivery API
-  const { status, data: cmsRes } = await fetchFromCmsWithStatus<{ data: CmsArticle }>(`/content/${cleanSlug}`);
+  const { status, data: cmsRes } = await fetchFromCmsWithStatus<{ data: CmsArticle }>(
+    `/content/${encodeURIComponent(cleanSlug)}`
+  );
   if (cmsRes?.data) {
-    if (cmsRes.data.status === 'TRASH' || cmsRes.data.status === 'ARCHIVED') {
+    if (cmsRes.data.status !== 'PUBLISHED' && !previewToken) {
       return null;
     }
     return sanitizeArticle(cmsRes.data);
@@ -409,8 +411,37 @@ export async function getLeadHeroStory(): Promise<{
 /**
  * Get institutional/legal page by slug
  */
-export async function getPageBySlug(slug: string): Promise<CmsPage | null> {
+export async function getPageBySlug(slug: string, previewToken?: string): Promise<CmsPage | null> {
   const cleanSlug = slug.replace(/^\/+|\/+$/g, '').toLowerCase();
+
+  // If previewToken is provided, check CMS first so admins can preview unpublished draft pages
+  if (previewToken) {
+    const previewRes = await fetchFromCms<{ data: any }>(
+      `/content/${encodeURIComponent(cleanSlug)}?previewToken=${encodeURIComponent(previewToken)}`,
+      { cache: 'no-store' }
+    );
+    const entry = previewRes?.data;
+    if (entry && (entry.contentType === 'pages' || entry.contentType === 'page')) {
+      const blocksHtml = Array.isArray(entry.blocks)
+        ? entry.blocks
+            .map((b: any) => b?.data?.html || b?.data?.text || '')
+            .filter(Boolean)
+            .join('\n')
+        : '';
+      return {
+        id: entry.id || `page_${cleanSlug}`,
+        slug: entry.slug || cleanSlug,
+        title: entry.title || cleanSlug,
+        content: entry.data?.content || blocksHtml || entry.data?.excerpt || '',
+        seo: {
+          metaTitle: entry.seo?.metaTitle || `${entry.title} — Media Bird Magazine`,
+          description: entry.seo?.description || entry.data?.excerpt || '',
+          canonical: entry.seo?.canonical || `https://www.mediabirdmag.com/${cleanSlug}/`,
+        },
+      };
+    }
+  }
+
   if (INSTITUTIONAL_PAGES[cleanSlug]) {
     return INSTITUTIONAL_PAGES[cleanSlug];
   }

@@ -55,12 +55,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const { previewToken } = await searchParams;
 
-  // Check institutional page first
-  const page = await getPageBySlug(slug);
+  // Check institutional / CMS page first
+  const page = await getPageBySlug(slug, previewToken);
   if (page) {
     return {
       title: page.seo?.metaTitle || `${page.title} — Media Bird Magazine`,
       description: page.seo?.description || `Read ${page.title} on Media Bird Magazine.`,
+      ...(previewToken ? { robots: { index: false, follow: false } } : {}),
       alternates: {
         canonical: page.seo?.canonical || `https://www.mediabirdmag.com/${slug}/`,
       },
@@ -73,14 +74,16 @@ export async function generateMetadata({
     return { title: 'Story Not Found' };
   }
 
+  const isDraftPreview = Boolean(previewToken) || article.status !== 'PUBLISHED';
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.mediabirdmag.com';
   const rawOgImage = normalizeImageUrl(article.data?.featured_image || 'https://media.mediabirdmag.com/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png');
   const ogImage = rawOgImage.startsWith('/') ? `${siteUrl}${rawOgImage}` : rawOgImage;
   const description = article.data?.summary || article.seo?.description || article.title;
 
   return {
-    title: `${article.title} — Media Bird Magazine`,
+    title: `${isDraftPreview ? '[Preview] ' : ''}${article.title} — Media Bird Magazine`,
     description,
+    ...(isDraftPreview ? { robots: { index: false, follow: false } } : {}),
     alternates: {
       canonical: `${siteUrl}/${article.slug}/`,
     },
@@ -117,10 +120,24 @@ export default async function DynamicSlugPage({
   const { slug } = await params;
   const { previewToken } = await searchParams;
 
-  // 1. INSTITUTIONAL PAGE RENDER (About, Contact, Write for Us, Policies)
-  const institutionalPage = await getPageBySlug(slug);
+  // 1. INSTITUTIONAL / CMS PAGE RENDER (About, Contact, Write for Us, Policies, or Draft Page Preview)
+  const institutionalPage = await getPageBySlug(slug, previewToken);
   if (institutionalPage) {
-    return <InstitutionalPageView page={institutionalPage} />;
+    return (
+      <>
+        {previewToken && (
+          <div className="bg-amber-500/15 border-b border-amber-500/35 text-amber-900 dark:text-amber-200 px-4 py-2.5 text-center text-xs sm:text-sm font-sans font-medium">
+            <span className="inline-flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[11px] font-bold uppercase tracking-wide">
+                Admin Preview
+              </span>
+              <span>Viewing unpublished page preview — only visible to logged-in administrators.</span>
+            </span>
+          </div>
+        )}
+        <InstitutionalPageView page={institutionalPage} />
+      </>
+    );
   }
 
   // 2. ARTICLE DETAIL RENDER (MATCHING ATTACHED SCREENSHOT & 1440PX WIDTH)
@@ -128,6 +145,8 @@ export default async function DynamicSlugPage({
   if (!article) {
     notFound();
   }
+
+  const isDraftPreview = article.status !== 'PUBLISHED';
 
   const categoryName = article.data?.category || article.taxonomies?.[0]?.name || 'Culture';
   const categorySlug =
@@ -187,6 +206,18 @@ export default async function DynamicSlugPage({
   return (
     <div className="min-h-screen bg-stone-50/50 dark:bg-[#070b14] text-stone-900 dark:text-slate-100 py-6 sm:py-10 transition-colors duration-200">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        {isDraftPreview && (
+          <div className="mb-5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200 font-sans">
+            <div className="flex items-center gap-2.5">
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[11px] font-bold uppercase tracking-wider">
+                {article.status || 'DRAFT'} PREVIEW
+              </span>
+              <span className="font-medium">
+                Admin Preview Mode — This unpublished article is hidden from public visitors until published.
+              </span>
+            </div>
+          </div>
+        )}
         <article
           data-stream-slug={article.slug}
           data-stream-title={article.title}

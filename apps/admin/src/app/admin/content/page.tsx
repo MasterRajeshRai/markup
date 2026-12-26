@@ -1252,12 +1252,13 @@ function ContentListPageContent() {
                                   </button>
                                   <span>|</span>
                                   <a
-                                    href={buildPublicEntryUrl(publicSiteUrl, entry.slug, entry.contentType)}
+                                    href={`/api/v1/preview?id=${encodeURIComponent(entry.id)}&slug=${encodeURIComponent(entry.slug)}&type=${encodeURIComponent(entry.contentType || 'articles')}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-primary hover:underline font-medium inline-flex items-center gap-0.5"
+                                    title={entry.status === 'PUBLISHED' ? 'View live article' : 'Preview unpublished draft (logged-in admin)'}
                                   >
-                                    View <ExternalLink className="h-2.5 w-2.5 inline" />
+                                    {entry.status === 'PUBLISHED' ? 'View' : 'Preview'} <ExternalLink className="h-2.5 w-2.5 inline" />
                                   </a>
                                   <span>|</span>
                                   <button

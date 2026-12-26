@@ -1142,12 +1142,12 @@ export default function EntryEditorPage() {
 
                             {!isNew && (
                               <a
-                                href={fullLiveUrl}
+                                href={`/api/v1/preview?id=${encodeURIComponent(entryId)}&slug=${encodeURIComponent(slug || slugify(title))}&type=${encodeURIComponent(typeSlug)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="h-7 w-7 rounded-md inline-flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
-                                title="Open live post in new tab"
-                                aria-label="Open live post in new tab"
+                                title={status === 'PUBLISHED' ? 'Open live post in new tab' : 'Preview unpublished draft on website'}
+                                aria-label={status === 'PUBLISHED' ? 'Open live post in new tab' : 'Preview unpublished draft on website'}
                               >
                                 <ExternalLink className="h-3.5 w-3.5" />
                               </a>

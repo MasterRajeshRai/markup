@@ -38,11 +38,16 @@ export async function GET(
     const previewToken = req.nextUrl.searchParams.get('previewToken');
     const secret = process.env.PREVIEW_SECRET || 'preview-secret';
 
-    let isPreviewValid = false;
-    if (previewToken) {
-      const res = verifyPreviewToken(previewToken, secret);
-      if (res.valid && res.entryId === id) isPreviewValid = true;
-    }
+    const verifiedPreview = previewToken ? verifyPreviewToken(previewToken, secret) : { valid: false };
+    const matchesPreview = (entryId?: string, entrySlug?: string) => {
+      if (!verifiedPreview.valid || !verifiedPreview.entryId) return false;
+      const subj = verifiedPreview.entryId.toLowerCase();
+      return (
+        subj === id.toLowerCase() ||
+        (entryId ? subj === entryId.toLowerCase() : false) ||
+        (entrySlug ? subj === entrySlug.toLowerCase() : false)
+      );
+    };
 
     const entry: any = await withTimeout(
       prisma.contentEntry.findFirst({
@@ -73,17 +78,17 @@ export async function GET(
         return NextResponse.json({ error: 'Content entry not found' }, { status: 404, headers: noCacheHeaders });
       }
 
-      const isDev = process.env.NODE_ENV !== 'production';
       const isLocalReferer = req.headers.get('referer')?.includes('/admin');
+      const isMockPreviewValid = matchesPreview(mockEntry.id, mockEntry.slug);
 
       // Trashed or archived entries are NEVER visible to public readers
       if (mockEntry.status === 'TRASH' || mockEntry.status === 'ARCHIVED') {
-        if (!adminSession && !isLocalReferer) {
+        if (!adminSession && !isMockPreviewValid && !isLocalReferer) {
           return NextResponse.json({ error: 'Content entry not found' }, { status: 404, headers: noCacheHeaders });
         }
       } else if (mockEntry.status !== 'PUBLISHED') {
         // Non-published drafts require admin session, local admin referer, or valid preview token
-        if (!adminSession && !isPreviewValid && !isLocalReferer) {
+        if (!adminSession && !isMockPreviewValid && !isLocalReferer) {
           return NextResponse.json({ error: 'Content is not published' }, { status: 404, headers: noCacheHeaders });
         }
       }
@@ -91,11 +96,11 @@ export async function GET(
       return NextResponse.json({ data: mockEntry }, { headers: noCacheHeaders });
     }
 
-    const isDev = process.env.NODE_ENV !== 'production';
     const isLocalReferer = req.headers.get('referer')?.includes('/admin');
+    const isEntryPreviewValid = matchesPreview(entry.id, entry.slug);
 
     // If not published, require admin session, local admin referer, or valid preview token
-    if (entry.status !== EntryStatus.PUBLISHED && !adminSession && !isPreviewValid && !isLocalReferer) {
+    if (entry.status !== EntryStatus.PUBLISHED && !adminSession && !isEntryPreviewValid && !isLocalReferer) {
       return NextResponse.json({ error: 'Content is not published' }, { status: 404, headers: noCacheHeaders });
     }
 
@@ -131,8 +136,23 @@ export async function GET(
     try {
       const { id } = await params;
       const mockEntry = getMockContentEntryByIdOrSlug(id);
-      if (mockEntry && mockEntry.status !== 'TRASH' && mockEntry.status !== 'ARCHIVED') {
-        return NextResponse.json({ data: mockEntry }, { headers: noCacheHeaders });
+      if (mockEntry) {
+        const adminSession = await getAdminSession(req).catch(() => null);
+        const previewToken = req.nextUrl.searchParams.get('previewToken');
+        const secret = process.env.PREVIEW_SECRET || 'preview-secret';
+        const verified = previewToken ? verifyPreviewToken(previewToken, secret) : { valid: false };
+        const isPreviewOk =
+          verified.valid &&
+          Boolean(verified.entryId) &&
+          (verified.entryId!.toLowerCase() === id.toLowerCase() ||
+            verified.entryId!.toLowerCase() === mockEntry.id.toLowerCase() ||
+            verified.entryId!.toLowerCase() === mockEntry.slug.toLowerCase());
+        const isLocalReferer = req.headers.get('referer')?.includes('/admin');
+
+        if (mockEntry.status === 'PUBLISHED' || adminSession || isPreviewOk || isLocalReferer) {
+          return NextResponse.json({ data: mockEntry }, { headers: noCacheHeaders });
+        }
+        return NextResponse.json({ error: 'Content is not published' }, { status: 404, headers: noCacheHeaders });
       }
     } catch {}
     return NextResponse.json({ error: 'Content entry not found' }, { status: 404, headers: noCacheHeaders });
