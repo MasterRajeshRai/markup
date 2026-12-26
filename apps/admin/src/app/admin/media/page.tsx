@@ -49,6 +49,7 @@ import {
   Sliders,
   X,
   Download,
+  RotateCcw,
 } from 'lucide-react';
 import { DEFAULT_CROP_PRESETS, toSeoFriendlyName, type CropPresetDefinition } from '@headless/core';
 import { ModuleGuard } from '@/components/module-guard';
@@ -133,6 +134,43 @@ const PIPELINE_STEPS: ProcessingStep[] = [
   { id: 'verifying', label: 'Cloudflare R2 HeadObject Verification' },
   { id: 'cleaning', label: 'Purging Temporary Original File (Zero-Retention)' },
 ];
+
+function MediaThumbnail({
+  src,
+  alt,
+  isImage,
+  className,
+}: {
+  src: string;
+  alt: string;
+  isImage: boolean;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!isImage || !src || failed) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground/50 select-none">
+        {isImage ? <ImageIcon className="h-7 w-7" /> : <File className="h-7 w-7" />}
+        {failed && <span className="text-[10px] font-mono">Unavailable</span>}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
 
 export default function MediaLibraryPage() {
   const [media, setMedia] = useState<MediaItem[]>([]);
@@ -757,93 +795,81 @@ export default function MediaLibraryPage() {
     });
   }, [selectedAsset, editingAltText, editingTitle, editingCaption, editingDescription, editingFocusKeyword]);
 
+  const [folderQuery, setFolderQuery] = useState('');
+  const [copiedAssetId, setCopiedAssetId] = useState<string | null>(null);
+
+  const visibleFolders = useMemo(() => {
+    const q = folderQuery.trim().toLowerCase();
+    if (!q) return folders;
+    return folders.filter((f) => f.name.toLowerCase().includes(q));
+  }, [folders, folderQuery]);
+
+  const totalVariantsCount = useMemo(
+    () => media.reduce((acc, m) => acc + (m.variants?.length || m.mediaVariants?.length || 0), 0),
+    [media]
+  );
+
+  const altCoveragePct = useMemo(
+    () =>
+      media.length > 0
+        ? Math.round((media.filter((m) => m.altText && m.altText.trim().length > 0).length / media.length) * 100)
+        : 100,
+    [media]
+  );
+
+  const hasMediaFilters = Boolean(filterType || seoFilter !== 'all' || selectedFolder || search);
+
+  const handleQuickCopyUrl = (e: React.MouseEvent, asset: MediaItem) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(asset.publicUrl);
+    setCopiedAssetId(asset.id);
+    setTimeout(() => setCopiedAssetId(null), 1800);
+  };
+
   return (
     <ModuleGuard moduleId="media">
-      <div className="space-y-6">
-        {/* Top Banner Header */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-1">
-          <div className="space-y-1 min-w-0 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">Media Library</h1>
-              <Badge variant="outline" className="text-[11px] font-mono border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
-                WordPress DAM & Image SEO
-              </Badge>
-              {!canViewAllMedia && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                  <Lock className="h-3 w-3" />
-                  Your Uploads Only
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-              Complete media asset management with real-time Image SEO scoring, WebP variants, and Cloudflare R2 storage.
-            </p>
+      <div className="admin-clean-ui space-y-4 max-w-[1440px] mx-auto">
+        {/* ── Single-Row Studio Header (Never Crushes) ─────────────────────── */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Media Library</h1>
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground tabular-nums">
+              {(totalCount || media.length).toLocaleString()}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span>Cloudflare R2</span>
+            </span>
+            {!canViewAllMedia && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <Lock className="h-3 w-3" />
+                <span>Your Uploads</span>
+              </span>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
-            {canViewAllMedia && (
-              <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs mr-0.5 shrink-0 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setScopeFilter('all')}
-                  className={cn(
-                    'px-3.5 py-1.5 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap text-xs select-none',
-                    scopeFilter === 'all'
-                      ? 'bg-background text-foreground shadow-2xs font-semibold'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  All Media
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setScopeFilter('mine')}
-                  className={cn(
-                    'px-3.5 py-1.5 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap text-xs select-none',
-                    scopeFilter === 'mine'
-                      ? 'bg-background text-foreground shadow-2xs font-semibold'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  My Uploads
-                </button>
-              </div>
-            )}
-
-            <Button
-              size="sm"
-              variant={bulkMode ? 'default' : 'outline'}
-              onClick={() => {
-                setBulkMode(!bulkMode);
-                setSelectedIds(new Set());
-              }}
-              className="text-xs font-medium gap-1.5 h-8.5 px-3.5 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
-            >
-              <CheckCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>{bulkMode ? 'Cancel Selection' : 'Bulk Select'}</span>
-            </Button>
-
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <Button
               size="sm"
               variant="outline"
               disabled={isSyncingR2}
               onClick={handleSyncR2}
-              title="Scan and synchronize all images from Cloudflare R2 bucket"
-              className="text-xs font-medium gap-1.5 h-8.5 px-3.5 whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
+              title="Scan and synchronize images from Cloudflare R2 bucket"
+              className="h-9 px-3 text-xs font-medium gap-1.5 cursor-pointer bg-card"
             >
               <RefreshCw className={cn('h-3.5 w-3.5 text-amber-500 shrink-0', isSyncingR2 && 'animate-spin')} />
-              <span>{isSyncingR2 ? 'Syncing R2...' : 'Sync Cloudflare R2'}</span>
+              <span>{isSyncingR2 ? 'Syncing…' : 'Sync R2'}</span>
             </Button>
 
             <Button
               size="sm"
               variant="outline"
               onClick={handleCleanupTempFiles}
-              title="Clean orphaned temp uploads older than 60 minutes"
-              className="text-xs font-medium gap-1.5 h-8.5 px-3.5 whitespace-nowrap shrink-0 cursor-pointer hidden sm:flex shadow-2xs"
+              title="Clean orphaned temp staging files older than 60 minutes"
+              className="h-9 px-3 text-xs font-medium gap-1.5 cursor-pointer bg-card hidden sm:inline-flex"
             >
-              <HardDrive className="h-3.5 w-3.5 shrink-0" />
-              <span>Temp Clean</span>
+              <HardDrive className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <span className="hidden xl:inline">Temp Clean</span>
             </Button>
 
             <input
@@ -856,145 +882,182 @@ export default function MediaLibraryPage() {
             <Button
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              className="gap-2 shadow-sm h-8.5 px-4 cursor-pointer bg-primary hover:bg-primary/90 text-primary-foreground font-semibold whitespace-nowrap shrink-0 text-xs"
+              className="h-9 px-4 text-xs font-semibold gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs cursor-pointer"
             >
-              <Upload className="h-4 w-4 shrink-0" />
-              <span>Add New Media</span>
+              <Upload className="h-3.5 w-3.5 shrink-0" />
+              <span>Upload Media</span>
             </Button>
           </div>
         </div>
 
         {/* Limited User Scope Banner */}
         {!canViewAllMedia && user && (
-          <div className="flex items-center justify-between p-3 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Lock className="h-4 w-4 shrink-0 text-amber-500" />
-              <span className="font-medium truncate">
-                Authorship Scoped: Logged in as <strong className="font-semibold text-foreground">{user.name}</strong> ({user.roleName || user.role}). Only media assets uploaded by you are displayed.
+          <div className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+              <span className="truncate">
+                Showing media uploaded by <strong className="font-semibold text-foreground">{user.name}</strong>.
               </span>
             </div>
-            <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 font-mono text-[10px] shrink-0 font-semibold">
-              RBAC PROTECTED
+            <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-amber-500/20 font-mono text-[10px] font-semibold shrink-0">
+              RBAC
             </span>
           </div>
         )}
 
-        {/* KPI Metrics Row */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="p-4 space-y-1">
-            <div className="text-xs text-muted-foreground font-medium">Total Media Assets</div>
-            <div className="text-2xl font-bold text-foreground">{totalCount || media.length}</div>
-            <div className="text-[11px] text-emerald-600 font-medium">Ready to insert into articles</div>
-          </Card>
-          <Card className="p-4 space-y-1">
-            <div className="text-xs text-muted-foreground font-medium">Auto-Cropped WebP Variants</div>
-            <div className="text-2xl font-bold text-foreground">
-              {media.reduce((acc, m) => acc + (m.variants?.length || m.mediaVariants?.length || 0), 0)}
+        {/* ── Compact Single-Row Telemetry Strip (keeps grid above the fold!) ─ */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/60 rounded-xl border border-border/75 bg-card shadow-2xs overflow-hidden">
+          <div className="px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-medium text-muted-foreground">Total Assets</div>
+              <div className="text-lg font-bold text-foreground tabular-nums leading-tight mt-0.5">
+                {(totalCount || media.length).toLocaleString()}
+              </div>
             </div>
-            <div className="text-[11px] text-muted-foreground">Focal-point optimized</div>
-          </Card>
-          <Card className="p-4 space-y-1">
-            <div className="text-xs text-muted-foreground font-medium">Storage Driver</div>
-            <div className="text-sm font-bold font-mono text-amber-600 dark:text-amber-400 truncate">
-              Cloudflare R2 Bucket
+            <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <ImageIcon className="h-4 w-4" />
             </div>
-            <div className="text-[11px] text-emerald-600 font-medium">Zero-Retention Local Staging</div>
-          </Card>
-          <Card className="p-4 space-y-1">
-            <div className="text-xs text-muted-foreground font-medium">Image SEO Alt Coverage</div>
-            <div className="text-2xl font-bold text-emerald-600">
-              {media.length > 0 ? Math.round((media.filter(m => m.altText && m.altText.trim().length > 0).length / media.length) * 100) : 100}%
+          </div>
+
+          <div className="px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-medium text-muted-foreground">WebP Variants</div>
+              <div className="text-lg font-bold text-foreground tabular-nums leading-tight mt-0.5">
+                {totalVariantsCount}
+              </div>
             </div>
-            <div className="text-[11px] text-emerald-600 font-medium">WCAG &amp; Google Image Search Ready</div>
-          </Card>
+            <div className="h-8 w-8 rounded-lg bg-violet-500/10 text-violet-500 flex items-center justify-center shrink-0">
+              <Layers className="h-4 w-4" />
+            </div>
+          </div>
+
+          <div className="px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-medium text-muted-foreground">Alt SEO Coverage</div>
+              <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums leading-tight mt-0.5">
+                {altCoveragePct}%
+              </div>
+            </div>
+            <div className="h-8 w-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+              <Globe className="h-4 w-4" />
+            </div>
+          </div>
+
+          <div className="px-4 py-3 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[11px] font-medium text-muted-foreground">Crop Presets</div>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-lg font-bold text-foreground tabular-nums leading-tight">
+                  {presets.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsPresetModalOpen(true)}
+                  className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                >
+                  Manage
+                </button>
+              </div>
+            </div>
+            <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+              <Sliders className="h-4 w-4" />
+            </div>
+          </div>
         </div>
 
-        {/* WordPress-style Filter Toolbar */}
-        <Card className="p-3">
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-            {/* Left: View Switcher & Dropdowns Group */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
-              {/* View Switcher: Grid vs List */}
-              <div className="flex items-center rounded-lg border bg-muted/40 p-0.5 shrink-0 shadow-2xs">
-                <Button
-                  size="sm"
-                  variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                  onClick={() => setViewMode('grid')}
-                  className="h-8 px-2.5 text-xs gap-1.5 whitespace-nowrap cursor-pointer shrink-0 font-medium"
-                  title="Grid View"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">Grid</span>
-                </Button>
-                <Button
-                  size="sm"
-                  variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                  onClick={() => setViewMode('list')}
-                  className="h-8 px-2.5 text-xs gap-1.5 whitespace-nowrap cursor-pointer shrink-0 font-medium"
-                  title="List View"
-                >
-                  <List className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">List</span>
-                </Button>
+        {/* ── Unified Media DAM Workspace Card ─────────────────────────────── */}
+        <div className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+          {/* Top Single-Row Filter & View Toolbar */}
+          <div className="px-3.5 py-2.5 border-b border-border/70 bg-muted/15 flex flex-wrap items-center justify-between gap-2.5">
+            {/* Left: Search + Compact Filters */}
+            <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+              <div className="relative flex-1 min-w-[180px] max-w-[280px]">
+                <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  placeholder="Search media, alt text…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && fetchMedia()}
+                  className="h-[34px] pl-9 pr-7 text-xs bg-background border-border/80 rounded-lg"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch('');
+                      fetchMedia();
+                    }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
 
-              {/* Filter: Media Type */}
               <Select
                 value={filterType || 'all'}
                 onValueChange={(val) => setFilterType(val === 'all' ? '' : val)}
-                className="shrink-0"
               >
-                <SelectTrigger className="h-8 text-xs w-[140px] sm:w-[155px] bg-card shrink-0">
-                  <SelectValue placeholder="All Media Types" />
+                <SelectTrigger className="h-[34px] w-[114px] text-xs bg-background border-border/80 cursor-pointer shrink-0">
+                  <SelectValue placeholder="All types" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Media Types</SelectItem>
-                  <SelectItem value="image">Images (WebP, JPG, PNG)</SelectItem>
-                  <SelectItem value="video">Videos (MP4, WebM)</SelectItem>
-                  <SelectItem value="audio">Audio Tracks</SelectItem>
-                  <SelectItem value="application">Documents & PDFs</SelectItem>
+                  <SelectItem value="all" className="text-xs">All types</SelectItem>
+                  <SelectItem value="image" className="text-xs">Images</SelectItem>
+                  <SelectItem value="video" className="text-xs">Videos</SelectItem>
+                  <SelectItem value="audio" className="text-xs">Audio</SelectItem>
+                  <SelectItem value="application" className="text-xs">Documents</SelectItem>
                 </SelectContent>
               </Select>
 
-              {/* Filter: Image SEO Status */}
               <Select
                 value={seoFilter}
                 onValueChange={(val) => setSeoFilter(val as any)}
-                className="shrink-0"
               >
-                <SelectTrigger className="h-8 text-xs w-[165px] sm:w-[185px] bg-card shrink-0">
-                  <SelectValue placeholder="All Image SEO Statuses" />
+                <SelectTrigger className="h-[34px] w-[124px] text-xs bg-background border-border/80 cursor-pointer shrink-0">
+                  <SelectValue placeholder="All SEO" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Image SEO Statuses</SelectItem>
-                  <SelectItem value="missing_alt">🔴 Missing Alt Text</SelectItem>
-                  <SelectItem value="needs_work">🟡 Needs SEO Work (&lt; 75)</SelectItem>
-                  <SelectItem value="good">🟢 Good Image SEO (75+)</SelectItem>
+                  <SelectItem value="all" className="text-xs">All SEO</SelectItem>
+                  <SelectItem value="missing_alt" className="text-xs">Missing Alt</SelectItem>
+                  <SelectItem value="needs_work" className="text-xs">Needs Work (&lt;75)</SelectItem>
+                  <SelectItem value="good" className="text-xs">Good SEO (75+)</SelectItem>
                 </SelectContent>
               </Select>
 
-              {/* Filter: Storage Folder */}
-              <Select
-                value={selectedFolder || 'all'}
-                onValueChange={(val) => setSelectedFolder(val === 'all' ? '' : val)}
-                className="shrink-0"
-              >
-                <SelectTrigger className="h-8 text-xs w-[145px] sm:w-[165px] bg-card shrink-0">
-                  <SelectValue placeholder="All Storage Folders" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Storage Folders</SelectItem>
-                  {folders.map((f) => (
-                    <SelectItem key={f.id} value={f.id}>
-                      📁 {f.name} ({f._count?.media || 0})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {canViewAllMedia && (
+                <div className="inline-flex items-center rounded-lg border border-border/80 bg-background p-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setScopeFilter('all')}
+                    className={cn(
+                      'px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer',
+                      scopeFilter === 'all'
+                        ? 'bg-primary/12 text-primary font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setScopeFilter('mine')}
+                    className={cn(
+                      'px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer',
+                      scopeFilter === 'mine'
+                        ? 'bg-primary/12 text-primary font-semibold'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    Mine
+                  </button>
+                </div>
+              )}
 
-              {/* Reset Active Filters Button */}
-              {(filterType || seoFilter !== 'all' || selectedFolder || search) && (
+              {hasMediaFilters && (
                 <Button
+                  type="button"
                   size="sm"
                   variant="ghost"
                   onClick={() => {
@@ -1003,44 +1066,66 @@ export default function MediaLibraryPage() {
                     setSelectedFolder('');
                     setSearch('');
                   }}
-                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-                  title="Reset all filters"
+                  className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer gap-1 shrink-0"
                 >
-                  <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                  <RotateCcw className="h-3 w-3" />
                   <span>Reset</span>
                 </Button>
               )}
             </div>
 
-            {/* Right: Search box */}
-            <div className="relative w-full xl:w-72 shrink-0">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                placeholder="Search title, alt text, filename..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && fetchMedia()}
-                className="pl-8 pr-7 text-xs h-8 bg-card w-full"
-              />
-              {search && (
+            {/* Right: Bulk Select & Grid/List Switcher */}
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                size="sm"
+                variant={bulkMode ? 'default' : 'outline'}
+                onClick={() => {
+                  setBulkMode(!bulkMode);
+                  setSelectedIds(new Set());
+                }}
+                className="h-[34px] px-2.5 text-xs font-medium gap-1.5 cursor-pointer"
+              >
+                <CheckCheck className="h-3.5 w-3.5 shrink-0" />
+                <span>{bulkMode ? 'Done' : 'Select'}</span>
+              </Button>
+
+              <div className="inline-flex items-center rounded-lg border border-border/80 bg-background p-0.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearch('');
-                    fetchMedia();
-                  }}
-                  className="absolute right-2 top-2 text-muted-foreground hover:text-foreground cursor-pointer"
-                  title="Clear Search"
+                  onClick={() => setViewMode('grid')}
+                  className={cn(
+                    'h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer',
+                    viewMode === 'grid'
+                      ? 'bg-primary/12 text-primary'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                  title="Grid View"
+                  aria-label="Grid View"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <LayoutGrid className="h-3.5 w-3.5" />
                 </button>
-              )}
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={cn(
+                    'h-7 w-7 rounded-md flex items-center justify-center transition-colors cursor-pointer',
+                    viewMode === 'list'
+                      ? 'bg-primary/12 text-primary'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                  title="List View"
+                  aria-label="List View"
+                >
+                  <List className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Bulk Action Controls Bar */}
+          {/* Contextual Bulk Action Bar */}
           {bulkMode && (
-            <div className="mt-3 pt-3 border-t flex flex-wrap items-center justify-between gap-2 bg-muted/20 -mx-3 -mb-3 p-3 rounded-b-xl">
+            <div className="px-4 py-2.5 border-b border-primary/20 bg-primary/[0.06] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <Button
                   size="sm"
@@ -1052,481 +1137,452 @@ export default function MediaLibraryPage() {
                       setSelectedIds(new Set(filteredMedia.map((m) => m.id)));
                     }
                   }}
-                  className="h-8 px-3 text-xs font-medium cursor-pointer whitespace-nowrap"
+                  className="h-8 px-2.5 text-xs font-medium cursor-pointer bg-card"
                 >
                   {selectedIds.size === filteredMedia.length ? 'Deselect All' : 'Select All'}
                 </Button>
-                <span className="text-xs text-muted-foreground font-medium whitespace-nowrap">
-                  {selectedIds.size} of {filteredMedia.length} item(s) selected
+                <span className="text-xs text-foreground font-medium tabular-nums">
+                  {selectedIds.size} of {filteredMedia.length} selected
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  disabled={selectedIds.size === 0}
-                  onClick={handleBulkDelete}
-                  className="h-8 px-3 text-xs gap-1.5 font-medium cursor-pointer whitespace-nowrap"
-                >
-                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                  <span>Delete Selected ({selectedIds.size})</span>
-                </Button>
-              </div>
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={selectedIds.size === 0}
+                onClick={handleBulkDelete}
+                className="h-8 px-3 text-xs gap-1.5 font-medium cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                <span>Delete ({selectedIds.size})</span>
+              </Button>
             </div>
           )}
-        </Card>
 
-        {/* Main Area: Folders & Presets on Left, Assets on Right */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {/* Left Column: Folders & Preset Manager */}
-          <div className="space-y-4">
-            <Card>
-              <CardHeader className="p-3 pb-2 flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-sm">Storage Folders</CardTitle>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-6 w-6 cursor-pointer text-muted-foreground hover:text-foreground"
-                  title="Create New Folder"
+          {/* Split DAM Body: Scrollable Folder Rail (Left) + Asset Canvas (Right) */}
+          <div className="flex flex-col lg:flex-row min-h-[520px]">
+            {/* Left Folder Rail (bounded scrollable height — zero 2,200px sprawl!) */}
+            <aside className="lg:w-[216px] xl:w-[232px] shrink-0 border-b lg:border-b-0 lg:border-r border-border/70 bg-muted/10 flex flex-col">
+              <div className="px-3 py-2.5 border-b border-border/60 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Folder className="h-3.5 w-3.5 text-primary" />
+                  <span>Folders</span>
+                  <span className="text-[11px] font-mono text-muted-foreground font-normal">
+                    ({folders.length})
+                  </span>
+                </span>
+                <button
+                  type="button"
                   onClick={() => {
                     const name = prompt('Enter new folder name:');
                     if (name && name.trim()) {
                       handleCreateFolder(name.trim());
                     }
                   }}
+                  className="h-6 w-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
+                  title="Create New Folder"
+                  aria-label="Create New Folder"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                </Button>
-              </CardHeader>
-              <CardContent className="p-2 space-y-1">
-                <Button
-                  variant={selectedFolder === '' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setSelectedFolder('')}
-                  className="w-full justify-between h-8 text-xs font-medium cursor-pointer"
-                >
-                  <div className="flex items-center gap-2">
-                    <Folder className="h-3.5 w-3.5" />
-                    <span>All Media</span>
-                  </div>
-                  <Badge variant="secondary" className="text-[10px] font-mono px-1.5 py-0 h-4">
-                    {media.length}
-                  </Badge>
-                </Button>
-
-                {folders.map((f) => (
-                  <div key={f.id} className="group flex items-center gap-1">
-                    <Button
-                      variant={selectedFolder === f.id ? 'default' : 'ghost'}
-                      size="sm"
-                      onClick={() => setSelectedFolder(f.id)}
-                      className="flex-1 justify-between h-8 text-xs font-medium cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 truncate">
-                        <Folder className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{f.name}</span>
-                      </div>
-                      <Badge variant="secondary" className="text-[10px] font-mono px-1.5 py-0 h-4">
-                        {f._count?.media || 0}
-                      </Badge>
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => handleDeleteFolder(e, f.id, f.name)}
-                      className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive cursor-pointer transition-opacity"
-                      title={`Delete folder ${f.name}`}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Crop Presets Specs Card */}
-            <Card>
-              <CardHeader className="p-3 pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm">Crop Presets</CardTitle>
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant="secondary" className="text-[10px]">{presets.length} Active</Badge>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setIsPresetModalOpen(true)}
-                      className="h-6 px-1.5 text-[10px] text-primary"
-                    >
-                      Manage
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="p-3 space-y-1.5 text-[11px] text-muted-foreground">
-                {presets.map((p) => (
-                  <div key={p.slug} className="flex items-center justify-between py-0.5 border-b border-muted/50 last:border-0">
-                    <span className="font-medium text-foreground">{p.name}</span>
-                    <span className="font-mono text-[10px]">{p.width}×{p.height} ({p.fit})</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Image SEO Summary Card */}
-            <Card className="bg-muted/15 border-dashed">
-              <CardHeader className="p-3 pb-2">
-                <CardTitle className="text-xs font-semibold flex items-center gap-1.5 text-foreground">
-                  <Globe className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>Image SEO Best Practices</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-3 text-[11px] text-muted-foreground space-y-2 leading-relaxed">
-                <p>
-                  • <strong>Descriptive Alt Text:</strong> Always describe the image subject for Google Image ranking and accessibility.
-                </p>
-                <p>
-                  • <strong>10–125 Characters:</strong> Keep alt text concise without keyword stuffing.
-                </p>
-                <p>
-                  • <strong>WebP Format:</strong> WebP reduces size by 30% compared to JPG/PNG, speeding up Largest Contentful Paint (LCP).
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Right Column: Media Assets (Grid or List View) */}
-          <div className="md:col-span-3 space-y-4">
-            {loading ? (
-              <div className="py-20 text-center text-xs text-muted-foreground">
-                Loading digital media library...
+                </button>
               </div>
-            ) : filteredMedia.length === 0 ? (
-              <Card className="p-12 text-center text-muted-foreground">
-                <ImageIcon className="mx-auto h-8 w-8 text-muted-foreground/40 mb-2" />
-                <p className="font-semibold text-foreground text-sm">No media assets found</p>
-                <p className="text-xs mt-0.5">Try relaxing filters or upload new images to begin.</p>
-              </Card>
-            ) : viewMode === 'grid' ? (
-              /* ----------------------------------------------------------- */
-              /* 1. WORDPRESS GRID VIEW */
-              /* ----------------------------------------------------------- */
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {filteredMedia.map((asset, index) => {
-                  const isImage = asset.mimeType.startsWith('image/');
-                  const isSelected = selectedIds.has(asset.id);
-                  const seo = evaluateImageSeo({
-                    filename: asset.filename,
-                    altText: asset.altText,
-                    title: asset.title || asset.metadata?.title,
-                    focusKeyword: asset.focusKeyword || asset.metadata?.focusKeyword,
-                    size: asset.size,
-                    mimeType: asset.mimeType,
-                  });
 
+              {folders.length > 8 && (
+                <div className="px-2.5 pt-2">
+                  <Input
+                    value={folderQuery}
+                    onChange={(e) => setFolderQuery(e.target.value)}
+                    placeholder="Filter folders…"
+                    className="h-8 text-xs bg-background/80 border-border/70"
+                  />
+                </div>
+              )}
+
+              <div className="p-2 space-y-0.5 max-h-[180px] lg:max-h-[560px] overflow-y-auto thin-scrollbar">
+                <button
+                  type="button"
+                  onClick={() => setSelectedFolder('')}
+                  className={cn(
+                    'w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer',
+                    selectedFolder === ''
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium'
+                  )}
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Folder className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">All Media</span>
+                  </span>
+                  <span className="text-[11px] font-mono tabular-nums opacity-80 shrink-0">
+                    {totalCount || media.length}
+                  </span>
+                </button>
+
+                {visibleFolders.map((f) => {
+                  const active = selectedFolder === f.id;
                   return (
-                    <Card
-                      key={asset.id}
-                      onClick={() => {
-                        if (bulkMode) {
-                          const next = new Set(selectedIds);
-                          if (isSelected) next.delete(asset.id);
-                          else next.add(asset.id);
-                          setSelectedIds(next);
-                        } else {
-                          handleSelectAsset(asset, index);
-                        }
-                      }}
-                      className={cn(
-                        'group relative overflow-hidden hover:border-primary/60 cursor-pointer transition-all flex flex-col justify-between',
-                        isSelected && 'border-primary ring-2 ring-primary/40'
-                      )}
-                    >
-                      {/* Thumbnail Container */}
-                      <div className="aspect-square bg-muted/40 flex items-center justify-center overflow-hidden relative select-none">
-                        {isImage ? (
-                          <img
-                            src={asset.publicUrl}
-                            alt={asset.altText || asset.originalName}
-                            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <File className="h-10 w-10 text-muted-foreground/60" />
+                    <div key={f.id} className="group flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFolder(f.id)}
+                        className={cn(
+                          'flex-1 min-w-0 flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer',
+                          active
+                            ? 'bg-primary/12 text-primary font-semibold'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-muted/60 font-medium'
                         )}
-
-                        {/* Top-Left: Image SEO Badge */}
-                        <div className="absolute top-2 left-2 z-10">
-                          {asset.altText && asset.altText.trim() ? (
-                            <Badge
-                              variant="secondary"
-                              className={cn(
-                                'text-[10px] font-mono px-1.5 py-0.5 backdrop-blur-md shadow-xs gap-1',
-                                seo.grade === 'Good'
-                                  ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/30'
-                                  : 'bg-amber-950/80 text-amber-400 border border-amber-500/30'
-                              )}
-                            >
-                              <span>SEO {seo.score}</span>
-                            </Badge>
-                          ) : (
-                            <Badge
-                              variant="destructive"
-                              className="text-[9px] px-1.5 py-0.5 bg-rose-950/90 text-rose-300 border border-rose-600/40"
-                            >
-                              No Alt Text
-                            </Badge>
-                          )}
-                        </div>
-
-                        {/* Top-Right: Selection checkbox or usage badge */}
-                        <div className="absolute top-2 right-2 z-10">
-                          {bulkMode ? (
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                const next = new Set(selectedIds);
-                                if (isSelected) next.delete(asset.id);
-                                else next.add(asset.id);
-                                setSelectedIds(next);
-                              }}
-                              className={cn(
-                                'h-5 w-5 rounded border bg-background/90 flex items-center justify-center',
-                                isSelected ? 'border-primary bg-primary text-primary-foreground' : 'border-border'
-                              )}
-                            >
-                              {isSelected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                            </div>
-                          ) : asset.usageCount > 0 ? (
-                            <Badge
-                              variant="secondary"
-                              className="text-[9px] bg-background/85 backdrop-blur-sm"
-                            >
-                              {asset.usageCount} {asset.usageCount === 1 ? 'use' : 'uses'}
-                            </Badge>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      {/* Card Meta footer */}
-                      <div className="p-2.5 space-y-1">
-                        <div className="font-semibold text-xs text-foreground truncate" title={asset.title || asset.filename}>
-                          {asset.title || asset.filename}
-                        </div>
-                        <div className="text-[10px] text-muted-foreground truncate" title={asset.altText || 'No Alt Text'}>
-                          {asset.altText ? (
-                            <span className="text-muted-foreground">Alt: {asset.altText}</span>
-                          ) : (
-                            <span className="text-rose-500/80 italic">Alt text missing</span>
-                          )}
-                        </div>
-                        <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5 border-t border-border/40">
-                          <span>{(asset.size / 1024).toFixed(1)} KB</span>
-                          <span className="uppercase font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                            {asset.mimeType === 'image/webp' ? 'WEBP' : asset.mimeType.split('/')[1]}
-                          </span>
-                        </div>
-                      </div>
-                    </Card>
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <Folder className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                          <span className="truncate">{f.name}</span>
+                        </span>
+                        <span className="text-[11px] font-mono tabular-nums opacity-75 shrink-0">
+                          {f._count?.media || 0}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteFolder(e, f.id, f.name)}
+                        className="h-6 w-6 rounded-md opacity-0 group-hover:opacity-100 flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-all shrink-0"
+                        title={`Delete folder ${f.name}`}
+                        aria-label={`Delete folder ${f.name}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
-            ) : (
-              /* ----------------------------------------------------------- */
-              /* 2. WORDPRESS LIST VIEW (Classic Media Table) */
-              /* ----------------------------------------------------------- */
-              <Card className="overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-muted/40 border-b border-border/80 text-muted-foreground text-[11px] font-semibold">
-                      <tr>
-                        {bulkMode && <th className="p-3 w-8"></th>}
-                        <th className="p-3 w-16">Preview</th>
-                        <th className="p-3">File / Title</th>
-                        <th className="p-3">Image SEO Status</th>
-                        <th className="p-3">Dimensions & Size</th>
-                        <th className="p-3">Folder</th>
-                        <th className="p-3">Date</th>
-                        <th className="p-3 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/60">
-                      {filteredMedia.map((asset, index) => {
-                        const isImage = asset.mimeType.startsWith('image/');
-                        const isSelected = selectedIds.has(asset.id);
-                        const seo = evaluateImageSeo({
-                          filename: asset.filename,
-                          altText: asset.altText,
-                          title: asset.title || asset.metadata?.title,
-                          focusKeyword: asset.focusKeyword || asset.metadata?.focusKeyword,
-                          size: asset.size,
-                          mimeType: asset.mimeType,
-                        });
+            </aside>
 
-                        return (
-                          <tr
-                            key={asset.id}
-                            onClick={() => {
-                              if (bulkMode) {
-                                const next = new Set(selectedIds);
-                                if (isSelected) next.delete(asset.id);
-                                else next.add(asset.id);
-                                setSelectedIds(next);
-                              } else {
-                                handleSelectAsset(asset, index);
-                              }
-                            }}
-                            className={cn(
-                              'hover:bg-muted/30 cursor-pointer transition-colors',
-                              isSelected && 'bg-primary/5'
-                            )}
-                          >
-                            {bulkMode && (
-                              <td className="p-3" onClick={(e) => e.stopPropagation()}>
-                                <input
-                                  type="checkbox"
-                                  checked={isSelected}
-                                  onChange={() => {
+            {/* Right Asset Canvas */}
+            <div className="flex-1 min-w-0 flex flex-col justify-between">
+              <div className="p-4">
+                {loading ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <div key={i} className="rounded-xl border border-border/60 overflow-hidden animate-pulse">
+                        <div className="aspect-[4/3] bg-muted/60" />
+                        <div className="p-2.5 space-y-1.5">
+                          <div className="h-3.5 bg-muted rounded w-3/4" />
+                          <div className="h-3 bg-muted/60 rounded w-1/2" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : filteredMedia.length === 0 ? (
+                  <div className="py-16 text-center">
+                    <div className="h-12 w-12 rounded-full bg-muted/60 flex items-center justify-center mx-auto mb-3">
+                      <ImageIcon className="h-5 w-5 text-muted-foreground/50" />
+                    </div>
+                    <p className="font-semibold text-foreground text-sm">No media assets found</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Try clearing your active filters or upload a new image to Cloudflare R2.
+                    </p>
+                    <Button
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="mt-4 h-8 text-xs gap-1.5 cursor-pointer"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>Upload Media</span>
+                    </Button>
+                  </div>
+                ) : viewMode === 'grid' ? (
+                  /* ── 1. MODERN DAM GRID VIEW ────────────────────────────── */
+                  <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                    {filteredMedia.map((asset, index) => {
+                      const isImage = asset.mimeType.startsWith('image/');
+                      const isSelected = selectedIds.has(asset.id);
+                      const seo = evaluateImageSeo({
+                        filename: asset.filename,
+                        altText: asset.altText,
+                        title: asset.title || asset.metadata?.title,
+                        focusKeyword: asset.focusKeyword || asset.metadata?.focusKeyword,
+                        size: asset.size,
+                        mimeType: asset.mimeType,
+                      });
+                      const ext = (asset.mimeType === 'image/webp' ? 'WEBP' : asset.mimeType.split('/')[1] || 'FILE').toUpperCase();
+
+                      return (
+                        <div
+                          key={asset.id}
+                          onClick={() => {
+                            if (bulkMode) {
+                              const next = new Set(selectedIds);
+                              if (isSelected) next.delete(asset.id);
+                              else next.add(asset.id);
+                              setSelectedIds(next);
+                            } else {
+                              handleSelectAsset(asset, index);
+                            }
+                          }}
+                          className={cn(
+                            'group relative rounded-xl border bg-background/60 overflow-hidden cursor-pointer transition-all duration-150 flex flex-col hover:border-primary/50 hover:shadow-md',
+                            isSelected ? 'border-primary ring-2 ring-primary/35' : 'border-border/70'
+                          )}
+                        >
+                          {/* Crisp 4:3 Thumbnail */}
+                          <div className="aspect-[4/3] bg-muted/40 flex items-center justify-center overflow-hidden relative select-none">
+                            <MediaThumbnail
+                              src={asset.publicUrl}
+                              alt={asset.altText || asset.originalName}
+                              isImage={isImage}
+                              className="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                            />
+
+                            {/* Subtle top gradient for crisp badge legibility */}
+                            <div className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/45 to-transparent" />
+
+                            {/* Top-Left: SEO Score Pill */}
+                            <div className="absolute top-2 left-2 z-10">
+                              {asset.altText && asset.altText.trim() ? (
+                                <span
+                                  className={cn(
+                                    'inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold backdrop-blur-md border',
+                                    seo.grade === 'Good'
+                                      ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/35'
+                                      : 'bg-amber-950/80 text-amber-300 border-amber-500/35'
+                                  )}
+                                >
+                                  SEO {seo.score}
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-950/85 text-rose-300 border border-rose-500/40 backdrop-blur-md">
+                                  No Alt
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Top-Right: Checkbox (bulk mode) OR Hover Quick-Copy */}
+                            <div className="absolute top-2 right-2 z-10">
+                              {bulkMode ? (
+                                <div
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     const next = new Set(selectedIds);
                                     if (isSelected) next.delete(asset.id);
                                     else next.add(asset.id);
                                     setSelectedIds(next);
                                   }}
-                                  className="h-4 w-4 rounded border-border"
-                                />
-                              </td>
-                            )}
-
-                            {/* Thumbnail */}
-                            <td className="p-3">
-                              <div className="h-11 w-11 rounded-lg overflow-hidden bg-muted/50 border flex items-center justify-center shrink-0">
-                                {isImage ? (
-                                  <img
-                                    src={asset.publicUrl}
-                                    alt={asset.altText || ''}
-                                    className="h-full w-full object-cover"
-                                  />
-                                ) : (
-                                  <File className="h-5 w-5 text-muted-foreground" />
-                                )}
-                              </div>
-                            </td>
-
-                            {/* File / Title */}
-                            <td className="p-3 max-w-xs">
-                              <div className="font-semibold text-foreground truncate">
-                                {asset.title || asset.filename}
-                              </div>
-                              <div className="text-[11px] text-muted-foreground font-mono truncate">
-                                {asset.filename}
-                              </div>
-                            </td>
-
-                            {/* Image SEO Status */}
-                            <td className="p-3">
-                              <div className="flex items-center gap-2">
-                                <Badge
-                                  variant="secondary"
                                   className={cn(
-                                    'text-[10px] font-mono font-semibold',
-                                    seo.grade === 'Good'
-                                      ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/30'
-                                      : 'bg-amber-500/10 text-amber-500 border border-amber-500/30'
+                                    'h-5 w-5 rounded-md border flex items-center justify-center transition-colors',
+                                    isSelected
+                                      ? 'border-primary bg-primary text-primary-foreground'
+                                      : 'border-white/70 bg-black/40 backdrop-blur-xs'
                                   )}
                                 >
-                                  SEO {seo.score}/100
-                                </Badge>
-                                {asset.altText ? (
-                                  <span className="text-[11px] text-muted-foreground truncate max-w-[180px]">
-                                    "{asset.altText}"
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] text-rose-500 font-medium">Missing Alt Text</span>
-                                )}
-                              </div>
-                            </td>
-
-                            {/* Dimensions & Size */}
-                            <td className="p-3 text-[11px] text-muted-foreground">
-                              <div>{asset.width && asset.height ? `${asset.width}×${asset.height} px` : 'Vector/Doc'}</div>
-                              <div className="font-mono text-[10px]">{(asset.size / 1024).toFixed(1)} KB</div>
-                            </td>
-
-                            {/* Folder */}
-                            <td className="p-3 text-[11px] text-muted-foreground">
-                              {asset.metadata?.folderName || 'Root'}
-                            </td>
-
-                            {/* Date */}
-                            <td className="p-3 text-[11px] text-muted-foreground whitespace-nowrap">
-                              {new Date(asset.createdAt).toLocaleDateString()}
-                            </td>
-
-                            {/* Actions */}
-                            <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
-                              <div className="flex items-center justify-end gap-1">
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => handleSelectAsset(asset, index)}
-                                  className="h-7 px-2 text-xs"
+                                  {isSelected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleQuickCopyUrl(e, asset)}
+                                  className="h-7 w-7 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer border border-white/15"
+                                  title="Copy public URL"
+                                  aria-label="Copy public URL"
                                 >
-                                  Edit SEO
-                                </Button>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  onClick={() => copyUrlToClipboard(asset.publicUrl)}
-                                  className="h-7 w-7"
-                                  title="Copy URL"
-                                >
-                                  <Copy className="h-3.5 w-3.5" />
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </Card>
-            )}
+                                  {copiedAssetId === asset.id ? (
+                                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                              )}
+                            </div>
+                          </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-border">
-                <div className="text-xs text-muted-foreground">
-                  Showing <span className="font-medium text-foreground">{(page - 1) * limit + 1}</span> to{' '}
-                  <span className="font-medium text-foreground">{Math.min(page * limit, totalCount)}</span> of{' '}
-                  <span className="font-medium text-foreground">{totalCount}</span> assets
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={page <= 1 || loading}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="h-8 gap-1 text-xs cursor-pointer"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                    <span>Previous</span>
-                  </Button>
-                  <div className="text-xs font-medium px-2.5 py-1 rounded bg-muted/60 border border-border">
-                    Page {page} of {totalPages}
+                          {/* Clean 2-Line Asset Footer */}
+                          <div className="p-2.5 space-y-1.5 bg-card">
+                            <div
+                              className="font-medium text-xs text-foreground truncate"
+                              title={asset.title || asset.filename}
+                            >
+                              {asset.title || asset.filename}
+                            </div>
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                              <span className="tabular-nums truncate">
+                                {(asset.size / 1024).toFixed(1)} KB
+                                {asset.width && asset.height ? ` · ${asset.width}×${asset.height}` : ''}
+                              </span>
+                              <span className="px-1.5 py-0 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-[10px] font-semibold shrink-0">
+                                {ext}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={page >= totalPages || loading}
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="h-8 gap-1 text-xs cursor-pointer"
-                  >
-                    <span>Next</span>
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
+                ) : (
+                  /* ── 2. CLEAN ZERO-OVERFLOW LIST VIEW ───────────────────── */
+                  <div className="overflow-x-auto thin-scrollbar rounded-xl border border-border/70">
+                    <table className="w-full text-left border-collapse">
+                      <thead className="bg-muted/30 border-b border-border/70 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <tr>
+                          {bulkMode && <th className="py-2.5 px-3 w-8" />}
+                          <th className="py-2.5 px-3 w-14">Asset</th>
+                          <th className="py-2.5 px-3">Title &amp; File</th>
+                          <th className="py-2.5 px-3 w-28">SEO</th>
+                          <th className="py-2.5 px-3 w-32 hidden md:table-cell">Size</th>
+                          <th className="py-2.5 px-3 w-24 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/55">
+                        {filteredMedia.map((asset, index) => {
+                          const isImage = asset.mimeType.startsWith('image/');
+                          const isSelected = selectedIds.has(asset.id);
+                          const seo = evaluateImageSeo({
+                            filename: asset.filename,
+                            altText: asset.altText,
+                            title: asset.title || asset.metadata?.title,
+                            focusKeyword: asset.focusKeyword || asset.metadata?.focusKeyword,
+                            size: asset.size,
+                            mimeType: asset.mimeType,
+                          });
+
+                          return (
+                            <tr
+                              key={asset.id}
+                              onClick={() => {
+                                if (bulkMode) {
+                                  const next = new Set(selectedIds);
+                                  if (isSelected) next.delete(asset.id);
+                                  else next.add(asset.id);
+                                  setSelectedIds(next);
+                                } else {
+                                  handleSelectAsset(asset, index);
+                                }
+                              }}
+                              className={cn(
+                                'hover:bg-muted/35 cursor-pointer transition-colors',
+                                isSelected && 'bg-primary/[0.06]'
+                              )}
+                            >
+                              {bulkMode && (
+                                <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
+                                  <Checkbox
+                                    checked={isSelected}
+                                    onCheckedChange={() => {
+                                      const next = new Set(selectedIds);
+                                      if (isSelected) next.delete(asset.id);
+                                      else next.add(asset.id);
+                                      setSelectedIds(next);
+                                    }}
+                                  />
+                                </td>
+                              )}
+                              <td className="py-2.5 px-3">
+                                <div className="h-10 w-10 rounded-lg overflow-hidden bg-muted/50 border border-border/60 flex items-center justify-center shrink-0">
+                                  <MediaThumbnail
+                                    src={asset.publicUrl}
+                                    alt={asset.altText || ''}
+                                    isImage={isImage}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-3 min-w-0 max-w-[260px]">
+                                <div className="font-medium text-xs text-foreground truncate">
+                                  {asset.title || asset.filename}
+                                </div>
+                                <div className="text-[11px] text-muted-foreground font-mono truncate">
+                                  {asset.filename}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-3">
+                                <span
+                                  className={cn(
+                                    'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold border',
+                                    seo.grade === 'Good'
+                                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                                      : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                                  )}
+                                >
+                                  SEO {seo.score}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-xs text-muted-foreground hidden md:table-cell whitespace-nowrap">
+                                <div>{(asset.size / 1024).toFixed(1)} KB</div>
+                                <div className="text-[11px] opacity-75">
+                                  {asset.width && asset.height ? `${asset.width}×${asset.height}` : asset.mimeType.split('/')[1]}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-3 text-right" onClick={(e) => e.stopPropagation()}>
+                                <div className="inline-flex items-center gap-1">
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    onClick={(e) => handleQuickCopyUrl(e, asset)}
+                                    className="h-7 w-7 cursor-pointer"
+                                    title="Copy URL"
+                                  >
+                                    {copiedAssetId === asset.id ? (
+                                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                    ) : (
+                                      <Copy className="h-3.5 w-3.5" />
+                                    )}
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => handleSelectAsset(asset, index)}
+                                    className="h-7 px-2 text-xs cursor-pointer"
+                                  >
+                                    Inspect
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
-            )}
+
+              {/* Clean Attached Pagination Footer */}
+              <div className="px-4 py-3 border-t border-border/70 bg-muted/15 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+                <span className="tabular-nums whitespace-nowrap">
+                  Showing{' '}
+                  <strong className="font-semibold text-foreground">
+                    {filteredMedia.length === 0 ? 0 : (page - 1) * limit + 1}–
+                    {Math.min(page * limit, totalCount || filteredMedia.length)}
+                  </strong>{' '}
+                  of <strong className="font-semibold text-foreground">{(totalCount || filteredMedia.length).toLocaleString()}</strong> assets
+                </span>
+
+                {totalPages > 1 && (
+                  <div className="flex items-center gap-1.5 whitespace-nowrap">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page <= 1 || loading}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="h-8 px-2.5 gap-1 text-xs cursor-pointer bg-background"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      <span>Prev</span>
+                    </Button>
+                    <span className="px-2 text-xs tabular-nums">
+                      Page <strong className="font-semibold text-foreground">{page}</strong> of{' '}
+                      <strong className="font-semibold text-foreground">{totalPages}</strong>
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={page >= totalPages || loading}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      className="h-8 px-2.5 gap-1 text-xs cursor-pointer bg-background"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
