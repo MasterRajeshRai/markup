@@ -320,12 +320,14 @@
   }
 
   /* ==============================================================
-     EDITORIAL POST STUDIO — PRECISION TYPOGRAPHY & NATIVE ACCORDIONS
-     Restores crisp, non-cramped typographic scale inside the Post Editor
-     and Right Inspector without affecting other admin pages.
+     EDITORIAL POST STUDIO & CLEAN LIST UI — PRECISION TYPOGRAPHY
+     Restores crisp, non-cramped typographic scale inside the Post Editor,
+     Right Inspector, and Modern Content Tables without affecting legacy pages.
      ============================================================== */
   main .post-editor-studio,
-  .admin-main .post-editor-studio {
+  .admin-main .post-editor-studio,
+  main .admin-clean-ui,
+  .admin-main .admin-clean-ui {
     font-size: 14px !important;
     line-height: 1.5 !important;
   }
@@ -343,41 +345,83 @@
   main .post-editor-studio p,
   .admin-main .post-editor-studio p,
   main .post-editor-studio li,
-  .admin-main .post-editor-studio li {
+  .admin-main .post-editor-studio li,
+  main .admin-clean-ui button,
+  .admin-main .admin-clean-ui button,
+  main .admin-clean-ui input,
+  .admin-main .admin-clean-ui input,
+  main .admin-clean-ui select,
+  .admin-main .admin-clean-ui select,
+  main .admin-clean-ui textarea,
+  .admin-main .admin-clean-ui textarea,
+  main .admin-clean-ui label,
+  .admin-main .admin-clean-ui label,
+  main .admin-clean-ui p,
+  .admin-main .admin-clean-ui p,
+  main .admin-clean-ui li,
+  .admin-main .admin-clean-ui li,
+  main .admin-clean-ui table,
+  .admin-main .admin-clean-ui table,
+  main .admin-clean-ui th,
+  .admin-main .admin-clean-ui th,
+  main .admin-clean-ui td,
+  .admin-main .admin-clean-ui td {
     font-size: inherit;
     line-height: inherit;
   }
 
   main .post-editor-studio .text-\[10px\],
-  .admin-main .post-editor-studio .text-\[10px\] {
+  .admin-main .post-editor-studio .text-\[10px\],
+  main .admin-clean-ui .text-\[10px\],
+  .admin-main .admin-clean-ui .text-\[10px\] {
     font-size: 10.5px !important;
     line-height: 1.35 !important;
   }
 
   main .post-editor-studio .text-\[11px\],
-  .admin-main .post-editor-studio .text-\[11px\] {
-    font-size: 11px !important;
+  .admin-main .post-editor-studio .text-\[11px\],
+  main .admin-clean-ui .text-\[11px\],
+  .admin-main .admin-clean-ui .text-\[11px\] {
+    font-size: 11.5px !important;
     line-height: 1.4 !important;
   }
 
   main .post-editor-studio .text-xs,
   .admin-main .post-editor-studio .text-xs,
   main .post-editor-studio .text-\[12px\],
-  .admin-main .post-editor-studio .text-\[12px\] {
+  .admin-main .post-editor-studio .text-\[12px\],
+  main .admin-clean-ui .text-xs,
+  .admin-main .admin-clean-ui .text-xs,
+  main .admin-clean-ui .text-\[12px\],
+  .admin-main .admin-clean-ui .text-\[12px\] {
     font-size: 12px !important;
     line-height: 1.45 !important;
   }
 
   main .post-editor-studio .text-\[13px\],
-  .admin-main .post-editor-studio .text-\[13px\] {
+  .admin-main .post-editor-studio .text-\[13px\],
+  main .admin-clean-ui .text-\[13px\],
+  .admin-main .admin-clean-ui .text-\[13px\] {
     font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+
+  main .post-editor-studio .text-\[13\.5px\],
+  .admin-main .post-editor-studio .text-\[13\.5px\],
+  main .admin-clean-ui .text-\[13\.5px\],
+  .admin-main .admin-clean-ui .text-\[13\.5px\] {
+    font-size: 13.5px !important;
     line-height: 1.45 !important;
   }
 
   main .post-editor-studio .text-sm,
   .admin-main .post-editor-studio .text-sm,
   main .post-editor-studio .text-\[14px\],
-  .admin-main .post-editor-studio .text-\[14px\] {
+  .admin-main .post-editor-studio .text-\[14px\],
+  main .admin-clean-ui .text-sm,
+  .admin-main .admin-clean-ui .text-sm,
+  main .admin-clean-ui .text-\[14px\],
+  .admin-main .admin-clean-ui .text-\[14px\] {
     font-size: 14px !important;
     line-height: 1.5 !important;
   }
@@ -385,7 +429,11 @@
   main .post-editor-studio .text-base,
   .admin-main .post-editor-studio .text-base,
   main .post-editor-studio .text-\[15px\],
-  .admin-main .post-editor-studio .text-\[15px\] {
+  .admin-main .post-editor-studio .text-\[15px\],
+  main .admin-clean-ui .text-base,
+  .admin-main .admin-clean-ui .text-base,
+  main .admin-clean-ui .text-\[15px\],
+  .admin-main .admin-clean-ui .text-\[15px\] {
     font-size: 15px !important;
     line-height: 1.6 !important;
   }

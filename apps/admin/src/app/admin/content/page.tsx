@@ -18,10 +18,27 @@ import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { cn } from '@/lib/utils';
 import { normalizePublicSiteUrl, buildPublicEntryUrl } from '@/lib/site-url';
 import {
-  FileText, Plus, Search, Edit3, Trash2,
-  Globe, CheckCircle2, X, ExternalLink, Copy, Check,
-  ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
-  Filter, RotateCcw, Lock, AlertCircle, RotateCcw as RestoreIcon,
+  FileText,
+  Plus,
+  Search,
+  Edit3,
+  Trash2,
+  CheckCircle2,
+  X,
+  ExternalLink,
+  Copy,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  RotateCcw,
+  Lock,
+  AlertCircle,
+  Send,
+  FileEdit,
+  Eye,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useAuth } from '@/components/auth-context';
 
@@ -93,42 +110,96 @@ interface MetaData {
   availableAuthors: AvailableAuthor[];
 }
 
-const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
-  PUBLISHED:  { label: 'Published',  className: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/20' },
-  DRAFT:      { label: 'Draft',      className: 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-500/20' },
-  IN_REVIEW:  { label: 'In Review',  className: 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/20' },
-  APPROVED:   { label: 'Approved',   className: 'bg-blue-500/12 text-blue-700 dark:text-blue-400 border-blue-500/20' },
-  SCHEDULED:  { label: 'Scheduled',  className: 'bg-violet-500/12 text-violet-700 dark:text-violet-400 border-violet-500/20' },
-  ARCHIVED:   { label: 'Archived',   className: 'bg-zinc-400/10 text-zinc-400 border-zinc-400/20' },
-  TRASH:      { label: 'Trash',      className: 'bg-destructive/10 text-destructive border-destructive/20 font-semibold' },
+const STATUS_CONFIG: Record<string, { label: string; dot: string; className: string }> = {
+  PUBLISHED: {
+    label: 'Published',
+    dot: 'bg-emerald-500',
+    className: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25',
+  },
+  DRAFT: {
+    label: 'Draft',
+    dot: 'bg-amber-500',
+    className: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25',
+  },
+  IN_REVIEW: {
+    label: 'In Review',
+    dot: 'bg-blue-500',
+    className: 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/25',
+  },
+  APPROVED: {
+    label: 'Approved',
+    dot: 'bg-indigo-500',
+    className: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/25',
+  },
+  SCHEDULED: {
+    label: 'Scheduled',
+    dot: 'bg-violet-500',
+    className: 'bg-violet-500/10 text-violet-700 dark:text-violet-400 border-violet-500/25',
+  },
+  ARCHIVED: {
+    label: 'Archived',
+    dot: 'bg-slate-400',
+    className: 'bg-muted text-muted-foreground border-border',
+  },
+  TRASH: {
+    label: 'Trash',
+    dot: 'bg-destructive',
+    className: 'bg-destructive/10 text-destructive border-destructive/25',
+  },
 };
 
 function StatusBadge({ status }: { status: string }) {
-  const cfg = STATUS_CONFIG[status] ?? { label: status, className: 'bg-muted text-muted-foreground border-border' };
+  const cfg = STATUS_CONFIG[status] ?? {
+    label: status,
+    dot: 'bg-muted-foreground',
+    className: 'bg-muted text-muted-foreground border-border',
+  };
   return (
-    <span className={cn('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border', cfg.className)}>
-      <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
-      {cfg.label}
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap',
+        cfg.className
+      )}
+    >
+      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', cfg.dot)} />
+      <span>{cfg.label}</span>
     </span>
   );
 }
 
-function formatDate(dateStr?: string | null) {
-  if (!dateStr) return '—';
+function formatCompactDate(dateStr?: string | null): { date: string; full: string } {
+  if (!dateStr) return { date: '—', full: '' };
   try {
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const hours = d.getHours();
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'pm' : 'am';
-    const formattedHours = hours % 12 || 12;
-    return `${year}/${month}/${day} at ${formattedHours}:${minutes} ${ampm}`;
+    if (isNaN(d.getTime())) return { date: dateStr, full: dateStr };
+    const date = d.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const full = d.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    return { date, full };
   } catch {
-    return dateStr;
+    return { date: dateStr, full: dateStr };
   }
+}
+
+function getInitials(name?: string): string {
+  return (
+    (name || 'TM')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join('')
+      .toUpperCase() || 'TM'
+  );
 }
 
 function ContentListPageContent() {
@@ -160,7 +231,7 @@ function ContentListPageContent() {
     const lim = parseInt(searchParams?.get('limit') || '20', 10);
     return [20, 50, 100].includes(lim) ? lim : 20;
   });
-  const [scopeFilter, setScopeFilter] = useState<'all' | 'mine'>('all');
+  const [scopeFilter] = useState<'all' | 'mine'>('all');
 
   // Data & Metadata State
   const [entries, setEntries] = useState<EntryItem[]>([]);
@@ -180,7 +251,6 @@ function ContentListPageContent() {
 
   // Bulk Action State
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [bulkAction, setBulkAction] = useState<string>('');
   const [bulkMessage, setBulkMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   // Quick Edit State
@@ -204,7 +274,7 @@ function ContentListPageContent() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [publicSiteUrl, setPublicSiteUrl] = useState<string>(() => normalizePublicSiteUrl());
 
-  // Modal Confirmation State (replaces all window.confirm and window.alert)
+  // Confirmation Modal State
   const [confirmModal, setConfirmModal] = useState<{
     open: boolean;
     title: string;
@@ -225,8 +295,8 @@ function ContentListPageContent() {
   // Fetch available content types & public website domain
   useEffect(() => {
     fetch('/api/v1/content-types')
-      .then(r => r.json())
-      .then(res => {
+      .then((r) => r.json())
+      .then((res) => {
         if (Array.isArray(res.data) && res.data.length > 0) {
           setContentTypes(res.data);
         }
@@ -234,8 +304,8 @@ function ContentListPageContent() {
       .catch(() => {});
 
     fetch('/api/v1/settings')
-      .then(r => r.json())
-      .then(res => {
+      .then((r) => r.json())
+      .then((res) => {
         if (res?.site?.domain) {
           setPublicSiteUrl(normalizePublicSiteUrl(res.site.domain));
         }
@@ -268,9 +338,7 @@ function ContentListPageContent() {
       if (selectedCategory) params.set('category', selectedCategory);
       if (selectedAuthor) params.set('author', selectedAuthor);
       if (searchQuery) params.set('q', searchQuery);
-      if (scopeFilter === 'mine') {
-        params.set('author', 'me');
-      }
+      if (scopeFilter === 'mine') params.set('author', 'me');
       params.set('page', String(currentPage));
       params.set('limit', String(perPage));
 
@@ -333,9 +401,20 @@ function ContentListPageContent() {
       page: currentPage > 1 ? currentPage : null,
       limit: perPage !== 20 ? perPage : null,
     });
-  }, [fetchEntries, syncUrlParams, contentType, selectedStatus, selectedMonth, selectedCategory, selectedAuthor, searchQuery, currentPage, perPage]);
+  }, [
+    fetchEntries,
+    syncUrlParams,
+    contentType,
+    selectedStatus,
+    selectedMonth,
+    selectedCategory,
+    selectedAuthor,
+    searchQuery,
+    currentPage,
+    perPage,
+  ]);
 
-  // Handle Search Submission
+  // Search handlers
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setCurrentPage(1);
@@ -348,7 +427,6 @@ function ContentListPageContent() {
     setCurrentPage(1);
   };
 
-  // Reset all filters
   const handleResetFilters = () => {
     setSelectedStatus('');
     setSelectedMonth('');
@@ -363,17 +441,17 @@ function ContentListPageContent() {
     selectedStatus || selectedMonth || selectedCategory || selectedAuthor || searchQuery
   );
 
-  // Bulk Selection Handlers
+  // Selection handlers
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedIds(new Set(entries.map(e => e.id)));
+      setSelectedIds(new Set(entries.map((e) => e.id)));
     } else {
       setSelectedIds(new Set());
     }
   };
 
   const handleToggleSelectRow = (id: string) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -381,53 +459,31 @@ function ContentListPageContent() {
     });
   };
 
-  // Bulk Action Execution with Confirmation Modal
-  const handleApplyBulkAction = () => {
-    if (!bulkAction) {
-      setConfirmModal({
-        open: true,
-        title: 'No Bulk Action Selected',
-        description: 'Please select an action from the dropdown before clicking Apply.',
-        hideCancel: true,
-        confirmText: 'Understood',
-        variant: 'info',
-      });
-      return;
-    }
-    if (selectedIds.size === 0) {
-      setConfirmModal({
-        open: true,
-        title: 'No Posts Selected',
-        description: 'Please select at least one post using the checkboxes before applying a bulk action.',
-        hideCancel: true,
-        confirmText: 'Understood',
-        variant: 'info',
-      });
-      return;
-    }
-
+  // Contextual Bulk Action Execution
+  const triggerBulkAction = (action: string) => {
+    if (selectedIds.size === 0) return;
     const ids = Array.from(selectedIds);
 
-    if (bulkAction === 'trash') {
+    if (action === 'trash') {
       setConfirmModal({
         open: true,
         title: 'Move Selected Posts to Trash?',
-        description: `Are you sure you want to move ${ids.length} post(s) to the Trash? You can restore them from the Trash tab at any time.`,
+        description: `Move ${ids.length} selected post(s) to Trash? You can restore them from the Trash tab at any time.`,
         confirmText: 'Move to Trash',
         variant: 'destructive',
-        onConfirm: () => executeBulkAction(bulkAction, ids),
+        onConfirm: () => executeBulkAction(action, ids),
       });
-    } else if (bulkAction === 'delete' || bulkAction === 'delete_permanently') {
+    } else if (action === 'delete' || action === 'delete_permanently') {
       setConfirmModal({
         open: true,
         title: 'Permanently Delete Selected Posts?',
-        description: `Are you sure you want to permanently delete ${ids.length} post(s)? This action cannot be undone.`,
+        description: `Permanently delete ${ids.length} selected post(s)? This action cannot be undone.`,
         confirmText: 'Delete Permanently',
         variant: 'destructive',
-        onConfirm: () => executeBulkAction(bulkAction, ids),
+        onConfirm: () => executeBulkAction(action, ids),
       });
     } else {
-      executeBulkAction(bulkAction, ids);
+      executeBulkAction(action, ids);
     }
   };
 
@@ -442,10 +498,20 @@ function ContentListPageContent() {
       if (!res.ok) throw new Error(data.error || 'Bulk operation failed');
 
       setSelectedIds(new Set());
-      setBulkAction('');
-      const actionName = action === 'trash' ? 'moved to Trash' : action === 'restore' ? 'restored' : action === 'delete' ? 'permanently deleted' : 'updated';
+      const actionLabel =
+        action === 'trash'
+          ? 'moved to Trash'
+          : action === 'restore'
+          ? 'restored'
+          : action === 'delete' || action === 'delete_permanently'
+          ? 'permanently deleted'
+          : action === 'publish'
+          ? 'published'
+          : action === 'draft'
+          ? 'moved to Draft'
+          : 'updated';
       setBulkMessage({
-        text: `Successfully ${actionName} ${ids.length} post(s).`,
+        text: `Successfully ${actionLabel} ${ids.length} post(s).`,
         type: 'success',
       });
       setTimeout(() => setBulkMessage(null), 4000);
@@ -462,12 +528,11 @@ function ContentListPageContent() {
     }
   };
 
-  // Empty Trash Action with Confirmation Modal
   const handleEmptyTrash = () => {
     setConfirmModal({
       open: true,
       title: 'Empty Trash?',
-      description: 'Are you sure you want to permanently delete all items in the Trash? This action cannot be reversed.',
+      description: 'Permanently delete all items in the Trash? This action cannot be reversed.',
       confirmText: 'Empty Trash',
       variant: 'destructive',
       onConfirm: async () => {
@@ -496,7 +561,6 @@ function ContentListPageContent() {
     });
   };
 
-  // Single Item Move to Trash with Confirmation Modal
   const handleTrashSingle = (id: string, title: string) => {
     setConfirmModal({
       open: true,
@@ -512,7 +576,7 @@ function ContentListPageContent() {
         try {
           const res = await fetch(`/api/v1/content/${id}`, { method: 'DELETE' });
           if (!res.ok) throw new Error('Failed to move post to trash');
-          setBulkMessage({ text: `“${title}” was moved to Trash.`, type: 'success' });
+          setBulkMessage({ text: `“${title}” moved to Trash.`, type: 'success' });
           setTimeout(() => setBulkMessage(null), 4000);
           fetchEntries();
         } catch (err: any) {
@@ -529,7 +593,6 @@ function ContentListPageContent() {
     });
   };
 
-  // Single Item Restore
   const handleRestoreSingle = async (id: string, title: string) => {
     try {
       const res = await fetch('/api/v1/content', {
@@ -553,14 +616,13 @@ function ContentListPageContent() {
     }
   };
 
-  // Single Item Permanent Delete with Confirmation Modal
   const handleDeletePermanentlySingle = (id: string, title: string) => {
     setConfirmModal({
       open: true,
       title: 'Delete Post Permanently?',
       description: (
         <span>
-          Are you sure you want to permanently delete <strong className="text-foreground">“{title}”</strong>? This operation is irreversible.
+          Permanently delete <strong className="text-foreground">“{title}”</strong>? This operation is irreversible.
         </span>
       ),
       confirmText: 'Delete Permanently',
@@ -569,7 +631,7 @@ function ContentListPageContent() {
         try {
           const res = await fetch(`/api/v1/content/${id}?permanent=true`, { method: 'DELETE' });
           if (!res.ok) throw new Error('Failed to permanently delete post');
-          setBulkMessage({ text: `“${title}” was permanently deleted.`, type: 'success' });
+          setBulkMessage({ text: `“${title}” permanently deleted.`, type: 'success' });
           setTimeout(() => setBulkMessage(null), 4000);
           fetchEntries();
         } catch (err: any) {
@@ -586,7 +648,6 @@ function ContentListPageContent() {
     });
   };
 
-  // Copy Public Link
   const handleCopyLink = (slug: string, id: string, entryType?: string) => {
     const url = buildPublicEntryUrl(publicSiteUrl, slug, entryType);
     navigator.clipboard.writeText(url).then(() => {
@@ -595,7 +656,6 @@ function ContentListPageContent() {
     });
   };
 
-  // Start Quick Edit
   const handleStartQuickEdit = (entry: EntryItem) => {
     setQuickEditId(entry.id);
     const cat = entry.taxonomies?.[0]?.slug || '';
@@ -609,7 +669,6 @@ function ContentListPageContent() {
     });
   };
 
-  // Save Quick Edit
   const handleSaveQuickEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickEditId) return;
@@ -625,14 +684,14 @@ function ContentListPageContent() {
       }
       if (quickEditForm.authorId) {
         payload.authorId = quickEditForm.authorId;
-        const authorObj = meta.availableAuthors.find(a => a.id === quickEditForm.authorId);
+        const authorObj = meta.availableAuthors.find((a) => a.id === quickEditForm.authorId);
         if (authorObj) {
           payload.author = { id: authorObj.id, name: authorObj.name };
           payload.data = { byline: authorObj.name };
         }
       }
       if (quickEditForm.categorySlug) {
-        const catObj = meta.availableCategories.find(c => c.slug === quickEditForm.categorySlug);
+        const catObj = meta.availableCategories.find((c) => c.slug === quickEditForm.categorySlug);
         payload.taxonomies = [
           {
             id: `cat_${quickEditForm.categorySlug}`,
@@ -671,17 +730,26 @@ function ContentListPageContent() {
     }
   };
 
-  // Pagination navigation helpers
   const goToPage = (pageNumber: number) => {
     if (pageNumber < 1 || pageNumber > meta.totalPages) return;
     setCurrentPage(pageNumber);
   };
 
-  const isAllSelected = entries.length > 0 && entries.every(e => selectedIds.has(e.id));
-  const isPartiallySelected = entries.some(e => selectedIds.has(e.id)) && !isAllSelected;
+  const isAllSelected = entries.length > 0 && entries.every((e) => selectedIds.has(e.id));
+  const rangeStart = meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1;
+  const rangeEnd = Math.min(meta.total, meta.page * meta.limit);
+
+  const statusTabs = [
+    { key: '', label: 'All', count: meta.statusCounts.all, dot: 'bg-primary' },
+    { key: 'PUBLISHED', label: 'Published', count: meta.statusCounts.PUBLISHED, dot: 'bg-emerald-500' },
+    { key: 'DRAFT', label: 'Drafts', count: meta.statusCounts.DRAFT, dot: 'bg-amber-500' },
+    { key: 'IN_REVIEW', label: 'In Review', count: meta.statusCounts.IN_REVIEW, dot: 'bg-blue-500' },
+    { key: 'SCHEDULED', label: 'Scheduled', count: meta.statusCounts.SCHEDULED, dot: 'bg-violet-500' },
+    { key: 'TRASH', label: 'Trash', count: meta.statusCounts.TRASH, dot: 'bg-destructive' },
+  ];
 
   return (
-    <div className="space-y-4">
+    <div className="admin-clean-ui space-y-5 max-w-[1440px] mx-auto">
       {/* Reusable Confirm & Alert Modal */}
       <ConfirmModal
         open={confirmModal.open}
@@ -695,146 +763,122 @@ function ContentListPageContent() {
         onConfirm={confirmModal.onConfirm}
       />
 
-      {/* Top Header */}
+      {/* ── Page Header ────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground capitalize">
-            {contentType === 'articles' ? 'Articles' : contentType}
-          </h1>
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-8 px-2.5 text-xs font-medium border-border hover:bg-muted text-foreground cursor-pointer"
-            onClick={() => router.push(`/admin/content/${contentType}/new`)}
-          >
-            <Plus className="h-3.5 w-3.5 mr-1 text-primary" /> Add New {contentType === 'articles' ? 'Article' : 'Entry'}
-          </Button>
-
-          {/* Shadcn Content Model Switcher Dropdown */}
-          <div className="w-44">
-            <Select
-              value={contentType}
-              onValueChange={(val) => {
-                setContentType(val);
-                setCurrentPage(1);
-              }}
-            >
-              <SelectTrigger className="h-8 text-xs font-medium">
-                <SelectValue placeholder="Content Model" />
-              </SelectTrigger>
-              <SelectContent>
-                {contentTypes.map((ct) => (
-                  <SelectItem key={ct.id} value={ct.slug}>
-                    {ct.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        {/* WordPress Search Box (Top Right) */}
-        <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5 self-start sm:self-auto">
-          <div className="relative">
-            <Input
-              type="search"
-              placeholder={`Search ${contentType === 'articles' ? 'Articles' : 'Entries'}...`}
-              value={searchInputValue}
-              onChange={(e) => setSearchInputValue(e.target.value)}
-              className="h-8 w-48 sm:w-64 text-xs pr-7 pl-3 rounded-md"
-            />
-            {searchInputValue && (
-              <button
-                type="button"
-                onClick={handleClearSearch}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            size="sm"
-            className="h-8 px-3 text-xs font-medium cursor-pointer"
-          >
-            Search {contentType === 'articles' ? 'Posts' : 'Entries'}
-          </Button>
-        </form>
-      </div>
-
-      {/* WordPress Subsubsub Status Views Bar */}
-      <div className="flex flex-wrap items-center gap-2 text-xs border-b border-border pb-2.5 text-muted-foreground">
-        {[
-          { key: '', label: 'All', count: meta.statusCounts.all },
-          { key: 'PUBLISHED', label: 'Published', count: meta.statusCounts.PUBLISHED },
-          { key: 'DRAFT', label: 'Drafts', count: meta.statusCounts.DRAFT },
-          { key: 'IN_REVIEW', label: 'In Review', count: meta.statusCounts.IN_REVIEW },
-          { key: 'SCHEDULED', label: 'Scheduled', count: meta.statusCounts.SCHEDULED },
-          { key: 'TRASH', label: 'Trash', count: meta.statusCounts.TRASH },
-        ].map((tab, idx, arr) => {
-          const isActive = selectedStatus === tab.key;
-          return (
-            <React.Fragment key={tab.key || 'all'}>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedStatus(tab.key);
-                  setCurrentPage(1);
-                }}
-                className={cn(
-                  'transition-colors cursor-pointer inline-flex items-center gap-1',
-                  isActive
-                    ? 'font-bold text-foreground underline underline-offset-4 decoration-primary decoration-2'
-                    : 'hover:text-foreground'
-                )}
-              >
-                <span>{tab.label}</span>
-                <span className={cn('text-[11px]', tab.key === 'TRASH' && meta.statusCounts.TRASH > 0 ? 'text-destructive font-bold' : 'text-muted-foreground')}>
-                  ({tab.count})
-                </span>
-              </button>
-              {idx < arr.length - 1 && <span className="text-muted-foreground/40">|</span>}
-            </React.Fragment>
-          );
-        })}
-
-        {/* Ownership Scope Indicator for Limited Roles */}
-        {!canViewAllContent && user && (
-          <span className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-            <Lock className="h-3 w-3" /> Showing your authored posts only
-          </span>
-        )}
-      </div>
-
-      {/* Active Search & Filter Indicator */}
-      {searchQuery && (
-        <div className="flex items-center justify-between bg-primary/5 border border-primary/20 px-3 py-2 rounded-lg text-xs">
-          <div className="flex items-center gap-2">
-            <Search className="h-3.5 w-3.5 text-primary" />
-            <span>
-              Search results for: <strong className="text-foreground font-semibold">“{searchQuery}”</strong>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground capitalize">
+              {contentType === 'articles' ? 'Articles' : contentType}
+            </h1>
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground tabular-nums">
+              {meta.statusCounts.all.toLocaleString()}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleClearSearch}
-            className="text-xs text-primary hover:underline font-medium inline-flex items-center gap-1 cursor-pointer"
-          >
-            <X className="h-3 w-3" /> Clear search
-          </button>
-        </div>
-      )}
 
-      {/* Action Notification Banner */}
+          <Select
+            value={contentType}
+            onValueChange={(val) => {
+              setContentType(val);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className="h-8.5 w-[160px] text-xs font-medium bg-card border-border/80 cursor-pointer">
+              <SelectValue placeholder="Content Model" />
+            </SelectTrigger>
+            <SelectContent>
+              {contentTypes.map((ct) => (
+                <SelectItem key={ct.id} value={ct.slug} className="text-xs">
+                  {ct.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {!canViewAllContent && user && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <Lock className="h-3 w-3" />
+              <span>Your posts only</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {isTrashView && meta.statusCounts.TRASH > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-9 px-3 text-xs font-medium text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive cursor-pointer gap-1.5"
+              onClick={handleEmptyTrash}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Empty Trash</span>
+            </Button>
+          )}
+          <Button
+            size="sm"
+            className="h-9 px-4 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs cursor-pointer gap-1.5"
+            onClick={() => router.push(`/admin/content/${contentType}/new`)}
+          >
+            <Plus className="h-4 w-4" />
+            <span>New {contentType === 'articles' ? 'Article' : 'Entry'}</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* ── Modern Status Pill Tabs ────────────────────────────────────────── */}
+      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5">
+        {statusTabs.map((tab) => {
+          const isActive = selectedStatus === tab.key;
+          return (
+            <button
+              key={tab.key || 'all'}
+              type="button"
+              onClick={() => {
+                setSelectedStatus(tab.key);
+                setSelectedIds(new Set());
+                setCurrentPage(1);
+              }}
+              className={cn(
+                'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap border shrink-0',
+                isActive
+                  ? 'bg-card text-foreground border-border shadow-2xs font-semibold'
+                  : 'bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/60'
+              )}
+            >
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full shrink-0 transition-opacity',
+                  tab.dot,
+                  isActive ? 'opacity-100' : 'opacity-45'
+                )}
+              />
+              <span>{tab.label}</span>
+              <span
+                className={cn(
+                  'px-1.5 py-0 rounded-full text-[11px] font-mono tabular-nums',
+                  isActive
+                    ? 'bg-primary/10 text-primary font-semibold'
+                    : tab.key === 'TRASH' && tab.count > 0
+                    ? 'bg-destructive/10 text-destructive font-semibold'
+                    : 'bg-muted/80 text-muted-foreground'
+                )}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Feedback Banner ────────────────────────────────────────────────── */}
       {bulkMessage && (
         <div
+          role="status"
           className={cn(
-            'flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs border transition-all animate-in fade-in',
+            'flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-medium border animate-in fade-in',
             bulkMessage.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
-              : 'bg-destructive/10 border-destructive/20 text-destructive'
+              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+              : 'bg-destructive/10 border-destructive/25 text-destructive'
           )}
         >
           <div className="flex items-center gap-2">
@@ -845,243 +889,215 @@ function ContentListPageContent() {
             )}
             <span>{bulkMessage.text}</span>
           </div>
-          <button onClick={() => setBulkMessage(null)} className="hover:opacity-75 cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setBulkMessage(null)}
+            className="hover:opacity-75 cursor-pointer p-0.5"
+            aria-label="Dismiss notification"
+          >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
-      {/* WordPress Table Navigation Bar (TOP) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
-        {/* Left: Bulk Actions + Filters */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Shadcn Bulk Action Dropdown */}
-          <div className="w-44">
-            <Select value={bulkAction} onValueChange={setBulkAction}>
-              <SelectTrigger className="h-8 text-xs">
-                <SelectValue placeholder="Bulk actions" />
-              </SelectTrigger>
-              <SelectContent>
-                {isTrashView ? (
-                  <>
-                    <SelectItem value="restore">Restore</SelectItem>
-                    <SelectItem value="delete_permanently">Delete Permanently</SelectItem>
-                  </>
-                ) : (
-                  <>
-                    <SelectItem value="publish">Mark as Published</SelectItem>
-                    <SelectItem value="draft">Mark as Draft</SelectItem>
-                    <SelectItem value="trash">Move to Trash</SelectItem>
-                  </>
-                )}
-              </SelectContent>
-            </Select>
+      {/* ── Unified Content Table Card ─────────────────────────────────────── */}
+      <div className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+        {/* Card Toolbar: Contextual Bulk Bar OR Single-Row Search + Filters */}
+        {selectedIds.size > 0 ? (
+          <div className="px-4 py-2.5 border-b border-primary/20 bg-primary/[0.06] flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center h-6 px-2.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold tabular-nums">
+                {selectedIds.size} selected
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                Clear
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {isTrashView ? (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => triggerBulkAction('restore')}
+                    className="h-8 px-3 text-xs font-medium gap-1.5 cursor-pointer bg-card"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5 text-primary" />
+                    <span>Restore</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => triggerBulkAction('delete_permanently')}
+                    className="h-8 px-3 text-xs font-medium gap-1.5 cursor-pointer bg-card text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete Permanently</span>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => triggerBulkAction('publish')}
+                    className="h-8 px-3 text-xs font-medium gap-1.5 cursor-pointer bg-card hover:text-emerald-600"
+                  >
+                    <Send className="h-3.5 w-3.5 text-emerald-500" />
+                    <span>Publish</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => triggerBulkAction('draft')}
+                    className="h-8 px-3 text-xs font-medium gap-1.5 cursor-pointer bg-card"
+                  >
+                    <FileEdit className="h-3.5 w-3.5 text-amber-500" />
+                    <span>Move to Draft</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => triggerBulkAction('trash')}
+                    className="h-8 px-3 text-xs font-medium gap-1.5 cursor-pointer bg-card text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Trash</span>
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
-
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-8 px-2.5 text-xs font-medium cursor-pointer"
-            onClick={handleApplyBulkAction}
-            disabled={!bulkAction || selectedIds.size === 0}
-          >
-            Apply
-          </Button>
-
-          {isTrashView && meta.statusCounts.TRASH > 0 && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 px-2.5 text-xs text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive cursor-pointer"
-              onClick={handleEmptyTrash}
-            >
-              <Trash2 className="h-3.5 w-3.5 mr-1" /> Empty Trash
-            </Button>
-          )}
-
-          {selectedIds.size > 0 && (
-            <span className="text-xs text-primary font-medium ml-1">
-              {selectedIds.size} selected
-            </span>
-          )}
-
-          {!isTrashView && (
-            <>
-              <div className="h-4 w-px bg-border mx-1 hidden sm:block" />
-
-              {/* Shadcn Date Filter Dropdown */}
-              <div className="w-40">
-                <Select
-                  value={selectedMonth}
-                  onValueChange={(val) => {
-                    setSelectedMonth(val);
+        ) : (
+          <div className="px-4 py-3 border-b border-border/70 bg-muted/15 flex flex-wrap items-center justify-between gap-2.5">
+            {/* Search input */}
+            <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-[200px] max-w-[340px]">
+              <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                type="search"
+                placeholder={`Search ${contentType === 'articles' ? 'articles' : 'entries'}…`}
+                value={searchInputValue}
+                onChange={(e) => {
+                  setSearchInputValue(e.target.value);
+                  if (e.target.value === '' && searchQuery) {
+                    setSearchQuery('');
                     setCurrentPage(1);
-                  }}
+                  }
+                }}
+                className="h-8.5 pl-8.5 pr-8 text-xs bg-background border-border/80 rounded-lg"
+              />
+              {searchInputValue && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  aria-label="Clear search"
                 >
-                  <SelectTrigger className="h-8 text-xs">
-                    <SelectValue placeholder="All dates" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">All dates</SelectItem>
-                    {meta.availableMonths.map((m) => (
-                      <SelectItem key={m.value} value={m.value}>
-                        {m.label} ({m.count})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </form>
 
-              {/* Shadcn Category Filter Dropdown */}
-              <div className="w-40">
-                <Select
-                  value={selectedCategory}
-                  onValueChange={(val) => {
-                    setSelectedCategory(val);
-                    setCurrentPage(1);
-                  }}
-                >
-                  <SelectTrigger className="h-8 text-xs">
-                    <SelectValue placeholder="All categories" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">All categories</SelectItem>
-                    {meta.availableCategories.map((c) => (
-                      <SelectItem key={c.slug} value={c.slug}>
-                        {c.name} ({c.count})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Shadcn Author Filter Dropdown */}
-              {meta.availableAuthors.length > 1 && (
-                <div className="w-40">
+            {/* Right: Inline Filters (auto-apply on select — zero redundant Filter button) */}
+            <div className="flex flex-wrap items-center gap-2">
+              {!isTrashView && (
+                <>
                   <Select
-                    value={selectedAuthor}
+                    value={selectedCategory}
                     onValueChange={(val) => {
-                      setSelectedAuthor(val);
+                      setSelectedCategory(val);
                       setCurrentPage(1);
                     }}
                   >
-                    <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder="All authors" />
+                    <SelectTrigger className="h-8.5 w-[138px] text-xs bg-background border-border/80 cursor-pointer">
+                      <SelectValue placeholder="All categories" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All authors</SelectItem>
-                      {meta.availableAuthors.map((a) => (
-                        <SelectItem key={a.id} value={a.id}>
-                          {a.name} ({a.count})
+                      <SelectItem value="" className="text-xs">All categories</SelectItem>
+                      {meta.availableCategories.map((c) => (
+                        <SelectItem key={c.slug} value={c.slug} className="text-xs">
+                          {c.name} ({c.count})
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
+
+                  {meta.availableAuthors.length > 1 && (
+                    <Select
+                      value={selectedAuthor}
+                      onValueChange={(val) => {
+                        setSelectedAuthor(val);
+                        setCurrentPage(1);
+                      }}
+                    >
+                      <SelectTrigger className="h-8.5 w-[136px] text-xs bg-background border-border/80 cursor-pointer">
+                        <SelectValue placeholder="All authors" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="" className="text-xs">All authors</SelectItem>
+                        {meta.availableAuthors.map((a) => (
+                          <SelectItem key={a.id} value={a.id} className="text-xs">
+                            {a.name} ({a.count})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+
+                  <Select
+                    value={selectedMonth}
+                    onValueChange={(val) => {
+                      setSelectedMonth(val);
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <SelectTrigger className="h-8.5 w-[126px] text-xs bg-background border-border/80 cursor-pointer">
+                      <SelectValue placeholder="All dates" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="" className="text-xs">All dates</SelectItem>
+                      {meta.availableMonths.map((m) => (
+                        <SelectItem key={m.value} value={m.value} className="text-xs">
+                          {m.label} ({m.count})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </>
               )}
 
-              {/* Filter Button */}
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-8 px-2.5 text-xs font-medium cursor-pointer"
-                onClick={fetchEntries}
-              >
-                <Filter className="h-3 w-3 mr-1 text-muted-foreground" /> Filter
-              </Button>
-            </>
-          )}
-
-          {/* Reset Filters Button */}
-          {hasActiveFilters && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-              onClick={handleResetFilters}
-            >
-              <RotateCcw className="h-3 w-3 mr-1" /> Reset Filters
-            </Button>
-          )}
-        </div>
-
-        {/* Right: Items Count & Top Pagination */}
-        <div className="flex items-center gap-3 self-end md:self-auto text-xs text-muted-foreground">
-          <span>
-            <strong className="font-semibold text-foreground">{meta.total}</strong> items
-          </span>
-
-          {/* Shadcn Per Page Selector */}
-          <div className="w-28">
-            <Select
-              value={String(perPage)}
-              onValueChange={(val) => {
-                setPerPage(parseInt(val, 10));
-                setCurrentPage(1);
-              }}
-            >
-              <SelectTrigger className="h-7 text-[11px]">
-                <SelectValue placeholder="Per page" />
-              </SelectTrigger>
-              <SelectContent align="end">
-                <SelectItem value="20">20 / page</SelectItem>
-                <SelectItem value="50">50 / page</SelectItem>
-                <SelectItem value="100">100 / page</SelectItem>
-              </SelectContent>
-            </Select>
+              {hasActiveFilters && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-8.5 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer gap-1"
+                  onClick={handleResetFilters}
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Reset</span>
+                </Button>
+              )}
+            </div>
           </div>
+        )}
 
-          {/* Pagination Controls */}
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => goToPage(1)}
-              disabled={meta.page <= 1}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-              title="First page"
-            >
-              <ChevronsLeft className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={() => goToPage(meta.page - 1)}
-              disabled={meta.page <= 1}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-              title="Previous page"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </button>
-
-            <span className="px-2 text-xs">
-              <span className="font-semibold text-foreground">{meta.page}</span> of{' '}
-              <span className="font-semibold text-foreground">{meta.totalPages}</span>
-            </span>
-
-            <button
-              onClick={() => goToPage(meta.page + 1)}
-              disabled={meta.page >= meta.totalPages}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-              title="Next page"
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-            <button
-              onClick={() => goToPage(meta.totalPages)}
-              disabled={meta.page >= meta.totalPages}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-              title="Last page"
-            >
-              <ChevronsRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* WordPress Table View */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+        {/* ── Scannable, Zero-Overflow Data Table ──────────────────────────── */}
         <div className="overflow-x-auto thin-scrollbar">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="border-b border-border bg-muted/40 font-semibold text-muted-foreground select-none">
+          <table className="w-full text-left border-collapse lg:table-fixed">
+            <thead className="border-b border-border/70 bg-muted/25 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground select-none">
               <tr>
-                <th className="py-2.5 px-3 w-8 text-center">
+                <th scope="col" className="py-2.5 pl-4 pr-2 w-[42px]">
                   <div className="flex items-center justify-center">
                     <Checkbox
                       checked={isAllSelected}
@@ -1090,72 +1106,86 @@ function ContentListPageContent() {
                     />
                   </div>
                 </th>
-                <th className="py-2.5 px-3">Title</th>
-                <th className="py-2.5 px-3 w-40">Author</th>
-                <th className="py-2.5 px-3 w-48">Categories</th>
-                <th className="py-2.5 px-3 w-40">Date</th>
-                <th className="py-2.5 px-3 w-28 text-right">Status</th>
+                <th scope="col" className="py-2.5 px-3">
+                  Title
+                </th>
+                <th scope="col" className="py-2.5 px-3 w-[112px]">
+                  Category
+                </th>
+                <th scope="col" className="py-2.5 px-3 w-[150px] hidden md:table-cell">
+                  Author
+                </th>
+                <th scope="col" className="py-2.5 px-3 w-[116px] hidden sm:table-cell">
+                  Date
+                </th>
+                <th scope="col" className="py-2.5 pl-3 pr-4 w-[104px] text-right">
+                  Status
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+
+            <tbody className="divide-y divide-border/55">
               {loading ? (
-                Array.from({ length: 6 }).map((_, i) => (
+                Array.from({ length: 8 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
-                    <td className="py-4 px-3 text-center">
+                    <td className="py-3.5 pl-4 pr-2">
                       <div className="h-4 w-4 bg-muted rounded mx-auto" />
                     </td>
-                    <td className="py-4 px-3">
+                    <td className="py-3.5 px-3">
                       <div className="h-4 bg-muted rounded w-3/4 mb-1.5" />
-                      <div className="h-3 bg-muted/60 rounded w-1/3" />
+                      <div className="h-3 bg-muted/60 rounded w-1/2" />
                     </td>
-                    <td className="py-4 px-3">
-                      <div className="h-3.5 bg-muted rounded w-24" />
+                    <td className="py-3.5 px-3">
+                      <div className="h-5 bg-muted rounded-md w-18" />
                     </td>
-                    <td className="py-4 px-3">
-                      <div className="h-3.5 bg-muted rounded w-20" />
+                    <td className="py-3.5 px-3 hidden md:table-cell">
+                      <div className="h-4 bg-muted rounded w-24" />
                     </td>
-                    <td className="py-4 px-3">
-                      <div className="h-3.5 bg-muted rounded w-28" />
+                    <td className="py-3.5 px-3 hidden sm:table-cell">
+                      <div className="h-4 bg-muted rounded w-20" />
                     </td>
-                    <td className="py-4 px-3 text-right">
-                      <div className="h-4 bg-muted rounded w-16 ml-auto" />
+                    <td className="py-3.5 pl-3 pr-4 text-right">
+                      <div className="h-5 bg-muted rounded-full w-16 ml-auto" />
                     </td>
                   </tr>
                 ))
               ) : entries.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-16 text-center">
-                    <div className="h-12 w-12 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-3">
-                      <FileText className="h-6 w-6 text-muted-foreground/40" />
+                    <div className="h-12 w-12 rounded-full bg-muted/60 flex items-center justify-center mx-auto mb-3">
+                      <FileText className="h-5 w-5 text-muted-foreground/50" />
                     </div>
                     <p className="text-sm font-semibold text-foreground">
-                      {isTrashView ? 'Trash is empty' : 'No posts found'}
+                      {isTrashView ? 'Trash is empty' : 'No articles found'}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground mt-1 max-w-xs mx-auto">
                       {isTrashView
                         ? 'There are currently no items in the Trash.'
                         : hasActiveFilters
-                        ? 'Try clearing or modifying your filter criteria.'
-                        : 'Create your first post to populate this section.'}
+                        ? 'Try clearing or adjusting your active filters.'
+                        : 'Create your first article to get started.'}
                     </p>
                     {hasActiveFilters ? (
                       <Button
                         size="sm"
                         variant="outline"
-                        className="mt-3.5 text-xs font-medium cursor-pointer"
+                        className="mt-4 h-8 text-xs font-medium cursor-pointer gap-1.5"
                         onClick={handleResetFilters}
                       >
-                        <RotateCcw className="h-3.5 w-3.5 mr-1" /> Reset All Filters
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>Reset Filters</span>
                       </Button>
-                    ) : !isTrashView && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="mt-3.5 text-xs font-medium cursor-pointer"
-                        onClick={() => router.push(`/admin/content/${contentType}/new`)}
-                      >
-                        <Plus className="h-3.5 w-3.5 mr-1 text-primary" /> Add New {contentType === 'articles' ? 'Post' : 'Entry'}
-                      </Button>
+                    ) : (
+                      !isTrashView && (
+                        <Button
+                          size="sm"
+                          className="mt-4 h-8 text-xs font-medium cursor-pointer gap-1.5"
+                          onClick={() => router.push(`/admin/content/${contentType}/new`)}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>New {contentType === 'articles' ? 'Article' : 'Entry'}</span>
+                        </Button>
+                      )
                     )}
                   </td>
                 </tr>
@@ -1163,18 +1193,21 @@ function ContentListPageContent() {
                 entries.map((entry) => {
                   const isSelected = selectedIds.has(entry.id);
                   const isQuickEditing = quickEditId === entry.id;
+                  const formatted = formatCompactDate(entry.publishedAt || entry.updatedAt);
+                  const authorName = entry.author?.name || 'Team Mediabird Magazine';
+                  const primaryCat = entry.taxonomies?.[0];
 
                   return (
                     <React.Fragment key={entry.id}>
                       <tr
                         className={cn(
                           'group transition-colors',
-                          isSelected ? 'bg-primary/5' : 'hover:bg-muted/30',
-                          isQuickEditing && 'bg-muted/40 font-medium'
+                          isSelected ? 'bg-primary/[0.06]' : 'hover:bg-muted/35',
+                          isQuickEditing && 'bg-muted/40'
                         )}
                       >
-                        {/* Shadcn Checkbox */}
-                        <td className="py-3 px-3 text-center align-top pt-3.5">
+                        {/* Checkbox */}
+                        <td className="py-3 pl-4 pr-2 align-middle">
                           <div className="flex items-center justify-center">
                             <Checkbox
                               checked={isSelected}
@@ -1184,108 +1217,128 @@ function ContentListPageContent() {
                           </div>
                         </td>
 
-                        {/* Title & WordPress Quick Action Hover Row */}
-                        <td className="py-3 px-3 align-top">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <Link
-                                href={`/admin/content/${entry.contentType}/${entry.id}`}
-                                className="font-semibold text-foreground hover:text-primary transition-colors text-xs"
-                              >
-                                {entry.title}
-                              </Link>
-                              {entry.status !== 'PUBLISHED' && (
-                                <span className="text-[11px] text-muted-foreground font-normal">
-                                  — {entry.status === 'DRAFT' ? 'Draft' : entry.status === 'SCHEDULED' ? 'Scheduled' : entry.status === 'TRASH' ? 'Trash' : entry.status}
-                                </span>
-                              )}
-                            </div>
+                        {/* Title + Clean Single Meta / Hover Action Row */}
+                        <td className="py-3 px-3 align-middle min-w-0">
+                          <div className="min-w-0 space-y-1">
+                            <Link
+                              href={`/admin/content/${entry.contentType}/${entry.id}`}
+                              className="font-semibold text-[13.5px] leading-snug text-foreground hover:text-primary transition-colors line-clamp-1 block"
+                              title={entry.title}
+                            >
+                              {entry.title}
+                            </Link>
 
-                            {/* Slug permalink */}
-                            <div className="text-[11px] text-muted-foreground font-mono truncate max-w-xl">
-                              /{entry.slug}
-                            </div>
+                            {/* Swap cleanly between quiet slug & quick actions on hover/focus */}
+                            <div className="relative h-5 flex items-center min-w-0">
+                              <span className="text-[11.5px] text-muted-foreground/75 font-mono truncate block group-hover:opacity-0 group-focus-within:opacity-0 transition-opacity duration-150">
+                                /{entry.slug}
+                              </span>
 
-                            {/* WordPress Row Action Links */}
-                            <div className="flex items-center gap-1 text-[11px] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pt-1 text-muted-foreground">
-                              {isTrashView ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRestoreSingle(entry.id, entry.title)}
-                                    className="text-primary hover:underline font-medium inline-flex items-center gap-0.5 cursor-pointer"
-                                  >
-                                    <RestoreIcon className="h-2.5 w-2.5 inline" /> Restore
-                                  </button>
-                                  <span>|</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeletePermanentlySingle(entry.id, entry.title)}
-                                    className="text-destructive hover:underline font-medium cursor-pointer"
-                                  >
-                                    Delete Permanently
-                                  </button>
-                                </>
-                              ) : (
-                                <>
-                                  <Link
-                                    href={`/admin/content/${entry.contentType}/${entry.id}`}
-                                    className="text-primary hover:underline font-medium"
-                                  >
-                                    Edit
-                                  </Link>
-                                  <span>|</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStartQuickEdit(entry)}
-                                    className="text-primary hover:underline font-medium cursor-pointer"
-                                  >
-                                    Quick Edit
-                                  </button>
-                                  <span>|</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleTrashSingle(entry.id, entry.title)}
-                                    className="text-destructive hover:underline font-medium cursor-pointer"
-                                  >
-                                    Trash
-                                  </button>
-                                  <span>|</span>
-                                  <a
-                                    href={`/api/v1/preview?id=${encodeURIComponent(entry.id)}&slug=${encodeURIComponent(entry.slug)}&type=${encodeURIComponent(entry.contentType || 'articles')}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-primary hover:underline font-medium inline-flex items-center gap-0.5"
-                                    title={entry.status === 'PUBLISHED' ? 'View live article' : 'Preview unpublished draft (logged-in admin)'}
-                                  >
-                                    {entry.status === 'PUBLISHED' ? 'View' : 'Preview'} <ExternalLink className="h-2.5 w-2.5 inline" />
-                                  </a>
-                                  <span>|</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyLink(entry.slug, entry.id, entry.contentType)}
-                                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
-                                  >
-                                    {copiedId === entry.id ? (
-                                      <>
-                                        <Check className="h-3 w-3 text-emerald-600" />
-                                        <span className="text-emerald-600 font-semibold">Copied!</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Copy className="h-2.5 w-2.5" />
-                                        <span>Copy Link</span>
-                                      </>
-                                    )}
-                                  </button>
-                                </>
-                              )}
+                              <div className="absolute inset-0 flex items-center gap-1.5 text-[11.5px] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 overflow-hidden">
+                                {isTrashView ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRestoreSingle(entry.id, entry.title)}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary hover:bg-primary/20 font-medium cursor-pointer shrink-0"
+                                    >
+                                      <RotateCcw className="h-3 w-3" />
+                                      <span>Restore</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeletePermanentlySingle(entry.id, entry.title)}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-destructive hover:bg-destructive/10 font-medium cursor-pointer shrink-0"
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                      <span>Delete Forever</span>
+                                    </button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Link
+                                      href={`/admin/content/${entry.contentType}/${entry.id}`}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary hover:bg-primary/20 font-medium shrink-0"
+                                    >
+                                      <Edit3 className="h-3 w-3" />
+                                      <span>Edit</span>
+                                    </Link>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleStartQuickEdit(entry)}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted font-medium cursor-pointer shrink-0"
+                                    >
+                                      <SlidersHorizontal className="h-3 w-3" />
+                                      <span>Quick Edit</span>
+                                    </button>
+                                    <a
+                                      href={`/api/v1/preview?id=${encodeURIComponent(entry.id)}&slug=${encodeURIComponent(entry.slug)}&type=${encodeURIComponent(entry.contentType || 'articles')}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-muted-foreground hover:text-primary hover:bg-muted font-medium shrink-0"
+                                      title={
+                                        entry.status === 'PUBLISHED'
+                                          ? 'View live article'
+                                          : 'Preview unpublished draft (logged-in admin)'
+                                      }
+                                    >
+                                      <Eye className="h-3 w-3" />
+                                      <span>{entry.status === 'PUBLISHED' ? 'View' : 'Preview'}</span>
+                                      <ExternalLink className="h-2.5 w-2.5 opacity-70" />
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopyLink(entry.slug, entry.id, entry.contentType)}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted font-medium cursor-pointer shrink-0"
+                                    >
+                                      {copiedId === entry.id ? (
+                                        <>
+                                          <Check className="h-3 w-3 text-emerald-500" />
+                                          <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Copy className="h-3 w-3" />
+                                          <span>Copy</span>
+                                        </>
+                                      )}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleTrashSingle(entry.id, entry.title)}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 font-medium cursor-pointer shrink-0"
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                      <span>Trash</span>
+                                    </button>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </td>
 
-                        {/* Author Column */}
-                        <td className="py-3 px-3 align-top pt-3.5">
+                        {/* Category */}
+                        <td className="py-3 px-3 align-middle">
+                          {primaryCat ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedCategory(primaryCat.slug);
+                                setCurrentPage(1);
+                              }}
+                              className="inline-flex items-center px-2 py-0.5 rounded-md text-[11.5px] font-medium bg-muted/80 hover:bg-primary/12 hover:text-primary text-foreground/85 transition-colors cursor-pointer max-w-full truncate"
+                              title={`Filter by ${primaryCat.name}`}
+                            >
+                              {primaryCat.name}
+                            </button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground/50">—</span>
+                          )}
+                        </td>
+
+                        {/* Author */}
+                        <td className="py-3 px-3 align-middle hidden md:table-cell">
                           <button
                             type="button"
                             onClick={() => {
@@ -1294,74 +1347,55 @@ function ContentListPageContent() {
                                 setCurrentPage(1);
                               }
                             }}
-                            className="text-xs text-muted-foreground hover:text-primary transition-colors text-left truncate max-w-[140px] block cursor-pointer"
-                            title={`Filter by ${entry.author?.name || 'author'}`}
+                            className="inline-flex items-center gap-2 max-w-full text-left text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer group/author"
+                            title={authorName}
                           >
-                            {entry.author?.name || 'Team MediaBird'}
+                            <span className="h-5 w-5 rounded-full bg-primary/12 text-primary text-[10px] font-semibold flex items-center justify-center shrink-0">
+                              {getInitials(authorName)}
+                            </span>
+                            <span className="truncate">{authorName}</span>
                           </button>
                         </td>
 
-                        {/* Categories Column */}
-                        <td className="py-3 px-3 align-top pt-3.5">
-                          <div className="flex flex-wrap gap-1">
-                            {entry.taxonomies && entry.taxonomies.length > 0 ? (
-                              entry.taxonomies.map((cat) => (
-                                <button
-                                  key={cat.id || cat.slug}
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedCategory(cat.slug);
-                                    setCurrentPage(1);
-                                  }}
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-muted hover:bg-primary/10 hover:text-primary transition-colors text-foreground cursor-pointer"
-                                  title={`Filter by ${cat.name}`}
-                                >
-                                  {cat.name}
-                                </button>
-                              ))
-                            ) : (
-                              <span className="text-muted-foreground text-[11px]">—</span>
-                            )}
+                        {/* Date */}
+                        <td className="py-3 px-3 align-middle hidden sm:table-cell whitespace-nowrap" title={formatted.full}>
+                          <div className="text-xs font-medium text-foreground/90 leading-tight">
+                            {formatted.date}
+                          </div>
+                          <div className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
+                            {entry.status === 'PUBLISHED'
+                              ? 'Published'
+                              : entry.status === 'TRASH'
+                              ? 'Trashed'
+                              : 'Modified'}
                           </div>
                         </td>
 
-                        {/* Date Column */}
-                        <td className="py-3 px-3 align-top pt-3.5 text-xs text-muted-foreground">
-                          <div>
-                            <span className="font-medium text-foreground">
-                              {entry.status === 'PUBLISHED' ? 'Published' : entry.status === 'TRASH' ? 'Trashed' : 'Last Modified'}
-                            </span>
-                            <div className="text-[11px] text-muted-foreground mt-0.5">
-                              {formatDate(entry.publishedAt || entry.updatedAt)}
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* Status Column */}
-                        <td className="py-3 px-3 align-top pt-3.5 text-right">
+                        {/* Status */}
+                        <td className="py-3 pl-3 pr-4 align-middle text-right">
                           <StatusBadge status={entry.status} />
                         </td>
                       </tr>
 
-                      {/* WordPress Inline Quick Edit Panel with Shadcn Select and CalendarPicker */}
+                      {/* Inline Quick Edit Drawer Row */}
                       {isQuickEditing && (
-                        <tr className="bg-muted/30 border-y-2 border-primary/40">
-                          <td colSpan={6} className="p-4">
-                            <form onSubmit={handleSaveQuickEdit} className="space-y-3">
-                              <div className="flex items-center justify-between pb-2 border-b border-border/80">
-                                <span className="font-bold text-xs uppercase tracking-wider text-primary flex items-center gap-1.5">
-                                  <Edit3 className="h-3.5 w-3.5" /> Quick Edit Post
+                        <tr className="bg-muted/25 border-y border-primary/35">
+                          <td colSpan={6} className="p-4 sm:p-5">
+                            <form onSubmit={handleSaveQuickEdit} className="space-y-4">
+                              <div className="flex items-center justify-between pb-2.5 border-b border-border/70">
+                                <span className="font-semibold text-xs text-primary flex items-center gap-1.5">
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                  <span>Quick Edit</span>
                                 </span>
                                 <span className="text-[11px] text-muted-foreground font-mono">
-                                  ID: {entry.id}
+                                  {entry.id}
                                 </span>
                               </div>
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {/* Left Column: Title, Slug, Shadcn CalendarPicker */}
-                                <div className="space-y-2.5">
-                                  <div>
-                                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                                <div className="space-y-3">
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-medium text-muted-foreground block">
                                       Title
                                     </label>
                                     <Input
@@ -1370,13 +1404,13 @@ function ContentListPageContent() {
                                         setQuickEditForm({ ...quickEditForm, title: e.target.value })
                                       }
                                       required
-                                      className="h-8 text-xs bg-background"
+                                      className="h-8.5 text-xs bg-background"
                                     />
                                   </div>
 
-                                  <div>
-                                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-                                      Slug (URL)
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-medium text-muted-foreground block">
+                                      URL Slug
                                     </label>
                                     <Input
                                       value={quickEditForm.slug}
@@ -1384,13 +1418,13 @@ function ContentListPageContent() {
                                         setQuickEditForm({ ...quickEditForm, slug: e.target.value })
                                       }
                                       required
-                                      className="h-8 text-xs font-mono bg-background"
+                                      className="h-8.5 text-xs font-mono bg-background"
                                     />
                                   </div>
 
-                                  <div>
-                                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-                                      Published Date & Time
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-medium text-muted-foreground block">
+                                      Publish Date &amp; Time
                                     </label>
                                     <CalendarPicker
                                       value={quickEditForm.publishedAt}
@@ -1402,10 +1436,9 @@ function ContentListPageContent() {
                                   </div>
                                 </div>
 
-                                {/* Right Column: Shadcn Category, Status, Author */}
-                                <div className="space-y-2.5">
-                                  <div>
-                                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                                <div className="space-y-3">
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-medium text-muted-foreground block">
                                       Category
                                     </label>
                                     <Select
@@ -1414,13 +1447,13 @@ function ContentListPageContent() {
                                         setQuickEditForm({ ...quickEditForm, categorySlug: val })
                                       }
                                     >
-                                      <SelectTrigger className="h-8 text-xs">
+                                      <SelectTrigger className="h-8.5 text-xs bg-background">
                                         <SelectValue placeholder="Select Category" />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="">Select Category</SelectItem>
+                                        <SelectItem value="" className="text-xs">Select Category</SelectItem>
                                         {meta.availableCategories.map((c) => (
-                                          <SelectItem key={c.slug} value={c.slug}>
+                                          <SelectItem key={c.slug} value={c.slug} className="text-xs">
                                             {c.name}
                                           </SelectItem>
                                         ))}
@@ -1428,8 +1461,8 @@ function ContentListPageContent() {
                                     </Select>
                                   </div>
 
-                                  <div>
-                                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-medium text-muted-foreground block">
                                       Status
                                     </label>
                                     <Select
@@ -1438,22 +1471,22 @@ function ContentListPageContent() {
                                         setQuickEditForm({ ...quickEditForm, status: val })
                                       }
                                     >
-                                      <SelectTrigger className="h-8 text-xs">
+                                      <SelectTrigger className="h-8.5 text-xs bg-background">
                                         <SelectValue placeholder="Status" />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="PUBLISHED">Published</SelectItem>
-                                        <SelectItem value="DRAFT">Draft</SelectItem>
-                                        <SelectItem value="IN_REVIEW">In Review</SelectItem>
-                                        <SelectItem value="SCHEDULED">Scheduled</SelectItem>
-                                        <SelectItem value="TRASH">Trash</SelectItem>
+                                        <SelectItem value="PUBLISHED" className="text-xs">Published</SelectItem>
+                                        <SelectItem value="DRAFT" className="text-xs">Draft</SelectItem>
+                                        <SelectItem value="IN_REVIEW" className="text-xs">In Review</SelectItem>
+                                        <SelectItem value="SCHEDULED" className="text-xs">Scheduled</SelectItem>
+                                        <SelectItem value="TRASH" className="text-xs">Trash</SelectItem>
                                       </SelectContent>
                                     </Select>
                                   </div>
 
                                   {meta.availableAuthors.length > 0 && (
-                                    <div>
-                                      <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                                    <div className="space-y-1">
+                                      <label className="text-[11px] font-medium text-muted-foreground block">
                                         Author
                                       </label>
                                       <Select
@@ -1462,12 +1495,12 @@ function ContentListPageContent() {
                                           setQuickEditForm({ ...quickEditForm, authorId: val })
                                         }
                                       >
-                                        <SelectTrigger className="h-8 text-xs">
+                                        <SelectTrigger className="h-8.5 text-xs bg-background">
                                           <SelectValue placeholder="Author" />
                                         </SelectTrigger>
                                         <SelectContent>
                                           {meta.availableAuthors.map((a) => (
-                                            <SelectItem key={a.id} value={a.id}>
+                                            <SelectItem key={a.id} value={a.id} className="text-xs">
                                               {a.name}
                                             </SelectItem>
                                           ))}
@@ -1478,13 +1511,12 @@ function ContentListPageContent() {
                                 </div>
                               </div>
 
-                              {/* Quick Edit Buttons */}
-                              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/80">
+                              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/70">
                                 <Button
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="h-7 text-xs cursor-pointer"
+                                  className="h-8 px-3 text-xs cursor-pointer"
                                   onClick={() => setQuickEditId(null)}
                                 >
                                   Cancel
@@ -1492,10 +1524,10 @@ function ContentListPageContent() {
                                 <Button
                                   type="submit"
                                   size="sm"
-                                  className="h-7 text-xs font-semibold cursor-pointer"
+                                  className="h-8 px-4 text-xs font-semibold cursor-pointer"
                                   disabled={quickEditSaving}
                                 >
-                                  {quickEditSaving ? 'Updating...' : 'Update'}
+                                  {quickEditSaving ? 'Saving…' : 'Save Changes'}
                                 </Button>
                               </div>
                             </form>
@@ -1509,104 +1541,77 @@ function ContentListPageContent() {
             </tbody>
           </table>
         </div>
-      </div>
 
-      {/* WordPress Table Navigation Bar (BOTTOM MIRROR) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 pb-4">
-        {/* Left: Bulk Actions */}
-        <div className="flex items-center gap-2">
-          <div className="w-44">
-            <Select value={bulkAction} onValueChange={setBulkAction}>
-              <SelectTrigger className="h-8 text-xs">
-                <SelectValue placeholder="Bulk actions" />
+        {/* ── Clean Attached Table Footer (Pagination & Per-Page) ──────────── */}
+        <div className="px-4 py-3 border-t border-border/70 bg-muted/15 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-3 whitespace-nowrap">
+            <span className="tabular-nums">
+              Showing <strong className="font-semibold text-foreground">{rangeStart}–{rangeEnd}</strong> of{' '}
+              <strong className="font-semibold text-foreground">{meta.total.toLocaleString()}</strong>
+            </span>
+
+            <Select
+              value={String(perPage)}
+              onValueChange={(val) => {
+                setPerPage(parseInt(val, 10));
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger className="h-7.5 w-[98px] text-xs bg-background border-border/80 cursor-pointer">
+                <SelectValue placeholder="Per page" />
               </SelectTrigger>
-              <SelectContent>
-                {isTrashView ? (
-                  <>
-                    <SelectItem value="restore">Restore</SelectItem>
-                    <SelectItem value="delete_permanently">Delete Permanently</SelectItem>
-                  </>
-                ) : (
-                  <>
-                    <SelectItem value="publish">Mark as Published</SelectItem>
-                    <SelectItem value="draft">Mark as Draft</SelectItem>
-                    <SelectItem value="trash">Move to Trash</SelectItem>
-                  </>
-                )}
+              <SelectContent align="start">
+                <SelectItem value="20" className="text-xs">20 / page</SelectItem>
+                <SelectItem value="50" className="text-xs">50 / page</SelectItem>
+                <SelectItem value="100" className="text-xs">100 / page</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-8 px-2.5 text-xs font-medium cursor-pointer"
-            onClick={handleApplyBulkAction}
-            disabled={!bulkAction || selectedIds.size === 0}
-          >
-            Apply
-          </Button>
-
-          {isTrashView && meta.statusCounts.TRASH > 0 && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 px-2.5 text-xs text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive cursor-pointer"
-              onClick={handleEmptyTrash}
-            >
-              <Trash2 className="h-3.5 w-3.5 mr-1" /> Empty Trash
-            </Button>
-          )}
-
-          {selectedIds.size > 0 && (
-            <span className="text-xs text-primary font-medium ml-1">
-              {selectedIds.size} selected
-            </span>
-          )}
-        </div>
-
-        {/* Right: Items Count & Bottom Pagination */}
-        <div className="flex items-center gap-3 self-end md:self-auto text-xs text-muted-foreground">
-          <span>
-            <strong className="font-semibold text-foreground">{meta.total}</strong> items
-          </span>
-
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 whitespace-nowrap">
             <button
+              type="button"
               onClick={() => goToPage(1)}
               disabled={meta.page <= 1}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-7.5 w-7.5 rounded-lg border border-border/80 bg-background flex items-center justify-center hover:bg-muted disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
               title="First page"
+              aria-label="First page"
             >
               <ChevronsLeft className="h-3.5 w-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => goToPage(meta.page - 1)}
               disabled={meta.page <= 1}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-7.5 w-7.5 rounded-lg border border-border/80 bg-background flex items-center justify-center hover:bg-muted disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
               title="Previous page"
+              aria-label="Previous page"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
 
-            <span className="px-2 text-xs">
-              <span className="font-semibold text-foreground">{meta.page}</span> of{' '}
-              <span className="font-semibold text-foreground">{meta.totalPages}</span>
+            <span className="px-2.5 text-xs tabular-nums">
+              Page <strong className="font-semibold text-foreground">{meta.page}</strong> of{' '}
+              <strong className="font-semibold text-foreground">{meta.totalPages}</strong>
             </span>
 
             <button
+              type="button"
               onClick={() => goToPage(meta.page + 1)}
               disabled={meta.page >= meta.totalPages}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-7.5 w-7.5 rounded-lg border border-border/80 bg-background flex items-center justify-center hover:bg-muted disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
               title="Next page"
+              aria-label="Next page"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => goToPage(meta.totalPages)}
               disabled={meta.page >= meta.totalPages}
-              className="h-7 w-7 rounded border border-border flex items-center justify-center hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="h-7.5 w-7.5 rounded-lg border border-border/80 bg-background flex items-center justify-center hover:bg-muted disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
               title="Last page"
+              aria-label="Last page"
             >
               <ChevronsRight className="h-3.5 w-3.5" />
             </button>
@@ -1619,7 +1624,7 @@ function ContentListPageContent() {
 
 export default function ContentListPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-muted-foreground">Loading posts...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-muted-foreground">Loading articles…</div>}>
       <ContentListPageContent />
     </Suspense>
   );
