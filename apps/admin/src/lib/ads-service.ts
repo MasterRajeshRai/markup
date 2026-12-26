@@ -490,6 +490,18 @@ function buildDefaultPlacements(units: AdUnitItem[]): AdPlacementItem[] {
       { home: true, article: true, category: true, archive: true, other: false }
     ),
     makeDefaultPlacement(
+      'plc_sticky_footer_bottom',
+      'sticky_footer_bottom',
+      'Sticky Footer Bottom',
+      'Viewport Bottom (Fixed Anchor)',
+      '970×90 / 728×90 / Responsive',
+      'Dismissible bottom anchor banner pinned to the bottom of desktop and tablet viewports.',
+      units,
+      'unit_large_leaderboard',
+      { home: true, article: true, category: true, archive: true, other: false },
+      { desktop: true, tablet: true, mobile: false }
+    ),
+    makeDefaultPlacement(
       'plc_mobile_sticky_footer',
       'mobile_sticky_footer',
       'Mobile Sticky Footer',
@@ -515,6 +527,8 @@ const CANONICAL_PLACEMENT_ALIASES: Record<string, string[]> = {
   article_sidebar: ['sidebar_sticky'],
   home_sidebar_sticky: ['sidebar_sticky'],
   footer_banner: ['footer_above'],
+  sticky_footer_bottom: ['desktop_sticky_footer', 'sticky_footer'],
+  mobile_sticky_footer: ['mobile_footer'],
 };
 
 // In-memory state (kept synced with PostgreSQL + disk cache fallback)
@@ -547,7 +561,7 @@ function stripFakeUnitStats(units: AdUnitItem[]): AdUnitItem[] {
   }));
 }
 
-function mergeDefaultPlacements(existing: AdPlacementItem[]): AdPlacementItem[] {
+function mergeDefaultPlacements(existing: AdPlacementItem[], units?: AdUnitItem[]): AdPlacementItem[] {
   const byKey = new Map<string, AdPlacementItem>();
   for (const p of existing) {
     const primaryUnitId =
@@ -565,7 +579,8 @@ function mergeDefaultPlacements(existing: AdPlacementItem[]): AdPlacementItem[] 
       earnings30d: 0,
     });
   }
-  for (const def of DEFAULT_AD_PLACEMENTS) {
+  const sourceUnits = Array.isArray(units) && units.length > 0 ? units : DEFAULT_AD_UNITS;
+  for (const def of buildDefaultPlacements(sourceUnits)) {
     if (!byKey.has(def.key)) {
       byKey.set(def.key, {
         ...def,
@@ -772,10 +787,14 @@ function migrateToV2EightUnits(raw: {
     };
   }
 
-  // Already on v2 — just ensure unique placement IDs & strip fake stats
+  // Already on v2 — just ensure unique placement IDs, merge any newly added default placements, & strip fake stats
   const seenIds = new Set<string>();
+  const merged = mergeDefaultPlacements(raw.placements, raw.adUnits);
+  if (merged.length > raw.placements.length) {
+    changed = true;
+  }
   const nextPlacements: AdPlacementItem[] = [];
-  for (const p of mergeDefaultPlacements(raw.placements)) {
+  for (const p of merged) {
     let id = p.id;
     if (seenIds.has(id)) {
       id = `plc_${p.key}`;

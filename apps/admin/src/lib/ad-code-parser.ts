@@ -152,6 +152,15 @@ export const AD_PLACEMENT_OPTIONS = [
     icon: 'ArrowDown',
   },
   {
+    key: 'sticky_footer_bottom',
+    name: 'Sticky Footer Bottom',
+    location: 'Viewport Bottom (Fixed Anchor)',
+    description: 'Dismissible bottom anchor banner pinned to the bottom of desktop and tablet viewports.',
+    typicalDimensions: '970×90 / 728×90 / Responsive',
+    device: 'desktop_tablet',
+    icon: 'ArrowDown',
+  },
+  {
     key: 'mobile_sticky_footer',
     name: 'Mobile Sticky Footer',
     location: 'Mobile Viewport Bottom (Fixed Anchor)',

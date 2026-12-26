@@ -19,6 +19,7 @@ export const PLACEMENT_ALIASES: Record<string, string[]> = {
   home_sidebar_sticky: ['sidebar_sticky'],
   sidebar_sticky: ['article_sidebar', 'home_sidebar_sticky'],
   footer_banner: ['footer_above'],
+  sticky_footer_bottom: ['desktop_sticky_footer', 'sticky_footer'],
   mobile_sticky_footer: ['mobile_footer'],
 };
 

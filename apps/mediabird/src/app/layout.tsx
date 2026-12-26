@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/Footer';
 import { BelowNavLeaderboard } from '@/components/monetization/BelowNavLeaderboard';
 import { AdUnit } from '@/components/monetization/AdUnit';
 import { MobileStickyFooterAd } from '@/components/monetization/MobileStickyFooterAd';
+import { StickyFooterBottomAd } from '@/components/monetization/StickyFooterBottomAd';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 import { getMockSiteState } from '@/lib/settings-store';
@@ -232,6 +233,7 @@ export default async function RootLayout({
             />
           </div>
           <Footer initialLogoUrl={logoUrl} initialFooterLogoUrl={footerLogoUrl} initialAiFashionEnabled={aiFashionEnabled} />
+          <StickyFooterBottomAd />
           <MobileStickyFooterAd />
         </ThemeProvider>
       </body>
