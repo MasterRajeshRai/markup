@@ -398,7 +398,7 @@ export function AutoLoadNextArticle({
                     <AdUnit
                       key={`ad-stream-incontent-${art.slug}`}
                       slotId={ADSENSE_CONFIG.slots.articleInContent1}
-                      placementKey="article_in_content_1"
+                      placementKey="in_article"
                       minHeight="280px"
                       label={`Advertisement • Story #${artIdx + 2}`}
                     />

@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { ADSENSE_CONFIG } from '@/lib/monetization';
+import { ClientAdsResponse, resolveAdSpec } from '@/lib/ad-helpers';
 import { fetchClientAdsConfig, trackAdEvent } from './AdUnit';
+import { ExecutableAdHtml } from './ExecutableAdHtml';
 
 export type BelowNavAdSize = '970x250' | '970x90' | '728x90' | 'auto';
 
@@ -13,30 +14,17 @@ interface BelowNavLeaderboardProps {
   defaultSize?: BelowNavAdSize;
 }
 
-function getDeviceClasses(devices?: { desktop?: boolean; tablet?: boolean; mobile?: boolean }) {
-  if (!devices) return '';
-  const { desktop = true, tablet = true, mobile = true } = devices;
-  if (!desktop && !tablet && !mobile) return 'hidden';
-  if (desktop && tablet && mobile) return '';
-  if (desktop && !tablet && !mobile) return 'hidden lg:block';
-  if (!desktop && tablet && !mobile) return 'hidden md:block lg:hidden';
-  if (!desktop && !tablet && mobile) return 'md:hidden';
-  if (desktop && tablet && !mobile) return 'hidden md:block';
-  if (!desktop && tablet && mobile) return 'lg:hidden';
-  if (desktop && !tablet && mobile) return 'md:max-lg:hidden';
-  return '';
-}
-
 export function BelowNavLeaderboard({
   slotId,
   className = '',
   defaultSize = '970x90',
 }: BelowNavLeaderboardProps) {
   const pathname = usePathname() || '/';
-  const [adsData, setAdsData] = useState<any>(null);
+  const [adsData, setAdsData] = useState<ClientAdsResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const isPushed = useRef(false);
-  const impressionTracked = useRef(false);
+  const insRef = useRef<HTMLModElement>(null);
+  const pushedKeyRef = useRef<string | null>(null);
+  const trackedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -48,128 +36,103 @@ export function BelowNavLeaderboard({
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
-  const resolved = useMemo(() => {
-    const publisherId = adsData?.settings?.publisherId || ADSENSE_CONFIG.publisherId;
-    const testMode = Boolean(adsData?.settings?.testMode);
-    const placements = adsData?.placements || [];
-    const adUnits = adsData?.adUnits || [];
+  const resolved = useMemo(
+    () =>
+      resolveAdSpec({
+        adsData,
+        placementKey: 'below_nav_leaderboard',
+        slotIdProp: slotId,
+        pathname,
+        defaultHomeAllowed: false,
+        fallbackLabel: 'Advertisement',
+      }),
+    [adsData, pathname, slotId]
+  );
 
-    const placement = placements.find((p: any) => p.key === 'below_nav_leaderboard') || null;
-
-    const isHome = pathname === '/' || pathname === '';
-    const isCategory = pathname.startsWith('/category/');
-    const isArchive = pathname === '/articles' || pathname.startsWith('/articles/');
-    const isArticle = !isHome && !isCategory && !isArchive && !pathname.startsWith('/admin');
-
-    const targetPages = placement?.targetPages ?? {
-      home: false,
-      article: true,
-      category: true,
-      archive: true,
-      other: false,
-    };
-
-    let isAllowed = true;
-    if (placement?.status === 'PAUSED') isAllowed = false;
-    if (isHome && !targetPages.home) isAllowed = false;
-    if (isArticle && !targetPages.article) isAllowed = false;
-    if (isCategory && !targetPages.category) isAllowed = false;
-    if (isArchive && !targetPages.archive) isAllowed = false;
-
-    const activeTier = Array.isArray(placement?.waterfall)
-      ? placement.waterfall.find((t: any) => t && t.isActive !== false)
-      : null;
-
-    const linkedUnitId = activeTier?.adUnitId || placement?.assignedUnitId;
-    const linkedUnit = linkedUnitId ? adUnits.find((u: any) => u.id === linkedUnitId) : null;
-    if (linkedUnit && linkedUnit.isActive === false) isAllowed = false;
-
-    const rawCode =
-      linkedUnit?.adCodeSnippet ||
-      linkedUnit?.customFallbackHtml ||
-      activeTier?.slotOrCode ||
-      linkedUnit?.slotId ||
-      slotId ||
-      '';
-
-    const providerType = activeTier?.type || linkedUnit?.provider || 'adsense';
-    const isCustom = Boolean(
-      providerType === 'html' ||
-        providerType === 'custom_html' ||
-        providerType === 'custom_script' ||
-        providerType === 'direct_sponsor' ||
-        providerType === 'affiliate' ||
-        providerType === 'house_ad' ||
-        (typeof rawCode === 'string' && rawCode.includes('<'))
-    );
-
-    return {
-      publisherId,
-      testMode,
-      isAllowed,
-      isCustom,
-      effectiveSlotId: !isCustom && rawCode ? String(rawCode).trim() : '',
-      customHtml: isCustom && rawCode ? String(rawCode) : '',
-      targetUrl: activeTier?.targetUrl || linkedUnit?.targetUrl || '',
-      unitId: linkedUnit?.id || activeTier?.adUnitId || undefined,
-      deviceClasses: getDeviceClasses(placement?.devices),
-    };
-  }, [adsData, pathname, slotId]);
-
-  const shouldRender =
-    loaded &&
-    resolved.isAllowed &&
-    Boolean(resolved.effectiveSlotId || resolved.customHtml || resolved.testMode);
+  const shouldRender = loaded && resolved.isAllowed && resolved.renderMode !== 'none';
+  const renderInstanceKey = `below_nav_${resolved.publisherId}_${resolved.effectiveSlotId}_${resolved.unitId || 'none'}_${pathname}`;
 
   useEffect(() => {
-    if (!shouldRender || resolved.isCustom || !resolved.effectiveSlotId || isPushed.current) return;
+    if (!shouldRender || resolved.renderMode !== 'adsense' || !resolved.effectiveSlotId) return;
     if (typeof window === 'undefined') return;
+    if (pushedKeyRef.current === renderInstanceKey) return;
 
+    let cancelled = false;
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     const tryPush = () => {
-      if (isPushed.current) return;
+      if (cancelled || pushedKeyRef.current === renderInstanceKey) return;
+      const insEl = insRef.current;
+      if (!insEl) {
+        if (attempts < 15) {
+          attempts += 1;
+          timer = setTimeout(tryPush, 350);
+        }
+        return;
+      }
+
+      if (insEl.getAttribute('data-adsbygoogle-status') === 'done') {
+        pushedKeyRef.current = renderInstanceKey;
+        return;
+      }
+
+      const availableWidth = insEl.offsetWidth || insEl.parentElement?.offsetWidth || 0;
+      if (availableWidth === 0) {
+        if (attempts < 10) {
+          attempts += 1;
+          timer = setTimeout(tryPush, 400);
+        }
+        return;
+      }
+
       try {
         const w = window as any;
         w.adsbygoogle = w.adsbygoogle || [];
         w.adsbygoogle.push({});
-        isPushed.current = true;
+        pushedKeyRef.current = renderInstanceKey;
       } catch {
         attempts += 1;
-        if (attempts < 4) timer = setTimeout(tryPush, 500);
+        if (attempts < 15) timer = setTimeout(tryPush, 450);
       }
     };
 
     tryPush();
     return () => {
+      cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [shouldRender, resolved.isCustom, resolved.effectiveSlotId]);
+  }, [shouldRender, resolved.renderMode, resolved.effectiveSlotId, renderInstanceKey]);
 
   useEffect(() => {
-    if (!shouldRender || impressionTracked.current) return;
-    if (!resolved.effectiveSlotId && !resolved.customHtml) return;
-    impressionTracked.current = true;
+    if (!shouldRender || resolved.renderMode === 'preview') return;
+    if (trackedKeyRef.current === renderInstanceKey) return;
+    trackedKeyRef.current = renderInstanceKey;
     trackAdEvent({
       placementKey: 'below_nav_leaderboard',
       unitId: resolved.unitId,
       eventType: 'impression',
       pagePath: pathname,
     });
-  }, [shouldRender, resolved.effectiveSlotId, resolved.customHtml, resolved.unitId, pathname]);
+  }, [shouldRender, resolved.renderMode, resolved.unitId, pathname, renderInstanceKey]);
 
   if (!shouldRender) return null;
 
-  const maxWidth = defaultSize === '728x90' ? '728px' : '970px';
-  const minHeight = defaultSize === '970x250' ? '90px' : '90px';
+  const maxWidth = resolved.fixedWidth
+    ? `${resolved.fixedWidth}px`
+    : defaultSize === '728x90'
+    ? '728px'
+    : '970px';
+  const minHeight = resolved.fixedHeight ? `${resolved.fixedHeight}px` : '90px';
+  const displayLabel = resolved.labelOverride !== undefined ? resolved.labelOverride : 'Advertisement';
 
   return (
     <aside
       aria-label="Header Advertisement"
       className={`w-full bg-[#fcfbfa] dark:bg-[#070c18] border-b border-stone-200/70 dark:border-slate-800/80 py-2.5 sm:py-3 transition-colors ${resolved.deviceClasses} ${className}`}
+      data-ad-placement="below_nav_leaderboard"
       onClick={() =>
         trackAdEvent({
           placementKey: 'below_nav_leaderboard',
@@ -180,50 +143,65 @@ export function BelowNavLeaderboard({
       }
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center">
-        <div className="w-full flex items-center justify-center mb-1.5 select-none text-center">
-          <span className="text-[10px] uppercase tracking-wider text-stone-400 dark:text-slate-500 font-sans font-medium">
-            Advertisement
-          </span>
-        </div>
+        {displayLabel && (
+          <div className="w-full flex items-center justify-center mb-1.5 select-none text-center">
+            <span className="text-[10px] uppercase tracking-wider text-stone-400 dark:text-slate-500 font-sans font-medium">
+              {displayLabel}
+            </span>
+          </div>
+        )}
 
         <div
           className="relative w-full mx-auto overflow-hidden rounded flex items-center justify-center"
           style={{ maxWidth, minHeight }}
         >
-          {resolved.isCustom && resolved.customHtml ? (
-            resolved.customHtml.includes('<') ? (
-              <div
-                className="w-full flex items-center justify-center"
-                dangerouslySetInnerHTML={{ __html: resolved.customHtml }}
-              />
-            ) : (
-              <a
-                href={resolved.targetUrl || '#'}
-                target={resolved.targetUrl?.startsWith('http') ? '_blank' : undefined}
-                rel={resolved.targetUrl?.startsWith('http') ? 'noopener noreferrer sponsored' : undefined}
-                className="block w-full p-3 text-center text-xs text-stone-700 dark:text-slate-200 hover:underline"
-              >
-                {resolved.customHtml}
-              </a>
-            )
-          ) : resolved.effectiveSlotId ? (
+          {resolved.renderMode === 'custom_html' && (
+            <ExecutableAdHtml
+              html={resolved.customHtml}
+              className="w-full flex items-center justify-center"
+            />
+          )}
+
+          {resolved.renderMode === 'text_link' && (
+            <a
+              href={resolved.targetUrl || '#'}
+              target={resolved.targetUrl?.startsWith('http') ? '_blank' : undefined}
+              rel={resolved.targetUrl?.startsWith('http') ? 'noopener noreferrer sponsored' : undefined}
+              className="block w-full p-3 text-center text-xs text-stone-700 dark:text-slate-200 hover:underline"
+            >
+              {resolved.customHtml}
+            </a>
+          )}
+
+          {resolved.renderMode === 'adsense' && (
             <ins
+              key={renderInstanceKey}
+              ref={insRef}
               className="adsbygoogle"
               style={{
-                display: 'block',
-                width: '100%',
-                maxWidth,
-                margin: '0 auto',
+                display: resolved.fixedWidth && resolved.fixedHeight ? 'inline-block' : 'block',
+                width: resolved.fixedWidth ? `${resolved.fixedWidth}px` : '100%',
+                maxWidth: '100%',
+                height: resolved.fixedHeight ? `${resolved.fixedHeight}px` : undefined,
               }}
               data-ad-client={resolved.publisherId}
               data-ad-slot={resolved.effectiveSlotId}
-              data-ad-format="horizontal"
-              data-full-width-responsive="true"
+              {...(resolved.adFormat
+                ? { 'data-ad-format': resolved.adFormat }
+                : resolved.fixedWidth && resolved.fixedHeight
+                ? {}
+                : { 'data-ad-format': 'auto' })}
+              data-full-width-responsive={
+                resolved.fixedWidth && resolved.fixedHeight ? 'false' : 'true'
+              }
               {...(resolved.testMode ? { 'data-adtest': 'on' } : {})}
             />
-          ) : (
-            <div className="w-full p-3 text-center text-xs text-stone-400 border border-dashed border-stone-300 dark:border-slate-700 rounded">
-              Below Navigation Leaderboard Preview ({resolved.publisherId})
+          )}
+
+          {resolved.renderMode === 'preview' && (
+            <div className="text-xs font-sans text-stone-400 dark:text-slate-500 flex flex-col items-center justify-center w-full p-3 text-center border border-dashed border-stone-300 dark:border-slate-700 rounded">
+              <span className="font-semibold text-xs">Ad Preview (below_nav_leaderboard)</span>
+              <span className="text-[10px] mt-0.5 font-mono">{resolved.publisherId}</span>
             </div>
           )}
         </div>

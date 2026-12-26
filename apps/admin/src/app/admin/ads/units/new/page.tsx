@@ -50,11 +50,11 @@ import type { AdUnitItem, AdPlacementLocation, AdFormatType, AdDeviceTargeting }
 const SAMPLE_SNIPPETS = [
   {
     label: 'AdSense Responsive Fluid',
-    code: `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7489201948271049" crossorigin="anonymous"></script>
+    code: `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5273119900162802" crossorigin="anonymous"></script>
 <!-- Responsive Article Fluid Unit -->
 <ins class="adsbygoogle"
      style="display:block"
-     data-ad-client="ca-pub-7489201948271049"
+     data-ad-client="ca-pub-5273119900162802"
      data-ad-slot="4920194820"
      data-ad-format="auto"
      data-full-width-responsive="true"></ins>
@@ -67,7 +67,7 @@ const SAMPLE_SNIPPETS = [
     code: `<!-- Top Header Leaderboard Banner -->
 <ins class="adsbygoogle"
      style="display:inline-block;width:728px;height:90px"
-     data-ad-client="ca-pub-7489201948271049"
+     data-ad-client="ca-pub-5273119900162802"
      data-ad-slot="1092837461"></ins>
 <script>
      (adsbygoogle = window.adsbygoogle || []).push({});
@@ -78,7 +78,7 @@ const SAMPLE_SNIPPETS = [
     code: `<!-- Sidebar Sticky High-Impact Half-Page -->
 <ins class="adsbygoogle"
      style="display:inline-block;width:300px;height:600px"
-     data-ad-client="ca-pub-7489201948271049"
+     data-ad-client="ca-pub-5273119900162802"
      data-ad-slot="6192840192"></ins>
 <script>
      (adsbygoogle = window.adsbygoogle || []).push({});
@@ -89,7 +89,7 @@ const SAMPLE_SNIPPETS = [
     code: `<!-- Mobile Bottom Sticky Anchor Banner -->
 <ins class="adsbygoogle"
      style="display:inline-block;width:320px;height:50px"
-     data-ad-client="ca-pub-7489201948271049"
+     data-ad-client="ca-pub-5273119900162802"
      data-ad-slot="3829104928"></ins>
 <script>
      (adsbygoogle = window.adsbygoogle || []).push({});
@@ -118,12 +118,13 @@ function CreateOrEditAdUnitContent() {
   // Form State
   const [name, setName] = useState('');
   const [slotId, setSlotId] = useState('');
-  const [publisherId, setPublisherId] = useState('ca-pub-7489201948271049');
+  const [publisherId, setPublisherId] = useState('ca-pub-5273119900162802');
   const [provider, setProvider] = useState<string>('adsense');
   const [placement, setPlacement] = useState<string>('in_article');
   const [format, setFormat] = useState<string>('responsive');
   const [deviceTargeting, setDeviceTargeting] = useState<string>('all');
   const [isActive, setIsActive] = useState<boolean>(true);
+  const [assignToPlacement, setAssignToPlacement] = useState<boolean>(!editUnitId);
   const [priority, setPriority] = useState<number>(1);
   const [adCodeSnippet, setAdCodeSnippet] = useState<string>('');
   const [customFallbackHtml, setCustomFallbackHtml] = useState<string>('');
@@ -142,38 +143,41 @@ function CreateOrEditAdUnitContent() {
   // Live Preview viewport simulator
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
-  // Load existing unit if editing
+  // Load global publisherId & existing unit if editing
   useEffect(() => {
-    if (!editUnitId) return;
-
     async function loadUnit() {
       try {
-        setLoadingInitial(true);
-        const res = await fetch('/api/v1/ads');
+        if (editUnitId) setLoadingInitial(true);
+        const res = await fetch('/api/v1/ads', { cache: 'no-store' });
         const data = await res.json();
-        if (data.success && Array.isArray(data.adUnits)) {
-          const target = data.adUnits.find((u: AdUnitItem) => u.id === editUnitId);
-          if (target) {
-            setName(target.name || '');
-            setSlotId(target.slotId || '');
-            setPublisherId(target.publisherId || data.settings?.publisherId || 'ca-pub-7489201948271049');
-            setProvider(target.provider || 'adsense');
-            setPlacement(target.placement || 'in_article');
-            setFormat(target.format || 'responsive');
-            setDeviceTargeting(target.deviceTargeting || 'all');
-            setIsActive(target.isActive !== undefined ? target.isActive : true);
-            setPriority(target.priority || 1);
-            setAdCodeSnippet(target.adCodeSnippet || '');
-            setCustomFallbackHtml(target.customFallbackHtml || '');
-            setTargetUrl(target.targetUrl || '');
-            setNotes(target.notes || '');
-            setLazyLoadEnabled(target.lazyLoadEnabled !== undefined ? target.lazyLoadEnabled : true);
-            setAutoRefreshEnabled(Boolean(target.autoRefreshEnabled));
-            setRefreshIntervalSeconds(target.refreshIntervalSeconds || 30);
-            setShowAdBadge(target.showAdBadge !== undefined ? target.showAdBadge : true);
-            setBadgeText(target.badgeText || 'Advertisement');
-            setCardStyle(Boolean(target.cardStyle));
-            setCpmFloor(target.cpmFloor !== undefined ? String(target.cpmFloor) : '');
+        if (data.success) {
+          if (!editUnitId && data.settings?.publisherId) {
+            setPublisherId(data.settings.publisherId);
+          }
+          if (editUnitId && Array.isArray(data.adUnits)) {
+            const target = data.adUnits.find((u: AdUnitItem) => u.id === editUnitId);
+            if (target) {
+              setName(target.name || '');
+              setSlotId(target.slotId || '');
+              setPublisherId(target.publisherId || data.settings?.publisherId || 'ca-pub-5273119900162802');
+              setProvider(target.provider || 'adsense');
+              setPlacement(target.placement || 'in_article');
+              setFormat(target.format || 'responsive');
+              setDeviceTargeting(target.deviceTargeting || 'all');
+              setIsActive(target.isActive !== undefined ? target.isActive : true);
+              setPriority(target.priority || 1);
+              setAdCodeSnippet(target.adCodeSnippet || '');
+              setCustomFallbackHtml(target.customFallbackHtml || '');
+              setTargetUrl(target.targetUrl || '');
+              setNotes(target.notes || '');
+              setLazyLoadEnabled(target.lazyLoadEnabled !== undefined ? target.lazyLoadEnabled : true);
+              setAutoRefreshEnabled(Boolean(target.autoRefreshEnabled));
+              setRefreshIntervalSeconds(target.refreshIntervalSeconds || 30);
+              setShowAdBadge(target.showAdBadge !== undefined ? target.showAdBadge : true);
+              setBadgeText(target.badgeText || 'Advertisement');
+              setCardStyle(Boolean(target.cardStyle));
+              setCpmFloor(target.cpmFloor !== undefined ? String(target.cpmFloor) : '');
+            }
           }
         }
       } catch (err) {
@@ -233,17 +237,20 @@ function CreateOrEditAdUnitContent() {
       setErrorMessage('Please provide an Ad Unit Name.');
       return;
     }
-    if (!slotId.trim()) {
-      setErrorMessage('Please specify an Ad Slot ID or Unique Tag Identifier.');
+    const effectiveSlotId =
+      slotId.trim() ||
+      (adCodeSnippet.trim() || customFallbackHtml.trim() ? `custom_${Date.now()}` : '');
+    if (!effectiveSlotId) {
+      setErrorMessage('Please specify an Ad Slot ID or paste an ad code / custom HTML snippet.');
       return;
     }
 
     setSaving(true);
     try {
-      const payload: Partial<AdUnitItem> = {
+      const payload: Partial<AdUnitItem> & { assignToPlacement?: boolean } = {
         id: editUnitId || `ad_${Date.now()}`,
         name: name.trim(),
-        slotId: slotId.trim(),
+        slotId: effectiveSlotId,
         publisherId: publisherId.trim() || undefined,
         provider: provider as any,
         placement: placement as any,
@@ -262,6 +269,7 @@ function CreateOrEditAdUnitContent() {
         badgeText: badgeText.trim() || 'Advertisement',
         cardStyle,
         cpmFloor: cpmFloor ? Number(cpmFloor) : undefined,
+        assignToPlacement,
       };
 
       const res = await fetch('/api/v1/ads', {
@@ -637,6 +645,23 @@ function CreateOrEditAdUnitContent() {
                     );
                   })}
                 </div>
+
+                <label className="flex items-start gap-2.5 p-3 rounded-lg border bg-emerald-500/5 border-emerald-500/20 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={assignToPlacement}
+                    onChange={(e) => setAssignToPlacement(e.target.checked)}
+                    className="mt-0.5 rounded"
+                  />
+                  <div>
+                    <div className="text-xs font-semibold text-foreground">
+                      Immediately assign as primary live ad for &ldquo;{currentPlacementInfo.name}&rdquo;
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      Updates the selected placement in PostgreSQL so this unit renders live on the website right away.
+                    </div>
+                  </div>
+                </label>
               </CardContent>
             </Card>
 

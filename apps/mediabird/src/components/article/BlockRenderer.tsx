@@ -208,7 +208,7 @@ export function BlockRenderer({
                   {index === 0 && (
                     <AdUnit
                       slotId={ADSENSE_CONFIG.slots.articleInContent1}
-                      placementKey="article_in_content_1"
+                      placementKey="in_article"
                       minHeight="280px"
                       label="Editorial Advertisement"
                     />
@@ -228,7 +228,7 @@ export function BlockRenderer({
                 {index === 0 && (
                   <AdUnit
                     slotId={ADSENSE_CONFIG.slots.articleInContent1}
-                    placementKey="article_in_content_1"
+                    placementKey="in_article"
                     minHeight="280px"
                     label="Editorial Advertisement"
                   />

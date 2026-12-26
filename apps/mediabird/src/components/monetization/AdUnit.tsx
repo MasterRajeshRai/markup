@@ -2,7 +2,11 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ADSENSE_CONFIG } from '@/lib/monetization';
+import {
+  ClientAdsResponse,
+  resolveAdSpec,
+} from '@/lib/ad-helpers';
+import { ExecutableAdHtml } from './ExecutableAdHtml';
 
 interface AdUnitProps {
   placementKey?: string;
@@ -15,25 +19,20 @@ interface AdUnitProps {
   height?: number | string;
 }
 
-interface ClientAdsResponse {
-  settings?: {
-    publisherId?: string;
-    testMode?: boolean;
-  };
-  placements?: any[];
-  adUnits?: any[];
-}
-
-// Shared client-side fetch cache (30s TTL) so multiple <AdUnit /> instances share 1 request
+// Shared client-side fetch cache (5s TTL) so multiple <AdUnit /> instances share 1 request
+// while still reflecting admin placement changes almost immediately on navigation/reload.
 let clientAdsCache: { data: ClientAdsResponse; ts: number } | null = null;
 let clientAdsPromise: Promise<ClientAdsResponse | null> | null = null;
 
-export function fetchClientAdsConfig(): Promise<ClientAdsResponse | null> {
-  if (clientAdsCache && Date.now() - clientAdsCache.ts < 30_000) {
+export function fetchClientAdsConfig(forceRefresh = false): Promise<ClientAdsResponse | null> {
+  if (!forceRefresh && clientAdsCache && Date.now() - clientAdsCache.ts < 5_000) {
     return Promise.resolve(clientAdsCache.data);
   }
-  if (!clientAdsPromise) {
-    clientAdsPromise = fetch('/api/v1/ads')
+  if (!clientAdsPromise || forceRefresh) {
+    clientAdsPromise = fetch('/api/v1/ads', {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data) clientAdsCache = { data, ts: Date.now() };
@@ -78,25 +77,6 @@ export function trackAdEvent(payload: {
   }
 }
 
-function getDeviceClasses(
-  devices?: { desktop?: boolean; tablet?: boolean; mobile?: boolean },
-  deviceTargeting?: string
-) {
-  if (deviceTargeting === 'desktop_only') return 'hidden lg:block';
-  if (deviceTargeting === 'mobile_only') return 'md:hidden';
-  if (!devices) return '';
-  const { desktop = true, tablet = true, mobile = true } = devices;
-  if (!desktop && !tablet && !mobile) return 'hidden';
-  if (desktop && tablet && mobile) return '';
-  if (desktop && !tablet && !mobile) return 'hidden lg:block';
-  if (!desktop && tablet && !mobile) return 'hidden md:block lg:hidden';
-  if (!desktop && !tablet && mobile) return 'md:hidden';
-  if (desktop && tablet && !mobile) return 'hidden md:block';
-  if (!desktop && tablet && mobile) return 'lg:hidden';
-  if (desktop && !tablet && mobile) return 'md:max-lg:hidden';
-  return '';
-}
-
 export function AdUnit({
   placementKey,
   slotId,
@@ -111,8 +91,9 @@ export function AdUnit({
   const [adsData, setAdsData] = useState<ClientAdsResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
   const adRef = useRef<HTMLDivElement>(null);
-  const isPushed = useRef(false);
-  const impressionTracked = useRef(false);
+  const insRef = useRef<HTMLModElement>(null);
+  const pushedKeyRef = useRef<string | null>(null);
+  const trackedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -124,140 +105,125 @@ export function AdUnit({
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
-  // Resolve placement, assigned unit, and active waterfall tier
-  const resolved = useMemo(() => {
-    const publisherId = adsData?.settings?.publisherId || ADSENSE_CONFIG.publisherId;
-    const testMode = Boolean(adsData?.settings?.testMode);
-    const placements = adsData?.placements || [];
-    const adUnits = adsData?.adUnits || [];
+  const resolved = useMemo(
+    () =>
+      resolveAdSpec({
+        adsData,
+        placementKey,
+        slotIdProp: slotId,
+        pathname,
+        defaultHomeAllowed: true,
+        fallbackLabel: label,
+      }),
+    [adsData, placementKey, slotId, pathname, label]
+  );
 
-    const placement = placementKey
-      ? placements.find((p: any) => p.key === placementKey || p.id === placementKey)
-      : null;
+  const shouldRender = loaded && resolved.isAllowed && resolved.renderMode !== 'none';
+  const renderInstanceKey = `${resolved.publisherId}_${resolved.effectiveSlotId}_${resolved.unitId || 'none'}_${pathname}`;
 
-    // Page targeting
-    const isHome = pathname === '/' || pathname === '';
-    const isCategory = pathname.startsWith('/category/');
-    const isArchive = pathname === '/articles' || pathname.startsWith('/articles/');
-    const isArticle = !isHome && !isCategory && !isArchive && !pathname.startsWith('/admin');
-
-    let isAllowed = true;
-    if (placement) {
-      if (placement.status === 'PAUSED') isAllowed = false;
-      const tp = placement.targetPages;
-      if (tp) {
-        if (isHome && tp.home === false) isAllowed = false;
-        if (isArticle && tp.article === false) isAllowed = false;
-        if (isCategory && tp.category === false) isAllowed = false;
-        if (isArchive && tp.archive === false) isAllowed = false;
-      }
-    }
-
-    // Resolve active tier or assigned unit
-    const activeTier = Array.isArray(placement?.waterfall)
-      ? placement.waterfall.find((t: any) => t && t.isActive !== false)
-      : null;
-
-    const linkedUnitId = activeTier?.adUnitId || placement?.assignedUnitId;
-    const linkedUnit = linkedUnitId ? adUnits.find((u: any) => u.id === linkedUnitId) : null;
-
-    if (linkedUnit && linkedUnit.isActive === false) {
-      isAllowed = false;
-    }
-
-    const rawCode =
-      linkedUnit?.adCodeSnippet ||
-      linkedUnit?.customFallbackHtml ||
-      activeTier?.slotOrCode ||
-      linkedUnit?.slotId ||
-      slotId ||
-      '';
-
-    const providerType = activeTier?.type || linkedUnit?.provider || 'adsense';
-    const isCustom = Boolean(
-      providerType === 'html' ||
-        providerType === 'custom_html' ||
-        providerType === 'custom_script' ||
-        providerType === 'direct_sponsor' ||
-        providerType === 'affiliate' ||
-        providerType === 'house_ad' ||
-        (typeof rawCode === 'string' && rawCode.includes('<'))
-    );
-
-    const effectiveSlotId = !isCustom && rawCode ? String(rawCode).trim() : '';
-    const customHtml = isCustom && rawCode ? String(rawCode) : '';
-    const targetUrl = activeTier?.targetUrl || linkedUnit?.targetUrl || '';
-
-    return {
-      publisherId,
-      testMode,
-      placement,
-      linkedUnit,
-      unitId: linkedUnit?.id || activeTier?.adUnitId || undefined,
-      isAllowed,
-      isCustom,
-      effectiveSlotId,
-      customHtml,
-      targetUrl,
-      deviceClasses: getDeviceClasses(placement?.devices, linkedUnit?.deviceTargeting),
-    };
-  }, [adsData, placementKey, pathname, slotId]);
-
-  const shouldRender =
-    loaded &&
-    resolved.isAllowed &&
-    Boolean(resolved.effectiveSlotId || resolved.customHtml || resolved.testMode);
-
-  // Push AdSense slot safely (with short retry if adsbygoogle script is still loading)
+  // Push AdSense slot safely once `<ins>` is mounted with non-zero width
   useEffect(() => {
-    if (!shouldRender || resolved.isCustom || !resolved.effectiveSlotId || isPushed.current) return;
+    if (!shouldRender || resolved.renderMode !== 'adsense' || !resolved.effectiveSlotId) return;
     if (typeof window === 'undefined') return;
+    if (pushedKeyRef.current === renderInstanceKey) return;
 
+    let cancelled = false;
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let observer: ResizeObserver | null = null;
 
     const tryPush = () => {
-      if (isPushed.current) return;
+      if (cancelled || pushedKeyRef.current === renderInstanceKey) return;
+      const insEl = insRef.current;
+      if (!insEl) {
+        if (attempts < 15) {
+          attempts += 1;
+          timer = setTimeout(tryPush, 350);
+        }
+        return;
+      }
+
+      // Skip if AdSense already filled this exact node
+      if (insEl.getAttribute('data-adsbygoogle-status') === 'done') {
+        pushedKeyRef.current = renderInstanceKey;
+        return;
+      }
+
+      // AdSense throws availableWidth=0 if the container is hidden or collapsed
+      const availableWidth = insEl.offsetWidth || insEl.parentElement?.offsetWidth || 0;
+      if (availableWidth === 0) {
+        if (typeof ResizeObserver !== 'undefined' && !observer) {
+          observer = new ResizeObserver(() => {
+            if ((insEl.offsetWidth || insEl.parentElement?.offsetWidth || 0) > 0) {
+              observer?.disconnect();
+              observer = null;
+              tryPush();
+            }
+          });
+          observer.observe(insEl.parentElement || insEl);
+        }
+        if (attempts < 10) {
+          attempts += 1;
+          timer = setTimeout(tryPush, 400);
+        }
+        return;
+      }
+
       try {
         const w = window as any;
         w.adsbygoogle = w.adsbygoogle || [];
         w.adsbygoogle.push({});
-        isPushed.current = true;
+        pushedKeyRef.current = renderInstanceKey;
       } catch {
         attempts += 1;
-        if (attempts < 4) {
-          timer = setTimeout(tryPush, 500);
+        if (attempts < 15) {
+          timer = setTimeout(tryPush, 450);
         }
       }
     };
 
     tryPush();
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [shouldRender, resolved.isCustom, resolved.effectiveSlotId]);
 
-  // Track real impression once when mounted and active
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+      if (observer) observer.disconnect();
+    };
+  }, [shouldRender, resolved.renderMode, resolved.effectiveSlotId, renderInstanceKey]);
+
+  // Track real impression once per rendered unit + pathname
   useEffect(() => {
-    if (!shouldRender || impressionTracked.current) return;
-    if (!resolved.effectiveSlotId && !resolved.customHtml) return;
-    impressionTracked.current = true;
+    if (!shouldRender || resolved.renderMode === 'preview') return;
+    if (trackedKeyRef.current === renderInstanceKey) return;
+    trackedKeyRef.current = renderInstanceKey;
     trackAdEvent({
       placementKey: placementKey || 'direct_slot',
       unitId: resolved.unitId,
       eventType: 'impression',
       pagePath: pathname,
     });
-  }, [shouldRender, resolved.effectiveSlotId, resolved.customHtml, resolved.unitId, placementKey, pathname]);
+  }, [shouldRender, resolved.renderMode, resolved.unitId, placementKey, pathname, renderInstanceKey]);
 
-  // Collapse cleanly if not allowed or unconfigured (never render broken empty boxes)
+  // Collapse cleanly if paused, page-excluded, or unconfigured
   if (!shouldRender) return null;
 
-  const isFixedDimension = Boolean(width && height);
-  const containerMaxWidth = width ? (typeof width === 'number' ? `${width}px` : width) : '100%';
-  const containerHeight = height ? (typeof height === 'number' ? `${height}px` : height) : undefined;
+  const effectiveWidth = resolved.fixedWidth ?? width;
+  const effectiveHeight = resolved.fixedHeight ?? height;
+  const isFixedDimension = Boolean(
+    effectiveWidth && effectiveHeight && (resolved.fixedWidth || !resolved.fullWidthResponsive)
+  );
+  const containerMaxWidth = effectiveWidth
+    ? typeof effectiveWidth === 'number'
+      ? `${effectiveWidth}px`
+      : effectiveWidth
+    : '100%';
+  const containerHeight = effectiveHeight
+    ? typeof effectiveHeight === 'number'
+      ? `${effectiveHeight}px`
+      : effectiveHeight
+    : undefined;
   const effectiveMinHeight = containerHeight || minHeight;
   const defaultMargin = className.includes('my-') || className.includes('m-') ? '' : 'my-6';
 
@@ -270,6 +236,9 @@ export function AdUnit({
     });
   };
 
+  const finalFormat = resolved.adFormat || (isFixedDimension ? undefined : format);
+  const displayLabel = resolved.labelOverride !== undefined ? resolved.labelOverride : label;
+
   return (
     <div
       className={`${defaultMargin} text-center overflow-hidden transition-all mx-auto ${resolved.deviceClasses} ${className}`.trim()}
@@ -279,54 +248,65 @@ export function AdUnit({
       }}
       ref={adRef}
       onClick={handleAdClick}
+      data-ad-placement={placementKey || 'direct_slot'}
     >
-      {label && (
+      {displayLabel && (
         <div className="text-[10px] uppercase tracking-wider text-stone-400 dark:text-slate-500 font-sans mb-1.5 select-none leading-none">
-          {label}
+          {displayLabel}
         </div>
       )}
 
       <div
         className="bg-white dark:bg-[#090e18] border border-stone-200/70 dark:border-slate-800/80 rounded flex items-center justify-center relative mx-auto overflow-hidden"
         style={{
-          width: isFixedDimension ? (typeof width === 'number' ? `${width}px` : width) : '100%',
+          width: isFixedDimension ? containerMaxWidth : '100%',
           maxWidth: '100%',
           height: isFixedDimension ? containerHeight : undefined,
           minHeight: isFixedDimension ? containerHeight : effectiveMinHeight,
         }}
       >
-        {resolved.isCustom && resolved.customHtml ? (
-          resolved.customHtml.includes('<') ? (
-            <div
-              className="w-full h-full flex items-center justify-center p-2"
-              dangerouslySetInnerHTML={{ __html: resolved.customHtml }}
-            />
-          ) : (
-            <a
-              href={resolved.targetUrl || '#'}
-              target={resolved.targetUrl?.startsWith('http') ? '_blank' : undefined}
-              rel={resolved.targetUrl?.startsWith('http') ? 'noopener noreferrer sponsored' : undefined}
-              className="block w-full p-4 text-xs text-stone-700 dark:text-slate-200 hover:underline"
-            >
-              {resolved.customHtml}
-            </a>
-          )
-        ) : resolved.effectiveSlotId ? (
+        {resolved.renderMode === 'custom_html' && (
+          <ExecutableAdHtml
+            html={resolved.customHtml}
+            className="w-full h-full flex items-center justify-center p-2"
+          />
+        )}
+
+        {resolved.renderMode === 'text_link' && (
+          <a
+            href={resolved.targetUrl || '#'}
+            target={resolved.targetUrl?.startsWith('http') ? '_blank' : undefined}
+            rel={resolved.targetUrl?.startsWith('http') ? 'noopener noreferrer sponsored' : undefined}
+            className="block w-full p-4 text-xs text-stone-700 dark:text-slate-200 hover:underline"
+          >
+            {resolved.customHtml}
+          </a>
+        )}
+
+        {resolved.renderMode === 'adsense' && (
           <ins
+            key={renderInstanceKey}
+            ref={insRef}
             className="adsbygoogle"
             style={{
               display: isFixedDimension ? 'inline-block' : 'block',
-              width: isFixedDimension ? (typeof width === 'number' ? `${width}px` : width) : '100%',
+              width: isFixedDimension ? containerMaxWidth : '100%',
               maxWidth: '100%',
-              height: containerHeight || 'auto',
+              height: isFixedDimension ? containerHeight : undefined,
             }}
             data-ad-client={resolved.publisherId}
             data-ad-slot={resolved.effectiveSlotId}
-            data-ad-format={isFixedDimension ? undefined : format}
-            data-full-width-responsive={isFixedDimension ? 'false' : 'true'}
+            {...(finalFormat ? { 'data-ad-format': finalFormat } : {})}
+            {...(resolved.adLayout ? { 'data-ad-layout': resolved.adLayout } : {})}
+            {...(resolved.adLayoutKey ? { 'data-ad-layout-key': resolved.adLayoutKey } : {})}
+            data-full-width-responsive={
+              isFixedDimension ? 'false' : resolved.fullWidthResponsive ? 'true' : 'false'
+            }
             {...(resolved.testMode ? { 'data-adtest': 'on' } : {})}
           />
-        ) : (
+        )}
+
+        {resolved.renderMode === 'preview' && (
           <div className="text-xs font-sans text-stone-400 dark:text-slate-500 flex flex-col items-center justify-center h-full w-full p-4 text-center">
             <span className="font-semibold text-stone-500 dark:text-slate-400 text-xs">
               Ad Preview ({placementKey || 'slot'})

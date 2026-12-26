@@ -106,7 +106,7 @@ function PlacementWaterfallContent() {
     condition: 'on_no_fill' as WaterfallTier['condition'],
     isActive: true,
     adsenseSlotId: '',
-    adsensePublisherId: 'ca-pub-7489201948271049',
+    adsensePublisherId: 'ca-pub-5273119900162802',
     adsenseFormat: 'responsive',
     sponsorName: '',
     sponsorImageUrl: '',
@@ -144,6 +144,12 @@ function PlacementWaterfallContent() {
           setAllPlacements(data.placements || []);
           setAdUnits(data.adUnits || []);
           setSettings(data.settings || null);
+          if (data.settings?.publisherId) {
+            setNewTierForm((prev) => ({
+              ...prev,
+              adsensePublisherId: data.settings.publisherId,
+            }));
+          }
 
           const found = (data.placements || []).find(
             (p: AdPlacementItem) => p.id === placementId || p.key === placementId
@@ -219,37 +225,55 @@ function PlacementWaterfallContent() {
     const selected = adUnits.find((u) => u.id === unitId);
     if (!selected) return;
 
+    const provider = String(selected.provider || 'adsense').toLowerCase();
+    const tierType: WaterfallTier['type'] =
+      provider === 'direct_sponsor'
+        ? 'direct_sponsor'
+        : provider === 'affiliate'
+        ? 'affiliate'
+        : provider === 'house_ad'
+        ? 'house_ad'
+        : provider === 'html' || provider === 'custom_html' || provider === 'custom_script'
+        ? 'custom_html'
+        : provider === 'gam'
+        ? 'gam'
+        : 'adsense';
+
     const mainTier: WaterfallTier = {
       id: `tier_main_${Date.now()}`,
       name: selected.name,
-      type: (selected.provider as any) || 'adsense',
+      type: tierType,
       adUnitId: selected.id,
       provider:
-        selected.provider === 'direct_sponsor'
+        tierType === 'direct_sponsor'
           ? 'Direct Brand Sponsor'
-          : selected.provider === 'house_ad'
+          : tierType === 'house_ad'
           ? 'MediaBird In-House Publishing'
-          : selected.provider === 'gam'
+          : tierType === 'gam'
           ? 'Google Ad Manager (GAM)'
-          : selected.provider === 'affiliate'
+          : tierType === 'affiliate'
           ? 'Affiliate Partner'
+          : tierType === 'custom_html'
+          ? 'Custom HTML / Script'
           : 'Google AdSense',
-      slotOrCode: selected.slotId || selected.id,
+      slotOrCode: selected.adCodeSnippet || selected.customFallbackHtml || selected.slotId || selected.id,
       targetUrl: selected.targetUrl,
       cpmFloor: selected.cpmFloor || 4.0,
       timeoutMs: 650,
       condition: 'always',
-      isActive: true,
+      isActive: selected.isActive !== false,
     };
 
     const currentWaterfall = placement.waterfall || [];
     const nextWaterfall =
       currentWaterfall.length > 0
-        ? [mainTier, ...currentWaterfall.slice(1)]
+        ? [mainTier, ...currentWaterfall.slice(1).filter((t) => t.adUnitId !== selected.id)]
         : [mainTier];
 
     const updated: AdPlacementItem = {
       ...placement,
+      status: 'ACTIVE',
+      assignedUnitId: selected.id,
       waterfall: nextWaterfall,
     };
     setPlacement(updated);
@@ -877,12 +901,13 @@ function PlacementWaterfallContent() {
                 checked={placement.targetPages?.home ?? (placement.key === 'below_nav_leaderboard' ? false : true)}
                 onCheckedChange={(val) => {
                   const targetPages = {
-                    home: true,
-                    article: true,
-                    category: true,
-                    archive: true,
-                    other: false,
-                    ...(placement.targetPages || {}),
+                    ...(placement.targetPages || {
+                      home: true,
+                      article: true,
+                      category: true,
+                      archive: true,
+                      other: false,
+                    }),
                     home: val,
                   };
                   setPlacement({ ...placement, targetPages });
@@ -899,12 +924,13 @@ function PlacementWaterfallContent() {
                 checked={placement.targetPages?.article ?? true}
                 onCheckedChange={(val) => {
                   const targetPages = {
-                    home: true,
-                    article: true,
-                    category: true,
-                    archive: true,
-                    other: false,
-                    ...(placement.targetPages || {}),
+                    ...(placement.targetPages || {
+                      home: true,
+                      article: true,
+                      category: true,
+                      archive: true,
+                      other: false,
+                    }),
                     article: val,
                   };
                   setPlacement({ ...placement, targetPages });
@@ -921,12 +947,13 @@ function PlacementWaterfallContent() {
                 checked={placement.targetPages?.category ?? true}
                 onCheckedChange={(val) => {
                   const targetPages = {
-                    home: true,
-                    article: true,
-                    category: true,
-                    archive: true,
-                    other: false,
-                    ...(placement.targetPages || {}),
+                    ...(placement.targetPages || {
+                      home: true,
+                      article: true,
+                      category: true,
+                      archive: true,
+                      other: false,
+                    }),
                     category: val,
                   };
                   setPlacement({ ...placement, targetPages });
@@ -943,12 +970,13 @@ function PlacementWaterfallContent() {
                 checked={placement.targetPages?.archive ?? true}
                 onCheckedChange={(val) => {
                   const targetPages = {
-                    home: true,
-                    article: true,
-                    category: true,
-                    archive: true,
-                    other: false,
-                    ...(placement.targetPages || {}),
+                    ...(placement.targetPages || {
+                      home: true,
+                      article: true,
+                      category: true,
+                      archive: true,
+                      other: false,
+                    }),
                     archive: val,
                   };
                   setPlacement({ ...placement, targetPages });
@@ -965,12 +993,13 @@ function PlacementWaterfallContent() {
                 checked={placement.targetPages?.other ?? false}
                 onCheckedChange={(val) => {
                   const targetPages = {
-                    home: true,
-                    article: true,
-                    category: true,
-                    archive: true,
-                    other: false,
-                    ...(placement.targetPages || {}),
+                    ...(placement.targetPages || {
+                      home: true,
+                      article: true,
+                      category: true,
+                      archive: true,
+                      other: false,
+                    }),
                     other: val,
                   };
                   setPlacement({ ...placement, targetPages });
@@ -1006,10 +1035,11 @@ function PlacementWaterfallContent() {
                 checked={placement.devices?.desktop ?? true}
                 onCheckedChange={(val) => {
                   const devices = {
-                    desktop: true,
-                    tablet: true,
-                    mobile: true,
-                    ...(placement.devices || {}),
+                    ...(placement.devices || {
+                      desktop: true,
+                      tablet: true,
+                      mobile: true,
+                    }),
                     desktop: val,
                   };
                   setPlacement({ ...placement, devices });
@@ -1031,10 +1061,11 @@ function PlacementWaterfallContent() {
                 checked={placement.devices?.tablet ?? true}
                 onCheckedChange={(val) => {
                   const devices = {
-                    desktop: true,
-                    tablet: true,
-                    mobile: true,
-                    ...(placement.devices || {}),
+                    ...(placement.devices || {
+                      desktop: true,
+                      tablet: true,
+                      mobile: true,
+                    }),
                     tablet: val,
                   };
                   setPlacement({ ...placement, devices });
@@ -1056,10 +1087,11 @@ function PlacementWaterfallContent() {
                 checked={placement.devices?.mobile ?? true}
                 onCheckedChange={(val) => {
                   const devices = {
-                    desktop: true,
-                    tablet: true,
-                    mobile: true,
-                    ...(placement.devices || {}),
+                    ...(placement.devices || {
+                      desktop: true,
+                      tablet: true,
+                      mobile: true,
+                    }),
                     mobile: val,
                   };
                   setPlacement({ ...placement, devices });

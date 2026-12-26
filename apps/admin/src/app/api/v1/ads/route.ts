@@ -5,6 +5,8 @@ import {
   loadAdsConfigBundle,
   saveAdsConfigBundle,
   computeRealAdsTelemetry,
+  syncUnitIntoPlacements,
+  removeUnitFromPlacements,
 } from '@/lib/ads-service';
 import { guard } from '@/lib/security/guard';
 import { RATE_LIMITS } from '@/lib/security/rate-limit';
@@ -19,14 +21,22 @@ export async function GET(request: NextRequest) {
     const bundle = await loadAdsConfigBundle();
     const telemetry = await computeRealAdsTelemetry(bundle.adUnits, bundle.placements);
 
-    return NextResponse.json({
-      success: true,
-      settings: bundle.settings,
-      adUnits: telemetry.adUnits,
-      adsTxt: bundle.adsTxt,
-      analytics: telemetry.analytics,
-      placements: telemetry.placements,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        settings: bundle.settings,
+        adUnits: telemetry.adUnits,
+        adsTxt: bundle.adsTxt,
+        analytics: telemetry.analytics,
+        placements: telemetry.placements,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          Pragma: 'no-cache',
+        },
+      }
+    );
   } catch (error: any) {
     return NextResponse.json(
       { error: error?.message || 'Failed to load ads configuration' },
@@ -130,6 +140,7 @@ export async function POST(req: NextRequest) {
       isActive,
       priority,
       fallbackChain,
+      assignToPlacement,
     } = body;
 
     if (!name || (!slotId && !customFallbackHtml && !adCodeSnippet)) {
@@ -201,8 +212,22 @@ export async function POST(req: NextRequest) {
       currentUnits.push(savedUnit);
     }
 
-    const updated = await saveAdsConfigBundle({ adUnits: currentUnits });
-    return NextResponse.json({ success: true, adUnit: savedUnit, adUnits: updated.adUnits });
+    // Keep placements synced whenever a unit is created or edited
+    const shouldAssign =
+      assignToPlacement === true ||
+      (existingIndex === -1 && assignToPlacement !== false);
+    const nextPlacements = syncUnitIntoPlacements(bundle.placements, savedUnit, shouldAssign);
+
+    const updated = await saveAdsConfigBundle({
+      adUnits: currentUnits,
+      placements: nextPlacements,
+    });
+    return NextResponse.json({
+      success: true,
+      adUnit: savedUnit,
+      adUnits: updated.adUnits,
+      placements: updated.placements,
+    });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to save ad unit' }, { status: 500 });
   }
@@ -226,12 +251,14 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Ad unit not found' }, { status: 404 });
     }
 
-    const updated = await saveAdsConfigBundle({ adUnits: nextUnits });
+    const nextPlacements = removeUnitFromPlacements(bundle.placements, id);
+    const updated = await saveAdsConfigBundle({ adUnits: nextUnits, placements: nextPlacements });
 
     return NextResponse.json({
       success: true,
       message: `Ad unit ${id} deleted successfully.`,
       adUnits: updated.adUnits,
+      placements: updated.placements,
     });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to delete ad unit' }, { status: 500 });

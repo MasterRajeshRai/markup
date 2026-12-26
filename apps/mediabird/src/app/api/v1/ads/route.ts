@@ -14,15 +14,26 @@ function getCmsBaseUrl(): string {
 export async function GET() {
   try {
     const data = await fetchLiveAdsConfig();
-    return NextResponse.json({
-      success: true,
-      placements: data.placements,
-      adUnits: data.adUnits,
-      settings: data.settings,
-      adsTxt: data.adsTxt,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        placements: data.placements,
+        adUnits: data.adUnits,
+        settings: data.settings,
+        adsTxt: data.adsTxt,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+          Pragma: 'no-cache',
+        },
+      }
+    );
   } catch {
-    return NextResponse.json({ error: 'Failed to load ads config' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to load ads config' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }
 

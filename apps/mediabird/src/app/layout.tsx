@@ -5,6 +5,7 @@ import './globals.css';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { BelowNavLeaderboard } from '@/components/monetization/BelowNavLeaderboard';
+import { AdUnit } from '@/components/monetization/AdUnit';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 import { getMockSiteState } from '@/lib/settings-store';
@@ -222,6 +223,15 @@ export default async function RootLayout({
           <Header initialLogoUrl={logoUrl} initialAiFashionEnabled={aiFashionEnabled} />
           <BelowNavLeaderboard />
           <main className="flex-1">{children}</main>
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <AdUnit
+              placementKey="footer_banner"
+              slotId={ADSENSE_CONFIG.slots.footerAbove}
+              className="my-6"
+              minHeight="90px"
+              label="Advertisement"
+            />
+          </div>
           <Footer initialLogoUrl={logoUrl} initialFooterLogoUrl={footerLogoUrl} initialAiFashionEnabled={aiFashionEnabled} />
         </ThemeProvider>
       </body>

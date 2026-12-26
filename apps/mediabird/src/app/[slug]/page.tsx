@@ -352,6 +352,15 @@ export default async function DynamicSlugPage({
               category={categoryName}
             />
 
+            {/* Article Header Top Ad Placement */}
+            <AdUnit
+              placementKey="article_top"
+              slotId={ADSENSE_CONFIG.slots.belowNav}
+              className="my-6"
+              minHeight="90px"
+              label="Advertisement"
+            />
+
             {/* Long-Form Block Content Body */}
             <div className="bg-white dark:bg-[#0e1626]/60 border border-stone-200/90 dark:border-slate-800/60 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm dark:shadow-lg backdrop-blur-sm transition-colors duration-200">
               <BlockRenderer
@@ -371,14 +380,23 @@ export default async function DynamicSlugPage({
               )}
 
               {/* In-Article Mid/Bottom AdSense Placement */}
-              <div className="my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
+              <div className="my-10">
                 <AdUnit
                   slotId={ADSENSE_CONFIG.slots.articleInContent2}
                   placementKey="article_in_content_2"
-                  minHeight="280px"
+                  minHeight="250px"
                   label="Advertisement"
                 />
               </div>
+
+              {/* Article Footer Bottom Ad Placement */}
+              <AdUnit
+                slotId={ADSENSE_CONFIG.slots.footerAbove}
+                placementKey="article_bottom"
+                minHeight="90px"
+                className="my-6"
+                label="Advertisement"
+              />
 
               {/* Author Bio Card */}
               <div className="mt-12 p-6 bg-stone-50 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 rounded-2xl flex items-start space-x-4 shadow-xs transition-colors">

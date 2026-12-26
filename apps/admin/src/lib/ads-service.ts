@@ -350,12 +350,23 @@ const DEFAULT_AD_PLACEMENTS: AdPlacementItem[] = [
   makeDefaultPlacement(
     'plc_in_article',
     'in_article',
-    'In-Article Paragraph',
+    'In-Article Paragraph #1 (Primary)',
     'Article Body (Mid-Content)',
     'Responsive Fluid Native',
     'High-viewability native unit placed between paragraphs in long-form articles.',
     'ad_in_article_native',
     '8102934102',
+    { home: false, article: true, category: false, archive: false, other: false }
+  ),
+  makeDefaultPlacement(
+    'plc_article_in_content_2',
+    'article_in_content_2',
+    'In-Article Paragraph #2 (End of Body)',
+    'Article Body (Lower / End)',
+    'Responsive / 300x250 / 728x90',
+    'Secondary high-engagement unit placed near the end of article body before author bio.',
+    'ad_in_article_native',
+    '8102934103',
     { home: false, article: true, category: false, archive: false, other: false }
   ),
   makeDefaultPlacement(
@@ -443,28 +454,165 @@ function getAdsConfigFilePath(): string {
   return candidates[0];
 }
 
+const CANONICAL_PLACEMENT_ALIASES: Record<string, string[]> = {
+  below_nav_leaderboard: ['header_leaderboard', 'top_nav_banner'],
+  home_section_breaks: ['home_section_break'],
+  in_article: ['article_in_content_1', 'in_article_p2'],
+  article_in_content_2: ['in_article_p5'],
+  category_in_feed: ['category_grid_list_break', 'in_feed'],
+  article_sidebar: ['sidebar_sticky'],
+  home_sidebar_sticky: ['sidebar_sticky'],
+};
+
 function mergeDefaultPlacements(existing: AdPlacementItem[]): AdPlacementItem[] {
   const byKey = new Map<string, AdPlacementItem>();
   for (const p of existing) {
     // Strip any legacy hardcoded fake numbers; real telemetry is overlaid at read time
-    byKey.set(p.key, {
+    const normalizedKey = p.key;
+    // Keep assignedUnitId synchronized with waterfall[0].adUnitId when missing
+    const primaryUnitId =
+      p.assignedUnitId !== undefined
+        ? p.assignedUnitId
+        : Array.isArray(p.waterfall) && p.waterfall[0]?.adUnitId
+        ? p.waterfall[0].adUnitId
+        : undefined;
+    byKey.set(normalizedKey, {
       ...p,
+      assignedUnitId: primaryUnitId,
       totalImpressions: 0,
       totalClicks: 0,
       ctr: 0,
       earnings30d: 0,
     });
   }
-  // Ensure all 12 standard placements exist
+  // Ensure all standard placements exist
   for (const def of DEFAULT_AD_PLACEMENTS) {
     if (!byKey.has(def.key)) {
+      // Check if an alias exists and inherit its active assignment
+      const aliases = CANONICAL_PLACEMENT_ALIASES[def.key] || [];
+      let inherited: AdPlacementItem | undefined;
+      for (const alias of aliases) {
+        if (byKey.has(alias)) {
+          inherited = byKey.get(alias);
+          break;
+        }
+      }
       byKey.set(def.key, {
         ...def,
-        waterfall: def.waterfall.map((t) => ({ ...t })),
+        status: inherited?.status || def.status,
+        assignedUnitId: inherited?.assignedUnitId ?? def.assignedUnitId,
+        waterfall:
+          inherited && Array.isArray(inherited.waterfall) && inherited.waterfall.length > 0
+            ? inherited.waterfall.map((t) => ({ ...t }))
+            : def.waterfall.map((t) => ({ ...t })),
       });
     }
   }
   return Array.from(byKey.values());
+}
+
+/**
+ * Keeps placements synchronized whenever an Ad Unit is created/updated.
+ * - Updates any waterfall tier referencing `unit.id` with the unit's latest code/slot/provider.
+ * - Optionally assigns `unit.id` as the primary unit (assignedUnitId + Tier 1) for `unit.placement`.
+ */
+export function syncUnitIntoPlacements(
+  placements: AdPlacementItem[],
+  unit: AdUnitItem,
+  assignToUnitPlacement = false
+): AdPlacementItem[] {
+  const provider = String(unit.provider || 'adsense').toLowerCase();
+  const tierType: WaterfallTier['type'] =
+    provider === 'direct_sponsor'
+      ? 'direct_sponsor'
+      : provider === 'affiliate'
+      ? 'affiliate'
+      : provider === 'house_ad'
+      ? 'house_ad'
+      : provider === 'html' || provider === 'custom_html' || provider === 'custom_script'
+      ? 'custom_html'
+      : provider === 'gam'
+      ? 'gam'
+      : 'adsense';
+
+  const latestSlotOrCode = unit.adCodeSnippet || unit.customFallbackHtml || unit.slotId;
+  const providerLabel = tierType === 'adsense' ? 'Google AdSense' : unit.provider || 'Google AdSense';
+
+  return placements.map((p) => {
+    const existingWaterfall = Array.isArray(p.waterfall) ? p.waterfall : [];
+
+    // 1. Sync any existing tier that references this unit
+    let nextWaterfall = existingWaterfall.map((tier) => {
+      if (tier.adUnitId !== unit.id) return tier;
+      return {
+        ...tier,
+        name: unit.name,
+        type: tierType,
+        provider: providerLabel,
+        slotOrCode: latestSlotOrCode,
+        targetUrl: unit.targetUrl,
+        cpmFloor: unit.cpmFloor,
+        isActive: unit.isActive,
+      };
+    });
+
+    // 2. If requested, assign as primary unit for the target placement (matching key or alias)
+    const targetAliases = CANONICAL_PLACEMENT_ALIASES[p.key] || [];
+    const matchesTarget =
+      assignToUnitPlacement &&
+      unit.placement &&
+      (p.key === unit.placement || targetAliases.includes(unit.placement));
+
+    if (matchesTarget) {
+      const primaryTier: WaterfallTier = {
+        id: `tier_primary_${unit.id}`,
+        name: unit.name,
+        type: tierType,
+        adUnitId: unit.id,
+        provider: providerLabel,
+        slotOrCode: latestSlotOrCode,
+        targetUrl: unit.targetUrl,
+        cpmFloor: unit.cpmFloor,
+        timeoutMs: 600,
+        condition: 'always',
+        isActive: unit.isActive !== false,
+      };
+      const fallbacks = nextWaterfall.filter((t, idx) => idx > 0 && t.adUnitId !== unit.id);
+      nextWaterfall = [primaryTier, ...fallbacks];
+      return {
+        ...p,
+        status: 'ACTIVE',
+        assignedUnitId: unit.id,
+        waterfall: nextWaterfall,
+      };
+    }
+
+    return {
+      ...p,
+      waterfall: nextWaterfall,
+    };
+  });
+}
+
+/**
+ * Removes dangling references when an Ad Unit is deleted.
+ */
+export function removeUnitFromPlacements(
+  placements: AdPlacementItem[],
+  unitId: string
+): AdPlacementItem[] {
+  return placements.map((p) => {
+    const nextWaterfall = (p.waterfall || []).filter((t) => t.adUnitId !== unitId);
+    const nextAssigned =
+      p.assignedUnitId === unitId
+        ? nextWaterfall[0]?.adUnitId
+        : p.assignedUnitId;
+    return {
+      ...p,
+      assignedUnitId: nextAssigned,
+      waterfall: nextWaterfall,
+    };
+  });
 }
 
 function stripFakeUnitStats(units: AdUnitItem[]): AdUnitItem[] {
@@ -527,8 +675,25 @@ function persistAdsToDisk(): void {
 
 async function resolveSiteId(): Promise<string> {
   try {
-    const site = await prisma.site.findFirst({ select: { id: true } });
+    const preferredSlug = process.env.CMS_SITE_SLUG || process.env.NEXT_PUBLIC_SITE_SLUG || 'mediabird';
+    const site = await prisma.site.findFirst({
+      where: {
+        OR: [
+          { slug: preferredSlug },
+          { id: preferredSlug },
+          { isDefault: true },
+        ],
+      },
+      orderBy: { isDefault: 'desc' },
+      select: { id: true },
+    });
     if (site?.id) return site.id;
+
+    const firstSite = await prisma.site.findFirst({
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
+    });
+    if (firstSite?.id) return firstSite.id;
   } catch {
     // ignore
   }
@@ -703,14 +868,23 @@ export async function computeRealAdsTelemetry(
   });
 
   const enrichedPlacements = placements.map((p) => {
-    const st = placementStats.get(p.key) || { impressions: 0, clicks: 0 };
-    const ctr = st.impressions > 0 ? Math.round((st.clicks / st.impressions) * 10000) / 100 : 0;
+    let impressions = 0;
+    let clicks = 0;
+    const keysToSum = [p.key, ...(CANONICAL_PLACEMENT_ALIASES[p.key] || [])];
+    for (const k of new Set(keysToSum)) {
+      const st = placementStats.get(k);
+      if (st) {
+        impressions += st.impressions;
+        clicks += st.clicks;
+      }
+    }
+    const ctr = impressions > 0 ? Math.round((clicks / impressions) * 10000) / 100 : 0;
     return {
       ...p,
-      totalImpressions: st.impressions,
-      totalClicks: st.clicks,
+      totalImpressions: impressions,
+      totalClicks: clicks,
       ctr,
-      fillRate: st.impressions > 0 ? 100 : 0,
+      fillRate: impressions > 0 ? 100 : 0,
       earnings30d: 0,
     };
   });

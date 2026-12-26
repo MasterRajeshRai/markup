@@ -250,10 +250,18 @@ export default function AdsPage() {
 
   const handleConfirmDeleteUnit = async () => {
     if (!deleteUnitTarget) return;
-    const updated = adUnits.filter((u) => u.id !== deleteUnitTarget.id);
-    setAdUnits(updated);
+    const deletedId = deleteUnitTarget.id;
+    const updatedUnits = adUnits.filter((u) => u.id !== deletedId);
+    const updatedPlacements = placements.map((p) => {
+      const nextWaterfall = (p.waterfall || []).filter((t) => t.adUnitId !== deletedId);
+      const nextAssigned =
+        p.assignedUnitId === deletedId ? nextWaterfall[0]?.adUnitId : p.assignedUnitId;
+      return { ...p, assignedUnitId: nextAssigned, waterfall: nextWaterfall };
+    });
+    setAdUnits(updatedUnits);
+    setPlacements(updatedPlacements);
     setDeleteUnitTarget(null);
-    await persistAll({ adUnits: updated });
+    await persistAll({ adUnits: updatedUnits, placements: updatedPlacements });
   };
 
   const validateAdsTxtSyntax = () => {
@@ -481,6 +489,13 @@ export default function AdsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredPlacements.map((p) => {
                 const currentUnitId = p.assignedUnitId || p.waterfall?.[0]?.adUnitId || '__none__';
+                const assignedUnitObj =
+                  currentUnitId !== '__none__'
+                    ? adUnits.find((u) => u.id === currentUnitId) || null
+                    : null;
+                const isUnitPaused = Boolean(assignedUnitObj && assignedUnitObj.isActive === false);
+                const isUnassigned = currentUnitId === '__none__' && (!p.waterfall || p.waterfall.length === 0);
+                const isLive = p.status === 'ACTIVE' && !isUnassigned && !isUnitPaused;
                 const tp = {
                   home: p.key !== 'below_nav_leaderboard',
                   article: true,
@@ -499,21 +514,45 @@ export default function AdsPage() {
                             <code className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
                               {p.key}
                             </code>
+                            {isLive && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-500/15 text-emerald-600">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                Live
+                              </span>
+                            )}
+                            {p.status === 'ACTIVE' && isUnitPaused && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-500/15 text-amber-600">
+                                Unit Paused
+                              </span>
+                            )}
+                            {p.status === 'ACTIVE' && isUnassigned && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-muted text-muted-foreground">
+                                Unassigned
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs text-muted-foreground mt-1">{p.location} • {p.dimensions}</p>
                         </div>
 
-                        <button
-                          onClick={() => handleTogglePlacementStatus(p.id)}
-                          className={cn(
-                            'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors',
-                            p.status === 'ACTIVE'
-                              ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
-                              : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                          )}
-                        >
-                          {p.status}
-                        </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Link href={`/admin/ads/placements/${p.id}`}>
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px] gap-1 cursor-pointer">
+                              <Sliders className="h-3 w-3" />
+                              Waterfall
+                            </Button>
+                          </Link>
+                          <button
+                            onClick={() => handleTogglePlacementStatus(p.id)}
+                            className={cn(
+                              'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors',
+                              p.status === 'ACTIVE'
+                                ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
+                                : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                            )}
+                          >
+                            {p.status}
+                          </button>
+                        </div>
                       </div>
 
                       {/* Quick-Assign Ad Unit Dropdown */}
@@ -532,11 +571,28 @@ export default function AdsPage() {
                             <SelectItem value="__none__">— None (Collapse Placement) —</SelectItem>
                             {adUnits.map((u) => (
                               <SelectItem key={u.id} value={u.id}>
-                                {u.name} ({u.provider || 'adsense'} • {u.slotId})
+                                {u.name} ({u.provider || 'adsense'} • {u.slotId}){!u.isActive ? ' [Paused]' : ''}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
+
+                        {isUnitPaused && assignedUnitObj && (
+                          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-700 dark:text-amber-300">
+                            <span className="flex items-center gap-1.5">
+                              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                              Assigned unit is paused and will not display on frontend.
+                            </span>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => toggleUnitStatus(assignedUnitObj.id)}
+                              className="h-6 px-2 text-[10px] border-amber-500/40 shrink-0 cursor-pointer"
+                            >
+                              Enable Unit
+                            </Button>
+                          </div>
+                        )}
                       </div>
 
                       {/* Page Visibility Toggles + Real Stats */}
