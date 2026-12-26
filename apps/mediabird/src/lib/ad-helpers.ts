@@ -7,6 +7,7 @@ import { ADSENSE_CONFIG } from '@/lib/monetization';
 export const PLACEMENT_ALIASES: Record<string, string[]> = {
   below_nav_leaderboard: ['header_leaderboard', 'top_nav_banner'],
   header_leaderboard: ['below_nav_leaderboard'],
+  hero_section_between_slides: ['hero_slide_3', 'hero_between_slides'],
   home_section_breaks: ['home_section_break'],
   home_section_break: ['home_section_breaks'],
   in_article: ['article_in_content_1', 'in_article_p2'],

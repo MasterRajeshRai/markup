@@ -378,6 +378,17 @@ function buildDefaultPlacements(units: AdUnitItem[]): AdPlacementItem[] {
       { home: false, article: true, category: true, archive: true, other: false }
     ),
     makeDefaultPlacement(
+      'plc_hero_section_between_slides',
+      'hero_section_between_slides',
+      'Hero Section Beween Slides',
+      'Homepage Hero Slider (Slide #3)',
+      'Responsive Large (Auto)',
+      'Large, uncluttered Google AdSense responsive ad displayed as the 3rd slide inside the homepage hero carousel.',
+      units,
+      'unit_responsive_square',
+      { home: true, article: false, category: false, archive: false, other: false }
+    ),
+    makeDefaultPlacement(
       'plc_home_lead_after',
       'home_lead_after',
       'Homepage Hero Billboard',
@@ -520,6 +531,7 @@ export const DEFAULT_AD_PLACEMENTS: AdPlacementItem[] = buildDefaultPlacements(D
 
 const CANONICAL_PLACEMENT_ALIASES: Record<string, string[]> = {
   below_nav_leaderboard: ['header_leaderboard', 'top_nav_banner'],
+  hero_section_between_slides: ['hero_slide_3', 'hero_between_slides'],
   home_section_breaks: ['home_section_break'],
   in_article: ['article_in_content_1', 'in_article_p2'],
   article_in_content_2: ['in_article_p5'],

@@ -44,6 +44,15 @@ export const AD_PLACEMENT_OPTIONS = [
     icon: 'Layers',
   },
   {
+    key: 'hero_section_between_slides',
+    name: 'Hero Section Beween Slides',
+    location: 'Homepage Hero Slider (Slide #3)',
+    description: 'Large, uncluttered Google AdSense responsive ad displayed as the 3rd slide inside the homepage hero carousel.',
+    typicalDimensions: 'Responsive Large (Auto)',
+    device: 'all',
+    icon: 'Sparkles',
+  },
+  {
     key: 'home_lead_after',
     name: 'Homepage After Lead Hero',
     location: 'Homepage (Below Lead Story)',
