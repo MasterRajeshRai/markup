@@ -223,19 +223,19 @@ export function generateSchema(
       '@type': type,
       headline: inputs.title,
       description: inputs.description,
-      image: inputs.imageUrl || `https://${inputs.siteName || 'yoursite.com'}/og-image.jpg`,
+      image: inputs.imageUrl || `https://${siteName}/og-image.jpg`,
       datePublished: now,
       dateModified: now,
       author: {
         '@type': 'Person',
-        name: inputs.authorName || 'Staff Author',
+        name: inputs.authorName || 'Team Mediabird Magazine',
       },
       publisher: {
         '@type': 'Organization',
-        name: inputs.siteName || 'Acme Platform',
+        name: inputs.siteName || 'Media Bird Magazine',
         logo: {
           '@type': 'ImageObject',
-          url: `https://${inputs.siteName || 'yoursite.com'}/logo.png`,
+          url: `https://${siteName}/logo.png`,
         },
       },
       mainEntityOfPage: {
@@ -288,8 +288,8 @@ export function generateSchema(
     ...base,
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `https://${inputs.siteName || 'yoursite.com'}` },
-      { '@type': 'ListItem', position: 2, name: 'Articles', item: `https://${inputs.siteName || 'yoursite.com'}/articles` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `https://${siteName}` },
+      { '@type': 'ListItem', position: 2, name: 'Articles', item: `https://${siteName}/articles` },
       { '@type': 'ListItem', position: 3, name: inputs.title, item: url },
     ],
   };
@@ -1120,34 +1120,34 @@ export function ScoreRing({ score, label, size = 72 }: { score: number; label: s
 
 // ─── Check Item Component ────────────────────────────────────────────────────
 
-export function CheckItem({ check, idx }: { check: SEOCheck; idx: number }) {
+export function CheckItem({ check }: { check: SEOCheck; idx: number }) {
   const [open, setOpen] = useState(false);
   const Icon = check.status === 'good' ? CheckCircle2 : check.status === 'ok' ? AlertCircle : check.status === 'bad' ? XCircle : AlertCircle;
   const color = { good: 'text-emerald-500', ok: 'text-amber-500', bad: 'text-red-500', info: 'text-muted-foreground' }[check.status];
   const bg = {
-    good: 'bg-emerald-500/4 border-emerald-500/15 hover:bg-emerald-500/8',
-    ok: 'bg-amber-500/4 border-amber-500/15 hover:bg-amber-500/8',
-    bad: 'bg-red-500/4 border-red-500/15 hover:bg-red-500/8',
-    info: 'bg-muted/15 border-border/40 hover:bg-muted/25',
+    good: 'bg-emerald-500/[0.04] border-emerald-500/20 hover:bg-emerald-500/[0.08]',
+    ok: 'bg-amber-500/[0.05] border-amber-500/20 hover:bg-amber-500/[0.09]',
+    bad: 'bg-red-500/[0.05] border-red-500/20 hover:bg-red-500/[0.09]',
+    info: 'bg-muted/20 border-border/50 hover:bg-muted/35',
   }[check.status];
 
   return (
-    <div className={cn('rounded-md border transition-colors', bg)}>
+    <div className={cn('rounded-lg border transition-colors', bg)}>
       <button
         type="button"
-        className="w-full flex items-center gap-2 px-2.5 py-1.5 text-left cursor-pointer select-none"
+        className="w-full flex items-center gap-2.5 px-3 py-2 text-left cursor-pointer select-none"
         onClick={() => setOpen((o) => !o)}
       >
-        <Icon className={cn('h-3 w-3 shrink-0', color)} />
-        <span className="text-[10.5px] font-normal text-foreground/90 flex-1 leading-snug">{check.label}</span>
+        <Icon className={cn('h-3.5 w-3.5 shrink-0', color)} />
+        <span className="text-xs font-medium text-foreground/90 flex-1 leading-snug">{check.label}</span>
         {open ? (
-          <ChevronUp className="h-2.5 w-2.5 text-muted-foreground/60 shrink-0" />
+          <ChevronUp className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
         ) : (
-          <ChevronDown className="h-2.5 w-2.5 text-muted-foreground/60 shrink-0" />
+          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0" />
         )}
       </button>
       {open && (
-        <div className="px-2.5 pb-2 text-[9.5px] text-muted-foreground font-normal leading-relaxed border-t border-inherit/40 pt-1">
+        <div className="px-3 pb-2.5 text-[11px] text-muted-foreground font-normal leading-relaxed border-t border-inherit/40 pt-2">
           {check.message}
         </div>
       )}
@@ -1164,6 +1164,7 @@ export function SERPPreview({
   keyword,
   device = 'desktop',
   onDeviceChange,
+  siteName = 'www.mediabirdmag.com',
 }: {
   title: string;
   meta: string;
@@ -1171,8 +1172,9 @@ export function SERPPreview({
   keyword: string;
   device?: 'desktop' | 'mobile';
   onDeviceChange?: (d: 'desktop' | 'mobile') => void;
+  siteName?: string;
 }) {
-  const domain = 'yoursite.com';
+  const domain = siteName.replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'www.mediabirdmag.com';
   const url = `${domain}/${slug || 'article-slug'}`;
   const t = (title || 'Page Title').slice(0, 60) + (title.length > 60 ? '…' : '');
   const d = (meta || 'Add a compelling meta description to describe your page and attract organic clicks from search results.').slice(0, 160) + (meta.length > 160 ? '…' : '');
@@ -1310,7 +1312,7 @@ export function SocialPreview({
   ogImage: string;
   siteName: string;
 }) {
-  const domain = siteName || 'yoursite.com';
+  const domain = (siteName || 'www.mediabirdmag.com').replace(/^https?:\/\//, '').replace(/\/+$/, '');
   const t = (title || 'Page Title').slice(0, 70);
   const d = (meta || 'Description').slice(0, 125);
 
@@ -1461,6 +1463,7 @@ export interface ArticleSEOSidebarProps {
   onUpdateSeo: (updated: Record<string, any>) => void;
   onUpdateSlug?: (slug: string) => void;
   onClose?: () => void;
+  hideHeader?: boolean;
   className?: string;
 }
 
@@ -1472,6 +1475,7 @@ export function ArticleSEOSidebar({
   onUpdateSeo,
   onUpdateSlug,
   onClose,
+  hideHeader = false,
   className,
 }: ArticleSEOSidebarProps) {
   const [tab, setTab] = useState<'checks' | 'serp' | 'social' | 'advanced'>('checks');
@@ -1479,18 +1483,6 @@ export function ArticleSEOSidebar({
   const [newKeywordInput, setNewKeywordInput] = useState('');
   const [showAddKeyword, setShowAddKeyword] = useState(false);
   const [activeKeywordIdx, setActiveKeywordIdx] = useState(0);
-
-  // Accordion states for checks groups
-  const [openCheckGroups, setOpenCheckGroups] = useState<Record<string, boolean>>({
-    basic: true,
-    additional: true,
-    title: true,
-    readability: true,
-  });
-
-  const toggleCheckGroup = (group: string) => {
-    setOpenCheckGroups((prev) => ({ ...prev, [group]: !prev[group] }));
-  };
 
   // Manage up to 5 keywords
   const keywordsList: string[] = useMemo(() => {
@@ -1509,7 +1501,7 @@ export function ArticleSEOSidebar({
   const ogImg = seoData.ogImage || '';
   const canonical = seoData.canonical || '';
   const robots = seoData.robots || 'index, follow';
-  const siteName = seoData.siteName || 'yoursite.com';
+  const siteName = seoData.siteName || 'www.mediabirdmag.com';
 
   const multiResult = useMemo(() => {
     return analyzeMultiKeyword({
@@ -1563,7 +1555,7 @@ export function ArticleSEOSidebar({
     setActiveKeywordIdx(0);
   };
 
-  // Group checks into the 4 official Rank Math categories
+  // Group checks into the 4 SEO categories
   const allChecks = activeAnalysis?.checks || [];
   const basicChecks = allChecks.filter((c) =>
     ['kw-title', 'kw-meta', 'kw-slug', 'kw-intro', 'kw-content', 'content-len'].includes(c.id)
@@ -1584,10 +1576,10 @@ export function ArticleSEOSidebar({
 
   const overallScoreColor =
     multiResult.overallScore >= 80
-      ? 'text-emerald-500'
+      ? 'text-emerald-600 dark:text-emerald-400'
       : multiResult.overallScore >= 50
-      ? 'text-amber-500'
-      : 'text-red-500';
+      ? 'text-amber-600 dark:text-amber-400'
+      : 'text-red-600 dark:text-red-400';
 
   const overallScoreBg =
     multiResult.overallScore >= 80
@@ -1598,220 +1590,220 @@ export function ArticleSEOSidebar({
 
   const overallScoreLabel =
     multiResult.overallScore >= 80
-      ? 'Good SEO'
+      ? 'Great SEO'
       : multiResult.overallScore >= 50
-      ? 'Needs Improvement'
-      : 'Poor SEO';
+      ? 'Needs Polish'
+      : 'Needs Work';
+
+  const checkGroups = [
+    { key: 'basic', label: 'Basic SEO', icon: <Target className="h-3.5 w-3.5 text-primary" />, items: basicChecks, defaultOpen: true },
+    { key: 'additional', label: 'Additional Checks', icon: <Zap className="h-3.5 w-3.5 text-amber-500" />, items: additionalChecks, defaultOpen: false },
+    { key: 'title', label: 'Title Readability', icon: <FileCheck className="h-3.5 w-3.5 text-blue-500" />, items: titleChecks, defaultOpen: false },
+    { key: 'readability', label: 'Content Readability', icon: <BookOpen className="h-3.5 w-3.5 text-violet-500" />, items: readabilityChecks, defaultOpen: false },
+  ];
 
   return (
-    <div className={cn('flex flex-col h-full bg-card overflow-hidden text-[11px]', className)}>
-      {/* ── Top Header Bar ───────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/15 shrink-0">
-        <div className="flex items-center gap-1.5">
-          <div className="h-5 w-5 rounded bg-amber-500/15 text-amber-500 flex items-center justify-center font-bold">
-            <Zap className="h-3 w-3 fill-current" />
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="font-semibold text-foreground text-[11.5px]">Rank Markup</span>
-            <span className="text-[8.5px] px-1 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium">
-              PRO
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div
-            className={cn(
-              'px-2 py-0.5 rounded-full font-medium text-[10px] border flex items-center gap-1 transition-colors',
-              overallScoreBg,
-              overallScoreColor
-            )}
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-            <span>{multiResult.overallScore}/100</span>
+    <div className={cn('flex flex-col h-full bg-card overflow-hidden text-[13px]', className)}>
+      {/* ── Optional Header Bar (hidden when inside Post Editor right inspector) ── */}
+      {!hideHeader && (
+        <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/15 shrink-0">
+          <div className="flex items-center gap-2">
+            <div className="h-6 w-6 rounded-md bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <Zap className="h-3.5 w-3.5 fill-current" />
+            </div>
+            <span className="font-semibold text-foreground text-[13px]">Rank Markup SEO</span>
           </div>
 
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="h-5.5 w-5.5 rounded flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
-              title="Close Rank Markup sidebar"
+          <div className="flex items-center gap-2">
+            <span
+              className={cn(
+                'px-2.5 py-0.5 rounded-full font-semibold text-xs border',
+                overallScoreBg,
+                overallScoreColor
+              )}
             >
-              <X className="h-3 w-3" />
-            </button>
-          )}
+              {multiResult.overallScore}/100
+            </span>
+
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                title="Close Rank Markup sidebar"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ── Scrollable Inspector Body ────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto thin-scrollbar">
-        {/* ── 1. Hero Score & Metric Telemetry Card ──────────────────────── */}
-        <div className="p-2.5 border-b bg-muted/10 space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+      <div className="flex-1 overflow-y-auto thin-scrollbar divide-y divide-border/60">
+        {/* ── 1. Score Summary Card ─────────────────────────────────────── */}
+        <div className="p-4 space-y-3 bg-muted/15">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
               <div
                 className={cn(
-                  'h-9 w-9 rounded-full border-2 flex flex-col items-center justify-center shrink-0 font-semibold text-xs',
+                  'h-11 w-11 rounded-full border-2 flex items-center justify-center shrink-0 font-bold text-sm',
                   overallScoreBg,
                   overallScoreColor
                 )}
               >
-                <span>{multiResult.overallScore}</span>
+                {multiResult.overallScore}
               </div>
-              <div>
-                <div className={cn('font-medium text-[11px] leading-tight', overallScoreColor)}>
+              <div className="min-w-0">
+                <div className={cn('font-semibold text-[13px] leading-tight', overallScoreColor)}>
                   {overallScoreLabel}
                 </div>
-                <div className="text-[9.5px] text-muted-foreground mt-0.5 font-normal">
-                  {totalGood} Passed · {totalBad} Needs Attention
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  {totalGood} passed · {totalBad} to fix
                 </div>
               </div>
             </div>
 
-            {/* Pillar Content Switch */}
             <button
               type="button"
               onClick={() => onUpdateSeo({ isPillarContent: !isPillar })}
               className={cn(
-                'flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-medium border transition-all cursor-pointer select-none',
+                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer shrink-0',
                 isPillar
-                  ? 'bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-400 font-semibold'
-                  : 'bg-background hover:bg-muted text-muted-foreground'
+                  ? 'bg-amber-500/15 border-amber-500/35 text-amber-600 dark:text-amber-400'
+                  : 'bg-background hover:bg-muted text-muted-foreground border-border/70'
               )}
-              title="Cornerstone pillar post (1,500+ words required)"
+              title="Mark as cornerstone pillar content (1,500+ words)"
             >
-              <Star className={cn('h-2.5 w-2.5', isPillar ? 'fill-current' : '')} />
-              <span>Pillar Post</span>
+              <Star className={cn('h-3 w-3', isPillar && 'fill-current')} />
+              <span>Pillar</span>
             </button>
           </div>
 
-          {/* Mini Health Breakdown Pills */}
-          <div className="grid grid-cols-3 gap-1 pt-0.5 text-center">
-            <div className="p-1 rounded-md border bg-background/60">
-              <div className="text-[8.5px] text-muted-foreground font-normal">SEO Score</div>
-              <div className={cn('font-semibold text-[11px]', overallScoreColor)}>
+          {/* Compact 3-Stat Breakdown */}
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="py-1.5 px-2 rounded-lg border border-border/60 bg-background/80">
+              <div className="text-[11px] text-muted-foreground">SEO</div>
+              <div className={cn('font-semibold text-[13px]', overallScoreColor)}>
                 {activeAnalysis?.score || 0}
               </div>
             </div>
-            <div className="p-1 rounded-md border bg-background/60">
-              <div className="text-[8.5px] text-muted-foreground font-normal">Readability</div>
-              <div className="font-semibold text-[11px] text-blue-500">
+            <div className="py-1.5 px-2 rounded-lg border border-border/60 bg-background/80">
+              <div className="text-[11px] text-muted-foreground">Readability</div>
+              <div className="font-semibold text-[13px] text-blue-600 dark:text-blue-400">
                 {multiResult.readabilityScore}
               </div>
             </div>
-            <div className="p-1 rounded-md border bg-background/60">
-              <div className="text-[8.5px] text-muted-foreground font-normal">Flesch Ease</div>
-              <div className={cn('font-semibold text-[11px]', fleschLabel(multiResult.fleschScore).color)}>
+            <div className="py-1.5 px-2 rounded-lg border border-border/60 bg-background/80">
+              <div className="text-[11px] text-muted-foreground">Flesch</div>
+              <div className={cn('font-semibold text-[13px]', fleschLabel(multiResult.fleschScore).color)}>
                 {multiResult.fleschScore}
               </div>
             </div>
           </div>
         </div>
 
-        {/* ── 2. Focus Keywords Management & Instant Checklist ─────────────── */}
-        <div className="p-2.5 border-b bg-card space-y-2">
-          <div className="flex items-center justify-between">
-            <label className="text-[10.5px] font-medium text-foreground/90 flex items-center gap-1">
-              <Target className="h-3 w-3 text-primary" />
+        {/* ── 2. Focus Keywords ─────────────────────────────────────────── */}
+        <div className="p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Target className="h-3.5 w-3.5 text-primary" />
               <span>Focus Keywords</span>
-              <span className="text-[9.5px] text-muted-foreground font-normal">
-                ({keywordsList.length}/5)
+              <span className="text-[11px] text-muted-foreground font-normal">
+                {keywordsList.length}/5
               </span>
-            </label>
+            </span>
 
             {activeAnalysis && activeKw && (
               <span
                 className={cn(
-                  'text-[9.5px] font-medium px-1.5 py-0.2 rounded',
+                  'text-[11px] font-medium px-2 py-0.5 rounded-full',
                   activeAnalysis.density >= 0.5 && activeAnalysis.density <= 2.5
-                    ? 'bg-emerald-500/10 text-emerald-600'
-                    : 'bg-amber-500/10 text-amber-600'
+                    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
                 )}
               >
-                {activeAnalysis.count}x ({activeAnalysis.density.toFixed(1)}%)
+                {activeAnalysis.count}× ({activeAnalysis.density.toFixed(1)}%)
               </span>
             )}
           </div>
 
-          {/* Keyword Tag Chips */}
-          <div className="flex flex-wrap gap-1">
-            {keywordsList.map((kwItem, idx) => {
-              const isSelected = idx === activeKeywordIdx;
-              const kwScore = multiResult.keywordAnalyses[kwItem]?.score || 0;
-              const isPrimaryKw = idx === 0;
+          {keywordsList.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {keywordsList.map((kwItem, idx) => {
+                const isSelected = idx === activeKeywordIdx;
+                const kwScore = multiResult.keywordAnalyses[kwItem]?.score || 0;
+                const isPrimaryKw = idx === 0;
 
-              return (
-                <div
-                  key={kwItem}
-                  onClick={() => setActiveKeywordIdx(idx)}
-                  className={cn(
-                    'group flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] border transition-all cursor-pointer font-normal',
-                    isSelected
-                      ? 'border-primary bg-primary/10 text-foreground font-medium shadow-xs'
-                      : 'border-border/60 bg-background hover:bg-muted text-muted-foreground'
-                  )}
-                >
-                  {isPrimaryKw ? (
-                    <span title="Primary Focus Keyword">
-                      <Star className="h-2.5 w-2.5 text-amber-500 fill-amber-500 shrink-0" />
+                return (
+                  <div
+                    key={kwItem}
+                    onClick={() => setActiveKeywordIdx(idx)}
+                    className={cn(
+                      'group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border transition-all cursor-pointer',
+                      isSelected
+                        ? 'border-primary/60 bg-primary/10 text-foreground font-medium'
+                        : 'border-border/70 bg-background hover:bg-muted text-muted-foreground'
+                    )}
+                  >
+                    {isPrimaryKw ? (
+                      <Star className="h-3 w-3 text-amber-500 fill-amber-500 shrink-0" />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSetPrimary(idx);
+                        }}
+                        className="opacity-50 group-hover:opacity-100 hover:text-amber-500 cursor-pointer"
+                        title="Promote to Primary Keyword"
+                      >
+                        <Star className="h-3 w-3" />
+                      </button>
+                    )}
+
+                    <span className="truncate max-w-[140px]">{kwItem}</span>
+
+                    <span
+                      className={cn(
+                        'text-[11px] font-mono font-semibold',
+                        kwScore >= 80
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : kwScore >= 50
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-red-600 dark:text-red-400'
+                      )}
+                    >
+                      {kwScore}
                     </span>
-                  ) : (
+
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleSetPrimary(idx);
+                        handleRemoveKeyword(idx);
                       }}
-                      className="opacity-40 group-hover:opacity-100 hover:text-amber-500 transition-opacity"
-                      title="Promote to Primary Keyword"
+                      className="opacity-50 group-hover:opacity-100 hover:text-destructive cursor-pointer"
+                      aria-label={`Remove keyword ${kwItem}`}
                     >
-                      <Star className="h-2.5 w-2.5" />
+                      <X className="h-3 w-3" />
                     </button>
-                  )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
-                  <span className="truncate max-w-[120px]">{kwItem}</span>
-
-                  <span
-                    className={cn(
-                      'text-[8.5px] font-mono px-1 rounded-full font-medium',
-                      kwScore >= 80
-                        ? 'bg-emerald-500/15 text-emerald-600'
-                        : kwScore >= 50
-                        ? 'bg-amber-500/15 text-amber-600'
-                        : 'bg-red-500/15 text-red-600'
-                    )}
-                  >
-                    {kwScore}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveKeyword(idx);
-                    }}
-                    className="opacity-40 group-hover:opacity-100 hover:text-destructive transition-opacity ml-0.5 cursor-pointer"
-                    title="Remove keyword"
-                  >
-                    <X className="h-2 w-2" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Add Keyword Form */}
           {keywordsList.length < 5 && (
             <div>
               {!showAddKeyword ? (
                 <button
                   type="button"
                   onClick={() => setShowAddKeyword(true)}
-                  className="text-[10px] text-primary hover:underline font-medium flex items-center gap-1 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium cursor-pointer"
                 >
-                  <Plus className="h-2.5 w-2.5" />
+                  <Plus className="h-3.5 w-3.5" />
                   <span>
-                    {keywordsList.length === 0 ? 'Set Focus Keyword' : 'Add Secondary Keyword'}
+                    {keywordsList.length === 0 ? 'Add focus keyword' : 'Add secondary keyword'}
                   </span>
                 </button>
               ) : (
@@ -1820,288 +1812,133 @@ export function ArticleSEOSidebar({
                     e.preventDefault();
                     handleAddKeyword(newKeywordInput);
                   }}
-                  className="flex items-center gap-1"
+                  className="flex items-center gap-1.5"
                 >
                   <Input
                     value={newKeywordInput}
                     onChange={(e) => setNewKeywordInput(e.target.value)}
-                    placeholder="Enter keyword..."
-                    className="h-6.5 text-[10px] bg-background flex-1 px-2"
+                    placeholder="Enter target keyword..."
+                    className="h-8 text-xs bg-background flex-1"
                     autoFocus
                   />
-                  <Button type="submit" size="sm" className="h-6.5 text-[9.5px] px-2 font-medium">
+                  <Button type="submit" size="sm" className="h-8 text-xs px-3 cursor-pointer">
                     Add
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-6.5 text-[9.5px] px-1.5 font-medium"
+                    className="h-8 text-xs px-2 cursor-pointer"
                     onClick={() => setShowAddKeyword(false)}
                   >
-                    Cancel
+                    <X className="h-3.5 w-3.5" />
                   </Button>
                 </form>
               )}
             </div>
           )}
 
-          {/* Quick 5-Point Presence Checklist Strip */}
+          {/* Clean 5-Point Keyword Presence Pills */}
           {activeAnalysis && activeKw && (
-            <div className="p-1.5 rounded-md border border-border/50 bg-muted/15 space-y-1">
-              <div className="flex items-center justify-between text-[9px] text-muted-foreground font-normal">
-                <span>Keyword Presence:</span>
-                <span className="font-mono text-[8.5px] text-primary truncate max-w-[140px]">{activeKw}</span>
-              </div>
-              <div className="grid grid-cols-5 gap-1 text-center font-normal text-[8.5px]">
-                <div
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {[
+                { label: 'Title', ok: activeAnalysis.inTitle },
+                { label: 'URL', ok: activeAnalysis.inSlug },
+                { label: 'Meta', ok: activeAnalysis.inMeta },
+                { label: 'Intro', ok: activeAnalysis.inIntro },
+                { label: 'Headings', ok: activeAnalysis.inHeadings },
+              ].map((item) => (
+                <span
+                  key={item.label}
                   className={cn(
-                    'py-0.5 rounded border transition-colors',
-                    activeAnalysis.inTitle
-                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600'
-                      : 'bg-background border-border/40 text-muted-foreground/60'
+                    'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-medium',
+                    item.ok
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-muted/30 border-border/60 text-muted-foreground'
                   )}
                 >
-                  {activeAnalysis.inTitle ? '✓' : '—'} Title
-                </div>
-                <div
-                  className={cn(
-                    'py-0.5 rounded border transition-colors',
-                    activeAnalysis.inSlug
-                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600'
-                      : 'bg-background border-border/40 text-muted-foreground/60'
-                  )}
-                >
-                  {activeAnalysis.inSlug ? '✓' : '—'} URL
-                </div>
-                <div
-                  className={cn(
-                    'py-0.5 rounded border transition-colors',
-                    activeAnalysis.inMeta
-                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600'
-                      : 'bg-background border-border/40 text-muted-foreground/60'
-                  )}
-                >
-                  {activeAnalysis.inMeta ? '✓' : '—'} Meta
-                </div>
-                <div
-                  className={cn(
-                    'py-0.5 rounded border transition-colors',
-                    activeAnalysis.inIntro
-                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600'
-                      : 'bg-background border-border/40 text-muted-foreground/60'
-                  )}
-                >
-                  {activeAnalysis.inIntro ? '✓' : '—'} Intro
-                </div>
-                <div
-                  className={cn(
-                    'py-0.5 rounded border transition-colors',
-                    activeAnalysis.inHeadings
-                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600'
-                      : 'bg-background border-border/40 text-muted-foreground/60'
-                  )}
-                >
-                  {activeAnalysis.inHeadings ? '✓' : '—'} Headings
-                </div>
-              </div>
+                  <span>{item.ok ? '✓' : '·'}</span>
+                  <span>{item.label}</span>
+                </span>
+              ))}
             </div>
           )}
         </div>
 
-        {/* ── 3. Four Segmented Clean Sub-Tabs ────────────────────────────── */}
-        <div className="grid grid-cols-4 border-b bg-muted/15 shrink-0 text-center select-none">
-          <button
-            type="button"
-            onClick={() => setTab('checks')}
-            className={cn(
-              'py-1.5 text-[10.5px] font-medium border-b-2 transition-all flex items-center justify-center gap-1 cursor-pointer',
-              tab === 'checks'
-                ? 'border-primary text-foreground bg-card'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <CheckCircle2 className="h-2.5 w-2.5 text-emerald-500" />
-            <span>Checks</span>
-          </button>
+        {/* ── 3. Clean Pill Sub-Tabs + Tab Content ─────────────────────── */}
+        <div className="p-4 space-y-4">
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-muted/60 border border-border/50">
+            {[
+              { id: 'checks', label: 'Checks' },
+              { id: 'serp', label: 'SERP' },
+              { id: 'social', label: 'Social' },
+              { id: 'advanced', label: 'Schema' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id as any)}
+                className={cn(
+                  'py-1.5 px-2 rounded-lg text-xs font-medium transition-all cursor-pointer text-center truncate',
+                  tab === t.id
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setTab('serp')}
-            className={cn(
-              'py-1.5 text-[10.5px] font-medium border-b-2 transition-all flex items-center justify-center gap-1 cursor-pointer',
-              tab === 'serp'
-                ? 'border-primary text-foreground bg-card'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <Globe className="h-2.5 w-2.5 text-blue-500" />
-            <span>SERP</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setTab('social')}
-            className={cn(
-              'py-1.5 text-[10.5px] font-medium border-b-2 transition-all flex items-center justify-center gap-1 cursor-pointer',
-              tab === 'social'
-                ? 'border-primary text-foreground bg-card'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <Share2 className="h-2.5 w-2.5 text-violet-500" />
-            <span>Social</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setTab('advanced')}
-            className={cn(
-              'py-1.5 text-[10.5px] font-medium border-b-2 transition-all flex items-center justify-center gap-1 cursor-pointer',
-              tab === 'advanced'
-                ? 'border-primary text-foreground bg-card'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <Code2 className="h-2.5 w-2.5 text-amber-500" />
-            <span>Advanced</span>
-          </button>
-        </div>
-
-        {/* ── 4. Tab Panels ────────────────────────────────────────────────── */}
-        <div className="p-2.5 space-y-2.5">
-          {/* TAB 1: ALL RANK MATH SEO CHECKS */}
+          {/* TAB 1: SEO CHECKS (Semantic Accordions — only Basic open by default) */}
           {tab === 'checks' && (
-            <div className="space-y-2">
-              {/* Group 1: Basic SEO */}
-              <div className="rounded-lg border overflow-hidden bg-card shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => toggleCheckGroup('basic')}
-                  className="w-full flex items-center justify-between p-2 bg-muted/20 font-medium text-[10.5px] hover:bg-muted/40 transition-colors text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <Target className="h-3 w-3 text-primary" />
-                    <span>Basic SEO</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-normal text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
-                      {goodCount(basicChecks)}/{basicChecks.length} Passed
-                    </span>
-                    {openCheckGroups.basic ? (
-                      <ChevronUp className="h-3 w-3 text-muted-foreground/60" />
-                    ) : (
-                      <ChevronDown className="h-3 w-3 text-muted-foreground/60" />
-                    )}
-                  </div>
-                </button>
-                {openCheckGroups.basic && (
-                  <div className="p-1.5 space-y-1 border-t bg-card">
-                    {basicChecks.map((c, idx) => (
-                      <CheckItem key={c.id} check={c} idx={idx} />
-                    ))}
-                  </div>
-                )}
-              </div>
+            <div className="space-y-2.5">
+              {checkGroups.map((group) => {
+                const passed = goodCount(group.items);
+                const total = group.items.length;
+                const allPassed = total > 0 && passed === total;
 
-              {/* Group 2: Additional SEO */}
-              <div className="rounded-lg border overflow-hidden bg-card shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => toggleCheckGroup('additional')}
-                  className="w-full flex items-center justify-between p-2 bg-muted/20 font-medium text-[10.5px] hover:bg-muted/40 transition-colors text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <Zap className="h-3 w-3 text-amber-500" />
-                    <span>Additional SEO</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-normal text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
-                      {goodCount(additionalChecks)}/{additionalChecks.length} Passed
-                    </span>
-                    {openCheckGroups.additional ? (
-                      <ChevronUp className="h-3 w-3 text-muted-foreground/60" />
-                    ) : (
-                      <ChevronDown className="h-3 w-3 text-muted-foreground/60" />
-                    )}
-                  </div>
-                </button>
-                {openCheckGroups.additional && (
-                  <div className="p-1.5 space-y-1 border-t bg-card">
-                    {additionalChecks.map((c, idx) => (
-                      <CheckItem key={c.id} check={c} idx={idx} />
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Group 3: Title Readability */}
-              <div className="rounded-lg border overflow-hidden bg-card shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => toggleCheckGroup('title')}
-                  className="w-full flex items-center justify-between p-2 bg-muted/20 font-medium text-[10.5px] hover:bg-muted/40 transition-colors text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <FileCheck className="h-3 w-3 text-blue-500" />
-                    <span>Title Readability</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-normal text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
-                      {goodCount(titleChecks)}/{titleChecks.length} Passed
-                    </span>
-                    {openCheckGroups.title ? (
-                      <ChevronUp className="h-3 w-3 text-muted-foreground/60" />
-                    ) : (
-                      <ChevronDown className="h-3 w-3 text-muted-foreground/60" />
-                    )}
-                  </div>
-                </button>
-                {openCheckGroups.title && (
-                  <div className="p-1.5 space-y-1 border-t bg-card">
-                    {titleChecks.map((c, idx) => (
-                      <CheckItem key={c.id} check={c} idx={idx} />
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Group 4: Content Readability */}
-              <div className="rounded-lg border overflow-hidden bg-card shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => toggleCheckGroup('readability')}
-                  className="w-full flex items-center justify-between p-2 bg-muted/20 font-medium text-[10.5px] hover:bg-muted/40 transition-colors text-left cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5">
-                    <BookOpen className="h-3 w-3 text-violet-500" />
-                    <span>Content Readability</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-normal text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
-                      {goodCount(readabilityChecks)}/{readabilityChecks.length} Passed
-                    </span>
-                    {openCheckGroups.readability ? (
-                      <ChevronUp className="h-3 w-3 text-muted-foreground/60" />
-                    ) : (
-                      <ChevronDown className="h-3 w-3 text-muted-foreground/60" />
-                    )}
-                  </div>
-                </button>
-                {openCheckGroups.readability && (
-                  <div className="p-1.5 space-y-1 border-t bg-card">
-                    {readabilityChecks.map((c, idx) => (
-                      <CheckItem key={c.id} check={c} idx={idx} />
-                    ))}
-                  </div>
-                )}
-              </div>
+                return (
+                  <details
+                    key={group.key}
+                    open={group.defaultOpen}
+                    className="editor-accordion rounded-xl border border-border/70 bg-card overflow-hidden"
+                  >
+                    <summary className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-muted/25 hover:bg-muted/45 transition-colors cursor-pointer select-none">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {group.icon}
+                        <span className="text-xs font-semibold text-foreground truncate">
+                          {group.label}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={cn(
+                            'text-[11px] font-medium px-2 py-0.5 rounded-full',
+                            allPassed
+                              ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-muted text-muted-foreground'
+                          )}
+                        >
+                          {passed}/{total}
+                        </span>
+                        <ChevronDown className="accordion-chevron h-3.5 w-3.5 text-muted-foreground" />
+                      </div>
+                    </summary>
+                    <div className="p-2 space-y-1.5 border-t border-border/60">
+                      {group.items.map((c, idx) => (
+                        <CheckItem key={c.id} check={c} idx={idx} />
+                      ))}
+                    </div>
+                  </details>
+                );
+              })}
             </div>
           )}
 
           {/* TAB 2: SERP SNIPPET PREVIEW & EDITORS */}
           {tab === 'serp' && (
-            <div className="space-y-2.5">
+            <div className="space-y-4">
               <SERPPreview
                 title={seoTitle}
                 meta={seoDesc}
@@ -2109,32 +1946,32 @@ export function ArticleSEOSidebar({
                 keyword={activeKw}
                 device={serpDevice}
                 onDeviceChange={setSerpDevice}
+                siteName={siteName}
               />
 
-              <div className="space-y-2.5 pt-1.5 border-t">
-                {/* SEO Title Input with length bar */}
-                <div className="space-y-1">
-                  <div className="flex justify-between items-center text-[10px] font-medium text-muted-foreground">
+              <div className="space-y-3.5 pt-2 border-t border-border/60">
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center text-xs font-medium text-muted-foreground">
                     <span>SEO Title Tag</span>
                     <span
                       className={cn(
                         seoTitle.length >= 50 && seoTitle.length <= 60
-                          ? 'text-emerald-500'
+                          ? 'text-emerald-600 dark:text-emerald-400'
                           : seoTitle.length > 60
                           ? 'text-red-500'
-                          : 'text-amber-500'
+                          : 'text-amber-600 dark:text-amber-400'
                       )}
                     >
-                      {seoTitle.length}/60 chars
+                      {seoTitle.length}/60
                     </span>
                   </div>
                   <Input
                     value={seoTitle}
                     onChange={(e) => onUpdateSeo({ title: e.target.value })}
-                    placeholder={title || 'Page Title (50-60 characters)'}
-                    className="h-7 text-[10.5px] bg-background"
+                    placeholder={title || 'Page Title (50–60 chars)'}
+                    className="h-9 text-[13px] bg-background"
                   />
-                  <div className="w-full bg-muted rounded-full h-1 overflow-hidden mt-0.5">
+                  <div className="w-full bg-muted rounded-full h-1 overflow-hidden">
                     <div
                       className={cn(
                         'h-full transition-all',
@@ -2149,43 +1986,43 @@ export function ArticleSEOSidebar({
                   </div>
                 </div>
 
-                {/* Slug Input */}
                 {onUpdateSlug && (
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-medium text-muted-foreground block">URL Permlink Slug</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground block">
+                      URL Permalink Slug
+                    </label>
                     <Input
                       value={slug}
                       onChange={(e) => onUpdateSlug(e.target.value)}
                       placeholder="article-slug"
-                      className="h-7 text-[10.5px] font-mono bg-background"
+                      className="h-9 text-xs font-mono bg-background"
                     />
                   </div>
                 )}
 
-                {/* Meta Description Input with length bar */}
-                <div className="space-y-1">
-                  <div className="flex justify-between items-center text-[10px] font-medium text-muted-foreground">
+                <div className="space-y-1.5">
+                  <div className="flex justify-between items-center text-xs font-medium text-muted-foreground">
                     <span>Meta Description</span>
                     <span
                       className={cn(
                         seoDesc.length >= 120 && seoDesc.length <= 160
-                          ? 'text-emerald-500'
+                          ? 'text-emerald-600 dark:text-emerald-400'
                           : seoDesc.length > 160
                           ? 'text-red-500'
-                          : 'text-amber-500'
+                          : 'text-amber-600 dark:text-amber-400'
                       )}
                     >
-                      {seoDesc.length}/160 chars
+                      {seoDesc.length}/160
                     </span>
                   </div>
                   <textarea
                     rows={3}
                     value={seoDesc}
                     onChange={(e) => onUpdateSeo({ description: e.target.value })}
-                    placeholder="Compelling summary snippet (120-160 characters)..."
-                    className="w-full rounded-md border bg-background p-2 text-[10.5px] resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed font-normal"
+                    placeholder="Compelling summary snippet (120–160 characters)..."
+                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-[13px] resize-none focus:outline-none focus:ring-2 focus:ring-ring/30 leading-relaxed"
                   />
-                  <div className="w-full bg-muted rounded-full h-1 overflow-hidden mt-0.5">
+                  <div className="w-full bg-muted rounded-full h-1 overflow-hidden">
                     <div
                       className={cn(
                         'h-full transition-all',
@@ -2205,16 +2042,16 @@ export function ArticleSEOSidebar({
 
           {/* TAB 3: SOCIAL CARDS */}
           {tab === 'social' && (
-            <div className="space-y-2.5">
-              <div className="space-y-1">
-                <label className="text-[10px] font-medium text-muted-foreground block">
-                  Social Image URL (Open Graph)
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground block">
+                  Open Graph Image URL
                 </label>
                 <Input
                   value={ogImg}
                   onChange={(e) => onUpdateSeo({ ogImage: e.target.value })}
-                  placeholder="https://.../cover-1200x630.jpg"
-                  className="h-7 text-[10.5px] font-mono bg-background"
+                  placeholder="https://.../cover-1200x630.webp"
+                  className="h-9 text-xs font-mono bg-background"
                 />
               </div>
 
@@ -2228,13 +2065,12 @@ export function ArticleSEOSidebar({
             </div>
           )}
 
-          {/* TAB 4: ADVANCED SCHEMA, DIRECTIVES & STATS */}
+          {/* TAB 4: ADVANCED SCHEMA, DIRECTIVES & TELEMETRY */}
           {tab === 'advanced' && (
-            <div className="space-y-3">
-              {/* Schema Generator */}
-              <div className="space-y-1.5">
-                <div className="text-[10.5px] font-medium text-foreground/90 flex items-center gap-1.5">
-                  <Code2 className="h-3 w-3 text-primary" />
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Code2 className="h-3.5 w-3.5 text-primary" />
                   <span>Structured Schema Markup</span>
                 </div>
                 <SchemaPanel
@@ -2249,90 +2085,70 @@ export function ArticleSEOSidebar({
                 />
               </div>
 
-              {/* Robots & Canonical Directives */}
-              <div className="space-y-2.5 pt-2 border-t">
-                <div className="text-[10.5px] font-medium text-foreground/90 flex items-center gap-1.5">
-                  <Sliders className="h-3 w-3 text-blue-500" />
-                  <span>Robots Directives &amp; Canonical</span>
+              <div className="space-y-3 pt-3 border-t border-border/60">
+                <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Sliders className="h-3.5 w-3.5 text-blue-500" />
+                  <span>Robots &amp; Canonical</span>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="font-medium text-muted-foreground text-[9.5px] block">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground block">
                     Robots Meta Tag
                   </label>
                   <Select value={robots} onValueChange={(val) => onUpdateSeo({ robots: val })}>
-                    <SelectTrigger className="w-full h-7 text-[10.5px]">
+                    <SelectTrigger className="w-full h-9 text-[13px] bg-background">
                       <SelectValue placeholder="Robots Meta Tag" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="index, follow">index, follow (Standard Default)</SelectItem>
-                      <SelectItem value="noindex, follow">noindex, follow (Do not index, follow links)</SelectItem>
-                      <SelectItem value="noindex, nofollow">noindex, nofollow (Complete exclusion)</SelectItem>
-                      <SelectItem value="index, nofollow">index, nofollow (Index page, ignore links)</SelectItem>
+                      <SelectItem value="index, follow">index, follow (Default)</SelectItem>
+                      <SelectItem value="noindex, follow">noindex, follow</SelectItem>
+                      <SelectItem value="noindex, nofollow">noindex, nofollow</SelectItem>
+                      <SelectItem value="index, nofollow">index, nofollow</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="font-medium text-muted-foreground text-[9.5px] block">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-muted-foreground block">
                     Canonical URL Override
                   </label>
                   <Input
                     value={canonical}
                     onChange={(e) => onUpdateSeo({ canonical: e.target.value })}
-                    placeholder="https://example.com/canonical-url"
-                    className="h-7 text-[10.5px] font-mono bg-background"
+                    placeholder="https://www.mediabirdmag.com/..."
+                    className="h-9 text-xs font-mono bg-background"
                   />
-                  <p className="text-[9.5px] text-muted-foreground font-normal">
-                    Leave blank to use the canonical permalink.
+                  <p className="text-[11px] text-muted-foreground">
+                    Leave blank to use the default post permalink.
                   </p>
                 </div>
               </div>
 
-              {/* Telemetry Metrics */}
-              <div className="space-y-1.5 pt-2 border-t">
-                <div className="text-[10.5px] font-medium text-foreground/90 flex items-center gap-1.5">
-                  <Gauge className="h-3 w-3 text-violet-500" />
-                  <span>Content Telemetry &amp; Metrics</span>
+              <div className="space-y-2 pt-3 border-t border-border/60">
+                <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Gauge className="h-3.5 w-3.5 text-violet-500" />
+                  <span>Content Telemetry</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1 text-[10.5px]">
-                  <div className="p-1.5 rounded border bg-muted/20">
-                    <div className="text-muted-foreground text-[9px] font-normal">Words</div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {multiResult.stats.wordCount}
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: 'Words', value: multiResult.stats.wordCount },
+                    { label: 'Read Time', value: `${multiResult.stats.readingTimeMin} min` },
+                    { label: 'Headings', value: multiResult.stats.headingCount },
+                    { label: 'Paragraphs', value: multiResult.stats.paragraphCount },
+                    { label: 'Internal Links', value: multiResult.stats.internalLinkCount },
+                    { label: 'External Links', value: multiResult.stats.externalLinkCount },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="p-2.5 rounded-lg border border-border/60 bg-muted/20"
+                    >
+                      <div className="text-[11px] text-muted-foreground">{stat.label}</div>
+                      <div className="text-sm font-semibold text-foreground mt-0.5">
+                        {stat.value}
+                      </div>
                     </div>
-                  </div>
-                  <div className="p-1.5 rounded border bg-muted/20">
-                    <div className="text-muted-foreground text-[9px] font-normal">Read Time</div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {multiResult.stats.readingTimeMin} min
-                    </div>
-                  </div>
-                  <div className="p-1.5 rounded border bg-muted/20">
-                    <div className="text-muted-foreground text-[9px] font-normal">Headings</div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {multiResult.stats.headingCount}
-                    </div>
-                  </div>
-                  <div className="p-1.5 rounded border bg-muted/20">
-                    <div className="text-muted-foreground text-[9px] font-normal">Paragraphs</div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {multiResult.stats.paragraphCount}
-                    </div>
-                  </div>
-                  <div className="p-1.5 rounded border bg-muted/20">
-                    <div className="text-muted-foreground text-[9px] font-normal">Internal Links</div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {multiResult.stats.internalLinkCount}
-                    </div>
-                  </div>
-                  <div className="p-1.5 rounded border bg-muted/20">
-                    <div className="text-muted-foreground text-[9px] font-normal">External Links</div>
-                    <div className="text-sm font-semibold text-foreground">
-                      {multiResult.stats.externalLinkCount}
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
