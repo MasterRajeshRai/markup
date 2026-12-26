@@ -15,7 +15,8 @@
     "excludedCategories": [
       "privacy-policy",
       "terms-of-use"
-    ]
+    ],
+    "unitsSchemaVersion": "v2_mediabird_8_units"
   },
   "adUnits": [],
   "placements": [],

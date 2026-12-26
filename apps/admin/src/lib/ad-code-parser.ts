@@ -147,9 +147,18 @@ export const AD_PLACEMENT_OPTIONS = [
     name: 'Global Above-Footer Banner',
     location: 'Global Site Footer (Above Footer)',
     description: 'Full-width leaderboard positioned right above the main site footer across all pages.',
-    typicalDimensions: '728×90 / 970×90 / Responsive',
+    typicalDimensions: '970×90 Large Leaderboard',
     device: 'all',
     icon: 'ArrowDown',
+  },
+  {
+    key: 'mobile_sticky_footer',
+    name: 'Mobile Sticky Footer',
+    location: 'Mobile Viewport Bottom (Fixed Anchor)',
+    description: 'Dismissible bottom anchor banner shown exclusively on mobile viewports.',
+    typicalDimensions: '320×50 Mobile Footer',
+    device: 'mobile_only',
+    icon: 'Smartphone',
   },
 ];
 

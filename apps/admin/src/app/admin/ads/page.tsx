@@ -23,6 +23,7 @@ import {
   Loader2,
   Sliders,
   AlertCircle,
+  Check,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,8 +38,40 @@ import { AdPlacementsWaterfallView } from './waterfall-manager';
 import { ModuleGuard } from '@/components/module-guard';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 
+function unitHasCreative(u?: AdUnitItem | null): boolean {
+  if (!u) return false;
+  return Boolean(
+    (u.slotId && u.slotId.trim().length > 0) ||
+      (u.adCodeSnippet && u.adCodeSnippet.trim().length > 0) ||
+      (u.customFallbackHtml && u.customFallbackHtml.trim().length > 0)
+  );
+}
+
+function formatReadableLabel(fmt?: string): string {
+  switch (fmt) {
+    case 'fixed_320x50':
+      return '320×50 Anchor';
+    case 'fixed_970x90':
+      return '970×90 Leaderboard';
+    case 'fixed_970x250':
+      return '970×250 Billboard';
+    case 'fixed_300x600':
+      return '300×600 Half-Page';
+    case 'fixed_300x250':
+      return '300×250 Rectangle';
+    case 'fixed_728x90':
+      return '728×90 Banner';
+    case 'multiplex':
+      return 'Multiplex (autorelaxed)';
+    case 'fluid_native':
+      return 'Fluid Native';
+    default:
+      return 'Responsive';
+  }
+}
+
 export default function AdsPage() {
-  const [activeTab, setActiveTab] = useState<'placements' | 'units' | 'waterfall' | 'settings' | 'adstxt'>('placements');
+  const [activeTab, setActiveTab] = useState<'units' | 'placements' | 'waterfall' | 'settings' | 'adstxt'>('units');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -66,6 +99,10 @@ export default function AdsPage() {
     activeUnits: 0,
   });
 
+  // Inline quick Slot ID drafts
+  const [slotDrafts, setSlotDrafts] = useState<Record<string, string>>({});
+  const [savedUnitId, setSavedUnitId] = useState<string | null>(null);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [placementSearch, setPlacementSearch] = useState('');
   const [deleteUnitTarget, setDeleteUnitTarget] = useState<{ id: string; name: string } | null>(null);
@@ -80,6 +117,14 @@ export default function AdsPage() {
     setTimeout(() => setSaveMessage(null), 4000);
   };
 
+  const syncSlotDrafts = (units: AdUnitItem[]) => {
+    const map: Record<string, string> = {};
+    units.forEach((u) => {
+      map[u.id] = u.slotId || '';
+    });
+    setSlotDrafts(map);
+  };
+
   const fetchAdsData = async () => {
     try {
       setLoading(true);
@@ -87,7 +132,10 @@ export default function AdsPage() {
       const data = await res.json();
       if (data.success) {
         if (data.settings) setSettings(data.settings);
-        if (Array.isArray(data.adUnits)) setAdUnits(data.adUnits);
+        if (Array.isArray(data.adUnits)) {
+          setAdUnits(data.adUnits);
+          syncSlotDrafts(data.adUnits);
+        }
         if (Array.isArray(data.placements)) setPlacements(data.placements);
         if (typeof data.adsTxt === 'string') setAdsTxt(data.adsTxt);
         if (data.analytics) {
@@ -100,7 +148,7 @@ export default function AdsPage() {
           });
         }
       }
-    } catch (err) {
+    } catch {
       notify('error', 'Failed to load monetization configuration.');
     } finally {
       setLoading(false);
@@ -134,7 +182,10 @@ export default function AdsPage() {
         throw new Error(data.error || 'Failed to save');
       }
       if (data.settings) setSettings(data.settings);
-      if (Array.isArray(data.adUnits)) setAdUnits(data.adUnits);
+      if (Array.isArray(data.adUnits)) {
+        setAdUnits(data.adUnits);
+        syncSlotDrafts(data.adUnits);
+      }
       if (Array.isArray(data.placements)) setPlacements(data.placements);
       if (typeof data.adsTxt === 'string') setAdsTxt(data.adsTxt);
       if (data.analytics) {
@@ -154,6 +205,33 @@ export default function AdsPage() {
     }
   };
 
+  // Inline quick-save Slot ID for a unit & sync every placement referencing it
+  const handleQuickSaveSlotId = async (unitId: string) => {
+    const newSlot = (slotDrafts[unitId] ?? '').trim();
+    const updatedUnits = adUnits.map((u) =>
+      u.id === unitId ? { ...u, slotId: newSlot } : u
+    );
+    const updatedUnit = updatedUnits.find((u) => u.id === unitId);
+    const updatedPlacements = placements.map((p) => ({
+      ...p,
+      waterfall: (p.waterfall || []).map((t) =>
+        t.adUnitId === unitId
+          ? {
+              ...t,
+              slotOrCode:
+                updatedUnit?.adCodeSnippet || updatedUnit?.customFallbackHtml || newSlot,
+            }
+          : t
+      ),
+    }));
+
+    setAdUnits(updatedUnits);
+    setPlacements(updatedPlacements);
+    await persistAll({ adUnits: updatedUnits, placements: updatedPlacements });
+    setSavedUnitId(unitId);
+    setTimeout(() => setSavedUnitId((curr) => (curr === unitId ? null : curr)), 2000);
+  };
+
   // Quick-assign an ad unit to a placement (updates both assignedUnitId and Tier 1 of waterfall)
   const handleQuickAssignUnit = (placementId: string, unitId: string) => {
     const unit = adUnits.find((u) => u.id === unitId);
@@ -168,7 +246,7 @@ export default function AdsPage() {
         };
       }
 
-      const provider = unit.provider || 'adsense';
+      const provider = String(unit.provider || 'adsense').toLowerCase();
       const tierType: WaterfallTier['type'] =
         provider === 'direct_sponsor'
           ? 'direct_sponsor'
@@ -183,17 +261,17 @@ export default function AdsPage() {
           : 'adsense';
 
       const primaryTier: WaterfallTier = {
-        id: `tier_primary_${unit.id}`,
+        id: `tier_primary_${unit.id}_${p.key}`,
         name: unit.name,
         type: tierType,
         adUnitId: unit.id,
-        provider: tierType === 'adsense' ? 'Google AdSense' : provider,
-        slotOrCode: unit.adCodeSnippet || unit.customFallbackHtml || unit.slotId,
+        provider: tierType === 'adsense' ? 'Google AdSense' : unit.provider || 'Google AdSense',
+        slotOrCode: unit.adCodeSnippet || unit.customFallbackHtml || unit.slotId || '',
         targetUrl: unit.targetUrl,
         cpmFloor: unit.cpmFloor,
         timeoutMs: 600,
         condition: 'always',
-        isActive: true,
+        isActive: unit.isActive !== false,
       };
 
       const remainingFallbacks = (p.waterfall || []).filter(
@@ -244,8 +322,15 @@ export default function AdsPage() {
 
   const toggleUnitStatus = (unitId: string) => {
     const updated = adUnits.map((u) => (u.id === unitId ? { ...u, isActive: !u.isActive } : u));
+    const updatedPlacements = placements.map((p) => ({
+      ...p,
+      waterfall: (p.waterfall || []).map((t) =>
+        t.adUnitId === unitId ? { ...t, isActive: !t.isActive } : t
+      ),
+    }));
     setAdUnits(updated);
-    persistAll({ adUnits: updated });
+    setPlacements(updatedPlacements);
+    persistAll({ adUnits: updated, placements: updatedPlacements });
   };
 
   const handleConfirmDeleteUnit = async () => {
@@ -296,6 +381,20 @@ export default function AdsPage() {
     URL.revokeObjectURL(url);
   };
 
+  const missingSlotCount = useMemo(
+    () => adUnits.filter((u) => u.isActive && !unitHasCreative(u)).length,
+    [adUnits]
+  );
+
+  const placementCountByUnit = useMemo(() => {
+    const map: Record<string, number> = {};
+    placements.forEach((p) => {
+      const uid = p.assignedUnitId || p.waterfall?.[0]?.adUnitId;
+      if (uid) map[uid] = (map[uid] || 0) + 1;
+    });
+    return map;
+  }, [placements]);
+
   const filteredPlacements = useMemo(() => {
     if (!placementSearch.trim()) return placements;
     const q = placementSearch.toLowerCase();
@@ -313,34 +412,34 @@ export default function AdsPage() {
     return adUnits.filter(
       (u) =>
         u.name.toLowerCase().includes(q) ||
-        u.slotId.toLowerCase().includes(q) ||
-        u.placement.toLowerCase().includes(q)
+        (u.slotId || '').toLowerCase().includes(q) ||
+        (u.format || '').toLowerCase().includes(q)
     );
   }, [adUnits, searchQuery]);
 
   return (
     <ModuleGuard moduleId="adsense">
-      <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      <div className="space-y-6 w-full pb-12">
         {/* ── Clean Header ────────────────────────────────────────────────── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/70 pb-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 shrink-0">
               <DollarSign className="h-5 w-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-xl font-bold tracking-tight">AdSense &amp; Monetization</h1>
                 <Badge variant="outline" className="font-mono text-[10px] border-emerald-500/30 text-emerald-600 bg-emerald-500/10">
                   {settings.publisherId}
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Assign live AdSense slots or sponsor creatives to frontend placements, track real impressions &amp; clicks, and manage ads.txt.
+                Configure your ad units, assign them to live frontend placements, and manage waterfall fallbacks.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <Button
               variant="outline"
               size="sm"
@@ -369,7 +468,7 @@ export default function AdsPage() {
           </div>
         </div>
 
-        {/* ── Status Banner ───────────────────────────────────────────────── */}
+        {/* ── Status Toast Banner ─────────────────────────────────────────── */}
         {saveMessage && (
           <div
             className={cn(
@@ -388,7 +487,43 @@ export default function AdsPage() {
           </div>
         )}
 
-        {/* ── Real Telemetry KPIs (Zero Fake Numbers) ─────────────────────── */}
+        {/* ── Actionable Slot ID Hint Banner ──────────────────────────────── */}
+        {!loading && missingSlotCount > 0 && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs">
+            <div className="flex items-start sm:items-center gap-2.5">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
+              <span>
+                <strong>{missingSlotCount}</strong> of your <strong>{adUnits.length}</strong> ad units still need a real Google AdSense <strong>Slot ID</strong> (or custom HTML banner) before Google can serve ads into them.
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {activeTab !== 'units' && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setActiveTab('units')}
+                  className="h-7 px-2.5 text-[11px] border-amber-500/40 cursor-pointer"
+                >
+                  Enter Slot IDs
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  const nextSettings = { ...settings, testMode: !settings.testMode };
+                  setSettings(nextSettings);
+                  persistAll({ settings: nextSettings });
+                }}
+                className="h-7 px-2.5 text-[11px] border-amber-500/40 cursor-pointer"
+              >
+                {settings.testMode ? 'Disable Test Mode' : 'Enable Test Mode'}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* ── Real Telemetry KPIs ─────────────────────────────────────────── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-4">
@@ -430,9 +565,12 @@ export default function AdsPage() {
                 <Layers className="h-4 w-4 text-amber-500" />
               </div>
               <div className="text-2xl font-bold mt-1.5">
-                {analytics.activePlacements} <span className="text-sm font-normal text-muted-foreground">/ {placements.length} slots</span>
+                {analytics.activePlacements}{' '}
+                <span className="text-sm font-normal text-muted-foreground">/ {placements.length} placements</span>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1">{analytics.activeUnits} active ad units</p>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                {adUnits.filter(unitHasCreative).length} / {adUnits.length} units configured
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -440,8 +578,8 @@ export default function AdsPage() {
         {/* ── Clean Tab Bar ───────────────────────────────────────────────── */}
         <div className="flex items-center gap-1.5 border-b pb-px overflow-x-auto text-xs font-medium">
           {[
-            { id: 'placements', label: `Placements (${placements.length})`, icon: Layers },
             { id: 'units', label: `Ad Units (${adUnits.length})`, icon: Megaphone },
+            { id: 'placements', label: `Placements (${placements.length})`, icon: Layers },
             { id: 'waterfall', label: 'Waterfall Manager', icon: Sliders },
             { id: 'settings', label: 'AdSense Setup', icon: Settings },
             { id: 'adstxt', label: 'ads.txt', icon: FileText },
@@ -465,7 +603,153 @@ export default function AdsPage() {
           })}
         </div>
 
-        {/* ── TAB 1: Placements & Quick-Assign ────────────────────────────── */}
+        {/* ── TAB 1: Ad Units (Clean Inline Slot ID Editor) ───────────────── */}
+        {activeTab === 'units' && (
+          <Card className="shadow-xs">
+            <CardHeader className="pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-sm font-bold">Ad Units ({adUnits.length})</CardTitle>
+                  <CardDescription className="text-xs">
+                    Paste each numeric Google AdSense Slot ID inline and click Save — changes sync automatically to all assigned placements.
+                  </CardDescription>
+                </div>
+                <div className="relative w-full sm:w-64">
+                  <Search className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search unit name or slot..."
+                    className="h-8 pl-8 text-xs"
+                  />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-muted/40 border-y text-muted-foreground uppercase text-[10px]">
+                    <tr>
+                      <th className="px-4 py-3">Ad Unit</th>
+                      <th className="px-4 py-3">Format &amp; Device</th>
+                      <th className="px-4 py-3 min-w-[260px]">AdSense Slot ID</th>
+                      <th className="px-4 py-3 text-center">Used In</th>
+                      <th className="px-4 py-3 text-right">30d Stats</th>
+                      <th className="px-4 py-3 text-center">Status</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {filteredUnits.map((u) => {
+                      const ready = unitHasCreative(u);
+                      const draftVal = slotDrafts[u.id] ?? u.slotId ?? '';
+                      const isDirty = draftVal.trim() !== (u.slotId || '').trim();
+                      const assignedCount = placementCountByUnit[u.id] || 0;
+
+                      return (
+                        <tr key={u.id} className="hover:bg-muted/20 transition-colors">
+                          <td className="px-4 py-3">
+                            <div className="font-semibold text-foreground">{u.name}</div>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <Badge variant="outline" className="text-[9px] capitalize px-1.5 py-0">
+                                {(u.provider || 'adsense').replace(/_/g, ' ')}
+                              </Badge>
+                              <code className="text-[10px] font-mono text-muted-foreground">{u.id}</code>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-foreground">{formatReadableLabel(u.format)}</div>
+                            <div className="text-[10px] text-muted-foreground capitalize mt-0.5">
+                              {(u.deviceTargeting || 'all').replace(/_/g, ' ')}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-1.5">
+                              <Input
+                                value={draftVal}
+                                onChange={(e) =>
+                                  setSlotDrafts((prev) => ({ ...prev, [u.id]: e.target.value }))
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') handleQuickSaveSlotId(u.id);
+                                }}
+                                placeholder="e.g. 8320682415"
+                                className="h-8 text-xs font-mono max-w-[180px]"
+                              />
+                              <Button
+                                size="sm"
+                                variant={isDirty ? 'default' : 'outline'}
+                                disabled={saving && isDirty}
+                                onClick={() => handleQuickSaveSlotId(u.id)}
+                                className={cn(
+                                  'h-8 px-2.5 text-[11px] cursor-pointer shrink-0',
+                                  isDirty && 'bg-amber-600 hover:bg-amber-700 text-white'
+                                )}
+                                title="Save Slot ID"
+                              >
+                                {savedUnitId === u.id ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                                ) : (
+                                  'Save'
+                                )}
+                              </Button>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-center">
+                            <Badge variant="outline" className="text-[10px] font-mono">
+                              {assignedCount} {assignedCount === 1 ? 'slot' : 'slots'}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+                            <div>{u.impressions30d.toLocaleString()} imp</div>
+                            <div className="text-[10px]">
+                              {u.clicks30d.toLocaleString()} clk • {u.ctr.toFixed(1)}%
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-center">
+                            <button
+                              onClick={() => toggleUnitStatus(u.id)}
+                              className={cn(
+                                'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer transition-colors whitespace-nowrap',
+                                !u.isActive
+                                  ? 'bg-muted text-muted-foreground'
+                                  : ready
+                                  ? 'bg-emerald-500/15 text-emerald-600'
+                                  : 'bg-amber-500/15 text-amber-600'
+                              )}
+                            >
+                              {!u.isActive ? 'Paused' : ready ? 'Ready' : 'Needs Slot'}
+                            </button>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <Link href={`/admin/ads/units/${u.id}`}>
+                                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1 cursor-pointer">
+                                  <Edit className="h-3.5 w-3.5" />
+                                  <span className="hidden xl:inline">Edit</span>
+                                </Button>
+                              </Link>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setDeleteUnitTarget({ id: u.id, name: u.name })}
+                                className="h-7 px-2 text-xs text-red-500 hover:text-red-600 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* ── TAB 2: Placements & Quick-Assign ────────────────────────────── */}
         {activeTab === 'placements' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -486,7 +770,7 @@ export default function AdsPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
               {filteredPlacements.map((p) => {
                 const currentUnitId = p.assignedUnitId || p.waterfall?.[0]?.adUnitId || '__none__';
                 const assignedUnitObj =
@@ -495,7 +779,8 @@ export default function AdsPage() {
                     : null;
                 const isUnitPaused = Boolean(assignedUnitObj && assignedUnitObj.isActive === false);
                 const isUnassigned = currentUnitId === '__none__' && (!p.waterfall || p.waterfall.length === 0);
-                const isLive = p.status === 'ACTIVE' && !isUnassigned && !isUnitPaused;
+                const isMissingSlot = Boolean(assignedUnitObj && !unitHasCreative(assignedUnitObj));
+                const isLive = p.status === 'ACTIVE' && !isUnassigned && !isUnitPaused && !isMissingSlot;
                 const tp = {
                   home: p.key !== 'below_nav_leaderboard',
                   article: true,
@@ -505,15 +790,12 @@ export default function AdsPage() {
                 };
 
                 return (
-                  <Card key={p.id} className="shadow-xs">
-                    <CardContent className="p-5 space-y-4">
-                      <div className="flex items-start justify-between gap-3">
+                  <Card key={p.id} className="shadow-xs flex flex-col">
+                    <CardContent className="p-5 flex-1 flex flex-col gap-4">
+                      <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="font-semibold text-sm text-foreground">{p.name}</h3>
-                            <code className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
-                              {p.key}
-                            </code>
                             {isLive && (
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-500/15 text-emerald-600">
                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
@@ -521,38 +803,40 @@ export default function AdsPage() {
                               </span>
                             )}
                             {p.status === 'ACTIVE' && isUnitPaused && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-500/15 text-amber-600">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-500/15 text-amber-600">
                                 Unit Paused
                               </span>
                             )}
+                            {p.status === 'ACTIVE' && !isUnitPaused && isMissingSlot && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-500/15 text-amber-600">
+                                Needs Slot ID
+                              </span>
+                            )}
                             {p.status === 'ACTIVE' && isUnassigned && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-muted text-muted-foreground">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase bg-muted text-muted-foreground">
                                 Unassigned
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground mt-1">{p.location} • {p.dimensions}</p>
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            <code className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
+                              {p.key}
+                            </code>
+                            <span className="text-[11px] text-muted-foreground">{p.dimensions}</span>
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Link href={`/admin/ads/placements/${p.id}`}>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px] gap-1 cursor-pointer">
-                              <Sliders className="h-3 w-3" />
-                              Waterfall
-                            </Button>
-                          </Link>
-                          <button
-                            onClick={() => handleTogglePlacementStatus(p.id)}
-                            className={cn(
-                              'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors',
-                              p.status === 'ACTIVE'
-                                ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
-                                : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                            )}
-                          >
-                            {p.status}
-                          </button>
-                        </div>
+                        <button
+                          onClick={() => handleTogglePlacementStatus(p.id)}
+                          className={cn(
+                            'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer shrink-0 transition-colors',
+                            p.status === 'ACTIVE'
+                              ? 'bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20'
+                              : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                          )}
+                        >
+                          {p.status}
+                        </button>
                       </div>
 
                       {/* Quick-Assign Ad Unit Dropdown */}
@@ -571,7 +855,8 @@ export default function AdsPage() {
                             <SelectItem value="__none__">— None (Collapse Placement) —</SelectItem>
                             {adUnits.map((u) => (
                               <SelectItem key={u.id} value={u.id}>
-                                {u.name} ({u.provider || 'adsense'} • {u.slotId}){!u.isActive ? ' [Paused]' : ''}
+                                {u.name} {u.slotId ? `(${u.slotId})` : '(No Slot)'}
+                                {!u.isActive ? ' [Paused]' : ''}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -579,25 +864,22 @@ export default function AdsPage() {
 
                         {isUnitPaused && assignedUnitObj && (
                           <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-700 dark:text-amber-300">
-                            <span className="flex items-center gap-1.5">
-                              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                              Assigned unit is paused and will not display on frontend.
-                            </span>
+                            <span>Assigned unit is paused.</span>
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => toggleUnitStatus(assignedUnitObj.id)}
-                              className="h-6 px-2 text-[10px] border-amber-500/40 shrink-0 cursor-pointer"
+                              className="h-6 px-2 text-[10px] border-amber-500/40 cursor-pointer"
                             >
-                              Enable Unit
+                              Enable
                             </Button>
                           </div>
                         )}
                       </div>
 
-                      {/* Page Visibility Toggles + Real Stats */}
-                      <div className="flex items-center justify-between pt-2 border-t gap-2 flex-wrap">
-                        <div className="flex items-center gap-1.5 flex-wrap">
+                      {/* Page Visibility Toggles + Stats + Waterfall */}
+                      <div className="mt-auto pt-3 border-t flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-1 flex-wrap">
                           {(['home', 'article', 'category', 'archive'] as const).map((pg) => (
                             <button
                               key={pg}
@@ -615,10 +897,16 @@ export default function AdsPage() {
                           ))}
                         </div>
 
-                        <div className="flex items-center gap-3 text-[11px] font-mono text-muted-foreground">
-                          <span>{(p.totalImpressions || 0).toLocaleString()} imp</span>
-                          <span>{(p.totalClicks || 0).toLocaleString()} clk</span>
-                          <span>{(p.ctr || 0).toFixed(2)}% CTR</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[10px] font-mono text-muted-foreground">
+                            {(p.totalImpressions || 0).toLocaleString()} imp
+                          </span>
+                          <Link href={`/admin/ads/placements/${p.id}`}>
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px] gap-1 cursor-pointer">
+                              <Sliders className="h-3 w-3" />
+                              Waterfall
+                            </Button>
+                          </Link>
                         </div>
                       </div>
                     </CardContent>
@@ -629,101 +917,7 @@ export default function AdsPage() {
           </div>
         )}
 
-        {/* ── TAB 2: Ad Units Inventory ───────────────────────────────────── */}
-        {activeTab === 'units' && (
-          <Card className="shadow-xs">
-            <CardHeader className="pb-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-sm font-bold">Ad Units Inventory</CardTitle>
-                  <CardDescription className="text-xs">
-                    Google AdSense slots, direct sponsors, affiliate blocks, and custom HTML units.
-                  </CardDescription>
-                </div>
-                <div className="relative w-full sm:w-64">
-                  <Search className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search units or slot ID..."
-                    className="h-8 pl-8 text-xs"
-                  />
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-muted/40 border-y text-muted-foreground uppercase text-[10px]">
-                    <tr>
-                      <th className="px-4 py-3">Unit Name &amp; Slot</th>
-                      <th className="px-4 py-3">Provider</th>
-                      <th className="px-4 py-3">Format</th>
-                      <th className="px-4 py-3 text-right">Impressions (30d)</th>
-                      <th className="px-4 py-3 text-right">Clicks</th>
-                      <th className="px-4 py-3 text-right">CTR</th>
-                      <th className="px-4 py-3 text-center">Status</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {filteredUnits.map((u) => (
-                      <tr key={u.id} className="hover:bg-muted/20">
-                        <td className="px-4 py-3">
-                          <div className="font-semibold text-foreground">{u.name}</div>
-                          <div className="font-mono text-[10px] text-muted-foreground mt-0.5">
-                            Slot: {u.slotId}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge variant="outline" className="text-[10px] capitalize">
-                            {(u.provider || 'adsense').replace(/_/g, ' ')}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 text-muted-foreground">{u.format}</td>
-                        <td className="px-4 py-3 text-right font-mono">{u.impressions30d.toLocaleString()}</td>
-                        <td className="px-4 py-3 text-right font-mono">{u.clicks30d.toLocaleString()}</td>
-                        <td className="px-4 py-3 text-right font-mono">{u.ctr.toFixed(2)}%</td>
-                        <td className="px-4 py-3 text-center">
-                          <button
-                            onClick={() => toggleUnitStatus(u.id)}
-                            className={cn(
-                              'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase cursor-pointer',
-                              u.isActive
-                                ? 'bg-emerald-500/10 text-emerald-600'
-                                : 'bg-muted text-muted-foreground'
-                            )}
-                          >
-                            {u.isActive ? 'Active' : 'Paused'}
-                          </button>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Link href={`/admin/ads/units/${u.id}`}>
-                              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs">
-                                <Edit className="h-3.5 w-3.5" />
-                              </Button>
-                            </Link>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setDeleteUnitTarget({ id: u.id, name: u.name })}
-                              className="h-7 px-2 text-xs text-red-500 hover:text-red-600"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* ── TAB 3: Advanced Waterfall Manager ───────────────────────────── */}
+        {/* ── TAB 3: Clean Waterfall Manager ──────────────────────────────── */}
         {activeTab === 'waterfall' && (
           <AdPlacementsWaterfallView
             placements={placements}
@@ -745,7 +939,7 @@ export default function AdsPage() {
             <CardHeader>
               <CardTitle className="text-sm font-bold">Google AdSense Publisher Configuration</CardTitle>
               <CardDescription className="text-xs">
-                Synced directly to PostgreSQL and loaded dynamically by the MediaBird frontend.
+                Synced directly to PostgreSQL and loaded natively in &lt;head&gt; on MediaBird Magazine.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -764,7 +958,7 @@ export default function AdsPage() {
                   { key: 'autoAdsEnabled', label: 'Google Auto Ads', desc: 'Allow Google to auto-place ads' },
                   { key: 'lazyLoadEnabled', label: 'Lazy Load Ads', desc: 'Defer below-the-fold ad pushes' },
                   { key: 'consentModeV2', label: 'Google Consent Mode v2', desc: 'GDPR / EEA consent compliance' },
-                  { key: 'testMode', label: 'Test / Preview Mode', desc: 'Show placeholder boxes when unconfigured' },
+                  { key: 'testMode', label: 'Test / Preview Mode', desc: 'Show preview boxes for empty slots' },
                 ].map((item) => (
                   <label
                     key={item.key}
@@ -799,7 +993,7 @@ export default function AdsPage() {
               <Button
                 onClick={() => persistAll({ settings })}
                 disabled={saving}
-                className="gap-1.5 text-xs cursor-pointer"
+                className="gap-1.5 text-xs cursor-pointer bg-amber-600 hover:bg-amber-700 text-white"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                 Save AdSense Settings
@@ -812,7 +1006,7 @@ export default function AdsPage() {
         {activeTab === 'adstxt' && (
           <Card className="max-w-3xl shadow-xs">
             <CardHeader>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
                   <CardTitle className="text-sm font-bold">Authorized Digital Sellers (ads.txt)</CardTitle>
                   <CardDescription className="text-xs">
@@ -820,10 +1014,10 @@ export default function AdsPage() {
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={validateAdsTxtSyntax} className="h-8 text-xs">
+                  <Button variant="outline" size="sm" onClick={validateAdsTxtSyntax} className="h-8 text-xs cursor-pointer">
                     Validate Syntax
                   </Button>
-                  <Button variant="outline" size="sm" onClick={handleDownloadAdsTxt} className="h-8 text-xs gap-1">
+                  <Button variant="outline" size="sm" onClick={handleDownloadAdsTxt} className="h-8 text-xs gap-1 cursor-pointer">
                     <Download className="h-3.5 w-3.5" /> Download
                   </Button>
                 </div>
@@ -860,7 +1054,7 @@ export default function AdsPage() {
               <Button
                 onClick={() => persistAll({ adsTxt })}
                 disabled={saving}
-                className="gap-1.5 text-xs cursor-pointer"
+                className="gap-1.5 text-xs cursor-pointer bg-amber-600 hover:bg-amber-700 text-white"
               >
                 {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
                 Save ads.txt to Database
@@ -873,7 +1067,7 @@ export default function AdsPage() {
           open={Boolean(deleteUnitTarget)}
           onOpenChange={(open) => !open && setDeleteUnitTarget(null)}
           title="Delete Ad Unit"
-          description={`Are you sure you want to delete "${deleteUnitTarget?.name}"?`}
+          description={`Are you sure you want to delete "${deleteUnitTarget?.name}"? Any placement referencing it will be cleared automatically.`}
           confirmText="Delete"
           variant="destructive"
           onConfirm={handleConfirmDeleteUnit}

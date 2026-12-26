@@ -18,6 +18,8 @@ export const PLACEMENT_ALIASES: Record<string, string[]> = {
   article_sidebar: ['sidebar_sticky'],
   home_sidebar_sticky: ['sidebar_sticky'],
   sidebar_sticky: ['article_sidebar', 'home_sidebar_sticky'],
+  footer_banner: ['footer_above'],
+  mobile_sticky_footer: ['mobile_footer'],
 };
 
 export interface ParsedAdSenseSnippet {
@@ -339,6 +341,8 @@ export function resolveAdSpec({
         fixedWidth = fmtDims.width;
         fixedHeight = fmtDims.height;
         fullWidthResponsive = false;
+      } else if (linkedUnit?.format === 'multiplex') {
+        adFormat = 'autorelaxed';
       } else if (linkedUnit?.format === 'fluid_native' || linkedUnit?.format === 'in_article') {
         adFormat = 'fluid';
         adLayout = 'in-article';

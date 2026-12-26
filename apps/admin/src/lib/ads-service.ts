@@ -92,6 +92,7 @@ export interface AdSenseSettings {
   minWordCountForAds: number;
   autoInjectParagraphs: number[];
   excludedCategories: string[];
+  unitsSchemaVersion?: string;
 }
 
 export interface AdsConfigBundle {
@@ -102,9 +103,35 @@ export interface AdsConfigBundle {
 }
 
 const ADS_SETTING_KEY = 'ads_monetization_config';
+const LEGACY_FAKE_PUB_ID = 'ca-pub-7489201948271049';
+const REAL_DEFAULT_PUB_ID = process.env.NEXT_PUBLIC_ADSENSE_PUB_ID || 'ca-pub-5273119900162802';
+const UNITS_SCHEMA_VERSION = 'v2_mediabird_8_units';
+
+const KNOWN_FAKE_SLOTS = new Set([
+  '1092837461',
+  '4920194820',
+  '8392019481',
+  '6192840192',
+  '3829104928',
+  '3940192841',
+  '8102934101',
+  '8102934102',
+  '8102934103',
+  '8102934104',
+  '8102934105',
+  '8102934106',
+  '8102934107',
+  '9702501842',
+  '5829104829',
+  '9182736450',
+  '3002509182',
+  '7182930491',
+  '4820193857',
+  'test',
+]);
 
 const DEFAULT_ADSENSE_SETTINGS: AdSenseSettings = {
-  publisherId: process.env.NEXT_PUBLIC_ADSENSE_PUB_ID || 'ca-pub-5273119900162802',
+  publisherId: REAL_DEFAULT_PUB_ID,
   autoAdsEnabled: false,
   lazyLoadEnabled: true,
   consentModeV2: true,
@@ -113,132 +140,190 @@ const DEFAULT_ADSENSE_SETTINGS: AdSenseSettings = {
   minWordCountForAds: 450,
   autoInjectParagraphs: [2, 5, 9],
   excludedCategories: ['privacy-policy', 'terms-of-use'],
+  unitsSchemaVersion: UNITS_SCHEMA_VERSION,
 };
 
-const DEFAULT_ADS_TXT = `google.com, pub-5273119900162802, DIRECT, f08c47fec0942fa0\n`;
+const DEFAULT_ADS_TXT = `google.com, ${REAL_DEFAULT_PUB_ID.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`;
 
-const DEFAULT_AD_UNITS: AdUnitItem[] = [
+/**
+ * The 8 clean, standardized MediaBird Magazine Ad Units.
+ */
+export const DEFAULT_AD_UNITS: AdUnitItem[] = [
   {
-    id: 'ad_below_nav_billboard',
-    name: 'Below Navigation Leaderboard (970x250 / 728x90)',
+    id: 'unit_mobile_footer',
+    name: 'Mobile Footer',
     provider: 'adsense',
-    slotId: '9702501842',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '',
+    placement: 'mobile_sticky_footer',
+    format: 'fixed_320x50',
+    deviceTargeting: 'mobile_only',
+    isActive: true,
+    priority: 1,
+    showAdBadge: true,
+    badgeText: 'Advertisement',
+    impressions30d: 0,
+    clicks30d: 0,
+    ctr: 0,
+    earnings30d: 0,
+  },
+  {
+    id: 'unit_large_leaderboard',
+    name: 'Large Leaderboard',
+    provider: 'adsense',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '',
+    placement: 'home_section_breaks',
+    format: 'fixed_970x90',
+    deviceTargeting: 'all',
+    isActive: true,
+    priority: 2,
+    showAdBadge: true,
+    badgeText: 'Advertisement',
+    impressions30d: 0,
+    clicks30d: 0,
+    ctr: 0,
+    earnings30d: 0,
+  },
+  {
+    id: 'unit_header',
+    name: 'Header',
+    provider: 'adsense',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '',
     placement: 'below_nav_leaderboard',
     format: 'responsive',
     deviceTargeting: 'all',
     isActive: true,
-    priority: 1,
-    impressions30d: 0,
-    clicks30d: 0,
-    ctr: 0,
-    earnings30d: 0,
-  },
-  {
-    id: 'ad_home_lead_after',
-    name: 'Homepage After Lead Hero Banner',
-    provider: 'adsense',
-    slotId: '8102934101',
-    placement: 'home_lead_after',
-    format: 'responsive',
-    deviceTargeting: 'all',
-    isActive: true,
-    priority: 2,
-    impressions30d: 0,
-    clicks30d: 0,
-    ctr: 0,
-    earnings30d: 0,
-  },
-  {
-    id: 'ad_home_section_breaks',
-    name: 'Homepage Section Break Responsive Unit',
-    provider: 'adsense',
-    slotId: '3940192841',
-    placement: 'home_section_breaks',
-    format: 'fluid_native',
-    deviceTargeting: 'all',
-    isActive: true,
     priority: 3,
+    showAdBadge: true,
+    badgeText: 'Advertisement',
     impressions30d: 0,
     clicks30d: 0,
     ctr: 0,
     earnings30d: 0,
   },
   {
-    id: 'ad_in_article_native',
-    name: 'In-Article Fluid Native Unit',
+    id: 'unit_skyscrapper',
+    name: 'Skyscrapper',
     provider: 'adsense',
-    slotId: '8102934102',
-    placement: 'in_article',
-    format: 'fluid_native',
-    deviceTargeting: 'all',
-    isActive: true,
-    priority: 4,
-    impressions30d: 0,
-    clicks30d: 0,
-    ctr: 0,
-    earnings30d: 0,
-  },
-  {
-    id: 'ad_sidebar_rectangle',
-    name: 'Sidebar Medium Rectangle (300x250)',
-    provider: 'adsense',
-    slotId: '8102934104',
-    placement: 'sidebar_rectangle',
-    format: 'fixed_300x250',
-    deviceTargeting: 'desktop_only',
-    isActive: true,
-    priority: 5,
-    impressions30d: 0,
-    clicks30d: 0,
-    ctr: 0,
-    earnings30d: 0,
-  },
-  {
-    id: 'ad_sidebar_sticky',
-    name: 'Sidebar Sticky Half-Page (300x600)',
-    provider: 'adsense',
-    slotId: '6192840192',
-    placement: 'sidebar_sticky',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '',
+    placement: 'article_sidebar',
     format: 'fixed_300x600',
     deviceTargeting: 'desktop_only',
     isActive: true,
-    priority: 6,
+    priority: 4,
+    showAdBadge: true,
+    badgeText: 'Advertisement',
     impressions30d: 0,
     clicks30d: 0,
     ctr: 0,
     earnings30d: 0,
   },
   {
-    id: 'ad_category_in_feed',
-    name: 'Category & Search In-Feed Unit',
+    id: 'unit_billboard',
+    name: 'Billboard',
     provider: 'adsense',
-    slotId: '8102934105',
-    placement: 'category_in_feed',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '8320682415',
+    placement: 'home_lead_after',
+    format: 'fixed_970x250',
+    deviceTargeting: 'all',
+    isActive: true,
+    priority: 5,
+    showAdBadge: true,
+    badgeText: 'Advertisement',
+    impressions30d: 0,
+    clicks30d: 0,
+    ctr: 0,
+    earnings30d: 0,
+  },
+  {
+    id: 'unit_responsive_square',
+    name: 'Responsive Square',
+    provider: 'adsense',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '',
+    placement: 'in_article',
     format: 'responsive',
+    deviceTargeting: 'all',
+    isActive: true,
+    priority: 6,
+    showAdBadge: true,
+    badgeText: 'Advertisement',
+    impressions30d: 0,
+    clicks30d: 0,
+    ctr: 0,
+    earnings30d: 0,
+  },
+  {
+    id: 'unit_medium_rectangle',
+    name: 'Medium Rectangle',
+    provider: 'adsense',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '',
+    placement: 'article_in_content_2',
+    format: 'fixed_300x250',
     deviceTargeting: 'all',
     isActive: true,
     priority: 7,
+    showAdBadge: true,
+    badgeText: 'Advertisement',
     impressions30d: 0,
     clicks30d: 0,
     ctr: 0,
     earnings30d: 0,
   },
   {
-    id: 'ad_footer_banner',
-    name: 'Above-Footer Leaderboard Banner',
+    id: 'unit_multiplex_ads',
+    name: 'Multiplex Ads',
     provider: 'adsense',
-    slotId: '8102934106',
-    placement: 'footer_banner',
-    format: 'responsive',
+    publisherId: REAL_DEFAULT_PUB_ID,
+    slotId: '',
+    placement: 'article_bottom',
+    format: 'multiplex',
     deviceTargeting: 'all',
     isActive: true,
     priority: 8,
+    showAdBadge: true,
+    badgeText: 'Recommended',
     impressions30d: 0,
     clicks30d: 0,
     ctr: 0,
     earnings30d: 0,
   },
 ];
+
+function makeTierFromUnit(unit: AdUnitItem, suffix = '1'): WaterfallTier {
+  const provider = String(unit.provider || 'adsense').toLowerCase();
+  const tierType: WaterfallTier['type'] =
+    provider === 'direct_sponsor'
+      ? 'direct_sponsor'
+      : provider === 'affiliate'
+      ? 'affiliate'
+      : provider === 'house_ad'
+      ? 'house_ad'
+      : provider === 'html' || provider === 'custom_html' || provider === 'custom_script'
+      ? 'custom_html'
+      : provider === 'gam'
+      ? 'gam'
+      : 'adsense';
+
+  return {
+    id: `tier_${unit.id}_${suffix}`,
+    name: unit.name,
+    type: tierType,
+    adUnitId: unit.id,
+    provider: tierType === 'adsense' ? 'Google AdSense' : unit.provider || 'Google AdSense',
+    slotOrCode: unit.adCodeSnippet || unit.customFallbackHtml || unit.slotId || '',
+    targetUrl: unit.targetUrl,
+    cpmFloor: unit.cpmFloor,
+    timeoutMs: 600,
+    condition: 'always',
+    isActive: unit.isActive !== false,
+  };
+}
 
 function makeDefaultPlacement(
   id: string,
@@ -247,10 +332,12 @@ function makeDefaultPlacement(
   location: string,
   dimensions: string,
   description: string,
-  unitId?: string,
-  slotId?: string,
-  targetPages?: PlacementTargetPages
+  units: AdUnitItem[],
+  unitId: string,
+  targetPages?: PlacementTargetPages,
+  devices?: PlacementTargetDevices
 ): AdPlacementItem {
+  const unit = units.find((u) => u.id === unitId);
   return {
     id,
     key,
@@ -259,7 +346,7 @@ function makeDefaultPlacement(
     dimensions,
     description,
     status: 'ACTIVE',
-    assignedUnitId: unitId,
+    assignedUnitId: unit?.id,
     targetPages: targetPages || {
       home: true,
       article: true,
@@ -267,172 +354,168 @@ function makeDefaultPlacement(
       archive: true,
       other: true,
     },
-    devices: { desktop: true, tablet: true, mobile: true },
+    devices: devices || { desktop: true, tablet: true, mobile: true },
     totalImpressions: 0,
     totalClicks: 0,
     ctr: 0,
     fillRate: 0,
     earnings30d: 0,
-    waterfall: unitId && slotId
-      ? [
-          {
-            id: `tier_${key}_1`,
-            name,
-            type: 'adsense',
-            adUnitId: unitId,
-            provider: 'Google AdSense',
-            slotOrCode: slotId,
-            timeoutMs: 600,
-            condition: 'always',
-            isActive: true,
-          },
-        ]
-      : [],
+    waterfall: unit ? [makeTierFromUnit(unit, key)] : [],
   };
 }
 
-const DEFAULT_AD_PLACEMENTS: AdPlacementItem[] = [
-  makeDefaultPlacement(
-    'plc_below_nav_leaderboard',
-    'below_nav_leaderboard',
-    'Below Navigation Leaderboard',
-    'Global Site Header (Below Navigation)',
-    '970x250 / 970x90 / 728x90',
-    'High-visibility leaderboard positioned below the main navigation bar.',
-    'ad_below_nav_billboard',
-    '9702501842',
-    { home: false, article: true, category: true, archive: true, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_home_lead_after',
-    'home_lead_after',
-    'Homepage After Lead Hero',
-    'Homepage (Below Lead Story)',
-    'Responsive / 728x90',
-    'Horizontal display unit placed directly below the homepage hero section.',
-    'ad_home_lead_after',
-    '8102934101',
-    { home: true, article: false, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_home_section_breaks',
-    'home_section_breaks',
-    'Homepage Section Breaks',
-    'Homepage (Between Category Sections)',
-    'Responsive Fluid',
-    'Native horizontal divider unit between homepage editorial verticals.',
-    'ad_home_section_breaks',
-    '3940192841',
-    { home: true, article: false, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_home_sidebar_sticky',
-    'home_sidebar_sticky',
-    'Homepage Sticky Sidebar',
-    'Homepage Right Rail (Sticky)',
-    '300x600 / 300x250',
-    'Sticky sidebar unit displayed alongside homepage editorial columns.',
-    'ad_sidebar_sticky',
-    '6192840192',
-    { home: true, article: false, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_article_top',
-    'article_top',
-    'Article Header Top',
-    'Article Page (Above Body)',
-    'Responsive / 728x90',
-    'Top-of-article display unit positioned above the story body.',
-    'ad_below_nav_billboard',
-    '9702501842',
-    { home: false, article: true, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_in_article',
-    'in_article',
-    'In-Article Paragraph #1 (Primary)',
-    'Article Body (Mid-Content)',
-    'Responsive Fluid Native',
-    'High-viewability native unit placed between paragraphs in long-form articles.',
-    'ad_in_article_native',
-    '8102934102',
-    { home: false, article: true, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_article_in_content_2',
-    'article_in_content_2',
-    'In-Article Paragraph #2 (End of Body)',
-    'Article Body (Lower / End)',
-    'Responsive / 300x250 / 728x90',
-    'Secondary high-engagement unit placed near the end of article body before author bio.',
-    'ad_in_article_native',
-    '8102934103',
-    { home: false, article: true, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_article_bottom',
-    'article_bottom',
-    'Article Footer Bottom',
-    'Article Page (Below Body)',
-    'Responsive / Multiplex',
-    'End-of-article recommendation or banner placement.',
-    'ad_footer_banner',
-    '8102934106',
-    { home: false, article: true, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_article_sidebar',
-    'article_sidebar',
-    'Article Sticky Sidebar',
-    'Article Right Rail (Sticky)',
-    '300x600 / 300x250',
-    'Sticky sidebar ad rail accompanying readers through article pages.',
-    'ad_sidebar_sticky',
-    '6192840192',
-    { home: false, article: true, category: false, archive: false, other: false }
-  ),
-  makeDefaultPlacement(
-    'plc_sidebar_rectangle',
-    'sidebar_rectangle',
-    'Sidebar Rectangle',
-    'Global Sidebar (300x250)',
-    '300x250 Medium Rectangle',
-    'Standard medium rectangle placement for desktop sidebars.',
-    'ad_sidebar_rectangle',
-    '8102934104'
-  ),
-  makeDefaultPlacement(
-    'plc_sidebar_sticky',
-    'sidebar_sticky',
-    'Sidebar Sticky Half-Page',
-    'Global Sticky Sidebar (300x600)',
-    '300x600 Half-Page',
-    'Tall sticky half-page unit for desktop sidebars.',
-    'ad_sidebar_sticky',
-    '6192840192'
-  ),
-  makeDefaultPlacement(
-    'plc_category_in_feed',
-    'category_in_feed',
-    'Category / Search In-Feed',
-    'Category & Search Listings',
-    'Responsive Fluid',
-    'In-feed placement between grid and list sections on category and search pages.',
-    'ad_category_in_feed',
-    '8102934105',
-    { home: false, article: false, category: true, archive: true, other: true }
-  ),
-  makeDefaultPlacement(
-    'plc_footer_banner',
-    'footer_banner',
-    'Above-Footer Leaderboard',
-    'Global Page Footer (Above Footer)',
-    '970x90 / 728x90 / Responsive',
-    'Full-width banner positioned cleanly above the global site footer.',
-    'ad_footer_banner',
-    '8102934106'
-  ),
-];
+function buildDefaultPlacements(units: AdUnitItem[]): AdPlacementItem[] {
+  return [
+    makeDefaultPlacement(
+      'plc_below_nav_leaderboard',
+      'below_nav_leaderboard',
+      'Below Navigation Header',
+      'Global Site Header (Below Navigation)',
+      '970×90 / Responsive',
+      'High-visibility header unit rendered immediately below the main navigation bar.',
+      units,
+      'unit_header',
+      { home: false, article: true, category: true, archive: true, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_home_lead_after',
+      'home_lead_after',
+      'Homepage Hero Billboard',
+      'Homepage (Below Lead Slider)',
+      '970×250 Billboard',
+      'Premier billboard display unit directly beneath the homepage hero slider.',
+      units,
+      'unit_billboard',
+      { home: true, article: false, category: false, archive: false, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_home_section_breaks',
+      'home_section_breaks',
+      'Homepage Section Breaks',
+      'Homepage (Between Category Sections)',
+      '970×90 Large Leaderboard',
+      'Horizontal display break placed between editorial category sections on the homepage.',
+      units,
+      'unit_large_leaderboard',
+      { home: true, article: false, category: false, archive: false, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_home_sidebar_sticky',
+      'home_sidebar_sticky',
+      'Homepage Sticky Sidebar',
+      'Homepage Right Rail (Sticky)',
+      '300×600 Skyscrapper',
+      'Tall sticky right-rail ad following readers down the homepage editorial grid.',
+      units,
+      'unit_skyscrapper',
+      { home: true, article: false, category: false, archive: false, other: false },
+      { desktop: true, tablet: false, mobile: false }
+    ),
+    makeDefaultPlacement(
+      'plc_article_top',
+      'article_top',
+      'Article Top Banner',
+      'Article Page (Above Body)',
+      '970×90 Large Leaderboard',
+      'Horizontal display unit positioned directly above the article body.',
+      units,
+      'unit_large_leaderboard',
+      { home: false, article: true, category: false, archive: false, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_in_article',
+      'in_article',
+      'In-Article Mid Content',
+      'Article Body (Primary)',
+      'Responsive Square',
+      'High-viewability responsive square placed inside article body content.',
+      units,
+      'unit_responsive_square',
+      { home: false, article: true, category: false, archive: false, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_article_in_content_2',
+      'article_in_content_2',
+      'In-Article End of Body',
+      'Article Body (Lower / End)',
+      '300×250 Medium Rectangle',
+      'Secondary engagement unit displayed at the end of the article body before author bio.',
+      units,
+      'unit_medium_rectangle',
+      { home: false, article: true, category: false, archive: false, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_article_bottom',
+      'article_bottom',
+      'Article Bottom Multiplex',
+      'Article Page (Below Body)',
+      'Multiplex (autorelaxed)',
+      'Native Multiplex recommendation grid shown right below articles.',
+      units,
+      'unit_multiplex_ads',
+      { home: false, article: true, category: false, archive: false, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_article_sidebar',
+      'article_sidebar',
+      'Article Sticky Sidebar',
+      'Article Right Rail (Sticky)',
+      '300×600 Skyscrapper',
+      'Tall sticky sidebar rail unit accompanying readers through long-form stories.',
+      units,
+      'unit_skyscrapper',
+      { home: false, article: true, category: false, archive: false, other: false },
+      { desktop: true, tablet: false, mobile: false }
+    ),
+    makeDefaultPlacement(
+      'plc_category_in_feed',
+      'category_in_feed',
+      'Category, Archive & Search',
+      'Category / Articles / Search Feeds',
+      'Responsive Square',
+      'In-feed placement between grid and list sections on category, archive, and search pages.',
+      units,
+      'unit_responsive_square',
+      { home: false, article: false, category: true, archive: true, other: true }
+    ),
+    makeDefaultPlacement(
+      'plc_footer_banner',
+      'footer_banner',
+      'Above-Footer Leaderboard',
+      'Global Page Footer (Above Footer)',
+      '970×90 Large Leaderboard',
+      'Full-width leaderboard positioned cleanly above the global site footer.',
+      units,
+      'unit_large_leaderboard',
+      { home: true, article: true, category: true, archive: true, other: false }
+    ),
+    makeDefaultPlacement(
+      'plc_mobile_sticky_footer',
+      'mobile_sticky_footer',
+      'Mobile Sticky Footer',
+      'Mobile Viewport Bottom (Fixed Anchor)',
+      '320×50 Mobile Footer',
+      'Dismissible bottom anchor banner shown exclusively on mobile viewports.',
+      units,
+      'unit_mobile_footer',
+      { home: true, article: true, category: true, archive: true, other: false },
+      { desktop: false, tablet: false, mobile: true }
+    ),
+  ];
+}
+
+export const DEFAULT_AD_PLACEMENTS: AdPlacementItem[] = buildDefaultPlacements(DEFAULT_AD_UNITS);
+
+const CANONICAL_PLACEMENT_ALIASES: Record<string, string[]> = {
+  below_nav_leaderboard: ['header_leaderboard', 'top_nav_banner'],
+  home_section_breaks: ['home_section_break'],
+  in_article: ['article_in_content_1', 'in_article_p2'],
+  article_in_content_2: ['in_article_p5'],
+  category_in_feed: ['category_grid_list_break', 'in_feed'],
+  article_sidebar: ['sidebar_sticky'],
+  home_sidebar_sticky: ['sidebar_sticky'],
+  footer_banner: ['footer_above'],
+};
 
 // In-memory state (kept synced with PostgreSQL + disk cache fallback)
 let cachedSettings: AdSenseSettings = { ...DEFAULT_ADSENSE_SETTINGS };
@@ -454,29 +537,26 @@ function getAdsConfigFilePath(): string {
   return candidates[0];
 }
 
-const CANONICAL_PLACEMENT_ALIASES: Record<string, string[]> = {
-  below_nav_leaderboard: ['header_leaderboard', 'top_nav_banner'],
-  home_section_breaks: ['home_section_break'],
-  in_article: ['article_in_content_1', 'in_article_p2'],
-  article_in_content_2: ['in_article_p5'],
-  category_in_feed: ['category_grid_list_break', 'in_feed'],
-  article_sidebar: ['sidebar_sticky'],
-  home_sidebar_sticky: ['sidebar_sticky'],
-};
+function stripFakeUnitStats(units: AdUnitItem[]): AdUnitItem[] {
+  return units.map((u) => ({
+    ...u,
+    impressions30d: 0,
+    clicks30d: 0,
+    ctr: 0,
+    earnings30d: 0,
+  }));
+}
 
 function mergeDefaultPlacements(existing: AdPlacementItem[]): AdPlacementItem[] {
   const byKey = new Map<string, AdPlacementItem>();
   for (const p of existing) {
-    // Strip any legacy hardcoded fake numbers; real telemetry is overlaid at read time
-    const normalizedKey = p.key;
-    // Keep assignedUnitId synchronized with waterfall[0].adUnitId when missing
     const primaryUnitId =
       p.assignedUnitId !== undefined
         ? p.assignedUnitId
         : Array.isArray(p.waterfall) && p.waterfall[0]?.adUnitId
         ? p.waterfall[0].adUnitId
         : undefined;
-    byKey.set(normalizedKey, {
+    byKey.set(p.key, {
       ...p,
       assignedUnitId: primaryUnitId,
       totalImpressions: 0,
@@ -485,26 +565,11 @@ function mergeDefaultPlacements(existing: AdPlacementItem[]): AdPlacementItem[] 
       earnings30d: 0,
     });
   }
-  // Ensure all standard placements exist
   for (const def of DEFAULT_AD_PLACEMENTS) {
     if (!byKey.has(def.key)) {
-      // Check if an alias exists and inherit its active assignment
-      const aliases = CANONICAL_PLACEMENT_ALIASES[def.key] || [];
-      let inherited: AdPlacementItem | undefined;
-      for (const alias of aliases) {
-        if (byKey.has(alias)) {
-          inherited = byKey.get(alias);
-          break;
-        }
-      }
       byKey.set(def.key, {
         ...def,
-        status: inherited?.status || def.status,
-        assignedUnitId: inherited?.assignedUnitId ?? def.assignedUnitId,
-        waterfall:
-          inherited && Array.isArray(inherited.waterfall) && inherited.waterfall.length > 0
-            ? inherited.waterfall.map((t) => ({ ...t }))
-            : def.waterfall.map((t) => ({ ...t })),
+        waterfall: def.waterfall.map((t) => ({ ...t })),
       });
     }
   }
@@ -513,50 +578,20 @@ function mergeDefaultPlacements(existing: AdPlacementItem[]): AdPlacementItem[] 
 
 /**
  * Keeps placements synchronized whenever an Ad Unit is created/updated.
- * - Updates any waterfall tier referencing `unit.id` with the unit's latest code/slot/provider.
- * - Optionally assigns `unit.id` as the primary unit (assignedUnitId + Tier 1) for `unit.placement`.
  */
 export function syncUnitIntoPlacements(
   placements: AdPlacementItem[],
   unit: AdUnitItem,
   assignToUnitPlacement = false
 ): AdPlacementItem[] {
-  const provider = String(unit.provider || 'adsense').toLowerCase();
-  const tierType: WaterfallTier['type'] =
-    provider === 'direct_sponsor'
-      ? 'direct_sponsor'
-      : provider === 'affiliate'
-      ? 'affiliate'
-      : provider === 'house_ad'
-      ? 'house_ad'
-      : provider === 'html' || provider === 'custom_html' || provider === 'custom_script'
-      ? 'custom_html'
-      : provider === 'gam'
-      ? 'gam'
-      : 'adsense';
-
-  const latestSlotOrCode = unit.adCodeSnippet || unit.customFallbackHtml || unit.slotId;
-  const providerLabel = tierType === 'adsense' ? 'Google AdSense' : unit.provider || 'Google AdSense';
-
   return placements.map((p) => {
     const existingWaterfall = Array.isArray(p.waterfall) ? p.waterfall : [];
+    const updatedTier = makeTierFromUnit(unit, p.key);
 
-    // 1. Sync any existing tier that references this unit
-    let nextWaterfall = existingWaterfall.map((tier) => {
-      if (tier.adUnitId !== unit.id) return tier;
-      return {
-        ...tier,
-        name: unit.name,
-        type: tierType,
-        provider: providerLabel,
-        slotOrCode: latestSlotOrCode,
-        targetUrl: unit.targetUrl,
-        cpmFloor: unit.cpmFloor,
-        isActive: unit.isActive,
-      };
-    });
+    let nextWaterfall = existingWaterfall.map((tier) =>
+      tier.adUnitId === unit.id ? { ...tier, ...updatedTier, id: tier.id } : tier
+    );
 
-    // 2. If requested, assign as primary unit for the target placement (matching key or alias)
     const targetAliases = CANONICAL_PLACEMENT_ALIASES[p.key] || [];
     const matchesTarget =
       assignToUnitPlacement &&
@@ -564,21 +599,8 @@ export function syncUnitIntoPlacements(
       (p.key === unit.placement || targetAliases.includes(unit.placement));
 
     if (matchesTarget) {
-      const primaryTier: WaterfallTier = {
-        id: `tier_primary_${unit.id}`,
-        name: unit.name,
-        type: tierType,
-        adUnitId: unit.id,
-        provider: providerLabel,
-        slotOrCode: latestSlotOrCode,
-        targetUrl: unit.targetUrl,
-        cpmFloor: unit.cpmFloor,
-        timeoutMs: 600,
-        condition: 'always',
-        isActive: unit.isActive !== false,
-      };
       const fallbacks = nextWaterfall.filter((t, idx) => idx > 0 && t.adUnitId !== unit.id);
-      nextWaterfall = [primaryTier, ...fallbacks];
+      nextWaterfall = [updatedTier, ...fallbacks];
       return {
         ...p,
         status: 'ACTIVE',
@@ -603,26 +625,13 @@ export function removeUnitFromPlacements(
 ): AdPlacementItem[] {
   return placements.map((p) => {
     const nextWaterfall = (p.waterfall || []).filter((t) => t.adUnitId !== unitId);
-    const nextAssigned =
-      p.assignedUnitId === unitId
-        ? nextWaterfall[0]?.adUnitId
-        : p.assignedUnitId;
+    const nextAssigned = p.assignedUnitId === unitId ? nextWaterfall[0]?.adUnitId : p.assignedUnitId;
     return {
       ...p,
       assignedUnitId: nextAssigned,
       waterfall: nextWaterfall,
     };
   });
-}
-
-function stripFakeUnitStats(units: AdUnitItem[]): AdUnitItem[] {
-  return units.map((u) => ({
-    ...u,
-    impressions30d: 0,
-    clicks30d: 0,
-    ctr: 0,
-    earnings30d: 0,
-  }));
 }
 
 function loadAdsFromDisk(): void {
@@ -678,11 +687,7 @@ async function resolveSiteId(): Promise<string> {
     const preferredSlug = process.env.CMS_SITE_SLUG || process.env.NEXT_PUBLIC_SITE_SLUG || 'mediabird';
     const site = await prisma.site.findFirst({
       where: {
-        OR: [
-          { slug: preferredSlug },
-          { id: preferredSlug },
-          { isDefault: true },
-        ],
+        OR: [{ slug: preferredSlug }, { id: preferredSlug }, { isDefault: true }],
       },
       orderBy: { isDefault: 'desc' },
       select: { id: true },
@@ -700,15 +705,11 @@ async function resolveSiteId(): Promise<string> {
   return 'site_default_01';
 }
 
-const LEGACY_FAKE_PUB_ID = 'ca-pub-7489201948271049';
-const REAL_DEFAULT_PUB_ID = process.env.NEXT_PUBLIC_ADSENSE_PUB_ID || 'ca-pub-5273119900162802';
-
 /**
- * Normalizes legacy fake publisher IDs (`ca-pub-7489201948271049`) to the real MediaBird
- * publisher ID matching `/ads.txt` (`ca-pub-5273119900162802`), deduplicates placement IDs
- * and alias keys while preserving real user unit assignments.
+ * One-time clean migration to the 8 MediaBird Ad Units + 12 canonical placements.
+ * Preserves any real (non-placeholder) AdSense slot IDs found in the old DB (e.g., `8320682415` -> Billboard).
  */
-function autoHealAdsBundle(raw: {
+function migrateToV2EightUnits(raw: {
   settings: AdSenseSettings;
   adUnits: AdUnitItem[];
   placements: AdPlacementItem[];
@@ -716,118 +717,65 @@ function autoHealAdsBundle(raw: {
 }): { healed: AdsConfigBundle; changed: boolean } {
   let changed = false;
 
-  // 1. Heal settings.publisherId
+  // 1. Heal publisher ID
   const nextSettings: AdSenseSettings = { ...raw.settings };
   if (!nextSettings.publisherId || nextSettings.publisherId === LEGACY_FAKE_PUB_ID) {
     nextSettings.publisherId = REAL_DEFAULT_PUB_ID;
     changed = true;
   }
 
-  // 2. Heal unit-level legacy fake publisherId
-  const nextUnits: AdUnitItem[] = stripFakeUnitStats(raw.adUnits).map((u) => {
-    let unitChanged = false;
-    let pubId = u.publisherId;
-    let snippet = u.adCodeSnippet;
-    if (pubId === LEGACY_FAKE_PUB_ID) {
-      pubId = nextSettings.publisherId;
-      unitChanged = true;
-    }
-    if (typeof snippet === 'string' && snippet.includes(LEGACY_FAKE_PUB_ID)) {
-      snippet = snippet.replaceAll(LEGACY_FAKE_PUB_ID, nextSettings.publisherId);
-      unitChanged = true;
-    }
-    if (unitChanged) {
-      changed = true;
-      return { ...u, publisherId: pubId, adCodeSnippet: snippet };
-    }
-    return u;
-  });
+  // 2. Heal ads.txt
+  let nextAdsTxt = raw.adsTxt || DEFAULT_ADS_TXT;
+  if (nextAdsTxt.includes(LEGACY_FAKE_PUB_ID)) {
+    nextAdsTxt = nextAdsTxt.replaceAll(LEGACY_FAKE_PUB_ID, nextSettings.publisherId);
+    changed = true;
+  }
 
-  // 3. Deduplicate alias placement keys into canonical keys & ensure unique IDs
-  const ALIAS_TO_CANONICAL: Record<string, string> = {
-    home_section_break: 'home_section_breaks',
-    article_in_content_1: 'in_article',
-    in_article_p2: 'in_article',
-    category_grid_list_break: 'category_in_feed',
-    in_feed: 'category_in_feed',
-  };
-  const DEFAULT_BY_KEY = new Map(DEFAULT_AD_PLACEMENTS.map((d) => [d.key, d]));
-  const DEFAULT_UNIT_IDS = new Set(DEFAULT_AD_UNITS.map((u) => u.id));
-  const LEGACY_DROP_KEYS = new Set(['header_leaderboard', 'footer_above', 'mobile_sticky_footer']);
+  // 3. One-time schema migration from legacy bloated units -> exact 8 clean MediaBird units
+  if (raw.settings.unitsSchemaVersion !== UNITS_SCHEMA_VERSION) {
+    // Rescue real user-entered slot ID from previous billboard unit if present
+    const legacyBillboard = raw.adUnits.find(
+      (u) =>
+        u.id === 'ad_adsense_billboard_970' ||
+        (u.slotId && /^\d{6,}$/.test(u.slotId.trim()) && !KNOWN_FAKE_SLOTS.has(u.slotId.trim()))
+    );
+    const rescuedBillboardSlot =
+      legacyBillboard && /^\d{6,}$/.test(legacyBillboard.slotId.trim()) && !KNOWN_FAKE_SLOTS.has(legacyBillboard.slotId.trim())
+        ? legacyBillboard.slotId.trim()
+        : '8320682415';
 
-  const canonicalMap = new Map<string, AdPlacementItem>();
-
-  for (const p of raw.placements) {
-    const mappedKey = ALIAS_TO_CANONICAL[p.key] || p.key;
-    if (mappedKey !== p.key || LEGACY_DROP_KEYS.has(p.key)) {
-      changed = true;
-    }
-    if (LEGACY_DROP_KEYS.has(p.key)) continue;
-
-    const canonicalDefault = DEFAULT_BY_KEY.get(mappedKey);
-    const desiredId = canonicalDefault ? canonicalDefault.id : p.id;
-    const assignedUnitId =
-      p.assignedUnitId !== undefined
-        ? p.assignedUnitId
-        : Array.isArray(p.waterfall) && p.waterfall[0]?.adUnitId
-        ? p.waterfall[0].adUnitId
-        : undefined;
-
-    const candidate: AdPlacementItem = {
-      ...p,
-      id: desiredId,
-      key: mappedKey,
-      name: canonicalDefault?.name || p.name,
-      assignedUnitId,
-      totalImpressions: 0,
-      totalClicks: 0,
-      ctr: 0,
-      earnings30d: 0,
-      waterfall: Array.isArray(p.waterfall)
-        ? p.waterfall.map((t) =>
-            typeof t.slotOrCode === 'string' && t.slotOrCode.includes(LEGACY_FAKE_PUB_ID)
-              ? ((changed = true), { ...t, slotOrCode: t.slotOrCode.replaceAll(LEGACY_FAKE_PUB_ID, nextSettings.publisherId) })
-              : t
-          )
-        : [],
-    };
-
-    if (p.id !== desiredId) changed = true;
-
-    const existing = canonicalMap.get(mappedKey);
-    if (!existing) {
-      canonicalMap.set(mappedKey, candidate);
-    } else {
-      // Prefer whichever entry has a non-default (user-selected) ad unit or real AdSense snippet
-      const existingIsCustom =
-        Boolean(existing.assignedUnitId && !DEFAULT_UNIT_IDS.has(existing.assignedUnitId)) ||
-        Boolean(existing.waterfall?.[0]?.slotOrCode?.includes('<'));
-      const candidateIsCustom =
-        Boolean(candidate.assignedUnitId && !DEFAULT_UNIT_IDS.has(candidate.assignedUnitId)) ||
-        Boolean(candidate.waterfall?.[0]?.slotOrCode?.includes('<'));
-
-      if (candidateIsCustom && !existingIsCustom) {
-        canonicalMap.set(mappedKey, candidate);
+    const freshUnits: AdUnitItem[] = DEFAULT_AD_UNITS.map((u) => {
+      if (u.id === 'unit_billboard') {
+        return {
+          ...u,
+          publisherId: nextSettings.publisherId,
+          slotId: rescuedBillboardSlot,
+        };
       }
-      changed = true;
-    }
+      return {
+        ...u,
+        publisherId: nextSettings.publisherId,
+      };
+    });
+
+    const freshPlacements = buildDefaultPlacements(freshUnits);
+    nextSettings.unitsSchemaVersion = UNITS_SCHEMA_VERSION;
+
+    return {
+      healed: {
+        settings: nextSettings,
+        adUnits: freshUnits,
+        placements: freshPlacements,
+        adsTxt: nextAdsTxt,
+      },
+      changed: true,
+    };
   }
 
-  // Ensure every canonical default placement exists
-  for (const def of DEFAULT_AD_PLACEMENTS) {
-    if (!canonicalMap.has(def.key)) {
-      canonicalMap.set(def.key, {
-        ...def,
-        waterfall: def.waterfall.map((t) => ({ ...t })),
-      });
-      changed = true;
-    }
-  }
-
-  // Final guarantee: unique placement IDs
+  // Already on v2 — just ensure unique placement IDs & strip fake stats
   const seenIds = new Set<string>();
   const nextPlacements: AdPlacementItem[] = [];
-  for (const p of canonicalMap.values()) {
+  for (const p of mergeDefaultPlacements(raw.placements)) {
     let id = p.id;
     if (seenIds.has(id)) {
       id = `plc_${p.key}`;
@@ -837,17 +785,10 @@ function autoHealAdsBundle(raw: {
     nextPlacements.push({ ...p, id });
   }
 
-  // 4. Heal ads.txt if empty or pointing to legacy fake ID
-  let nextAdsTxt = raw.adsTxt || DEFAULT_ADS_TXT;
-  if (nextAdsTxt.includes(LEGACY_FAKE_PUB_ID)) {
-    nextAdsTxt = nextAdsTxt.replaceAll(LEGACY_FAKE_PUB_ID, nextSettings.publisherId);
-    changed = true;
-  }
-
   return {
     healed: {
       settings: nextSettings,
-      adUnits: nextUnits,
+      adUnits: stripFakeUnitStats(raw.adUnits),
       placements: nextPlacements,
       adsTxt: nextAdsTxt,
     },
@@ -856,8 +797,7 @@ function autoHealAdsBundle(raw: {
 }
 
 /**
- * Loads the live ads configuration from PostgreSQL `Setting` (key: 'ads_monetization_config'),
- * falling back to disk cache and standardized defaults if DB is empty or unreachable.
+ * Loads the live ads configuration from PostgreSQL `Setting` (key: 'ads_monetization_config').
  */
 export async function loadAdsConfigBundle(): Promise<AdsConfigBundle> {
   try {
@@ -875,12 +815,15 @@ export async function loadAdsConfigBundle(): Promise<AdsConfigBundle> {
       const val = row.value as Record<string, any>;
       const rawSettings = val.settings
         ? { ...DEFAULT_ADSENSE_SETTINGS, ...val.settings }
-        : cachedSettings;
+        : { ...DEFAULT_ADSENSE_SETTINGS };
+      // Preserve whether DB actually had unitsSchemaVersion set
+      rawSettings.unitsSchemaVersion = val.settings?.unitsSchemaVersion;
+
       const rawUnits = Array.isArray(val.adUnits) ? val.adUnits : cachedAdUnits;
       const rawPlacements = Array.isArray(val.placements) ? val.placements : cachedPlacements;
       const rawAdsTxt = typeof val.adsTxt === 'string' ? val.adsTxt : cachedAdsTxt;
 
-      const { healed, changed } = autoHealAdsBundle({
+      const { healed, changed } = migrateToV2EightUnits({
         settings: rawSettings,
         adUnits: rawUnits,
         placements: rawPlacements,
@@ -893,21 +836,22 @@ export async function loadAdsConfigBundle(): Promise<AdsConfigBundle> {
       cachedAdsTxt = healed.adsTxt;
 
       if (changed) {
-        // Persist cleaned/healed config back to PostgreSQL once
         await saveAdsConfigBundle(healed);
       }
 
       return healed;
     }
 
-    // Not in DB yet — seed from disk or defaults and persist to DB
+    // Not in DB yet — seed clean 8 units + 12 placements
     loadAdsFromDisk();
-    await saveAdsConfigBundle({
-      settings: cachedSettings,
-      adUnits: cachedAdUnits,
-      placements: cachedPlacements,
+    const { healed } = migrateToV2EightUnits({
+      settings: { ...cachedSettings, unitsSchemaVersion: UNITS_SCHEMA_VERSION },
+      adUnits: DEFAULT_AD_UNITS.map((u) => ({ ...u })),
+      placements: DEFAULT_AD_PLACEMENTS.map((p) => ({ ...p, waterfall: p.waterfall.map((t) => ({ ...t })) })),
       adsTxt: cachedAdsTxt,
     });
+    await saveAdsConfigBundle(healed);
+    return healed;
   } catch (err) {
     console.warn('[ads-service] DB read fallback to disk:', (err as any)?.message || err);
     loadAdsFromDisk();
@@ -925,7 +869,13 @@ export async function loadAdsConfigBundle(): Promise<AdsConfigBundle> {
  * Saves the ads configuration bundle to PostgreSQL `Setting` AND writes disk cache fallback.
  */
 export async function saveAdsConfigBundle(partial: Partial<AdsConfigBundle>): Promise<AdsConfigBundle> {
-  if (partial.settings) cachedSettings = { ...cachedSettings, ...partial.settings };
+  if (partial.settings) {
+    cachedSettings = {
+      ...cachedSettings,
+      ...partial.settings,
+      unitsSchemaVersion: partial.settings.unitsSchemaVersion || UNITS_SCHEMA_VERSION,
+    };
+  }
   if (Array.isArray(partial.adUnits)) cachedAdUnits = stripFakeUnitStats(partial.adUnits);
   if (Array.isArray(partial.placements)) cachedPlacements = mergeDefaultPlacements(partial.placements);
   if (typeof partial.adsTxt === 'string') cachedAdsTxt = partial.adsTxt;
@@ -1076,7 +1026,7 @@ export async function computeRealAdsTelemetry(
   };
 }
 
-// ── Synchronous compatibility helpers (all properly persist to disk) ────────
+// ── Synchronous compatibility helpers ────────────────────────────────────────
 
 export function getAdsConfig(): AdSenseSettings {
   loadAdsFromDisk();
@@ -1102,28 +1052,37 @@ export function setAdUnitsList(units: AdUnitItem[]): AdUnitItem[] {
   return cachedAdUnits;
 }
 
-export function addAdUnit(unit: AdUnitItem): AdUnitItem {
+export function getAdPlacements(): AdPlacementItem[] {
   loadAdsFromDisk();
-  cachedAdUnits.push(unit);
-  persistAdsToDisk();
-  return unit;
+  return cachedPlacements;
 }
 
-export function updateAdUnit(id: string, updates: Partial<AdUnitItem>): AdUnitItem | null {
+export function getPlacementByKey(key: string): AdPlacementItem | undefined {
   loadAdsFromDisk();
-  const target = cachedAdUnits.find((u) => u.id === id);
-  if (!target) return null;
-  Object.assign(target, updates);
-  persistAdsToDisk();
-  return target;
+  return cachedPlacements.find((p) => p.key === key);
 }
 
-export function deleteAdUnit(id: string): boolean {
+export function updateAdPlacement(id: string, data: Partial<AdPlacementItem>): AdPlacementItem | null {
   loadAdsFromDisk();
-  const initial = cachedAdUnits.length;
-  cachedAdUnits = cachedAdUnits.filter((u) => u.id !== id);
+  const idx = cachedPlacements.findIndex((p) => p.id === id);
+  if (idx === -1) return null;
+  cachedPlacements[idx] = { ...cachedPlacements[idx], ...data };
   persistAdsToDisk();
-  return cachedAdUnits.length < initial;
+  return cachedPlacements[idx];
+}
+
+export function addAdPlacement(placement: AdPlacementItem): AdPlacementItem {
+  loadAdsFromDisk();
+  cachedPlacements.push(placement);
+  persistAdsToDisk();
+  return placement;
+}
+
+export function setAdPlacementsList(list: AdPlacementItem[]): AdPlacementItem[] {
+  loadAdsFromDisk();
+  cachedPlacements = mergeDefaultPlacements(list);
+  persistAdsToDisk();
+  return cachedPlacements;
 }
 
 export function getAdsTxt(): string {
@@ -1138,107 +1097,15 @@ export function setAdsTxtContent(content: string): string {
   return cachedAdsTxt;
 }
 
-export function getAdPlacements(): AdPlacementItem[] {
-  loadAdsFromDisk();
-  return cachedPlacements;
-}
-
-export function setAdPlacementsList(placements: AdPlacementItem[]): AdPlacementItem[] {
-  loadAdsFromDisk();
-  cachedPlacements = mergeDefaultPlacements(placements);
-  persistAdsToDisk();
-  return cachedPlacements;
-}
-
-export function updateAdPlacement(id: string, updates: Partial<AdPlacementItem>): AdPlacementItem | null {
-  loadAdsFromDisk();
-  const target = cachedPlacements.find((p) => p.id === id);
-  if (!target) return null;
-  Object.assign(target, updates);
-  persistAdsToDisk();
-  return target;
-}
-
-export function addAdPlacement(placement: AdPlacementItem): AdPlacementItem {
-  loadAdsFromDisk();
-  cachedPlacements.push(placement);
-  persistAdsToDisk();
-  return placement;
-}
-
-export function deleteAdPlacement(id: string): boolean {
-  loadAdsFromDisk();
-  const initial = cachedPlacements.length;
-  cachedPlacements = cachedPlacements.filter((p) => p.id !== id);
-  persistAdsToDisk();
-  return cachedPlacements.length < initial;
-}
-
-export function getPlacementByKey(key: string): AdPlacementItem | undefined {
-  loadAdsFromDisk();
-  return cachedPlacements.find((p) => p.key === key);
-}
-
 export function getAdsAnalytics() {
+  loadAdsFromDisk();
   return {
     totalImpressions: 0,
     totalClicks: 0,
-    totalEarnings: 0,
     avgCtr: 0,
+    activePlacements: cachedPlacements.filter((p) => p.status === 'ACTIVE').length,
+    activeUnits: cachedAdUnits.filter((u) => u.isActive).length,
+    totalEarnings: 0,
     avgEcpm: 0,
   };
-}
-
-export function injectAdSenseIntoHtml(
-  contentHtml: string,
-  options?: {
-    categorySlug?: string;
-    adsDisabled?: boolean;
-  }
-): string {
-  if (options?.adsDisabled) return contentHtml;
-  const settings = getAdsConfig();
-  if (
-    options?.categorySlug &&
-    settings.excludedCategories.map((c) => c.toLowerCase()).includes(options.categorySlug.toLowerCase())
-  ) {
-    return contentHtml;
-  }
-  const textOnly = contentHtml.replace(/<[^>]*>/g, ' ');
-  const wordCount = textOnly.trim().split(/\s+/).filter(Boolean).length;
-  if (wordCount < settings.minWordCountForAds) return contentHtml;
-
-  const inArticleUnits = getAdUnits().filter(
-    (u) => u.isActive && (u.placement === 'in_article' || u.placement === 'custom')
-  );
-  if (inArticleUnits.length === 0) return contentHtml;
-
-  const paragraphs = contentHtml.split(/(<\/p>)/i);
-  let pCount = 0;
-  let unitIndex = 0;
-  const result: string[] = [];
-
-  for (let i = 0; i < paragraphs.length; i++) {
-    const chunk = paragraphs[i];
-    result.push(chunk);
-    if (chunk.toLowerCase() === '</p>') {
-      pCount++;
-      if (settings.autoInjectParagraphs.includes(pCount)) {
-        const unit = inArticleUnits[unitIndex % inArticleUnits.length];
-        unitIndex++;
-        result.push(`
-<div class="cms-ad-slot cms-ad-in-article" data-slot="${unit.slotId}" style="margin: 28px 0; text-align: center; min-height: 90px; clear: both;">
-  <ins class="adsbygoogle"
-       style="display:block; text-align:center;"
-       data-ad-layout="in-article"
-       data-ad-format="fluid"
-       data-ad-client="${settings.publisherId}"
-       data-ad-slot="${unit.slotId}"
-       ${settings.testMode ? 'data-adtest="on"' : ''}></ins>
-</div>
-`);
-      }
-    }
-  }
-  return result.join('');
 }

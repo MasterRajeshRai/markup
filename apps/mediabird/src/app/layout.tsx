@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { BelowNavLeaderboard } from '@/components/monetization/BelowNavLeaderboard';
 import { AdUnit } from '@/components/monetization/AdUnit';
+import { MobileStickyFooterAd } from '@/components/monetization/MobileStickyFooterAd';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 import { getMockSiteState } from '@/lib/settings-store';
@@ -200,14 +201,12 @@ export default async function RootLayout({
           `}
         </Script>
 
-        {/* Google AdSense Script */}
+        {/* Google AdSense Head Script (native tag avoids Next.js data-nscript warning) */}
         {publisherId && (
-          <Script
-            id="google-adsense-script"
+          <script
             async
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`}
             crossOrigin="anonymous"
-            strategy="afterInteractive"
           />
         )}
 
@@ -233,6 +232,7 @@ export default async function RootLayout({
             />
           </div>
           <Footer initialLogoUrl={logoUrl} initialFooterLogoUrl={footerLogoUrl} initialAiFashionEnabled={aiFashionEnabled} />
+          <MobileStickyFooterAd />
         </ThemeProvider>
       </body>
     </html>
