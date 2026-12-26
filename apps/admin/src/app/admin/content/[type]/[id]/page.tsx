@@ -646,28 +646,26 @@ export default function EntryEditorPage() {
   const fullLiveUrl = buildPublicEntryUrl(publicSiteUrl, slug || slugify(title), typeSlug);
 
   const canvasTabs = [
-    { id: 'blocks', label: 'Editor', icon: Sparkles, count: blocks.length },
-    { id: 'fields', label: 'Fields', icon: Sliders, count: contentType?.fields.length || 0 },
-    { id: 'revisions', label: 'History', icon: History, count: revisions.length },
+    { id: 'blocks', label: 'Write', icon: Sparkles, count: null },
+    { id: 'fields', label: 'Fields', icon: Sliders, count: null },
+    { id: 'revisions', label: 'History', icon: History, count: revisions.length || null },
     { id: 'comments', label: 'Comments', icon: MessageSquare, count: null },
   ] as const;
 
   return (
     <div className="post-editor-studio flex flex-col h-[calc(100vh-64px)] overflow-hidden -m-4 sm:-m-6 bg-background">
-      {/* ── Unified Editorial Studio Header Bar ────────────────────────────── */}
-      <header className="h-14 px-3 sm:px-4 bg-card/95 backdrop-blur-md border-b border-border/80 flex items-center justify-between gap-3 shrink-0 z-20">
-        {/* Left: Back, Content Model, Live Status */}
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      {/* ── Single Sleek Editorial Studio Top Bar ───────────────────────── */}
+      <header className="h-12 px-3 sm:px-4 bg-card/95 backdrop-blur-md border-b border-border/75 flex items-center justify-between gap-2 shrink-0 z-20">
+        {/* Left: Back icon, compact Content Model, Live Status dot */}
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           <Link
             href="/admin/content"
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+            className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
             title="Back to all posts"
+            aria-label="Back to all posts"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Posts</span>
           </Link>
-
-          <span className="h-4 w-px bg-border/80 hidden sm:block shrink-0" />
 
           {availableContentTypes.length > 0 ? (
             <Select
@@ -676,7 +674,7 @@ export default function EntryEditorPage() {
                 router.push(`/admin/content/${newType}/${isNew ? 'new' : entryId}`);
               }}
             >
-              <SelectTrigger className="h-8 w-[124px] text-xs font-medium px-2.5 bg-muted/40 border-border/60 hover:bg-muted cursor-pointer shrink-0 truncate">
+              <SelectTrigger className="h-7.5 w-[98px] text-xs font-medium px-2 bg-muted/40 border-border/60 hover:bg-muted cursor-pointer shrink-0 truncate">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
@@ -688,19 +686,19 @@ export default function EntryEditorPage() {
               </SelectContent>
             </Select>
           ) : (
-            <span className="text-xs font-medium text-muted-foreground px-2 py-1 rounded-md bg-muted/50 hidden sm:inline-flex shrink-0">
+            <span className="text-xs font-medium text-muted-foreground px-2 py-1 rounded-md bg-muted/40 hidden sm:inline-flex shrink-0">
               {contentType?.name || 'Articles'}
             </span>
           )}
 
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border shrink-0',
+              'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border shrink-0',
               statusMeta.pill
             )}
           >
             <span className={cn('h-1.5 w-1.5 rounded-full', statusMeta.dot)} />
-            <span>{isNew && status === 'DRAFT' ? 'New Draft' : statusMeta.label}</span>
+            <span>{isNew && status === 'DRAFT' ? 'Draft' : statusMeta.label}</span>
           </span>
 
           {/* Quiet save state */}
@@ -719,13 +717,12 @@ export default function EntryEditorPage() {
           </span>
         </div>
 
-        {/* Center: Clean Segmented Mode Switcher (Wide desktop — prevents overlap at 1280px) */}
+        {/* Center: Clean Minimal Mode Switcher (single bar on desktop >= lg) */}
         <nav
           aria-label="Editor views"
-          className="hidden 2xl:flex items-center gap-0.5 p-1 rounded-xl bg-muted/60 border border-border/50 shrink-0"
+          className="hidden lg:flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/50 border border-border/50 shrink-0"
         >
           {canvasTabs.map((t) => {
-            const Icon = t.icon;
             const active = activeCanvasTab === t.id;
             return (
               <button
@@ -733,18 +730,15 @@ export default function EntryEditorPage() {
                 type="button"
                 onClick={() => setActiveCanvasTab(t.id)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap',
+                  'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer whitespace-nowrap',
                   active
-                    ? 'bg-card text-foreground shadow-xs'
+                    ? 'bg-card text-foreground shadow-2xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
                 <span>{t.label}</span>
                 {t.count !== null && t.count > 0 && (
-                  <span className="text-[11px] text-muted-foreground/80 font-mono">
-                    {t.count}
-                  </span>
+                  <span className="text-[10px] opacity-70 font-mono">{t.count}</span>
                 )}
               </button>
             );
@@ -752,7 +746,7 @@ export default function EntryEditorPage() {
         </nav>
 
         {/* Right: Compact SEO Pill, Focus Toggle, Preview, Save/Publish, Inspector */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {/* SEO Score Quick Pill */}
           <button
             type="button"
@@ -762,7 +756,7 @@ export default function EntryEditorPage() {
               setActiveSidebarTab('seo');
             }}
             className={cn(
-              'h-8 px-2.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0',
+              'h-7.5 px-2 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0',
               liveSeoScore >= 80
                 ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
                 : liveSeoScore >= 50
@@ -771,9 +765,8 @@ export default function EntryEditorPage() {
             )}
             title="Open Rank Markup SEO Inspector"
           >
-            <Zap className="h-3.5 w-3.5 fill-current shrink-0" />
+            <Zap className="h-3 w-3 fill-current shrink-0" />
             <span>{liveSeoScore}</span>
-            <span className="hidden xl:inline font-normal opacity-80">SEO</span>
           </button>
 
           {/* Focus Mode Toggle */}
@@ -783,25 +776,26 @@ export default function EntryEditorPage() {
             size="icon"
             onClick={toggleFocusMode}
             className={cn(
-              'h-8 w-8 rounded-lg hidden md:inline-flex cursor-pointer',
+              'h-7.5 w-7.5 rounded-lg hidden md:inline-flex cursor-pointer',
               isFocusMode ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground'
             )}
-            title={isFocusMode ? 'Exit Focus Mode' : 'Distraction-Free Focus Mode'}
-            aria-label={isFocusMode ? 'Exit Focus Mode' : 'Distraction-Free Focus Mode'}
+            title={isFocusMode ? 'Exit Focus Mode' : 'Focus Mode'}
+            aria-label={isFocusMode ? 'Exit Focus Mode' : 'Focus Mode'}
           >
-            {isFocusMode ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            {isFocusMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </Button>
 
           {/* Preview */}
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => setIsPreviewOpen(true)}
-            className="h-8 px-2.5 sm:px-3 text-xs font-medium gap-1.5 hidden sm:inline-flex cursor-pointer"
+            className="h-7.5 px-2 text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 hidden sm:inline-flex cursor-pointer"
+            title="Live Preview"
           >
             <Eye className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Preview</span>
+            <span className="hidden xl:inline">Preview</span>
           </Button>
 
           {/* Secondary Draft Action */}
@@ -879,8 +873,8 @@ export default function EntryEditorPage() {
         </div>
       </header>
 
-      {/* Compact Mode Strip (shown below 2xl so 1280px/1440px headers never overlap) */}
-      <div className="2xl:hidden flex items-center gap-1 px-3 sm:px-4 py-1.5 border-b border-border/70 bg-card/90 overflow-x-auto scrollbar-none shrink-0">
+      {/* Mobile / Tablet Compact Mode Strip (only shown below lg) */}
+      <div className="lg:hidden flex items-center gap-1 px-3 py-1.5 border-b border-border/70 bg-card/90 overflow-x-auto scrollbar-none shrink-0">
         {canvasTabs.map((t) => {
           const Icon = t.icon;
           const active = activeCanvasTab === t.id;
@@ -949,10 +943,10 @@ export default function EntryEditorPage() {
       {/* ── Main Two-Column Editorial Workspace ────────────────────────────── */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left: Calm Centered Editorial Canvas */}
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-muted/25 dark:bg-background">
-          <div className="flex-1 overflow-y-auto thin-scrollbar px-3 sm:px-6 lg:px-10 py-6 sm:py-8">
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-muted/20 dark:bg-background">
+          <div className="flex-1 overflow-y-auto thin-scrollbar px-3 sm:px-5 lg:px-7 py-5 sm:py-6">
             {loading ? (
-              <div className="max-w-[860px] mx-auto bg-card border border-border/60 rounded-2xl p-8 sm:p-12 space-y-6 animate-pulse">
+              <div className="max-w-[820px] mx-auto bg-card border border-border/50 rounded-2xl p-6 sm:p-10 space-y-6 animate-pulse">
                 <div className="h-4 w-44 rounded bg-muted" />
                 <div className="h-12 w-3/4 rounded-lg bg-muted" />
                 <div className="h-7 w-1/2 rounded-md bg-muted/70" />
@@ -969,24 +963,24 @@ export default function EntryEditorPage() {
                 {activeCanvasTab === 'blocks' && (
                   <div
                     className={cn(
-                      'mx-auto bg-card border border-border/60 rounded-2xl shadow-xs transition-all duration-200 px-5 sm:px-8 xl:px-12 py-7 sm:py-9 min-h-[calc(100vh-152px)]',
-                      isFocusMode ? 'max-w-[920px]' : 'max-w-[860px]'
+                      'mx-auto bg-card border border-border/50 rounded-2xl shadow-xs transition-all duration-200 px-5 sm:px-8 lg:px-10 py-6 sm:py-8 min-h-[calc(100vh-140px)]',
+                      isFocusMode ? 'max-w-[880px]' : 'max-w-[820px]'
                     )}
                   >
                     {/* Quiet Editorial Meta Strip */}
-                    <div className="flex items-center justify-between gap-3 flex-wrap pb-5 text-xs text-muted-foreground">
+                    <div className="flex items-center justify-between gap-2 flex-wrap pb-4 text-xs text-muted-foreground">
                       <div className="flex items-center gap-2 flex-wrap">
                         {fieldsData.category && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold text-[11px]">
+                          <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary font-semibold text-[11px]">
                             {fieldsData.category}
                           </span>
                         )}
                         <span className="tabular-nums">
                           {wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}
                         </span>
-                        <span aria-hidden="true">·</span>
+                        <span aria-hidden="true" className="opacity-50">·</span>
                         <span>{readTimeMin} min read</span>
-                        <span aria-hidden="true" className="hidden sm:inline">·</span>
+                        <span aria-hidden="true" className="opacity-50 hidden sm:inline">·</span>
                         <span className="hidden sm:inline">
                           {blocks.length} {blocks.length === 1 ? 'block' : 'blocks'}
                         </span>
@@ -1003,13 +997,13 @@ export default function EntryEditorPage() {
                           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                         >
                           <ImageIcon className="h-3.5 w-3.5" />
-                          <span>Add cover image</span>
+                          <span>Add cover</span>
                         </button>
                       )}
                     </div>
 
-                    {/* Headline + Sleek Single-Line Permalink Chip */}
-                    <div className="space-y-3.5 pb-6 border-b border-border/60">
+                    {/* Headline + Quiet Single-Line Permalink */}
+                    <div className="space-y-3 pb-5 border-b border-border/50">
                       <textarea
                         ref={titleTextareaRef}
                         rows={1}
@@ -1086,16 +1080,16 @@ export default function EntryEditorPage() {
                           </Button>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <div className="inline-flex items-center gap-1.5 rounded-lg bg-muted/50 border border-border/60 px-2.5 py-1 max-w-full">
-                            <Globe className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                            <span className="font-mono text-xs text-muted-foreground truncate max-w-[260px] sm:max-w-[460px]">
-                              {permalinkPrefix}
-                              <strong className="text-foreground font-medium">{effectiveSlug}</strong>
+                        <div className="flex items-center justify-between gap-2 group/slug">
+                          <div className="flex items-center gap-1.5 min-w-0 text-xs text-muted-foreground">
+                            <Globe className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                            <span className="font-mono truncate">
+                              <span className="opacity-70">{permalinkPrefix}</span>
+                              <span className="text-foreground/90 font-medium">{effectiveSlug}</span>
                             </span>
                           </div>
 
-                          <div className="inline-flex items-center gap-0.5">
+                          <div className="inline-flex items-center gap-0.5 shrink-0 opacity-75 group-hover/slug:opacity-100 transition-opacity">
                             <button
                               type="button"
                               onClick={() => {
@@ -1408,22 +1402,22 @@ export default function EntryEditorPage() {
           />
         )}
 
-        {/* ── Right Column: Refined Inspector Sidebar ─────────────────────── */}
+        {/* ── Right Column: Sleek Inspector Sidebar (gives canvas max room) ── */}
         {isSidebarOpen && (
           <aside
             aria-label="Post settings and SEO inspector"
-            className="fixed top-16 right-0 bottom-0 z-30 sm:static sm:top-auto sm:bottom-auto sm:z-auto w-[92vw] max-w-[392px] sm:w-[348px] lg:w-[376px] xl:w-[392px] shrink-0 flex flex-col border-l border-border/80 bg-card h-full overflow-hidden shadow-2xl sm:shadow-none"
+            className="fixed top-16 right-0 bottom-0 z-30 sm:static sm:top-auto sm:bottom-auto sm:z-auto w-[92vw] max-w-[356px] sm:w-[316px] lg:w-[328px] xl:w-[344px] shrink-0 flex flex-col border-l border-border/75 bg-card h-full overflow-hidden shadow-2xl sm:shadow-none"
           >
             {/* Clean Segmented Inspector Switcher */}
-            <div className="px-3.5 py-2.5 border-b border-border/70 bg-card shrink-0 flex items-center gap-2">
-              <div className="flex-1 grid grid-cols-2 gap-1 p-1 rounded-xl bg-muted/65 border border-border/50">
+            <div className="px-3 py-2 border-b border-border/70 bg-card shrink-0 flex items-center gap-1.5">
+              <div className="flex-1 grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-muted/60 border border-border/50">
                 <button
                   type="button"
                   onClick={() => setActiveSidebarTab('document')}
                   className={cn(
-                    'flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all cursor-pointer',
+                    'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-all cursor-pointer',
                     activeSidebarTab === 'document'
-                      ? 'bg-card text-foreground shadow-xs'
+                      ? 'bg-card text-foreground shadow-2xs font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -1435,9 +1429,9 @@ export default function EntryEditorPage() {
                   type="button"
                   onClick={() => setActiveSidebarTab('seo')}
                   className={cn(
-                    'flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium transition-all cursor-pointer',
+                    'flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-xs font-medium transition-all cursor-pointer',
                     activeSidebarTab === 'seo'
-                      ? 'bg-card text-foreground shadow-xs'
+                      ? 'bg-card text-foreground shadow-2xs font-semibold'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -1461,7 +1455,7 @@ export default function EntryEditorPage() {
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(false)}
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted shrink-0 cursor-pointer transition-colors"
+                className="h-7.5 w-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted shrink-0 cursor-pointer transition-colors"
                 title="Close Inspector"
                 aria-label="Close Inspector"
               >

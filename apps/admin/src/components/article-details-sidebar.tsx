@@ -158,6 +158,39 @@ export interface ArticleDetailsSidebarProps {
   onAuthorChange?: (author: ArticleAuthor) => void;
 }
 
+/** Resilient Author Avatar with automatic initials fallback (prevents broken image icon) */
+function AuthorAvatar({ name, avatarUrl }: { name?: string; avatarUrl?: string | null }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  useEffect(() => {
+    setImgFailed(false);
+  }, [avatarUrl]);
+
+  const initials = (name || 'TM')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
+
+  if (avatarUrl && !imgFailed) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={name || 'Author'}
+        onError={() => setImgFailed(true)}
+        className="h-5 w-5 rounded-full object-cover shrink-0 border border-border/60"
+      />
+    );
+  }
+
+  return (
+    <span className="h-5 w-5 rounded-full bg-primary/15 text-primary flex items-center justify-center font-semibold text-[10px] shrink-0">
+      {initials || 'TM'}
+    </span>
+  );
+}
+
 /** Accessible pill switch toggle */
 function ToggleSwitch({
   id,
@@ -538,11 +571,11 @@ export function ArticleDetailsSidebar({
 
         <div className="px-4 pb-4 pt-1 space-y-4">
           {/* Status + Visibility 2-Column Grid */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground block">Status</label>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-1">
+              <label className="text-[11px] font-medium text-muted-foreground block">Status</label>
               <Select value={status} onValueChange={onStatusChange}>
-                <SelectTrigger className="w-full h-9 text-[13px] bg-background">
+                <SelectTrigger className="w-full h-8.5 text-[13px] bg-muted/25 hover:bg-muted/40 transition-colors">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -556,13 +589,13 @@ export function ArticleDetailsSidebar({
               </Select>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground block">Visibility</label>
+            <div className="space-y-1">
+              <label className="text-[11px] font-medium text-muted-foreground block">Visibility</label>
               <Select
                 value={visibility}
                 onValueChange={(val) => onUpdateFieldsData({ ...fieldsData, visibility: val })}
               >
-                <SelectTrigger className="w-full h-9 text-[13px] bg-background">
+                <SelectTrigger className="w-full h-8.5 text-[13px] bg-muted/25 hover:bg-muted/40 transition-colors">
                   <SelectValue placeholder="Visibility" />
                 </SelectTrigger>
                 <SelectContent>
@@ -618,19 +651,9 @@ export function ArticleDetailsSidebar({
                 }
               }}
             >
-              <SelectTrigger className="w-full h-9 text-[13px] bg-background">
+              <SelectTrigger className="w-full h-8.5 text-[13px] bg-muted/25 hover:bg-muted/40 transition-colors">
                 <div className="flex items-center gap-2 min-w-0 truncate">
-                  {activeAuthor?.avatarUrl ? (
-                    <img
-                      src={activeAuthor.avatarUrl}
-                      alt={activeAuthor.name}
-                      className="h-5 w-5 rounded-full object-cover shrink-0 border border-border/60"
-                    />
-                  ) : (
-                    <span className="h-5 w-5 rounded-full bg-primary/15 text-primary flex items-center justify-center font-semibold text-[10px] shrink-0">
-                      {(activeAuthor?.name || 'TM').slice(0, 2).toUpperCase()}
-                    </span>
-                  )}
+                  <AuthorAvatar name={activeAuthor?.name} avatarUrl={activeAuthor?.avatarUrl} />
                   <span className="truncate font-medium text-foreground">
                     {activeAuthor?.name || 'Select author'}
                   </span>
@@ -640,17 +663,7 @@ export function ArticleDetailsSidebar({
                 {authorsList.map((a) => (
                   <SelectItem key={a.id} value={a.id}>
                     <div className="flex items-center gap-2">
-                      {a.avatarUrl ? (
-                        <img
-                          src={a.avatarUrl}
-                          alt={a.name}
-                          className="h-5 w-5 rounded-full object-cover shrink-0"
-                        />
-                      ) : (
-                        <span className="h-5 w-5 rounded-full bg-primary/15 text-primary flex items-center justify-center font-semibold text-[10px] shrink-0">
-                          {a.name.slice(0, 2).toUpperCase()}
-                        </span>
-                      )}
+                      <AuthorAvatar name={a.name} avatarUrl={a.avatarUrl} />
                       <span className="font-medium truncate">{a.name}</span>
                     </div>
                   </SelectItem>
@@ -687,7 +700,7 @@ export function ArticleDetailsSidebar({
             <Input
               value={slug}
               onChange={(e) => onSlugChange(e.target.value)}
-              className="h-9 text-xs font-mono bg-background"
+              className="h-8.5 text-xs font-mono bg-muted/25 hover:bg-muted/40 focus:bg-background transition-colors"
               placeholder="article-url-slug"
             />
             <p className="text-[11px] text-muted-foreground font-mono truncate" title={publicUrl}>
@@ -785,7 +798,7 @@ export function ArticleDetailsSidebar({
             </div>
           ) : (
             <div className="space-y-2.5">
-              <label className="relative border border-dashed border-border hover:border-primary/60 rounded-xl px-4 py-5 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors bg-muted/20 hover:bg-muted/40">
+              <label className="relative border border-dashed border-border/80 hover:border-primary/60 rounded-xl px-3.5 py-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors bg-muted/15 hover:bg-muted/35">
                 <input
                   type="file"
                   accept="image/*"
@@ -793,36 +806,36 @@ export function ArticleDetailsSidebar({
                   className="sr-only"
                   disabled={isUploading}
                 />
-                <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
                   <Upload className={cn('h-4 w-4', isUploading && 'animate-bounce')} />
                 </div>
                 <div className="text-center space-y-0.5">
-                  <span className="text-[13px] font-medium text-foreground block">
+                  <span className="text-xs font-medium text-foreground block">
                     {isUploading ? 'Uploading image...' : 'Upload cover image'}
                   </span>
-                  <span className="text-xs text-muted-foreground block">
-                    Recommended 1200 × 630 px · WebP, JPG, PNG
+                  <span className="text-[11px] text-muted-foreground block">
+                    1200 × 630 px · WebP, JPG, PNG
                   </span>
                 </div>
               </label>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setIsMediaPickerOpen(true)}
-                  className="h-9 text-xs gap-1.5 font-medium cursor-pointer"
+                  className="h-8 text-xs gap-1.5 font-medium cursor-pointer"
                 >
                   <Folder className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                  <span>Media Library</span>
+                  <span>Library</span>
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setShowUrlInput((v) => !v)}
-                  className="h-9 text-xs gap-1.5 font-medium cursor-pointer"
+                  className="h-8 text-xs gap-1.5 font-medium cursor-pointer"
                 >
                   <Link2 className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span>Paste URL</span>

@@ -280,6 +280,41 @@ function highlightCodeTokens(lineText: string, theme: CodeThemeStyle) {
 }
 
 /**
+ * Auto-growing borderless textarea so paragraphs, headings, quotes, list items,
+ * and FAQ answers expand naturally with zero inner scrollbars or resize handles.
+ */
+function AutoGrowTextarea({
+  value,
+  onChange,
+  className,
+  ...rest
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={(e) => {
+        e.target.style.height = 'auto';
+        e.target.style.height = `${e.target.scrollHeight}px`;
+        onChange?.(e);
+      }}
+      className={cn('resize-none overflow-hidden', className)}
+      {...rest}
+    />
+  );
+}
+
+/**
  * Inline Markdown Parser: renders neat & clean inline code `code`, links [text](url), **bold**, and *italic*
  */
 function renderInlineMarkdown(content: string): React.ReactNode {
@@ -1301,97 +1336,94 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
 
   return (
     <div className="space-y-4">
-      {/* ── Top Block Canvas Action Bar ──────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-border/70 bg-card/95 backdrop-blur-md shadow-2xs sticky top-0 z-10">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* ── Top Block Canvas Action Bar (Always sleek single row) ────── */}
+      <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl border border-border/60 bg-card/95 backdrop-blur-md shadow-2xs sticky top-0 z-10">
+        <div className="flex items-center gap-1 min-w-0">
           <Button
             type="button"
             size="sm"
             onClick={() => openPicker(blocks.length)}
-            className="h-8 px-2.5 text-xs gap-1.5 font-semibold shadow-xs cursor-pointer"
+            className="h-7.5 px-2.5 text-xs gap-1 font-semibold shadow-2xs cursor-pointer shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add Block</span>
+            <span>Add</span>
           </Button>
 
           <Button
             type="button"
             size="sm"
-            variant="outline"
+            variant="ghost"
             onClick={() => setIsPasteModalOpen(true)}
-            className="h-8 px-2.5 text-xs gap-1.5 font-medium cursor-pointer"
+            className="h-7.5 px-2 text-xs gap-1 font-medium text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
             title="Paste formatted article, HTML, or Markdown and auto-split into blocks"
           >
             <ClipboardPaste className="h-3.5 w-3.5 text-primary" />
-            <span className="hidden sm:inline">Paste</span>
+            <span className="hidden xl:inline">Paste</span>
           </Button>
 
-          <div className="h-4 w-px bg-border/80 mx-0.5 hidden sm:block" />
+          <span className="h-4 w-px bg-border/70 mx-0.5 shrink-0" />
 
-          {/* Undo / Redo & List View */}
-          <div className="flex items-center gap-0.5">
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              disabled={undoStack.length === 0}
-              onClick={handleUndo}
-              className="h-8 w-8 cursor-pointer"
-              title="Undo"
-            >
-              <Undo2 className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              disabled={redoStack.length === 0}
-              onClick={handleRedo}
-              className="h-8 w-8 cursor-pointer"
-              title="Redo"
-            >
-              <Redo2 className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={isOutlineOpen ? 'secondary' : 'ghost'}
-              onClick={() => setIsOutlineOpen((v) => !v)}
-              className="h-8 px-2 text-xs gap-1.5 cursor-pointer font-medium"
-              title="Toggle Document Outline / Block List View"
-            >
-              <ListTree className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">Outline</span>
-            </Button>
-          </div>
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            disabled={undoStack.length === 0}
+            onClick={handleUndo}
+            className="h-7.5 w-7.5 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+            title="Undo"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            disabled={redoStack.length === 0}
+            onClick={handleRedo}
+            className="h-7.5 w-7.5 text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+            title="Redo"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={isOutlineOpen ? 'secondary' : 'ghost'}
+            onClick={() => setIsOutlineOpen((v) => !v)}
+            className="h-7.5 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground cursor-pointer font-medium shrink-0"
+            title="Toggle Document Outline / Block List View"
+          >
+            <ListTree className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">Outline</span>
+          </Button>
         </div>
 
-        {/* Mode Switcher: Block Canvas vs Live Preview */}
-        <div className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5 text-xs font-medium shrink-0">
+        {/* Mode Switcher: Canvas vs Preview */}
+        <div className="inline-flex items-center rounded-lg border border-border/70 bg-muted/45 p-0.5 text-xs font-medium shrink-0">
           <button
             type="button"
             onClick={() => setViewMode('edit')}
             className={cn(
-              'px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5',
+              'px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1',
               viewMode === 'edit'
                 ? 'bg-card text-foreground shadow-2xs font-semibold'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Edit3 className="h-3.5 w-3.5" />
+            <Edit3 className="h-3 w-3" />
             <span>Canvas</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode('preview')}
             className={cn(
-              'px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5',
+              'px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1',
               viewMode === 'preview'
                 ? 'bg-card text-foreground shadow-2xs font-semibold'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-3 w-3" />
             <span>Preview</span>
           </button>
         </div>
@@ -2197,20 +2229,20 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
 
                     {/* 2. HEADING BLOCK */}
                     {block.type === 'heading' && (
-                      <div className="py-1">
-                        <input
+                      <div className="pt-2 pb-0.5">
+                        <AutoGrowTextarea
                           id={`heading_${block.id}`}
                           value={String(block.data.text || '')}
                           onChange={(e) => handleUpdateBlockData(block.id, 'text', e.target.value)}
-                          onKeyDown={(e) => handleHeadingKeyDown(e, index)}
+                          onKeyDown={(e) => handleHeadingKeyDown(e as any, index)}
                           onPaste={(e) => handleBlockPaste(e, index, block.id)}
-                          placeholder="Heading..."
+                          placeholder="Section heading..."
                           className={cn(
-                            'w-full bg-transparent border-0 outline-none text-foreground placeholder:text-muted-foreground/30 font-bold tracking-tight p-0 focus:ring-0 focus:outline-none',
-                            (Number(block.data.level) || 2) === 1 && 'text-3xl sm:text-4xl font-extrabold pb-2 border-b border-border/40',
-                            (Number(block.data.level) || 2) === 2 && 'text-2xl sm:text-3xl font-bold pb-1 border-b border-border/30',
-                            (Number(block.data.level) || 2) === 3 && 'text-xl sm:text-2xl font-bold',
-                            (Number(block.data.level) || 2) >= 4 && 'text-lg sm:text-xl font-semibold'
+                            'w-full bg-transparent border-0 outline-none text-foreground placeholder:text-muted-foreground/30 font-bold tracking-tight p-0 focus:ring-0 focus:outline-none leading-snug',
+                            (Number(block.data.level) || 2) === 1 && 'text-2xl sm:text-3xl font-extrabold pb-2 border-b border-border/40',
+                            (Number(block.data.level) || 2) === 2 && 'text-xl sm:text-2xl font-bold pb-1.5 border-b border-border/30',
+                            (Number(block.data.level) || 2) === 3 && 'text-lg sm:text-xl font-semibold',
+                            (Number(block.data.level) || 2) >= 4 && 'text-base sm:text-lg font-semibold'
                           )}
                         />
                       </div>
@@ -2218,20 +2250,15 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
 
                     {/* 3. PARAGRAPH BLOCK (WordPress Style with Multi-Block Paste, Markdown Shortcuts & `/` Slash Commands) */}
                     {block.type === 'paragraph' && (
-                      <div className="py-1 relative">
-                        <textarea
+                      <div className="py-0.5 relative">
+                        <AutoGrowTextarea
                           id={`textarea_${block.id}`}
                           value={String(block.data.text || '')}
-                          onChange={(e) => {
-                            handleParagraphChange(block.id, index, e.target.value);
-                            e.target.style.height = 'auto';
-                            e.target.style.height = `${e.target.scrollHeight}px`;
-                          }}
+                          onChange={(e) => handleParagraphChange(block.id, index, e.target.value)}
                           onKeyDown={(e) => handleParagraphKeyDown(e, index, block.id)}
                           onPaste={(e) => handleBlockPaste(e, index, block.id)}
                           placeholder="Type / to choose a block, or paste an article..."
-                          className="w-full bg-transparent border-0 outline-none text-foreground text-[16px] sm:text-[17px] leading-[1.8] placeholder:text-muted-foreground/40 resize-none font-sans p-0 focus:ring-0 focus:outline-none min-h-[44px]"
-                          rows={1}
+                          className="w-full bg-transparent border-0 outline-none text-foreground/90 text-[15px] sm:text-[16px] leading-[1.78] placeholder:text-muted-foreground/35 font-sans p-0 focus:ring-0 focus:outline-none min-h-[28px]"
                         />
 
                         {/* Floating Slash Command Menu */}
@@ -2310,17 +2337,16 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                       </div>
                     )}
 
-                    {/* 6. LIST BLOCK (WordPress Gutenberg Style) */}
+                    {/* 6. LIST BLOCK (Auto-growing clean items — zero scrollbars) */}
                     {block.type === 'list' && (
-                      <div className="py-1 space-y-2.5">
+                      <div className="py-1 space-y-2">
                         {((block.data.items as any[]) || []).map((item, itemIdx) => (
                           <div key={itemIdx} className="flex items-start gap-2.5 group/item">
                             <span className="text-muted-foreground font-mono text-xs w-5 text-right shrink-0 select-none pt-1">
                               {block.data.ordered ? `${itemIdx + 1}.` : '•'}
                             </span>
-                            <textarea
+                            <AutoGrowTextarea
                               id={`list_${block.id}_${itemIdx}`}
-                              rows={2}
                               value={typeof item === 'string' ? item : item?.title || item?.text || ''}
                               onChange={(e) => {
                                 const items = [...((block.data.items as any[]) || [])];
@@ -2368,7 +2394,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                                 }
                               }}
                               placeholder="List item..."
-                              className="flex-1 bg-transparent border-0 outline-none text-foreground text-sm sm:text-[15px] leading-relaxed focus:ring-0 p-0 resize-none"
+                              className="flex-1 bg-transparent border-0 outline-none text-foreground/90 text-[15px] leading-[1.7] focus:ring-0 p-0"
                             />
                             <button
                               type="button"
@@ -2501,35 +2527,34 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                       </div>
                     )}
 
-                    {/* 6. QUOTE BLOCK */}
+                    {/* 6. QUOTE BLOCK (Editorial Pull-Quote Style — zero raw form boxes) */}
                     {block.type === 'quote' && (
-                      <div className="space-y-2.5">
-                        <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                          <QuoteIcon className="h-3.5 w-3.5 text-primary" />
-                          <span>Blockquote / Testimonial</span>
-                        </label>
-                        <textarea
+                      <blockquote className="my-1 border-l-[3px] border-primary/75 bg-muted/20 rounded-r-xl pl-4 pr-3 py-3 space-y-2">
+                        <AutoGrowTextarea
                           value={String(block.data.quote || '')}
                           onChange={(e) => handleUpdateBlockData(block.id, 'quote', e.target.value)}
-                          rows={2}
-                          className="w-full rounded-lg border bg-background p-2.5 text-xs italic focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
-                          placeholder="“Enter inspirational quote or testimonial...”"
+                          className="w-full bg-transparent border-0 outline-none text-foreground/95 text-[15px] sm:text-[16px] italic leading-relaxed placeholder:text-muted-foreground/40 focus:ring-0 p-0"
+                          placeholder="Write a pull-quote or key takeaway..."
                         />
-                        <div className="grid grid-cols-2 gap-2">
-                          <Input
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground pt-0.5 flex-wrap">
+                          <span className="select-none opacity-60">—</span>
+                          <input
+                            type="text"
                             value={String(block.data.author || '')}
                             onChange={(e) => handleUpdateBlockData(block.id, 'author', e.target.value)}
-                            placeholder="Author Name"
-                            className="h-7.5 text-xs"
+                            placeholder="Attribution / Desk"
+                            className="bg-transparent border-0 border-b border-transparent focus:border-primary/50 outline-none text-xs font-medium text-foreground/80 placeholder:text-muted-foreground/50 py-0.5 min-w-[140px] flex-1"
                           />
-                          <Input
+                          <span className="select-none opacity-40">·</span>
+                          <input
+                            type="text"
                             value={String(block.data.role || '')}
                             onChange={(e) => handleUpdateBlockData(block.id, 'role', e.target.value)}
-                            placeholder="Author Role / Company"
-                            className="h-7.5 text-xs"
+                            placeholder="Label (e.g. At a Glance)"
+                            className="bg-transparent border-0 border-b border-transparent focus:border-primary/50 outline-none text-xs text-muted-foreground placeholder:text-muted-foreground/50 py-0.5 min-w-[110px] flex-1"
                           />
                         </div>
-                      </div>
+                      </blockquote>
                     )}
 
                     {/* 7. CARDS GRID */}
@@ -2616,11 +2641,19 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                       </div>
                     )}
 
-                    {/* 9. ACCORDION / FAQ */}
+                    {/* 9. ACCORDION / FAQ (Clean Editorial Q&A Cards — zero cramped scrollbars) */}
                     {block.type === 'accordion' && (
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-muted-foreground">Accordion Panels</span>
+                      <div className="rounded-xl border border-border/70 bg-muted/15 overflow-hidden">
+                        <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-border/60 bg-muted/30">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <HelpCircle className="h-4 w-4 text-primary shrink-0" />
+                            <span className="text-xs font-semibold text-foreground truncate">
+                              {String(block.data.title || 'Frequently Asked Questions')}
+                            </span>
+                            <span className="text-[11px] font-mono text-muted-foreground bg-background/80 px-1.5 py-0.5 rounded-md border border-border/50">
+                              {((block.data.items as any[]) || []).length} Q&amp;A
+                            </span>
+                          </div>
                           <Button
                             type="button"
                             size="sm"
@@ -2629,40 +2662,61 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                               const items = (block.data.items as any[]) || [];
                               handleUpdateBlockData(block.id, 'items', [
                                 ...items,
-                                { title: `Question ${items.length + 1}`, content: 'Answer text' },
+                                { title: '', content: '' },
                               ]);
                             }}
-                            className="h-7 text-xs gap-1 cursor-pointer font-medium"
+                            className="h-7 px-2.5 text-xs gap-1 cursor-pointer font-medium shrink-0"
                           >
                             <Plus className="h-3 w-3" />
-                            <span>Add Item</span>
+                            <span>Add Q&amp;A</span>
                           </Button>
                         </div>
-                        {((block.data.items as any[]) || []).map((item, idx) => (
-                          <div key={idx} className="p-2.5 border rounded-lg bg-background/50 space-y-1.5 text-xs">
-                            <Input
-                              value={item.title}
-                              onChange={(e) => {
-                                const items = [...(block.data.items as any[])];
-                                items[idx].title = e.target.value;
-                                handleUpdateBlockData(block.id, 'items', items);
-                              }}
-                              placeholder="Panel Header / Question"
-                              className="h-7.5 text-xs font-medium"
-                            />
-                            <textarea
-                              value={item.content}
-                              onChange={(e) => {
-                                const items = [...(block.data.items as any[])];
-                                items[idx].content = e.target.value;
-                                handleUpdateBlockData(block.id, 'items', items);
-                              }}
-                              rows={2}
-                              placeholder="Panel Content / Answer"
-                              className="w-full rounded border bg-background p-2 text-xs"
-                            />
-                          </div>
-                        ))}
+                        <div className="divide-y divide-border/60">
+                          {((block.data.items as any[]) || []).map((item, idx) => (
+                            <div key={idx} className="px-4 py-3.5 space-y-2 bg-card/60 hover:bg-card transition-colors group/faq">
+                              <div className="flex items-start gap-2.5">
+                                <span className="text-[11px] font-mono font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded shrink-0 mt-0.5">
+                                  Q{idx + 1}
+                                </span>
+                                <AutoGrowTextarea
+                                  value={String(item.title || '')}
+                                  onChange={(e) => {
+                                    const items = [...(block.data.items as any[])];
+                                    items[idx] = { ...items[idx], title: e.target.value };
+                                    handleUpdateBlockData(block.id, 'items', items);
+                                  }}
+                                  placeholder="Enter question..."
+                                  className="flex-1 bg-transparent border-0 outline-none text-[14px] font-semibold text-foreground placeholder:text-muted-foreground/45 focus:ring-0 p-0 leading-snug"
+                                />
+                                {((block.data.items as any[]) || []).length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const items = ((block.data.items as any[]) || []).filter((_, i) => i !== idx);
+                                      handleUpdateBlockData(block.id, 'items', items);
+                                    }}
+                                    className="opacity-0 group-hover/faq:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer shrink-0"
+                                    title="Remove question"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                              <div className="pl-8">
+                                <AutoGrowTextarea
+                                  value={String(item.content || '')}
+                                  onChange={(e) => {
+                                    const items = [...(block.data.items as any[])];
+                                    items[idx] = { ...items[idx], content: e.target.value };
+                                    handleUpdateBlockData(block.id, 'items', items);
+                                  }}
+                                  placeholder="Write a clear, helpful answer..."
+                                  className="w-full bg-transparent border-0 outline-none text-[13.5px] text-muted-foreground focus:text-foreground leading-relaxed placeholder:text-muted-foreground/40 focus:ring-0 p-0"
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
 
