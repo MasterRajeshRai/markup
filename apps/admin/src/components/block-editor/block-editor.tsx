@@ -1302,15 +1302,15 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
   return (
     <div className="space-y-4">
       {/* ── Top Block Canvas Action Bar ──────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl border bg-card shadow-2xs sticky top-2 z-20 backdrop-blur-md bg-card/95">
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-border/70 bg-card/95 backdrop-blur-md shadow-2xs sticky top-0 z-10">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
             size="sm"
             onClick={() => openPicker(blocks.length)}
-            className="h-8.5 px-3 text-xs gap-1.5 font-semibold shadow-xs cursor-pointer"
+            className="h-8 px-2.5 text-xs gap-1.5 font-semibold shadow-xs cursor-pointer"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             <span>Add Block</span>
           </Button>
 
@@ -1319,17 +1319,17 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
             size="sm"
             variant="outline"
             onClick={() => setIsPasteModalOpen(true)}
-            className="h-8.5 px-2.5 text-xs gap-1.5 font-medium cursor-pointer"
+            className="h-8 px-2.5 text-xs gap-1.5 font-medium cursor-pointer"
             title="Paste formatted article, HTML, or Markdown and auto-split into blocks"
           >
             <ClipboardPaste className="h-3.5 w-3.5 text-primary" />
-            <span className="hidden sm:inline">Paste Content</span>
+            <span className="hidden sm:inline">Paste</span>
           </Button>
 
           <div className="h-4 w-px bg-border/80 mx-0.5 hidden sm:block" />
 
           {/* Undo / Redo & List View */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <Button
               type="button"
               size="icon"
@@ -1357,56 +1357,43 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
               size="sm"
               variant={isOutlineOpen ? 'secondary' : 'ghost'}
               onClick={() => setIsOutlineOpen((v) => !v)}
-              className="h-8 px-2.5 text-xs gap-1.5 cursor-pointer font-medium"
+              className="h-8 px-2 text-xs gap-1.5 cursor-pointer font-medium"
               title="Toggle Document Outline / Block List View"
             >
               <ListTree className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Outline</span>
+              <span className="hidden xl:inline">Outline</span>
             </Button>
-          </div>
-
-          <div className="h-4 w-px bg-border/80 mx-0.5" />
-
-          {/* Mode Switcher: Block Canvas vs Live Preview */}
-          <div className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setViewMode('edit')}
-              className={cn(
-                'px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5',
-                viewMode === 'edit'
-                  ? 'bg-card text-foreground shadow-2xs font-semibold'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              <span>Block Canvas</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('preview')}
-              className={cn(
-                'px-3 py-1.5 rounded-md transition-all cursor-pointer flex items-center gap-1.5',
-                viewMode === 'preview'
-                  ? 'bg-card text-foreground shadow-2xs font-semibold'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Eye className="h-3.5 w-3.5" />
-              <span>Live Preview</span>
-            </button>
           </div>
         </div>
 
-        {/* Document Stats Pill */}
-        <div className="flex items-center gap-2 text-[12px] text-muted-foreground font-mono">
-          <Badge variant="outline" className="text-[11px] font-medium bg-muted/30">
-            {blocks.length} {blocks.length === 1 ? 'block' : 'blocks'}
-          </Badge>
-          <span className="hidden sm:inline">•</span>
-          <span className="hidden sm:inline">{totalWordCount} words</span>
-          <span className="hidden md:inline">•</span>
-          <span className="hidden md:inline">~{Math.max(1, Math.ceil(totalWordCount / 200))} min read</span>
+        {/* Mode Switcher: Block Canvas vs Live Preview */}
+        <div className="inline-flex items-center rounded-lg border border-border/80 bg-muted/40 p-0.5 text-xs font-medium shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewMode('edit')}
+            className={cn(
+              'px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5',
+              viewMode === 'edit'
+                ? 'bg-card text-foreground shadow-2xs font-semibold'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            <Edit3 className="h-3.5 w-3.5" />
+            <span>Canvas</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('preview')}
+            className={cn(
+              'px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1.5',
+              viewMode === 'preview'
+                ? 'bg-card text-foreground shadow-2xs font-semibold'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span>Preview</span>
+          </button>
         </div>
       </div>
 
@@ -2325,14 +2312,15 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
 
                     {/* 6. LIST BLOCK (WordPress Gutenberg Style) */}
                     {block.type === 'list' && (
-                      <div className="py-1 space-y-2">
+                      <div className="py-1 space-y-2.5">
                         {((block.data.items as any[]) || []).map((item, itemIdx) => (
-                          <div key={itemIdx} className="flex items-center gap-2 group/item">
-                            <span className="text-muted-foreground font-mono text-xs w-5 text-right shrink-0 select-none">
+                          <div key={itemIdx} className="flex items-start gap-2.5 group/item">
+                            <span className="text-muted-foreground font-mono text-xs w-5 text-right shrink-0 select-none pt-1">
                               {block.data.ordered ? `${itemIdx + 1}.` : '•'}
                             </span>
-                            <input
+                            <textarea
                               id={`list_${block.id}_${itemIdx}`}
+                              rows={2}
                               value={typeof item === 'string' ? item : item?.title || item?.text || ''}
                               onChange={(e) => {
                                 const items = [...((block.data.items as any[]) || [])];
@@ -2340,7 +2328,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                                 handleUpdateBlockData(block.id, 'items', items);
                               }}
                               onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
+                                if (e.key === 'Enter' && !e.shiftKey) {
                                   e.preventDefault();
                                   const items = [...((block.data.items as any[]) || [])];
                                   if (e.currentTarget.value.trim() === '' && items.length > 1) {
@@ -2364,7 +2352,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                                     items.splice(itemIdx + 1, 0, '');
                                     handleUpdateBlockData(block.id, 'items', items);
                                     setTimeout(() => {
-                                      const el = document.getElementById(`list_${block.id}_${itemIdx + 1}`) as HTMLInputElement | null;
+                                      const el = document.getElementById(`list_${block.id}_${itemIdx + 1}`) as HTMLTextAreaElement | null;
                                       el?.focus();
                                     }, 40);
                                   }
@@ -2374,13 +2362,13 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                                   items.splice(itemIdx, 1);
                                   handleUpdateBlockData(block.id, 'items', items);
                                   setTimeout(() => {
-                                    const prevEl = document.getElementById(`list_${block.id}_${Math.max(0, itemIdx - 1)}`) as HTMLInputElement | null;
+                                    const prevEl = document.getElementById(`list_${block.id}_${Math.max(0, itemIdx - 1)}`) as HTMLTextAreaElement | null;
                                     prevEl?.focus();
                                   }, 40);
                                 }
                               }}
                               placeholder="List item..."
-                              className="flex-1 bg-transparent border-0 outline-none text-foreground text-sm sm:text-base leading-relaxed focus:ring-0 p-0"
+                              className="flex-1 bg-transparent border-0 outline-none text-foreground text-sm sm:text-[15px] leading-relaxed focus:ring-0 p-0 resize-none"
                             />
                             <button
                               type="button"
@@ -2389,7 +2377,7 @@ export function BlockEditor({ blocks, onChange }: BlockEditorProps) {
                                 items.splice(itemIdx, 1);
                                 handleUpdateBlockData(block.id, 'items', items);
                               }}
-                              className="opacity-0 group-hover/item:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer"
+                              className="opacity-0 group-hover/item:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-opacity cursor-pointer shrink-0 mt-0.5"
                               title="Remove item"
                             >
                               <Trash2 className="h-3 w-3" />

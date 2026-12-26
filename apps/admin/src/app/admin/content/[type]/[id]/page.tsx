@@ -464,12 +464,15 @@ export default function EntryEditorPage() {
     loadData();
   }, [entryId, typeSlug]);
 
-  // Combined text extracted for live word count & SEO
+  // Combined text extracted for live word count & SEO (avoid double-counting legacy fieldsData.content when blocks exist)
   const combinedContent = useMemo(() => {
+    const blocksText = extractBlocksText(blocks).trim();
+    if (blocksText) {
+      return [title, fieldsData.summary || '', blocksText].filter(Boolean).join('\n\n');
+    }
     return [
       title,
       fieldsData.summary || '',
-      extractBlocksText(blocks),
       fieldsData.content || '',
       fieldsData.body || '',
     ]
@@ -673,7 +676,7 @@ export default function EntryEditorPage() {
                 router.push(`/admin/content/${newType}/${isNew ? 'new' : entryId}`);
               }}
             >
-              <SelectTrigger className="h-8 w-auto min-w-[96px] max-w-[140px] text-xs font-medium px-2.5 bg-muted/40 border-border/60 hover:bg-muted cursor-pointer shrink-0">
+              <SelectTrigger className="h-8 w-[124px] text-xs font-medium px-2.5 bg-muted/40 border-border/60 hover:bg-muted cursor-pointer shrink-0 truncate">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
@@ -716,10 +719,10 @@ export default function EntryEditorPage() {
           </span>
         </div>
 
-        {/* Center: Clean Segmented Mode Switcher (Desktop — eliminates stacked 2nd header!) */}
+        {/* Center: Clean Segmented Mode Switcher (Wide desktop — prevents overlap at 1280px) */}
         <nav
           aria-label="Editor views"
-          className="hidden lg:flex items-center gap-0.5 p-1 rounded-xl bg-muted/60 border border-border/50 shrink-0"
+          className="hidden 2xl:flex items-center gap-0.5 p-1 rounded-xl bg-muted/60 border border-border/50 shrink-0"
         >
           {canvasTabs.map((t) => {
             const Icon = t.icon;
@@ -876,8 +879,8 @@ export default function EntryEditorPage() {
         </div>
       </header>
 
-      {/* Mobile / Tablet Compact Mode Strip (only shown below lg) */}
-      <div className="lg:hidden flex items-center gap-1 px-3 py-1.5 border-b bg-card/80 overflow-x-auto scrollbar-none shrink-0">
+      {/* Compact Mode Strip (shown below 2xl so 1280px/1440px headers never overlap) */}
+      <div className="2xl:hidden flex items-center gap-1 px-3 sm:px-4 py-1.5 border-b border-border/70 bg-card/90 overflow-x-auto scrollbar-none shrink-0">
         {canvasTabs.map((t) => {
           const Icon = t.icon;
           const active = activeCanvasTab === t.id;
@@ -887,14 +890,17 @@ export default function EntryEditorPage() {
               type="button"
               onClick={() => setActiveCanvasTab(t.id)}
               className={cn(
-                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
+                'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
                 active
                   ? 'bg-primary/10 text-primary font-semibold'
-                  : 'text-muted-foreground hover:text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               )}
             >
               <Icon className="h-3.5 w-3.5" />
               <span>{t.label}</span>
+              {t.count !== null && t.count > 0 && (
+                <span className="text-[11px] opacity-75 font-mono">{t.count}</span>
+              )}
             </button>
           );
         })}
@@ -963,7 +969,7 @@ export default function EntryEditorPage() {
                 {activeCanvasTab === 'blocks' && (
                   <div
                     className={cn(
-                      'mx-auto bg-card border border-border/60 rounded-2xl shadow-xs transition-all duration-200 px-5 sm:px-10 lg:px-14 py-7 sm:py-10 min-h-[calc(100vh-152px)]',
+                      'mx-auto bg-card border border-border/60 rounded-2xl shadow-xs transition-all duration-200 px-5 sm:px-8 xl:px-12 py-7 sm:py-9 min-h-[calc(100vh-152px)]',
                       isFocusMode ? 'max-w-[920px]' : 'max-w-[860px]'
                     )}
                   >
