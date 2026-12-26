@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Source_Sans_3 } from 'next/font/google';
 import Script from 'next/script';
@@ -8,10 +9,12 @@ import { BelowNavLeaderboard } from '@/components/monetization/BelowNavLeaderboa
 import { AdUnit } from '@/components/monetization/AdUnit';
 import { MobileStickyFooterAd } from '@/components/monetization/MobileStickyFooterAd';
 import { StickyFooterBottomAd } from '@/components/monetization/StickyFooterBottomAd';
+import { GoogleTagManagerTracker } from '@/components/tracking/GoogleTagManager';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { ADSENSE_CONFIG } from '@/lib/monetization';
 import { getMockSiteState } from '@/lib/settings-store';
 import { fetchLiveAdsConfig } from '@/lib/ads-service';
+import { fetchLiveGtmConfig, isValidGtmId } from '@/lib/gtm';
 
 const sourceSans3 = Source_Sans_3({
   subsets: ['latin'],
@@ -105,8 +108,23 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const siteState = getMockSiteState();
-  const adsBundle = await fetchLiveAdsConfig().catch(() => null);
+  const [adsBundle, gtmConfig] = await Promise.all([
+    fetchLiveAdsConfig().catch(() => null),
+    fetchLiveGtmConfig(),
+  ]);
   const publisherId = adsBundle?.settings?.publisherId || ADSENSE_CONFIG.publisherId;
+  const gtmActive = gtmConfig.gtmEnabled && isValidGtmId(gtmConfig.gtmContainerId);
+  const gtmHost = (gtmConfig.serverSideUrl || 'https://www.googletagmanager.com').replace(/\/+$/, '');
+  const gtmDl = gtmConfig.dataLayerName || 'dataLayer';
+  const gtmDlParam = gtmDl !== 'dataLayer' ? `&l=${encodeURIComponent(gtmDl)}` : '';
+  const gtmAuthParam =
+    gtmConfig.gtmAuth && gtmConfig.gtmPreview
+      ? `&gtm_auth=${encodeURIComponent(gtmConfig.gtmAuth)}&gtm_preview=${encodeURIComponent(gtmConfig.gtmPreview)}&gtm_cookies_win=x`
+      : '';
+  const shouldLoadDirectGtag =
+    (!gtmActive || gtmConfig.keepDirectGtagFallback) &&
+    Boolean(gtmConfig.ga4MeasurementId || gtmConfig.googleAdsId);
+  const primaryGtagId = gtmConfig.ga4MeasurementId || gtmConfig.googleAdsId;
   const logoUrl = siteState.branding?.logoUrl || (siteState.settings?.site_logo as string) || '';
   const footerLogoUrl =
     siteState.branding?.footerLogoUrl ||
@@ -187,20 +205,65 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }}
         />
 
-        {/* Google Analytics 4 */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-SBLJQNLZVE"
-          strategy="afterInteractive"
+        {/* Google Consent Mode v2 + Global DataLayer Initialization */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window['${gtmDl}'] = window['${gtmDl}'] || [];
+              function gtag(){window['${gtmDl}'].push(arguments);}
+              ${
+                gtmConfig.consentModeV2.enabled
+                  ? `gtag('consent', 'default', {
+                'analytics_storage': '${gtmConfig.consentModeV2.defaultAnalyticsStorage}',
+                'ad_storage': '${gtmConfig.consentModeV2.defaultAdStorage}',
+                'ad_user_data': '${gtmConfig.consentModeV2.defaultAdUserData}',
+                'ad_personalization': '${gtmConfig.consentModeV2.defaultAdPersonalization}',
+                'wait_for_update': ${gtmConfig.consentModeV2.waitForUpdateMs}
+              });`
+                  : ''
+              }
+              ${
+                gtmConfig.customDataLayerVars.length > 0
+                  ? `window['${gtmDl}'].push(${JSON.stringify(
+                      Object.fromEntries(gtmConfig.customDataLayerVars.map((v) => [v.key, v.value]))
+                    )});`
+                  : ''
+              }
+            `,
+          }}
         />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-SBLJQNLZVE');
-            gtag('config', 'AW-16609865870');
-          `}
-        </Script>
+
+        {/* Google Tag Manager (Head) */}
+        {gtmActive && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'${gtmHost}/gtm.js?id='+i+dl+'${gtmAuthParam}';f.parentNode.insertBefore(j,f);
+})(window,document,'script','${gtmDl}','${gtmConfig.gtmContainerId}');`,
+            }}
+          />
+        )}
+
+        {/* Direct Google Analytics 4 / Google Ads (active when GTM is unconfigured or fallback enabled) */}
+        {shouldLoadDirectGtag && primaryGtagId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${primaryGtagId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window['${gtmDl}'] = window['${gtmDl}'] || [];
+                function gtag(){window['${gtmDl}'].push(arguments);}
+                gtag('js', new Date());
+                ${gtmConfig.ga4MeasurementId ? `gtag('config', '${gtmConfig.ga4MeasurementId}');` : ''}
+                ${gtmConfig.googleAdsId ? `gtag('config', '${gtmConfig.googleAdsId}');` : ''}
+              `}
+            </Script>
+          </>
+        )}
 
         {/* Google AdSense Head Script (native tag avoids Next.js data-nscript warning) */}
         {publisherId && (
@@ -219,6 +282,19 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-white dark:bg-[#070b14] text-stone-900 dark:text-slate-100 antialiased selection:bg-editorial-crimson selection:text-white transition-colors duration-200">
+        {gtmActive && (
+          <noscript>
+            <iframe
+              src={`${gtmHost}/ns.html?id=${gtmConfig.gtmContainerId}${gtmDlParam}${gtmAuthParam}`}
+              height="0"
+              width="0"
+              style={{ display: 'none', visibility: 'hidden' }}
+            />
+          </noscript>
+        )}
+        <Suspense fallback={null}>
+          <GoogleTagManagerTracker config={gtmConfig} />
+        </Suspense>
         <ThemeProvider>
           <Header initialLogoUrl={logoUrl} initialAiFashionEnabled={aiFashionEnabled} />
           <BelowNavLeaderboard />

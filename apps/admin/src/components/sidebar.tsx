@@ -352,6 +352,14 @@ const SECTIONS: NavSection[] = [
         requiredPermission: 'seo.manage',
       },
       {
+        title: 'Tag Manager (GTM)',
+        href: '/admin/gtm',
+        icon: Code2,
+        iconColor: 'text-sky-500',
+        moduleId: 'gtm',
+        requiredPermission: 'seo.manage',
+      },
+      {
         title: 'AdSense & Monetization',
         href: '/admin/ads',
         icon: DollarSign,
