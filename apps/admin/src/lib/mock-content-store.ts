@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { isImmuneSlug, filterImmuneFromDeleted } from '@headless/core';
 import articlesSnapshot from '@/data/articles-snapshot.json';
+import evergreenWeek1 from '@/data/evergreen-week1.json';
 
 export interface MockContentType {
   id: string;
@@ -511,11 +512,38 @@ const snapshotArticles: MockContentEntry[] = (articlesSnapshot.articles || []).m
   taxonomies: a.taxonomies || [],
 }));
 
+const evergreenDraftArticles: MockContentEntry[] = ((evergreenWeek1 as any)?.articles || []).map((a: any) => ({
+  id: a.id || a.slug,
+  slug: a.slug,
+  title: a.title,
+  status: 'DRAFT',
+  locale: a.locale || 'en-US',
+  contentType: 'articles',
+  currentVersion: 1,
+  data: a.data || {},
+  blocks: a.blocks || [],
+  seo: a.seo || {},
+  publishedAt: null,
+  scheduledPublishAt: null,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+  author: {
+    id: 'author_team_mediabird',
+    name: 'Team Mediabird Magazine',
+    email: 'team@mediabirdmag.com',
+  },
+  taxonomies: a.taxonomies || [],
+}));
+
 export const initialMockContentEntries: MockContentEntry[] = [
   ...snapshotArticles,
+  ...evergreenDraftArticles.filter((e) => !snapshotArticles.some((a) => a.slug === e.slug)),
   ...mappedPages,
   ...seedDemoEntries.filter(
-    (e) => !snapshotArticles.some((a) => a.slug === e.slug) && !mappedPages.some((p) => p.slug === e.slug)
+    (e) =>
+      !snapshotArticles.some((a) => a.slug === e.slug) &&
+      !evergreenDraftArticles.some((d) => d.slug === e.slug) &&
+      !mappedPages.some((p) => p.slug === e.slug)
   ),
 ];
 

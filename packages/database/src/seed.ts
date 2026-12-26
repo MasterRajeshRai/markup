@@ -93,6 +93,13 @@ async function main() {
       roleSlug: 'reviewer',
     },
     {
+      id: 'author_team_mediabird',
+      email: 'team@mediabirdmag.com',
+      name: 'Team Mediabird Magazine',
+      avatarUrl: 'https://media.mediabirdmag.com/uploads/2024/04/cropped-500x500-NEW-LOGO-1-192x192.png',
+      roleSlug: 'author',
+    },
+    {
       id: 'author_1',
       email: 'mediabirdmag@gmail.com',
       name: 'Ankita Mishra',
@@ -543,6 +550,77 @@ async function main() {
       }
     } catch (err: any) {
       console.warn('⚠️ Error while importing snapshot data:', err.message);
+    }
+  }
+
+  // 5D. Seed Week-1 US Evergreen Drafts (77 Articles: 11 Topics x 7 Days)
+  // Saved strictly as DRAFT on initial create, with `update: {}` so existing/edited/published articles are NEVER overwritten.
+  const evergreenCandidates = [
+    path.resolve(__dirname, './data/evergreen-week1.json'),
+    path.resolve(process.cwd(), 'packages/database/src/data/evergreen-week1.json'),
+    path.resolve(process.cwd(), 'apps/admin/src/data/evergreen-week1.json'),
+  ];
+  const evergreenPath = evergreenCandidates.find((p) => fs.existsSync(p));
+
+  if (evergreenPath) {
+    console.log(`  -> Syncing Week-1 Evergreen Drafts from ${evergreenPath}...`);
+    try {
+      const evBundle = JSON.parse(fs.readFileSync(evergreenPath, 'utf8'));
+      const evArticles = Array.isArray(evBundle.articles) ? evBundle.articles : [];
+      const teamAuthorId = userMap.get('author_team_mediabird') || adminUserId;
+
+      for (const art of evArticles) {
+        const entry = await prisma.contentEntry.upsert({
+          where: {
+            siteId_contentTypeId_slug_locale: {
+              siteId: mediabirdSite.id,
+              contentTypeId: mbModels.articleType.id,
+              slug: art.slug,
+              locale: art.locale || 'en-US',
+            },
+          },
+          update: {},
+          create: {
+            siteId: mediabirdSite.id,
+            contentTypeId: mbModels.articleType.id,
+            slug: art.slug,
+            title: art.title,
+            locale: art.locale || 'en-US',
+            status: EntryStatus.DRAFT,
+            authorId: teamAuthorId,
+            data: art.data || {},
+            blocks: art.blocks || [],
+            seo: art.seo || {},
+            publishedAt: null,
+          },
+        });
+
+        const catSlug = art.categorySlug || art.taxonomies?.[0]?.slug;
+        if (catSlug) {
+          const term = await prisma.taxonomyTerm.findUnique({
+            where: { taxonomyId_slug: { taxonomyId: mbModels.categoryTax.id, slug: catSlug } },
+            select: { id: true },
+          });
+          if (term?.id) {
+            await prisma.entryTaxonomyTerm.upsert({
+              where: {
+                entryId_termId: {
+                  entryId: entry.id,
+                  termId: term.id,
+                },
+              },
+              update: {},
+              create: {
+                entryId: entry.id,
+                termId: term.id,
+              },
+            });
+          }
+        }
+      }
+      console.log(`    ✓ Synced ${evArticles.length} Week-1 Evergreen Drafts (update: {} preserves all existing/published articles).`);
+    } catch (err: any) {
+      console.warn('⚠️ Error while syncing evergreen drafts:', err.message);
     }
   }
 
