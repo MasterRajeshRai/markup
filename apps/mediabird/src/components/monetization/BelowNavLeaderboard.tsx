@@ -25,6 +25,11 @@ export function BelowNavLeaderboard({
   const insRef = useRef<HTMLModElement>(null);
   const pushedKeyRef = useRef<string | null>(null);
   const trackedKeyRef = useRef<string | null>(null);
+  const [unfilled, setUnfilled] = useState(false);
+
+  useEffect(() => {
+    setUnfilled(false);
+  }, [pathname, slotId]);
 
   useEffect(() => {
     let active = true;
@@ -118,7 +123,24 @@ export function BelowNavLeaderboard({
     });
   }, [shouldRender, resolved.renderMode, resolved.unitId, pathname, renderInstanceKey]);
 
-  if (!shouldRender) return null;
+  useEffect(() => {
+    if (!shouldRender || resolved.renderMode !== 'adsense' || resolved.testMode) return;
+    const insEl = insRef.current;
+    if (!insEl || typeof MutationObserver === 'undefined') return;
+
+    const checkStatus = () => {
+      const status = insEl.getAttribute('data-ad-status');
+      if (status === 'unfilled') setUnfilled(true);
+      else if (status === 'filled') setUnfilled(false);
+    };
+
+    checkStatus();
+    const mo = new MutationObserver(checkStatus);
+    mo.observe(insEl, { attributes: true, attributeFilter: ['data-ad-status'] });
+    return () => mo.disconnect();
+  }, [shouldRender, resolved.renderMode, resolved.testMode, renderInstanceKey]);
+
+  if (!shouldRender || (unfilled && !resolved.testMode)) return null;
 
   const maxWidth = resolved.fixedWidth
     ? `${resolved.fixedWidth}px`
@@ -152,8 +174,15 @@ export function BelowNavLeaderboard({
         )}
 
         <div
-          className="relative w-full mx-auto overflow-hidden rounded flex items-center justify-center"
-          style={{ maxWidth, minHeight }}
+          className={
+            resolved.renderMode === 'adsense'
+              ? 'relative w-full mx-auto overflow-hidden rounded block text-center'
+              : 'relative w-full mx-auto overflow-hidden rounded flex items-center justify-center'
+          }
+          style={{
+            maxWidth,
+            minHeight: resolved.renderMode === 'adsense' && !resolved.fixedHeight ? undefined : minHeight,
+          }}
         >
           {resolved.renderMode === 'custom_html' && (
             <ExecutableAdHtml

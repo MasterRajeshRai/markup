@@ -207,7 +207,7 @@ export default async function CategoryArchivePage({
 
           {/* 4. SECTION 2: AD PLACEMENT BETWEEN GRID SECTION AND LIST SECTION */}
           <section
-            className="w-full my-8 sm:my-10 py-3 sm:py-4 bg-[#fcfbfa] dark:bg-[#070c18] border-y border-stone-200/70 dark:border-slate-800/80 rounded-xl transition-colors"
+            className="ad-slot-wrapper w-full my-8 sm:my-10 py-3 sm:py-4 bg-[#fcfbfa] dark:bg-[#070c18] border-y border-stone-200/70 dark:border-slate-800/80 rounded-xl transition-colors"
             aria-label="Editorial Advertisement"
           >
             <div className="max-w-[1440px] mx-auto px-2 sm:px-4 flex flex-col items-center justify-center">

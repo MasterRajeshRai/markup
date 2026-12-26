@@ -82,7 +82,7 @@ export default async function HomePage() {
 
       {/* 2. PREMIUM BILLBOARD AD PLACEMENT (970 × 250 px) - Below Hero Section */}
       <section
-        className="w-full py-3 sm:py-4 bg-stone-50/40 dark:bg-[#0b111e] border-b border-stone-200/70 dark:border-slate-800/80 transition-colors"
+        className="ad-slot-wrapper w-full py-3 sm:py-4 bg-stone-50/40 dark:bg-[#0b111e] border-b border-stone-200/70 dark:border-slate-800/80 transition-colors"
         aria-label="Billboard Advertisement"
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center">

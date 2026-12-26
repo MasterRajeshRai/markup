@@ -94,6 +94,11 @@ export function AdUnit({
   const insRef = useRef<HTMLModElement>(null);
   const pushedKeyRef = useRef<string | null>(null);
   const trackedKeyRef = useRef<string | null>(null);
+  const [unfilled, setUnfilled] = useState(false);
+
+  useEffect(() => {
+    setUnfilled(false);
+  }, [pathname, placementKey, slotId]);
 
   useEffect(() => {
     let active = true;
@@ -206,8 +211,29 @@ export function AdUnit({
     });
   }, [shouldRender, resolved.renderMode, resolved.unitId, placementKey, pathname, renderInstanceKey]);
 
-  // Collapse cleanly if paused, page-excluded, or unconfigured
-  if (!shouldRender) return null;
+  // Observe Google AdSense `data-ad-status="unfilled"` so empty boxes collapse cleanly
+  useEffect(() => {
+    if (!shouldRender || resolved.renderMode !== 'adsense' || resolved.testMode) return;
+    const insEl = insRef.current;
+    if (!insEl || typeof MutationObserver === 'undefined') return;
+
+    const checkStatus = () => {
+      const status = insEl.getAttribute('data-ad-status');
+      if (status === 'unfilled') {
+        setUnfilled(true);
+      } else if (status === 'filled') {
+        setUnfilled(false);
+      }
+    };
+
+    checkStatus();
+    const mo = new MutationObserver(checkStatus);
+    mo.observe(insEl, { attributes: true, attributeFilter: ['data-ad-status'] });
+    return () => mo.disconnect();
+  }, [shouldRender, resolved.renderMode, resolved.testMode, renderInstanceKey]);
+
+  // Collapse cleanly if paused, page-excluded, unconfigured, or unfilled by AdSense
+  if (!shouldRender || (unfilled && !resolved.testMode)) return null;
 
   const effectiveWidth = resolved.fixedWidth ?? width;
   const effectiveHeight = resolved.fixedHeight ?? height;
@@ -257,12 +283,21 @@ export function AdUnit({
       )}
 
       <div
-        className="bg-white dark:bg-[#090e18] border border-stone-200/70 dark:border-slate-800/80 rounded flex items-center justify-center relative mx-auto overflow-hidden"
+        className={
+          resolved.renderMode === 'adsense'
+            ? 'bg-white dark:bg-[#090e18] rounded block mx-auto overflow-hidden text-center'
+            : 'bg-white dark:bg-[#090e18] border border-stone-200/70 dark:border-slate-800/80 rounded flex items-center justify-center relative mx-auto overflow-hidden'
+        }
         style={{
           width: isFixedDimension ? containerMaxWidth : '100%',
           maxWidth: '100%',
           height: isFixedDimension ? containerHeight : undefined,
-          minHeight: isFixedDimension ? containerHeight : effectiveMinHeight,
+          minHeight:
+            resolved.renderMode === 'adsense' && !isFixedDimension
+              ? undefined
+              : isFixedDimension
+              ? containerHeight
+              : effectiveMinHeight,
         }}
       >
         {resolved.renderMode === 'custom_html' && (

@@ -700,6 +700,161 @@ async function resolveSiteId(): Promise<string> {
   return 'site_default_01';
 }
 
+const LEGACY_FAKE_PUB_ID = 'ca-pub-7489201948271049';
+const REAL_DEFAULT_PUB_ID = process.env.NEXT_PUBLIC_ADSENSE_PUB_ID || 'ca-pub-5273119900162802';
+
+/**
+ * Normalizes legacy fake publisher IDs (`ca-pub-7489201948271049`) to the real MediaBird
+ * publisher ID matching `/ads.txt` (`ca-pub-5273119900162802`), deduplicates placement IDs
+ * and alias keys while preserving real user unit assignments.
+ */
+function autoHealAdsBundle(raw: {
+  settings: AdSenseSettings;
+  adUnits: AdUnitItem[];
+  placements: AdPlacementItem[];
+  adsTxt: string;
+}): { healed: AdsConfigBundle; changed: boolean } {
+  let changed = false;
+
+  // 1. Heal settings.publisherId
+  const nextSettings: AdSenseSettings = { ...raw.settings };
+  if (!nextSettings.publisherId || nextSettings.publisherId === LEGACY_FAKE_PUB_ID) {
+    nextSettings.publisherId = REAL_DEFAULT_PUB_ID;
+    changed = true;
+  }
+
+  // 2. Heal unit-level legacy fake publisherId
+  const nextUnits: AdUnitItem[] = stripFakeUnitStats(raw.adUnits).map((u) => {
+    let unitChanged = false;
+    let pubId = u.publisherId;
+    let snippet = u.adCodeSnippet;
+    if (pubId === LEGACY_FAKE_PUB_ID) {
+      pubId = nextSettings.publisherId;
+      unitChanged = true;
+    }
+    if (typeof snippet === 'string' && snippet.includes(LEGACY_FAKE_PUB_ID)) {
+      snippet = snippet.replaceAll(LEGACY_FAKE_PUB_ID, nextSettings.publisherId);
+      unitChanged = true;
+    }
+    if (unitChanged) {
+      changed = true;
+      return { ...u, publisherId: pubId, adCodeSnippet: snippet };
+    }
+    return u;
+  });
+
+  // 3. Deduplicate alias placement keys into canonical keys & ensure unique IDs
+  const ALIAS_TO_CANONICAL: Record<string, string> = {
+    home_section_break: 'home_section_breaks',
+    article_in_content_1: 'in_article',
+    in_article_p2: 'in_article',
+    category_grid_list_break: 'category_in_feed',
+    in_feed: 'category_in_feed',
+  };
+  const DEFAULT_BY_KEY = new Map(DEFAULT_AD_PLACEMENTS.map((d) => [d.key, d]));
+  const DEFAULT_UNIT_IDS = new Set(DEFAULT_AD_UNITS.map((u) => u.id));
+  const LEGACY_DROP_KEYS = new Set(['header_leaderboard', 'footer_above', 'mobile_sticky_footer']);
+
+  const canonicalMap = new Map<string, AdPlacementItem>();
+
+  for (const p of raw.placements) {
+    const mappedKey = ALIAS_TO_CANONICAL[p.key] || p.key;
+    if (mappedKey !== p.key || LEGACY_DROP_KEYS.has(p.key)) {
+      changed = true;
+    }
+    if (LEGACY_DROP_KEYS.has(p.key)) continue;
+
+    const canonicalDefault = DEFAULT_BY_KEY.get(mappedKey);
+    const desiredId = canonicalDefault ? canonicalDefault.id : p.id;
+    const assignedUnitId =
+      p.assignedUnitId !== undefined
+        ? p.assignedUnitId
+        : Array.isArray(p.waterfall) && p.waterfall[0]?.adUnitId
+        ? p.waterfall[0].adUnitId
+        : undefined;
+
+    const candidate: AdPlacementItem = {
+      ...p,
+      id: desiredId,
+      key: mappedKey,
+      name: canonicalDefault?.name || p.name,
+      assignedUnitId,
+      totalImpressions: 0,
+      totalClicks: 0,
+      ctr: 0,
+      earnings30d: 0,
+      waterfall: Array.isArray(p.waterfall)
+        ? p.waterfall.map((t) =>
+            typeof t.slotOrCode === 'string' && t.slotOrCode.includes(LEGACY_FAKE_PUB_ID)
+              ? ((changed = true), { ...t, slotOrCode: t.slotOrCode.replaceAll(LEGACY_FAKE_PUB_ID, nextSettings.publisherId) })
+              : t
+          )
+        : [],
+    };
+
+    if (p.id !== desiredId) changed = true;
+
+    const existing = canonicalMap.get(mappedKey);
+    if (!existing) {
+      canonicalMap.set(mappedKey, candidate);
+    } else {
+      // Prefer whichever entry has a non-default (user-selected) ad unit or real AdSense snippet
+      const existingIsCustom =
+        Boolean(existing.assignedUnitId && !DEFAULT_UNIT_IDS.has(existing.assignedUnitId)) ||
+        Boolean(existing.waterfall?.[0]?.slotOrCode?.includes('<'));
+      const candidateIsCustom =
+        Boolean(candidate.assignedUnitId && !DEFAULT_UNIT_IDS.has(candidate.assignedUnitId)) ||
+        Boolean(candidate.waterfall?.[0]?.slotOrCode?.includes('<'));
+
+      if (candidateIsCustom && !existingIsCustom) {
+        canonicalMap.set(mappedKey, candidate);
+      }
+      changed = true;
+    }
+  }
+
+  // Ensure every canonical default placement exists
+  for (const def of DEFAULT_AD_PLACEMENTS) {
+    if (!canonicalMap.has(def.key)) {
+      canonicalMap.set(def.key, {
+        ...def,
+        waterfall: def.waterfall.map((t) => ({ ...t })),
+      });
+      changed = true;
+    }
+  }
+
+  // Final guarantee: unique placement IDs
+  const seenIds = new Set<string>();
+  const nextPlacements: AdPlacementItem[] = [];
+  for (const p of canonicalMap.values()) {
+    let id = p.id;
+    if (seenIds.has(id)) {
+      id = `plc_${p.key}`;
+      changed = true;
+    }
+    seenIds.add(id);
+    nextPlacements.push({ ...p, id });
+  }
+
+  // 4. Heal ads.txt if empty or pointing to legacy fake ID
+  let nextAdsTxt = raw.adsTxt || DEFAULT_ADS_TXT;
+  if (nextAdsTxt.includes(LEGACY_FAKE_PUB_ID)) {
+    nextAdsTxt = nextAdsTxt.replaceAll(LEGACY_FAKE_PUB_ID, nextSettings.publisherId);
+    changed = true;
+  }
+
+  return {
+    healed: {
+      settings: nextSettings,
+      adUnits: nextUnits,
+      placements: nextPlacements,
+      adsTxt: nextAdsTxt,
+    },
+    changed,
+  };
+}
+
 /**
  * Loads the live ads configuration from PostgreSQL `Setting` (key: 'ads_monetization_config'),
  * falling back to disk cache and standardized defaults if DB is empty or unreachable.
@@ -718,16 +873,31 @@ export async function loadAdsConfigBundle(): Promise<AdsConfigBundle> {
 
     if (row && row.value && typeof row.value === 'object') {
       const val = row.value as Record<string, any>;
-      if (val.settings) cachedSettings = { ...DEFAULT_ADSENSE_SETTINGS, ...val.settings };
-      if (Array.isArray(val.adUnits)) cachedAdUnits = stripFakeUnitStats(val.adUnits);
-      if (Array.isArray(val.placements)) cachedPlacements = mergeDefaultPlacements(val.placements);
-      if (typeof val.adsTxt === 'string') cachedAdsTxt = val.adsTxt;
-      return {
-        settings: cachedSettings,
-        adUnits: cachedAdUnits,
-        placements: cachedPlacements,
-        adsTxt: cachedAdsTxt,
-      };
+      const rawSettings = val.settings
+        ? { ...DEFAULT_ADSENSE_SETTINGS, ...val.settings }
+        : cachedSettings;
+      const rawUnits = Array.isArray(val.adUnits) ? val.adUnits : cachedAdUnits;
+      const rawPlacements = Array.isArray(val.placements) ? val.placements : cachedPlacements;
+      const rawAdsTxt = typeof val.adsTxt === 'string' ? val.adsTxt : cachedAdsTxt;
+
+      const { healed, changed } = autoHealAdsBundle({
+        settings: rawSettings,
+        adUnits: rawUnits,
+        placements: rawPlacements,
+        adsTxt: rawAdsTxt,
+      });
+
+      cachedSettings = healed.settings;
+      cachedAdUnits = healed.adUnits;
+      cachedPlacements = healed.placements;
+      cachedAdsTxt = healed.adsTxt;
+
+      if (changed) {
+        // Persist cleaned/healed config back to PostgreSQL once
+        await saveAdsConfigBundle(healed);
+      }
+
+      return healed;
     }
 
     // Not in DB yet — seed from disk or defaults and persist to DB

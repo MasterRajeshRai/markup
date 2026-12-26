@@ -126,6 +126,11 @@ ins.adsbygoogle {
   background: transparent;
 }
 
+/* Collapse empty ad wrapper cards/sections automatically when AdUnit returns null */
+.ad-slot-wrapper:not(:has([data-ad-placement])) {
+  display: none !important;
+}
+
 /* ==========================================================================
    Editorial Tables Design (Theme Colored, Responsive & Modern)
    ========================================================================== */

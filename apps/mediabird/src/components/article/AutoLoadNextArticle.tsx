@@ -394,7 +394,7 @@ export function AutoLoadNextArticle({
                   />
 
                   {/* Dynamic in-content ad for this post */}
-                  <div className="my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
+                  <div className="ad-slot-wrapper my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
                     <AdUnit
                       key={`ad-stream-incontent-${art.slug}`}
                       slotId={ADSENSE_CONFIG.slots.articleInContent1}
@@ -405,7 +405,7 @@ export function AutoLoadNextArticle({
                   </div>
 
                   {/* Bottom Ad Unit for this post */}
-                  <div className="my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
+                  <div className="ad-slot-wrapper my-10 p-4 rounded-2xl bg-stone-50/80 dark:bg-[#090e18] border border-stone-200/80 dark:border-slate-800/80 shadow-xs dark:shadow-md transition-colors">
                     <AdUnit
                       key={`ad-stream-bottom-${art.slug}`}
                       slotId={ADSENSE_CONFIG.slots.articleInContent2}
